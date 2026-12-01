@@ -2,6 +2,28 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-01 · El Pilón mira al cristal y el juego llena cualquier pantalla
+
+**Qué cambia** (pedido del equipo: "quedó mal el pilón para entregar las gemas, debe quedar cómodo y mirando hacia
+el cristal grande; quiero poder jugar a cualquier resolución, en pantalla completa se ve pequeño")
+
+- **Pilón**: pasa de (5, 58), encajado detrás de un racimo del pie del cristal, a (-10, 61), al oeste del camino, en
+  un claro con paso libre desde el cristal. Toda la estación gira para que su frente (la trituradora con la palanca)
+  mire al cristal: se llega con la bolsa de frente. El camino termina delante de la palanca y la Jaula de Familiares
+  queda detrás, en (-9, 67). Visto desde la casucha, el Pilón a la izquierda y el Santuario a la derecha (GDD).
+  Posición, giro y puntos de la estación en `WorldLayout` (`pylon_yaw`, `pylon_point`, `CRUSHER_LOCAL`,
+  `PYLON_FRONT_LOCAL`); caminos, hierba, bichos y familiares los usan.
+- **Cualquier resolución**: el escalado del proyecto pasa de entero a fraccional. A 1366x768, 1600x900 o 2560x1440
+  la imagen llena la ventana (antes, a 1366x768 se quedaba en 1280x720 con bordes negros). La capa de magia HD usa
+  el mismo factor.
+
+**Cómo se probó**: vistas desde arriba, desde el cristal y en diagonal del Pilón nuevo; capturas a 1366x768,
+1600x900, 2560x1440 y 1920x1200 (la imagen ocupa toda la ventana); `loop_smoke`, `familiars_smoke`,
+`critters_smoke`, `tutorial_smoke` y `boot_smoke` en verde; sin avisos de GDScript en los archivos tocados.
+
+**Pendiente**: a escala no entera los píxeles no miden todos lo mismo (es el precio de llenar la pantalla). Si se
+echa de menos, una opción "píxeles exactos" en Vídeo podría volver al escalado entero.
+
 ## 2026-12-01 · Acerca las estaciones y cierra el tutorial
 
 - El Pilón, la Trituradora y las estaciones de mejora comparten el claro delante del cristal. Entre la

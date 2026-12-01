@@ -72,7 +72,7 @@ Todos estos números viven en recursos de datos (`.tres`), nunca hardcodeados (v
 
 ## 6. Dirección visual (resumen)
 
-- Mundo **3D renderizado a baja resolución** (640x360 propuesta) escalado por enteros, filtro nearest, shading
+- Mundo **3D renderizado a baja resolución** (640x360) escalado para llenar la pantalla, filtro nearest, shading
   por bandas, contorno por post-proceso. Fondo lejano (cielo, montañas, castillo, aldea) en **capas 2D con parallax**.
 - **Manos**: sprites pixel art 2D generados con **Sprite AI**: animación de 6 frames de la mano izquierda en
   vertical (antebrazo desde abajo) que se ahueca; la derecha es su reflejo. Con la carga suben desde abajo y
@@ -331,6 +331,8 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-11-26 | Inicio más rápido: bajan los costes de las ~20 primeras mejoras (Potencia de la Chispa 3/8/30/70/150, Bolsa 10/35/250, Telequinesis 12/30/100/280, Despertar la Escarcha 100 y el Rayo 1.200, Envío directo 400, primer familiar 300, Doble salto 60 y los primeros niveles de Escarcha, Bola de Fuego, Choque Térmico, Canalización, Resonancia, Levitación y tamaños); de los ~1.000 maná en adelante, igual. Simulador, jugador normal: primera mejora 67 → 47 s, maná/s a los 5 min 2 → 7, Escarcha 5:56 → 4:24, Rayo ~22 → 13:43 min; partida 139 → 135 min (eficiente 106 → 100), Pilón lleno con el cristal al 100 % y ningún hueco > 180 s. | Pedido del equipo: "la progresión inicial se siente algo lenta". Subir el daño de la Chispa o bajar el umbral del Fragmento también acelera el inicio, pero acortan toda la partida (~126-129 min) y descuadran el Pilón con el cristal; los costes sólo tocan el arranque. |
 | 2026-11-26 | Música del valle rehecha (`tools/music_synth.py`): de un bucle de 16 compases a 84 BPM (46 s) a una pieza de 56 compases a 96 BPM (2 min 20 s) en 8 secciones con estribillo, cambios de energía y redobles entre secciones; kalimba en la capa 1, batería completa en la 3, cuerdas en la 4 y arpegio brillante en la 5. Mismas 5 capas y misma tonalidad. | Pedido del equipo: la música aburría (un bucle corto y siempre igual). Sigue en La mayor para que el "tink" no desafine; no cambia el código del juego. |
 | 2026-12-01 | Pilón, Trituradora y estaciones de mejora agrupados delante del cristal; bolsa de 15/30/60/150. El tutorial termina tras la primera mejora de Bola de Fuego, recomienda la Bolsa de aprendiz y retira los marcadores de mejora. | Pedido del equipo: acortar los viajes y cerrar el tutorial con una recomendación opcional. |
+| 2026-12-01 | Pilón en (-10, 0, 61), al oeste del camino, girado para que su frente (la trituradora y su palanca) mire al cristal (`WorldLayout.pylon_yaw`, `pylon_point`, `CRUSHER_LOCAL`, `PYLON_FRONT_LOCAL`); la Jaula de Familiares detrás, en (-9, 0, 67). | Pedido del equipo: en (5, 58) quedaba encajado detrás de un racimo del pie del cristal y había que rodearlo para entregar. |
+| 2026-12-01 | Escalado `fractional` (antes `integer`): el juego llena la ventana a cualquier resolución; la capa de magia HD sigue el mismo factor. | Pedido del equipo: a pantalla completa en resoluciones que no son múltiplo de 640x360 se veía pequeño con bordes negros. |
 
 ## 10. Preguntas abiertas
 

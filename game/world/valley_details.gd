@@ -100,8 +100,12 @@ func _free(x: float, z: float, margin: float) -> bool:
 		return false
 	if Vector2(x - WorldLayout.PYLON.x, z - WorldLayout.PYLON.z).length() < 3.0 + margin:
 		return false
-	# La trituradora, al este del Pilón.
-	if Vector2(x - WorldLayout.PYLON.x - 2.8, z - WorldLayout.PYLON.z).length() < 2.4 + margin:
+	# La trituradora y el sitio delante de su palanca.
+	var crusher: Vector3 = WorldLayout.pylon_point(WorldLayout.CRUSHER_LOCAL)
+	if Vector2(x - crusher.x, z - crusher.z).length() < 2.4 + margin:
+		return false
+	var front: Vector3 = WorldLayout.pylon_point(WorldLayout.PYLON_FRONT_LOCAL)
+	if Vector2(x - front.x, z - front.z).length() < 2.0 + margin:
 		return false
 	if Vector2(x - WorldLayout.SANCTUM.x, z - WorldLayout.SANCTUM.z).length() < 4.6 + margin:
 		return false
@@ -127,8 +131,8 @@ func _build_paths() -> void:
 	var ends: Array[Vector3] = [
 		# Desde la puerta de la casucha.
 		WorldLayout.HUT + Vector3(0, 0, -3.2),
-		# El camino del Pilón llega delante de la trituradora (al este del Pilón).
-		WorldLayout.PYLON + Vector3(5.6, 0.0, 0.0),
+		# El camino del Pilón llega delante de la palanca de la trituradora.
+		WorldLayout.pylon_point(WorldLayout.PYLON_FRONT_LOCAL),
 		WorldLayout.SANCTUM + (hub - WorldLayout.SANCTUM).normalized() * 4.2,
 	]
 	var dirt: SurfaceTool = MeshKit.begin()
@@ -138,7 +142,7 @@ func _build_paths() -> void:
 		_add_path(dirt, stones, hub, e)
 	# Explanada de tierra donde se cruzan.
 	_add_patch(dirt, hub, 3.2)
-	_add_patch(dirt, WorldLayout.PYLON + Vector3(3.6, 0.0, 0.0), 3.6)
+	_add_patch(dirt, WorldLayout.pylon_point(Vector3(2.4, 0.0, -1.4)), 3.6)
 	var d := MeshInstance3D.new()
 	d.name = "Paths"
 	d.mesh = MeshKit.commit(dirt)

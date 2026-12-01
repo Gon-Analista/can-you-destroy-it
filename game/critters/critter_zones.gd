@@ -21,10 +21,12 @@ static func is_free(x: float, z: float, margin: float) -> bool:
 	var pylon := Vector2(WorldLayout.PYLON.x, WorldLayout.PYLON.z)
 	if p.distance_to(pylon) < 3.0 + margin:
 		return false
-	# La trituradora (al este del Pilón) y la explanada delante de ella.
-	if p.distance_to(pylon + Vector2(2.8, 0.0)) < 2.4 + margin:
+	# La trituradora y la explanada delante de ella.
+	var crusher: Vector3 = WorldLayout.pylon_point(WorldLayout.CRUSHER_LOCAL)
+	if p.distance_to(Vector2(crusher.x, crusher.z)) < 2.4 + margin:
 		return false
-	if p.distance_to(pylon + Vector2(3.6, 0.0)) < 3.6 + margin:
+	var yard: Vector3 = WorldLayout.pylon_point(Vector3(2.4, 0.0, -1.4))
+	if p.distance_to(Vector2(yard.x, yard.z)) < 3.6 + margin:
 		return false
 	if p.distance_to(Vector2(WorldLayout.SANCTUM.x, WorldLayout.SANCTUM.z)) < 4.6 + margin:
 		return false
@@ -68,7 +70,7 @@ static func _build_paths() -> void:
 	var h: Vector3 = hub()
 	var ends: Array[Vector3] = [
 		WorldLayout.HUT + Vector3(0, 0, -3.2),
-		WorldLayout.PYLON + Vector3(5.6, 0.0, 0.0),
+		WorldLayout.pylon_point(WorldLayout.PYLON_FRONT_LOCAL),
 		WorldLayout.SANCTUM + (h - WorldLayout.SANCTUM).normalized() * 4.2,
 	]
 	for e: Vector3 in ends:

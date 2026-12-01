@@ -88,7 +88,7 @@ func _ready() -> void:
 	_crusher = CrystalCrusher.new()
 	_crusher.name = "Crusher"
 	_crusher.pylon = self
-	_crusher.position = Vector3(2.8, 0.0, 0.0)
+	_crusher.position = WorldLayout.CRUSHER_LOCAL
 	add_child(_crusher)
 	for type: ShardType in ShardPool.ALL_TYPES:
 		_mesh_for(type)

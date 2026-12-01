@@ -42,6 +42,7 @@ func _ready() -> void:
 	# Todo en su sitio según WorldLayout (y a ras del suelo ondulado).
 	_magic.bind(_player.get_camera())
 	_place(_world.get_node(^"ManaPylon") as Node3D, WorldLayout.PYLON)
+	(_world.get_node(^"ManaPylon") as Node3D).rotation.y = WorldLayout.pylon_yaw()
 	_place(_world.get_node(^"Sanctum") as Node3D, WorldLayout.SANCTUM)
 	(_world.get_node(^"Sanctum") as Node3D).rotation.y = deg_to_rad(WorldLayout.SANCTUM_YAW_DEG)
 	# Los familiares y su jaula (aparecen con la primera mejora de Familiar).

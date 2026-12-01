@@ -77,12 +77,12 @@ func _process(_delta: float) -> void:
 		_camera.environment.glow_intensity = GLOW_INTENSITY * sqrt(_glow_scale)
 
 
-## Resolución nativa de la zona de juego (640x360 escalado por enteros).
+## Resolución nativa de la zona de juego: 640x360 escalado a lo que quepa en la ventana (el
+## stretch del proyecto es fraccional: llena cualquier resolución, no sólo múltiplos enteros).
 func _resize() -> void:
 	var win: Vector2i = get_window().size
-	@warning_ignore("integer_division")
-	var k: int = maxi(1, mini(win.x / 640, win.y / 360))
-	_viewport.size = Vector2i(640 * k, 360 * k)
+	var k: float = maxf(1.0, minf(float(win.x) / 640.0, float(win.y) / 360.0))
+	_viewport.size = Vector2i(roundi(640.0 * k), roundi(360.0 * k))
 
 
 func _make_environment() -> Environment:

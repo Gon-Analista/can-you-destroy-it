@@ -77,7 +77,8 @@ Tecnologías ya previstas (validar la versión al integrarlas):
 - **Renderer:** Forward+ (PC y Steam Deck). Evaluar Mobile sólo si el rendimiento en Deck lo exige.
 - **Física:** Jolt, tick de física a 60 Hz.
 - **Proyecto en la carpeta `game/`** (`game/project.godot`), para que docs y herramientas queden fuera del árbol del motor.
-- Configuración ya aplicada en `game/project.godot`: viewport 640x360, stretch `viewport` con escalado `integer`,
+- Configuración ya aplicada en `game/project.godot`: viewport 640x360, stretch `canvas_items` con escalado
+  `fractional` (llena cualquier resolución; decisión 2026-12-01),
   filtro nearest por defecto, Jolt, avisos de tipado como error y mapa de entrada base. No cambiarla sin anotarlo.
 
 ### 3.1 Estructura de carpetas (por funcionalidad, no por tipo)
@@ -153,7 +154,8 @@ El listón es la referencia `docs/referencias/estilo_referencia.png`. Si algo se
 
 ### 5.1 Reglas de pixel art
 
-- **Resolución interna fija** (640x360 propuesta) y escalado sólo por **enteros** con filtro **nearest**.
+- **Resolución interna fija** (640x360) con filtro **nearest**, escalada para llenar la pantalla (fraccional desde
+  2026-12-01: con enteros, a 1366x768 o 1600x900 el juego quedaba pequeño con bordes negros).
   Hoy todo el juego (mundo, manos y UI) se dibuja a 640x360 mediante el stretch del proyecto. Si la UI de texto
   necesita más resolución, mover el mundo a un `SubViewport` y dejar la UI a resolución nativa con fuentes pixel
   escaladas por enteros (anotarlo en el registro de decisiones).

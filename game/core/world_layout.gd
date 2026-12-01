@@ -13,11 +13,28 @@ const CRYSTAL_FOOTPRINT: float = 50.0
 const HUT := Vector3(0.0, 0.0, 78.0)
 ## Dentro de la casucha, mirando a la puerta.
 const PLAYER_START := Vector3(0.0, 0.2, 80.2)
-const PYLON := Vector3(5.0, 0.0, 58.0)
+## El Pilón y su trituradora: al oeste del camino, en un claro libre de los racimos del pie del
+## cristal (antes, en (5, 58), quedaba encajado detrás de uno). Su frente (la trituradora con la
+## palanca, `PYLON_FRONT`) mira al cristal: se llega con la bolsa llena de frente, sin rodearlo.
+const PYLON := Vector3(-10.0, 0.0, 61.0)
+## La trituradora, a la derecha del Pilón mirando al cristal (local del Pilón).
+const CRUSHER_LOCAL := Vector3(2.8, 0.0, 0.0)
+## Donde se planta el jugador: delante de la palanca, del lado del cristal (local del Pilón).
+const PYLON_FRONT_LOCAL := Vector3(3.2, 0.0, -3.0)
 const SANCTUM := Vector3(21.0, 0.0, 57.5)
 ## La Jaula de Familiares (GDD 4.3): detrás del Pilón, a la vista desde el camino y sin
 ## pisarlo. Aparece al comprar el primer familiar.
-const FAMILIAR_NEST := Vector3(9.0, 0.0, 67.0)
+const FAMILIAR_NEST := Vector3(-9.0, 0.0, 67.0)
+## Giro del Pilón (radianes): su -z local apunta al centro del cristal.
+static func pylon_yaw() -> float:
+	return atan2(PYLON.x, PYLON.z)
+
+
+## Un punto local del Pilón (`CRUSHER_LOCAL`, `PYLON_FRONT_LOCAL`...) en el mundo.
+static func pylon_point(local: Vector3) -> Vector3:
+	return PYLON + Basis(Vector3.UP, pylon_yaw()) * local
+
+
 ## Orientación del Santuario: el lado abierto del templete mira al cristal.
 const SANCTUM_YAW_DEG: float = 50.0
 ## El Espejo del Archimago (GDD 4.3): junto al Santuario, en el lado del cristal y a más de 6 m

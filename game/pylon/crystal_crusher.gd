@@ -453,7 +453,7 @@ func _crush_one() -> void:
 		_crunch_player.pitch_scale = _rng.randf_range(0.9, 1.15) * lerpf(1.0, 0.8, type.radius)
 		_crunch_player.play()
 	_shake = 1.0
-	_dust.global_position = global_position + Vector3(0.85, 0.95, 0.0)
+	_dust.global_position = to_global(Vector3(0.85, 0.95, 0.0))
 	_dust.amount_ratio = 1.0
 	_dust.restart()
 	_sparks.restart()

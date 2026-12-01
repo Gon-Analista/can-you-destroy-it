@@ -91,7 +91,7 @@ func _ready() -> void:
 	var at: Vector3 = WorldLayout.FAMILIAR_NEST
 	nest.global_position = Vector3(at.x, Valley.ground_height(at.x, at.z) - 0.05, at.z)
 	# El lado abierto de las perchas mira al camino.
-	var to_path: Vector3 = WorldLayout.PYLON + Vector3(5.6, 0.0, 0.0) - at
+	var to_path: Vector3 = WorldLayout.pylon_point(WorldLayout.PYLON_FRONT_LOCAL) - at
 	nest.rotation.y = atan2(to_path.x, to_path.z)
 	for d: FamiliarDef in DEFS:
 		for k: int in d.max_count:
