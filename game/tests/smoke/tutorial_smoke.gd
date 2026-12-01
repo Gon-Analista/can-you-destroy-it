@@ -1,10 +1,12 @@
 extends SceneTree
 ## Tutorial del principio: se sale de la casucha y se llega al cristal; la chispita de cada mano no
 ## hace nada ("clink"), juntar las manos hace 1 de daño y suelta un pedacito, se recoge, se tritura,
-## con 5 de maná se compra la primera mejora y entonces la magia hace daño de verdad (2 con las
-## manos juntas). Además: ningún paso repite cómo se pulsa F (lo enseña el aviso de la mira, que se
+## se compran Potencia y la primera mejora de Bola de Fuego, y se recomienda ampliar la bolsa.
+## Ningún paso repite cómo se pulsa F (lo enseña el aviso de la mira, que se
 ## retira cuando ya se sabe) y la guía de objetivos apunta adonde toca en cada paso.
 ## godot --headless --path game --script res://tests/smoke/tutorial_smoke.gd
+
+const BUY_FIREBALL_STEP: int = 11
 
 var _ok: bool = true
 
@@ -145,7 +147,10 @@ func _initialize() -> void:
 	_check(VariantCast.to_int(power.call(&"cost_for_level", 0)) == 3, "la primera mejora cuesta 3")
 	_check(VariantCast.to_bool(gs.call(&"buy_upgrade", power)), "se compra")
 	await process_frame
-	_check(VariantCast.to_int(tut.get(&"step")) == 9, "tutorial terminado")
+	_check(
+		VariantCast.to_int(tut.call(&"guide_phase")) == Guidance.Phase.EARN,
+		"tras Potencia, juntar maná para Bola de Fuego"
+	)
 	var tier: Resource = caster.call(&"tier_for", 0)
 	_check(VariantCast.to_int(tier.get(&"damage")) == 2, "ahora la chispa hace 2")
 	var recipe: Resource = caster.call(&"recipe_for_hands")
@@ -153,13 +158,34 @@ func _initialize() -> void:
 		VariantCast.to_int(recipe.call(&"damage_for", 2, 2, 1.0)) > 4,
 		"y juntas, mucho más que por separado"
 	)
-	# Mejora nueva: guía al Santuario hasta que se ve en el Grimorio; luego deja de insistir.
+	var fireball: UpgradeNode = load("res://data/upgrades/fireball_power.tres")
+	gs.call(&"deliver", fireball.cost_for_level(0))
+	await process_frame
+	_check(
+		VariantCast.to_int(tut.get(&"step")) == BUY_FIREBALL_STEP,
+		"con el maná suficiente, comprar Bola de Fuego"
+	)
+	var saved_before_purchase: Dictionary = prog.call(&"to_dict")
+	prog.call(&"load_dict", saved_before_purchase)
+	_check(
+		VariantCast.to_int(tut.call(&"_initial_step")) == BUY_FIREBALL_STEP,
+		"al recargar se reanuda en la compra de Bola de Fuego"
+	)
+	var hints: Array[String] = []
+	ev.connect(&"hint", func(message: String, _color: Color) -> void: hints.append(message))
+	_check(VariantCast.to_bool(gs.call(&"buy_upgrade", fireball)), "se compra Bola de Fuego")
+	await process_frame
+	_check(not VariantCast.to_bool(tut.call(&"is_active")), "tutorial terminado")
+	_check(
+		hints.has(tut.tr("SIGUIENTE MEJORA RECOMENDADA: BOLSA DE APRENDIZ")),
+		"recomienda la bolsa sin exigir la compra"
+	)
 	gs.call(&"deliver", 400)
 	await create_timer(0.3).timeout
 	_check(VariantCast.to_bool(guide.call(&"has_new_upgrade")), "hay una mejora nueva que pagar")
 	_check(
-		VariantCast.to_int(guide.get(&"wanted")) == Guidance.Kind.SANCTUM,
-		"y la guía lleva al Santuario"
+		VariantCast.to_int(guide.get(&"wanted")) != Guidance.Kind.SANCTUM,
+		"después del tutorial, una mejora nueva no marca el Santuario"
 	)
 	# Se abre el Grimorio de verdad (el Libro de Hechizos y el Espejo emiten la misma señal y no
 	# cuentan como verlo).
@@ -208,11 +234,7 @@ func _check_rules() -> void:
 	s.bag = 5
 	_check(Guidance.pick(s) == Guidance.Kind.CRUSHER, "regla: bolsa llena -> trituradora")
 	_check(Guidance.is_urgent(Guidance.Kind.CRUSHER, s), "regla: bolsa llena es urgente")
-	s.new_upgrade = true
-	_check(Guidance.pick(s) == Guidance.Kind.CRUSHER, "regla: la bolsa llena va antes")
 	s.bag = 2
-	_check(Guidance.pick(s) == Guidance.Kind.SANCTUM, "regla: mejora nueva -> Santuario")
-	s.new_upgrade = false
 	s.pickup_learned = true
 	_check(Guidance.pick(s) == Guidance.Kind.NONE, "regla: con fragmentos cerca, sigue a lo suyo")
 	s.pickup_learned = false

@@ -79,8 +79,8 @@ P = dict(PROFILES["eficiente"])
 # core/world_layout.gd: Pilón en (-46, 0, 52) y la trituradora 2,8 m a su derecha (mana_pylon.gd), con
 # 3,8 m de radio de uso (crystal_crusher.gd). Desde la cara de delante del cristal (lado de la casucha,
 # a unos 40 m del centro, la misma de SANCTUM_EXTRA) hay unos 41 m andando y unos 45 m de vuelo.
-CRUSHER_DIST = 41.0  # del cristal a la trituradora
-FAMILIAR_DIST = 45.0  # de la tolva a donde caen los fragmentos
+CRUSHER_DIST = 16.0  # del cristal a la trituradora
+FAMILIAR_DIST = 18.0  # de la tolva a donde caen los fragmentos
 FAMILIAR_MAX_CARRY = 6  # familiar.gd MAX_CARRY
 SANCTUM_EXTRA = 94.0  # trituradora -> Santuario -> cristal, lo que se añade al viaje
 FEED_START, FEED_MIN, FEED_RAMP = 0.4, 0.09, 2.4

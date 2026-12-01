@@ -2,6 +2,23 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-01 · Acerca las estaciones y cierra el tutorial
+
+- El Pilón, la Trituradora y las estaciones de mejora comparten el claro delante del cristal. Entre la
+  Trituradora y el atril del Santuario quedan unos 13 m (antes, unos 105 m).
+- La bolsa empieza con 15 espacios. Las tres mejoras amplían la capacidad a 30, 60 y 150.
+- El tutorial sigue desde Potencia hasta la primera mejora de Bola de Fuego. Al comprarla, recomienda
+  la Bolsa de aprendiz como compra opcional y termina. Las mejoras disponibles dejan de generar
+  marcadores en el mundo. Las partidas a medias reanudan el paso guardado.
+
+![Estaciones agrupadas, bolsa de 15 espacios y paso de Bola de Fuego](docs/capturas/estaciones_tutorial_bola_de_fuego.png)
+
+Pasaron las pruebas de humo de arranque, tutorial, bucle de juego, estaciones, rangos, depuración y
+localización. Los scripts modificados pasan `gdlint` y `gdformat --check`.
+
+El simulador, con el perfil normal, adelanta la primera compra de 47 a 39 s. El Pilón termina al 96,1 %
+en la simulación, frente al 100 % previo. Falta comprobar ese resultado en una partida completa.
+
 ## 2026-11-26 · Hechizos más espectaculares, ninguno atrás
 
 **Qué hay nuevo** (pedido del equipo: "hacé más espectaculares estética y gráficamente los hechizos, que ninguno se

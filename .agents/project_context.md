@@ -62,7 +62,7 @@ Lanzar hechizo -> cae fragmento -> entregar al Pilón -> ganar maná -> mejorar 
 |---|---|
 | Esencia total del Cristal | 1.000.000 (cabe en `int`, no hace falta BigNumber) |
 | Daño inicial de la chispa | 0 (tutorial: "deshonra de mago"); juntar las dos manos hace 1; la primera Potencia (3 maná) sube a 2 |
-| Capacidad inicial | Bolsa de 5 (sube a 15, 40 y 100) |
+| Capacidad inicial | Bolsa de 15 (sube a 30, 60 y 150) |
 | Distancia Cristal -> Pilón | ≈ 10 m (≈ 4 s caminando) |
 | Primera mejora | 3 maná; con el tutorial llega hacia los 45 s |
 | Coste por nivel | base x 1,15 a 1,25 según rama |
@@ -113,7 +113,7 @@ Todos estos números viven en recursos de datos (`.tres`), nunca hardcodeados (v
 | `game/export_presets.cfg` | Presets de exportación Windows y Linux (x86_64, con el `.pck` junto al ejecutable, sin `tests/`, con `crystal/data/*.bin`). Salida en `build/` (ignorada). |
 
 **Prototipo M1b jugable: el bucle completo** (`game/main/main.tscn`). Golpeas el cristal, recoges los
-fragmentos con F (la bolsa empieza en 1), los llevas al Pilón (se vacía solo al acercarte), ganas maná y compras
+fragmentos con F (la bolsa empieza en 15), los trituras junto al Pilón, ganas maná y compras
 en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
 
 - **Valle** procedural (`world/valley.gd`): suelo ondulado con colisión, ~900 árboles (abetos y de copa redonda) en `MultiMesh`, montañas
@@ -176,10 +176,10 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
 - **Grimorio de Constelaciones** (`ui/grimoire.gd`): libro a pantalla, mejoras como medallones con icono y pips de
   nivel, ficha flotante al pasar el ratón (`ui/grimoire_tooltip.gd`) y página que se escribe sola; inscribir sólo
   junto al atril (F), consultar en cualquier sitio (Tab).
-- **5 mejoras** (`data/upgrades/`): Bolsa de aprendiz (1/5/20/100), Potencia (nivel de la Chispa), Canalización
+- **5 mejoras** (`data/upgrades/`): Bolsa de aprendiz (15/30/60/150), Potencia (nivel de la Chispa), Canalización
   (recarga), Resonancia (% de golpes resonantes) y Telequinesis (atrae fragmentos). Costes y valores por nivel en el `.tres`.
 - **HUD del bucle** (`ui/hud_loop.gd`): barra del Pilón con marcas, maná rodante, bolsa en casillas, avisos encadenados
-  en la primera partida, marcadores en pantalla hacia el Pilón y el Santuario. La música suma una capa cada 3 niveles.
+  en la primera partida y marcadores hacia los objetivos. El Santuario sólo se marca mientras el tutorial pide comprar.
 - Debug: G da 100 de maná; demo con `--no-cast`, `--mana=N`, `--bag=N`, `--warp=x,z`, `--grimoire [--buy --select=N]`.
   En modo demo no se carga ni se guarda la partida.
 
@@ -330,6 +330,7 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-11-26 | Grimorio con medallones (icono por mejora, estado en el marco, pips de nivel) y ficha flotante al pasar el ratón; la palanca de la Trituradora se elige mirándola con margen (24°) y se tira con F o clic (el clic no lanza hechizo); pulsación corta de 0,2 a 0,3 s; el suelo del Santuario y el atril tienen colisión. | Pedido del equipo: se atravesaba el suelo del Santuario, había que hacer clic en cada estrella para saber qué hacía y la palanca costaba de accionar. |
 | 2026-11-26 | Inicio más rápido: bajan los costes de las ~20 primeras mejoras (Potencia de la Chispa 3/8/30/70/150, Bolsa 10/35/250, Telequinesis 12/30/100/280, Despertar la Escarcha 100 y el Rayo 1.200, Envío directo 400, primer familiar 300, Doble salto 60 y los primeros niveles de Escarcha, Bola de Fuego, Choque Térmico, Canalización, Resonancia, Levitación y tamaños); de los ~1.000 maná en adelante, igual. Simulador, jugador normal: primera mejora 67 → 47 s, maná/s a los 5 min 2 → 7, Escarcha 5:56 → 4:24, Rayo ~22 → 13:43 min; partida 139 → 135 min (eficiente 106 → 100), Pilón lleno con el cristal al 100 % y ningún hueco > 180 s. | Pedido del equipo: "la progresión inicial se siente algo lenta". Subir el daño de la Chispa o bajar el umbral del Fragmento también acelera el inicio, pero acortan toda la partida (~126-129 min) y descuadran el Pilón con el cristal; los costes sólo tocan el arranque. |
 | 2026-11-26 | Música del valle rehecha (`tools/music_synth.py`): de un bucle de 16 compases a 84 BPM (46 s) a una pieza de 56 compases a 96 BPM (2 min 20 s) en 8 secciones con estribillo, cambios de energía y redobles entre secciones; kalimba en la capa 1, batería completa en la 3, cuerdas en la 4 y arpegio brillante en la 5. Mismas 5 capas y misma tonalidad. | Pedido del equipo: la música aburría (un bucle corto y siempre igual). Sigue en La mayor para que el "tink" no desafine; no cambia el código del juego. |
+| 2026-12-01 | Pilón, Trituradora y estaciones de mejora agrupados delante del cristal; bolsa de 15/30/60/150. El tutorial termina tras la primera mejora de Bola de Fuego, recomienda la Bolsa de aprendiz y retira los marcadores de mejora. | Pedido del equipo: acortar los viajes y cerrar el tutorial con una recomendación opcional. |
 
 ## 10. Preguntas abiertas
 

@@ -6,15 +6,29 @@ extends Control
 ## 2. El otro clic: la otra mano, igual de lamentable.
 ## 3. Los dos clics a la vez: juntas los hechizos. Sigue siendo malo, pero hace 1 de daño y
 ##    cae un pedacito. (Si juntas las manos antes, los pasos 1 y 2 se dan por sabidos.)
-## 4. Recógelo. 5. Llévalo a la trituradora. 6. Junta 5 de maná. 7. Compra en el Santuario la
-##    primera mejora (la magia hace 2 de daño).
+## 4. Recógelo y tritúralo. 5. Junta maná para Potencia y la primera mejora de Bola de Fuego.
+## 6. Recomienda la Bolsa de aprendiz y termina.
 ## El panel dice QUÉ hacer; el CÓMO de cada tecla lo enseña el aviso junto a la mira cuando toca
 ## (y deja de hacerlo cuando ya se sabe), y la guía de objetivos (`ObjectiveGuide`) dice ADÓNDE
 ## ir. Así ninguna instrucción se repite. Cada paso avanza con lo que pasa de verdad en el juego
 ## (señales de Events). Empieza al abrir la puerta de la casucha y se guarda
 ## (`Progression.tutorial_step`).
 
-enum Step { DOOR, APPROACH, CAST_LEFT, CAST_RIGHT, COMBINE, PICKUP, CRUSH, EARN, BUY, DONE }
+# DONE conserva su valor en las partidas guardadas.
+enum Step {
+	DOOR,
+	APPROACH,
+	CAST_LEFT,
+	CAST_RIGHT,
+	COMBINE,
+	PICKUP,
+	CRUSH,
+	EARN,
+	BUY,
+	DONE,
+	EARN_FIREBALL,
+	BUY_FIREBALL
+}
 
 const OK_SFX: AudioStream = preload("res://audio/sfx/sfx_spark_ready_01.ogg")
 const C_TEXT := Color("#f2f6ff")
@@ -52,16 +66,18 @@ const GUIDE_PHASES: Array[int] = [
 	Guidance.Phase.EARN,
 	Guidance.Phase.BUY,
 	Guidance.Phase.DONE,
+	Guidance.Phase.EARN,
+	Guidance.Phase.BUY,
 ]
 ## Primera mejora (la que hace que tu magia haga daño de verdad).
-const FIRST_UPGRADE: StringName = &"spark_power"
+const FIRST_UPGRADE: UpgradeNode = preload("res://data/upgrades/spark_power.tres")
+const FIREBALL_UPGRADE: UpgradeNode = preload("res://data/upgrades/fireball_power.tres")
 
 var step: int = Step.DONE
 
 var _title: Label
 var _sub: Label
 var _t: float = 0.0
-var _done_t: float = -1.0
 var _pop: float = 0.0
 var _wait_reaction: bool = false
 ## Mano con la que se lanzó el primer clic (el segundo paso pide la otra).
@@ -76,6 +92,7 @@ func _ready() -> void:
 	_title = _label(UiFonts.TITLE, UiFonts.HEAD, C_GOLD)
 	_sub = _label(UiFonts.BODY, UiFonts.SMALL, C_SUB)
 	step = _initial_step()
+	GameState.progression.tutorial_step = step
 	Events.spell_cast.connect(_on_cast)
 	Events.spell_fizzled.connect(_on_fizzled)
 	Events.spell_impacted.connect(_on_impacted)
@@ -84,15 +101,12 @@ func _ready() -> void:
 	)
 	Events.shard_sent_to_pylon.connect(func(_t2: ShardType) -> void: _reach(Step.PICKUP))
 	Events.mana_changed.connect(_on_mana)
-	Events.upgrade_bought.connect(
-		func(id: StringName, _l: int) -> void:
-			if id == FIRST_UPGRADE:
-				_reach(Step.BUY)
-	)
+	Events.upgrade_bought.connect(_on_upgrade_bought)
 	Events.locale_changed.connect(_refresh)
 	resized.connect(_layout)
 	_watch_door.call_deferred()
 	_refresh()
+	_on_mana(GameState.progression.mana)
 
 
 ## La casucha la crea Main después del HUD: se busca un fotograma más tarde.
@@ -119,23 +133,28 @@ func guide_phase() -> int:
 func skip() -> void:
 	step = Step.DONE
 	GameState.progression.tutorial_step = Step.DONE
-	_done_t = -1.0
 	_refresh()
 
 
 ## Modo demo (capturas): salta al paso `s` (con `--tutorial --tutorial-step=N`).
 func jump_to(s: int) -> void:
-	_set_step(clampi(s, Step.APPROACH, Step.DONE))
+	_set_step(clampi(s, Step.APPROACH, Step.BUY_FIREBALL))
 
 
-## Partidas que ya han empezado no ven el tutorial.
+## Reanuda el paso guardado y recupera compras guardadas antes de avanzar el tutorial.
 func _initial_step() -> int:
 	var prog: Progression = GameState.progression
-	if prog.tutorial_step >= Step.DONE:
+	var saved_step: int = clampi(prog.tutorial_step, Step.DOOR, Step.BUY_FIREBALL)
+	if (
+		saved_step == Step.DOOR
+		and (prog.pylon_progress > 0 or GameState.total_upgrade_levels() > 0)
+	):
 		return Step.DONE
-	if prog.pylon_progress > 0 or GameState.total_upgrade_levels() > 0:
+	if saved_step >= Step.EARN and prog.get_level(FIREBALL_UPGRADE.id) > 0:
 		return Step.DONE
-	return maxi(prog.tutorial_step, Step.DOOR)
+	if saved_step in [Step.EARN, Step.BUY] and prog.get_level(FIRST_UPGRADE.id) > 0:
+		return Step.EARN_FIREBALL
+	return saved_step
 
 
 func _label(font: Font, size_px: int, col: Color) -> Label:
@@ -164,14 +183,37 @@ func _reach(s: int) -> void:
 	if step != s:
 		return
 	AudioDirector.play_sfx(OK_SFX, -10.0, 1.3)
-	if s == Step.BUY:
-		_set_step(Step.DONE)
-		_done_t = 3.5
+	match s:
+		Step.BUY:
+			if GameState.progression.get_level(FIREBALL_UPGRADE.id) > 0:
+				_finish()
+			else:
+				_set_step(Step.EARN_FIREBALL)
+				_on_mana(GameState.progression.mana)
+		Step.BUY_FIREBALL:
+			_finish()
+		_:
+			_set_step(s + 1)
+			if step == Step.EARN:
+				_on_mana(GameState.progression.mana)
+
+
+func _on_upgrade_bought(id: StringName, _level: int) -> void:
+	if id == FIRST_UPGRADE.id and step in [Step.EARN, Step.BUY]:
+		_set_step(Step.BUY)
+		_reach(Step.BUY)
+	elif id == FIREBALL_UPGRADE.id and step in [Step.EARN_FIREBALL, Step.BUY_FIREBALL]:
+		_set_step(Step.BUY_FIREBALL)
+		_reach(Step.BUY_FIREBALL)
+
+
+func _finish() -> void:
+	_set_step(Step.DONE)
+	if GameState.progression.get_level(&"bag") == 0:
+		Events.hint.emit(tr("SIGUIENTE MEJORA RECOMENDADA: BOLSA DE APRENDIZ"), C_GOLD)
+	else:
 		Events.hint.emit(tr("¡AHORA SÍ ERES UN MAGO! (CASI)"), C_GOLD)
-		return
-	_set_step(s + 1)
-	if step == Step.EARN:
-		_on_mana(GameState.progression.mana)
+	SaveSystem.save_game()
 
 
 ## El primer clic vale con cualquier mano; el segundo, con la otra.
@@ -214,17 +256,25 @@ func _on_impacted(hit: SpellHit) -> void:
 func _on_mana(mana: int) -> void:
 	if step == Step.CRUSH and mana > 0:
 		_reach(Step.CRUSH)
-	if step == Step.EARN:
+	match step:
+		Step.EARN, Step.BUY:
+			_update_purchase_step(mana, FIRST_UPGRADE, Step.EARN, Step.BUY)
+		Step.EARN_FIREBALL, Step.BUY_FIREBALL:
+			_update_purchase_step(mana, FIREBALL_UPGRADE, Step.EARN_FIREBALL, Step.BUY_FIREBALL)
+
+
+func _update_purchase_step(mana: int, upgrade: UpgradeNode, earn: Step, buy: Step) -> void:
+	if mana >= upgrade.cost_for_level(0):
+		_reach(earn)
+	elif step == buy:
+		_set_step(earn)
+	else:
 		_refresh()
-		if mana >= _first_cost():
-			_reach(Step.EARN)
 
 
-func _first_cost() -> int:
-	for n: UpgradeNode in GameState.UPGRADES:
-		if n.id == FIRST_UPGRADE:
-			return n.cost_for_level(0)
-	return 5
+func _mana_goal(upgrade: UpgradeNode) -> String:
+	var cost: int = upgrade.cost_for_level(0)
+	return tr("JUNTA %d DE MANÁ  (%d / %d)") % [cost, mini(GameState.progression.mana, cost), cost]
 
 
 func _refresh() -> void:
@@ -240,12 +290,10 @@ func _refresh() -> void:
 		Step.COMBINE: tr("LOS DOS CLICS A LA VEZ: JUNTA TUS HECHIZOS"),
 		Step.PICKUP: tr("RECOGE EL PEDACITO"),
 		Step.CRUSH: tr("LLÉVALO A LA TRITURADORA"),
-		Step.EARN:
-		(
-			tr("JUNTA %d DE MANÁ  (%d / %d)")
-			% [_first_cost(), mini(GameState.progression.mana, _first_cost()), _first_cost()]
-		),
+		Step.EARN: _mana_goal(FIRST_UPGRADE),
 		Step.BUY: tr("VE AL SANTUARIO"),
+		Step.EARN_FIREBALL: _mana_goal(FIREBALL_UPGRADE),
+		Step.BUY_FIREBALL: tr("VE AL SANTUARIO"),
 	}
 	var subs: Dictionary[int, String] = {
 		Step.APPROACH: tr("Sigue el camino. De cerca es aún más grande."),
@@ -256,6 +304,8 @@ func _refresh() -> void:
 		Step.CRUSH: tr("Sigue el rombo: está junto al Pilón."),
 		Step.EARN: tr("Junta hechizos, recoge y tritura."),
 		Step.BUY: tr("Inscribe «Potencia»: tu magia hará 2 de daño."),
+		Step.EARN_FIREBALL: tr("Consigue maná para mejorar la Bola de Fuego."),
+		Step.BUY_FIREBALL: tr("Inscribe la primera mejora de Bola de Fuego."),
 	}
 	_title.text = titles.get(step, "")
 	_sub.text = subs.get(step, "")
@@ -286,9 +336,7 @@ func _layout() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_pop = maxf(0.0, _pop - delta * 3.0)
-	if _done_t > 0.0:
-		_done_t -= delta
-	visible = step != Step.DOOR and (step != Step.DONE or _done_t > 0.0)
+	visible = step != Step.DOOR and step != Step.DONE
 	if step == Step.APPROACH:
 		var player: Node3D = get_tree().get_first_node_in_group(&"player") as Node3D
 		if (
@@ -322,7 +370,7 @@ func _draw() -> void:
 			_mouse(icon_at, blink, blink)
 		Step.APPROACH, Step.PICKUP, Step.CRUSH:
 			_icon(SHARD_ICON, icon_at + Vector2(1, 4 - (1 if blink else 0)), C_CYAN)
-		Step.EARN:
+		Step.EARN, Step.EARN_FIREBALL:
 			_icon(MANA_ICON, icon_at + Vector2(1, 4 - (1 if blink else 0)), C_PINK)
 		_:
 			_icon(BOOK_ICON, icon_at + Vector2(1, 4 - (1 if blink else 0)), C_GOLD)

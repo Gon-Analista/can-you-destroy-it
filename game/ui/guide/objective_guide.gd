@@ -120,7 +120,7 @@ func bind(camera: Camera3D) -> void:
 	camera.get_viewport().add_child.call_deferred(_trail)
 
 
-## Hay una mejora pagable que no se había visto (la guía lleva al Santuario).
+## Hay una mejora pagable que todavía no se ha visto en el Grimorio.
 func has_new_upgrade() -> bool:
 	return _new_upgrade
 
@@ -237,19 +237,22 @@ func _fill_situation(at: Vector3, delta: float) -> void:
 	_sit.direct_send = GameState.has_direct_send()
 	_sit.hopper = (_crusher.hopper_count() + _crusher.queued_count()) if _crusher else 0
 	_sit.crushing = _crusher != null and _crusher.is_busy()
-	_sit.new_upgrade = _new_upgrade
 	_sit.pickup_learned = prog.times(&"pickup") >= DEF.pickup_learn
 	_sit.auto_lever = _flock != null and _flock.active_count(FamiliarDef.Role.COLLECTOR) > 0
 	# Fragmento suelto más cercano: se mantiene el elegido mientras siga ahí (sin saltos) y cada
 	# poco se mira si hay otro bastante más cerca.
 	_shard_scan -= delta
 	if _pool:
+		# El primer fragmento es obligatorio, aunque el golpe lo deje fuera del radio habitual.
+		var radius: float = DEF.shard_radius_m
+		if _sit.phase == Guidance.Phase.PICKUP:
+			radius = maxf(radius, WorldLayout.CRYSTAL_FOOTPRINT * 2.0)
 		var keep: bool = _shard >= 0 and _pool.is_loose(_shard)
-		if keep and _pool.position_of(_shard).distance_to(at) > DEF.shard_radius_m:
+		if keep and _pool.position_of(_shard).distance_to(at) > radius:
 			keep = false
 		if not keep or _shard_scan <= 0.0:
 			_shard_scan = 0.4
-			var best: int = _pool.nearest(at, DEF.shard_radius_m)
+			var best: int = _pool.nearest(at, radius)
 			if (
 				not keep
 				or (
@@ -275,7 +278,7 @@ func _switch_to(k: int) -> void:
 	_pop = 1.0
 	_tag_t = DEF.tag_sec
 	_refresh_tag()
-	# Sonido sólo para lo que no tiene ya el suyo (bolsa llena y mejora nueva suenan en el HUD;
+	# Sonido sólo para lo que no tiene ya el suyo (la bolsa llena suena en el HUD;
 	# el tutorial suena al cumplir cada paso): olvidarse de la palanca.
 	if (
 		was != Guidance.Kind.NONE

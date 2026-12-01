@@ -73,7 +73,7 @@ func _initialize() -> void:
 				VariantCast.to_int(caster.call(&"recipe_level", r)) == 11, "%s a nivel 11" % r.id
 			)
 	_check(
-		VariantCast.to_int(gs.call(&"bag_capacity")) == 100,
+		VariantCast.to_int(gs.call(&"bag_capacity")) == 150,
 		"bolsa grande (%d)" % gs.call(&"bag_capacity")
 	)
 	var flock: Node = current_scene.get_node(^"WorldView/WorldViewport/FamiliarFlock")
@@ -83,7 +83,7 @@ func _initialize() -> void:
 	menu.call(&"_add_mana", 1000)
 	_check(VariantCast.to_int(prog.get(&"mana")) == mana0 + 1000, "+1K de maná")
 	menu.call(&"_fill_bag")
-	_check(VariantCast.to_int(prog.call(&"bag_count")) == 100, "bolsa llena")
+	_check(VariantCast.to_int(prog.call(&"bag_count")) == 150, "bolsa llena")
 	menu.call(&"_empty_bag")
 	_check(VariantCast.to_int(prog.call(&"bag_count")) == 0, "bolsa vacía")
 	menu.call(&"_set_pylon", 0.5)

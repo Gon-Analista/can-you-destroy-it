@@ -31,9 +31,9 @@ func _run() -> void:
 	var full_events: Array[int] = [0]
 	events.connect(&"bag_full", func() -> void: full_events[0] += 1)
 
-	# La bolsa del principio (5, data/upgrades/bag.tres): el siguiente no cabe.
+	# La bolsa del principio (15, data/upgrades/bag.tres): el siguiente no cabe.
 	var cap: int = gs.call(&"bag_capacity")
-	_check(cap == 5, "al empezar caben 5")
+	_check(cap == 15, "al empezar caben 15")
 	for k: int in cap:
 		_check(
 			VariantCast.to_bool(gs.call(&"collect_shard", splinter, Vector3.ZERO)),
@@ -53,7 +53,7 @@ func _run() -> void:
 	var captured: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if captured:
 		Input.action_press(&"interact")
-		await create_timer(1.8).timeout
+		await create_timer(4.5).timeout
 		Input.action_release(&"interact")
 		# El vuelo hasta la tolva dura hasta 1,4 s.
 		await create_timer(1.6).timeout
@@ -73,7 +73,9 @@ func _run() -> void:
 	)
 	_check(prog.mana == 0, "en la tolva todavía no dan maná")
 	_check(VariantCast.to_bool(crusher.call(&"pull_lever")), "la palanca arranca la trituradora")
-	await create_timer(3.0).timeout
+	var deadline: SceneTreeTimer = create_timer(8.0)
+	while VariantCast.to_bool(crusher.call(&"is_busy")) and deadline.time_left > 0.0:
+		await process_frame
 	_check(VariantCast.to_int(crusher.call(&"hopper_count")) == 0, "la trituradora vacía la tolva")
 	_check(
 		prog.mana == cap and prog.pylon_progress == cap,
@@ -106,7 +108,7 @@ func _run() -> void:
 	grimoire.set(&"_at_sanctum", true)
 	grimoire.call(&"try_buy")
 	_check(prog.get_level(&"bag") == 1, "junto al atril se inscribe")
-	_check(VariantCast.to_bool(gs.call(&"bag_capacity") == 15), "la bolsa sube a 15")
+	_check(VariantCast.to_bool(gs.call(&"bag_capacity") == 30), "la bolsa sube a 30")
 	var power_cost: int = power.cost_for_level(0)
 	_check(power_cost == 3, "la primera mejora (Potencia) cuesta 3 (GDD 8.1 y tutorial)")
 

@@ -2,7 +2,7 @@ class_name Guidance
 extends RefCounted
 ## Reglas puras de la guía (sin nodos ni autoloads, se prueban solas):
 ## - adónde hay que ir ahora (`pick`): cristal, fragmentos, trituradora o Santuario, según el
-##   tutorial, la bolsa, la tolva y las mejoras nuevas que se pueden pagar;
+##   tutorial, la bolsa y la tolva;
 ## - si ese objetivo es urgente (`is_urgent`): marcador grande con estela en el suelo, o discreto;
 ## - cuánto se explica una tecla (`prompt_mode`): entera las primeras veces, luego un icono y al
 ##   final nada, para no repetir lo que el jugador ya sabe.
@@ -28,8 +28,6 @@ class Situation:
 	var direct_send: bool = false
 	## Hay un fragmento suelto cerca (`GuidanceDef.shard_radius_m`).
 	var shard_near: bool = false
-	## Hay una mejora pagable que el jugador aún no ha visto en el Grimorio.
-	var new_upgrade: bool = false
 	## Ya sabe recoger (no hace falta llevarlo a cada fragmento).
 	var pickup_learned: bool = false
 	## Hay familiares recolectores: ellos tiran de la palanca cuando la tolva tiene bastante.
@@ -81,8 +79,6 @@ static func pick(s: Situation) -> int:
 		return Kind.CORE
 	if s.bag_full():
 		return Kind.CRUSHER
-	if s.new_upgrade:
-		return Kind.SANCTUM
 	if s.lever_forgotten():
 		return Kind.CRUSHER
 	if s.bag > 0 and not s.shard_near:
@@ -101,7 +97,7 @@ static func is_urgent(kind: int, s: Situation) -> bool:
 	match kind:
 		Kind.CRUSHER:
 			return s.bag_full() or s.lever_forgotten()
-		Kind.SANCTUM, Kind.TEAR, Kind.CORE:
+		Kind.TEAR, Kind.CORE:
 			return true
 	return false
 

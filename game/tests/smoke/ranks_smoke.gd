@@ -192,7 +192,7 @@ func _in_game() -> void:
 	await process_frame
 	_check(VariantCast.to_bool(mirror.call(&"player_in_range")), "el jugador está junto al espejo")
 	_check(str(mirror.call(&"prompt")) != "", "aviso [F] junto al espejo")
-	# La guía no lleva al espejo: con una mejora sin ver, junto al espejo, apunta al Santuario.
+	# Acabado el tutorial, las mejoras disponibles no desvían al jugador del Espejo.
 	fresh.critters_popped = 9
 	fresh.mana = 1_000_000
 	fresh.seen_upgrades.clear()
@@ -201,20 +201,12 @@ func _in_game() -> void:
 	var tutorial: Node = hud.get(&"tutorial")
 	tutorial.call(&"skip")
 	gs.call(&"emit_all")
-	var guide: Node = current_scene.get_node(HUD).find_child("Guide", true, false)
+	var guide: Node = hud.find_child("Guide", true, false)
 	for i: int in 30:
 		await process_frame
-	var aim: Vector3 = guide.get(&"target")
 	_check(
-		VariantCast.to_int(guide.get(&"kind")) == Guidance.Kind.SANCTUM,
-		(
-			"con mejoras sin ver, la guía lleva al Santuario (%d)"
-			% VariantCast.to_int(guide.get(&"kind"))
-		)
-	)
-	_check(
-		not aim.is_finite() or aim.distance_to(mirror.global_position) > 4.0,
-		"la guía no apunta al espejo"
+		VariantCast.to_int(guide.get(&"wanted")) != Guidance.Kind.SANCTUM,
+		"las mejoras no marcan el Santuario después del tutorial"
 	)
 	var screen: Node = current_scene.get_node(HUD).get(&"mirror_screen")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

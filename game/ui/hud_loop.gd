@@ -123,7 +123,10 @@ func _ready() -> void:
 	)
 	# El bucle lo enseña el Tutorial (ui/tutorial.gd); estos avisos quedan para partidas que lo
 	# saltaron (demo) y aún no han entregado nada.
-	if GameState.progression.pylon_progress == 0 and GameState.progression.tutorial_step >= 8:
+	if (
+		GameState.progression.pylon_progress == 0
+		and GameState.progression.tutorial_step == Tutorial.Step.DONE
+	):
 		Events.spell_impacted.connect(_on_first_impact, CONNECT_ONE_SHOT)
 		Events.shard_collected.connect(_on_first_collect, CONNECT_ONE_SHOT)
 	_shown_mana = GameState.progression.mana
@@ -253,7 +256,7 @@ func _process(delta: float) -> void:
 	# Mejora nueva (no vista en el Grimorio): campanita y aviso una vez cuando aparece. Durante
 	# el tutorial ya lo dice el panel.
 	var available: bool = _guide.has_new_upgrade()
-	if available and not _had_available and prog.tutorial_step >= Tutorial.Step.DONE:
+	if available and not _had_available and prog.tutorial_step == Tutorial.Step.DONE:
 		AudioDirector.play_sfx(AVAILABLE_SFX, -2.0)
 		_push_hint(tr("¡MEJORA DISPONIBLE EN EL SANTUARIO!"), C_GOLD)
 	_had_available = available
