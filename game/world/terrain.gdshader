@@ -12,6 +12,10 @@ uniform float texels_per_m = 14.0;
 uniform float bands = 3.0;
 uniform float rim = 0.0;
 uniform vec4 rim_color : source_color = vec4(1.0, 0.96, 0.85, 1.0);
+// El borde iluminado se apaga con la distancia (m): de lejos, en la sierra, dibujaba un reborde
+// claro de 1-2 píxeles alrededor de cada montaña que se veía sucio.
+uniform float rim_fade_start = 140.0;
+uniform float rim_fade_end = 220.0;
 // Fuerza del tramado en los bordes de las bandas de luz (0 = bordes limpios).
 uniform float band_dither = 0.22;
 // Altura de la nieve si la malla no la trae en UV.x (las montañas la traen, cada una la suya).
@@ -30,6 +34,7 @@ varying vec3 v_world;
 varying vec3 v_wnormal;
 varying float v_dither;
 varying float v_calm;
+varying float v_rim;
 
 float hash12(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -113,6 +118,7 @@ void fragment() {
 	float smooth_t = -1.0;
 	v_dither = d;
 	v_calm = calm;
+	v_rim = rim * (1.0 - smoothstep(rim_fade_start, rim_fade_end, dist));
 	if (kind == 1) {
 		// Hierba: manchas grandes tramadas, matas sueltas y alguna florecilla; en las cuestas, roca.
 		float t = vnoise(cw * 0.07) * 0.65 + vnoise(cw * 0.33 + 17.0) * 0.35;
@@ -198,8 +204,8 @@ void light() {
 	// Con calma, la luz pasa a degradado suave: sin bordes de banda tramados que bailen.
 	q = mix(q, clamp(ndl * (1.0 + 0.35 / bands), 0.0, 1.0), v_calm);
 	DIFFUSE_LIGHT += q * LIGHT_COLOR / PI;
-	if (rim > 0.0) {
+	if (v_rim > 0.0) {
 		float r = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-		DIFFUSE_LIGHT += step(0.72, r) * step(0.2, ndl) * rim * rim_color.rgb * LIGHT_COLOR / PI;
+		DIFFUSE_LIGHT += step(0.72, r) * step(0.2, ndl) * v_rim * rim_color.rgb * LIGHT_COLOR / PI;
 	}
 }

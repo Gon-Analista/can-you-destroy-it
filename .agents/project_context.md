@@ -333,6 +333,7 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-01 | Pilón, Trituradora y estaciones de mejora agrupados delante del cristal; bolsa de 15/30/60/150. El tutorial termina tras la primera mejora de Bola de Fuego, recomienda la Bolsa de aprendiz y retira los marcadores de mejora. | Pedido del equipo: acortar los viajes y cerrar el tutorial con una recomendación opcional. |
 | 2026-12-01 | Pilón en (-10, 0, 61), al oeste del camino, girado para que su frente (la trituradora y su palanca) mire al cristal (`WorldLayout.pylon_yaw`, `pylon_point`, `CRUSHER_LOCAL`, `PYLON_FRONT_LOCAL`); la Jaula de Familiares detrás, en (-9, 0, 67). | Pedido del equipo: en (5, 58) quedaba encajado detrás de un racimo del pie del cristal y había que rodearlo para entregar. |
 | 2026-12-01 | Escalado `fractional` (antes `integer`): el juego llena la ventana a cualquier resolución; la capa de magia HD sigue el mismo factor. | Pedido del equipo: a pantalla completa en resoluciones que no son múltiplo de 640x360 se veía pequeño con bordes negros. |
+| 2026-12-02 | El rim de `terrain.gdshader` se apaga entre 140 y 220 m de la cámara. | Pedido del equipo: de lejos, la sierra tenía un reborde claro en cada silueta que se veía mal. |
 
 ## 10. Preguntas abiertas
 
