@@ -2,6 +2,20 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-02 · La sierra sin reborde claro de lejos
+
+**Qué cambia** (pedido del equipo: "quita los bordes de la sierra porque se ve mal de lejos")
+
+- El borde iluminado (`rim`) de `world/terrain.gdshader` se apaga con la distancia (`rim_fade_start` 140 m,
+  `rim_fade_end` 220 m). Las montañas están a 330-430 m: ahí el rim dibujaba un reborde claro de 1-2 píxeles en
+  cada silueta que se veía sucio contra el cielo. De cerca (árboles, rocas, colinas del claro) sigue igual.
+- El contorno oscuro de post-proceso (`fx/outline.gdshader`) no llegaba a la sierra (se apaga a 140 m): no se toca.
+
+**Cómo se probó**: Godot 4.7 con lavapipe, `tests/tools/look_shots.gd` desde el claro y el bosque a mediodía y al
+atardecer, antes y después. Sólo cambian píxeles en las siluetas lejanas.
+
+**Captura (antes | ahora)**: `docs/capturas/sierra_antes_ahora.png`.
+
 ## 2026-12-01 · El Pilón mira al cristal y el juego llena cualquier pantalla
 
 **Qué cambia** (pedido del equipo: "quedó mal el pilón para entregar las gemas, debe quedar cómodo y mirando hacia
