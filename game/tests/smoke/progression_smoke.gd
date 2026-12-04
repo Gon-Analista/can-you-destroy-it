@@ -45,10 +45,10 @@ func _init() -> void:
 	_check(not bag.take_from_bag(&"splinter"), "no se saca lo que no hay")
 
 	var bag_node: UpgradeNode = load("res://data/upgrades/bag.tres")
-	_check(bag.stat_of(bag_node) == 5.0, "sin comprar, la bolsa lleva 5")
+	_check(bag.stat_of(bag_node) == 15.0, "sin comprar, la bolsa lleva 15")
 	_check(bag.purchase_block(bag_node) == &"mana", "sin maná no se puede")
 	bag.deliver(15)
-	_check(bag.buy_upgrade(bag_node) and bag.stat_of(bag_node) == 15.0, "la bolsa sube a 15")
+	_check(bag.buy_upgrade(bag_node) and bag.stat_of(bag_node) == 30.0, "la bolsa sube a 30")
 	_check(bag_node.cost_for_level(1) == 35, "el coste sale del .tres")
 	var tk: UpgradeNode = load("res://data/upgrades/telekinesis.tres")
 	var fresh := Progression.new(1000)
@@ -136,6 +136,17 @@ func _init() -> void:
 	var lance: SpellRecipe = load("res://data/spells/recipe_ice_lance.tres")
 	_check(not fireball.is_tap_spell(), "la Bola de Fuego se carga")
 	_check(lance.is_tap_spell(), "la Lanza de Hielo es de toque")
+
+	# Rendimiento del cristal: el maná de cada fragmento según el Pilón (BalanceConfig.mana_yield).
+	var yield_cfg := BalanceConfig.new()
+	yield_cfg.mana_yield_at = PackedFloat32Array([0.0, 0.001, 0.004, 0.15, 0.3])
+	yield_cfg.mana_yield_mult = PackedFloat32Array([1.0, 1.0, 2.0, 2.0, 1.0])
+	_check(is_equal_approx(yield_cfg.mana_yield(0.0005), 1.0), "al principio, x1")
+	_check(is_equal_approx(yield_cfg.mana_yield(0.0025), 1.5), "entre puntos, a medio camino")
+	_check(is_equal_approx(yield_cfg.mana_yield(0.1), 2.0), "a mitad de partida, x2")
+	_check(is_equal_approx(yield_cfg.mana_yield(0.9), 1.0), "al final, x1")
+	yield_cfg.mana_yield_at = PackedFloat32Array()
+	_check(is_equal_approx(yield_cfg.mana_yield(0.1), 1.0), "sin curva, x1")
 
 	print("progression_smoke: %s" % ("OK" if _failures == 0 else "%d fallos" % _failures))
 	quit(1 if _failures > 0 else 0)

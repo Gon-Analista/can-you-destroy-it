@@ -2,6 +2,31 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-04 · Los cristales dan el doble de maná a mitad de partida
+
+**Qué cambia** (pedido del equipo: "la progresión después del inicio se siente terriblemente lenta, principalmente
+porque los cristales dan muy poco")
+
+- **Rendimiento del cristal** (`BalanceConfig.mana_yield`, `mana_yield_at` / `mana_yield_mult`): cada fragmento
+  entregado da más maná según el Pilón. x1 hasta el 0,1 % (los primeros ~5 min y el tutorial, ya afinados), sube a
+  **x2** hacia el 0,4 % (minuto ~15), se queda en x2 hasta el 15 % (minuto ~55) y vuelve a x1 hacia el 30 % (minuto
+  ~80), cuando los combinados grandes ya dan maná de sobra. Sólo el maná, como la Pureza: el Pilón sigue sumando
+  el valor real, así que sigue yendo con el cristal. Se aplica en `GameState.shard_value` (un solo sitio).
+- **Despertar la Tierra** 15.000 → 10.000: era el hueco más largo de la primera hora.
+- **Lágrimas del Núcleo**: `tear_essence` 15.000 → 11.000. Con más mejoras compradas antes, el Corazón dura menos y
+  no daba tiempo a juntar las Lágrimas de la Gran Convergencia.
+- Simulador (`tools/balance_sim.py`) lee la curva nueva. Jugador normal, antes → ahora:
+  - Maná por segundo: minuto 15 56 → 93; minuto 30 90 → 206; minuto 45 115 → 339; minuto 60 184 → 609.
+  - Mejoras compradas: 15-30 min 29 → 34; 30-45 min 18 → 24; 45-60 min 15 → 21; 60-90 min 27 → 34.
+  - Primera hora: espera media entre compras 38 → 31 s, la más larga 159 → 79 s. Tierra 41 → 31 min, Arcano
+    77 → 59 min.
+  - Partida 131 → 118 min (eficiente 96 → 89); el Pilón se llena con el cristal (97,6 %) y llegan las Lágrimas
+    para la Gran Convergencia (19,7). Ningún hueco pasa de 3 min.
+
+**Pruebas**: `progression_smoke` comprueba la curva (y se pone al día con la bolsa de 15/30); en verde también
+`veins_pylon_smoke` (la Pureza no cambia al principio), `loop_smoke`, `tutorial_smoke`, `runes_smoke` y
+`core_tears_smoke`.
+
 ## 2026-12-02 · La sierra sin reborde claro de lejos
 
 **Qué cambia** (pedido del equipo: "quita los bordes de la sierra porque se ve mal de lejos")

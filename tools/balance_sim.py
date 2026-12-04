@@ -11,8 +11,9 @@ Lee los datos reales del juego (game/data/**.tres) y reproduce las reglas del c�
   (`_sized_damage`), combinaciones (`SpellRecipe.damage_for` x potencia), resonancia (x3, sube un tamaño de
   fragmento y dobla la cuenta), Canalización (enfriamiento).
 - Fragmentos (`MotherCrystal.receive_hit` + `ShardPool.pieces_for`): cuántos caen y de qué tipo; el maná es
-  la suma de sus valores con la Pureza redondeada en cada pieza (`GameState.shard_value`); el Pilón suma el
-  valor sin Pureza. La esencia que se quita es el daño del golpe (más el túnel de las lanzas).
+  la suma de sus valores con la Pureza y el rendimiento del cristal según el Pilón
+  (`BalanceConfig.mana_yield`) redondeados en cada pieza (`GameState.shard_value`); el Pilón suma el
+  valor sin ellos. La esencia que se quita es el daño del golpe (más el túnel de las lanzas).
 - Lo que hace cada golpe en el cristal: saltos del Rayo y de las combinaciones, túnel de las lanzas, haz
   de Plasma, pulso de la Resonancia, ecos (con los efectos de la receta base), zona helada de la Escarcha
   (x2, Explosión de Vapor), Temple (Escarcha sobre quemadura), zona quebradiza del Choque Térmico (x3) y
@@ -600,6 +601,17 @@ class Game:
                 best, best_rate = combo, rate
         s.runes = best
 
+    def mana_yield(self, pylon: float) -> float:
+        """BalanceConfig.mana_yield: maná extra de cada fragmento según el Pilón (tramos lineales)."""
+        at = self.balance.get("mana_yield_at", [0.0])
+        mult = self.balance.get("mana_yield_mult", [1.0])
+        if pylon <= at[0]:
+            return mult[0]
+        for i in range(1, len(at)):
+            if pylon <= at[i]:
+                return mult[i - 1] + (mult[i] - mult[i - 1]) * (pylon - at[i - 1]) / (at[i] - at[i - 1])
+        return mult[-1]
+
     def harvest(self, s: State) -> tuple[float, float]:
         """Cosecha inscrita: (x daño de los hechizos del mago, x maná de cada fragmento)."""
         lv, u = self.rune(s, HARVEST)
@@ -692,7 +704,9 @@ class Game:
     def _begin(self, s: State) -> None:
         """Contexto del estado: Pureza y capa (venas, Corazón)."""
         done = 1.0 - s.essence / self.total
-        self._purity = self.stat(s, "purity_mult", 1.0) * self.harvest(s)[1]
+        self._purity = (
+            self.stat(s, "purity_mult", 1.0) * self.harvest(s)[1] * self.mana_yield(s.pylon / self.total)
+        )
         self._veins = 0.45 <= done < 0.8
         self._heart = s.essence / self.total < 0.2
 
