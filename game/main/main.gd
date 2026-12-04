@@ -41,6 +41,15 @@ var _ending: EndingDirector
 func _ready() -> void:
 	# Todo en su sitio según WorldLayout (y a ras del suelo ondulado).
 	_magic.bind(_player.get_camera())
+	# Toma de cine de los hechizos grandes: encima del valle, la magia y las manos; bajo el HUD.
+	# (--no-cinema la quita, para capturas de antes/ahora.)
+	var cinema := SpellCinema.new()
+	cinema.enabled = not OS.get_cmdline_user_args().has("--no-cinema")
+	cinema.name = "SpellCinema"
+	cinema.camera = _player.get_camera()
+	cinema.hands = _player.get_caster().hands
+	add_child(cinema)
+	move_child(cinema, $HUDLayer.get_index())
 	_place(_world.get_node(^"ManaPylon") as Node3D, WorldLayout.PYLON)
 	(_world.get_node(^"ManaPylon") as Node3D).rotation.y = WorldLayout.pylon_yaw()
 	_place(_world.get_node(^"Sanctum") as Node3D, WorldLayout.SANCTUM)
