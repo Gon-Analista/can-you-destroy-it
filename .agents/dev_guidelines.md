@@ -357,6 +357,8 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   Núcleo, se malla y se guarda;
   `tests/smoke/runes_smoke.gd`, la Mesa de Runas (sellada, ranuras, inscribir y borrar) y el efecto real de cada runa;
   `tests/smoke/milestones_smoke.gd`, el Lanzamiento continuo, el Vórtice y el Rompefacetas (con el tope del Núcleo);
+  `tests/smoke/spell_cinema_smoke.gd`, la toma de cine (tinta e inverso, sin tinta con destellos reducidos, se
+  apaga sola);
   `tests/smoke/boot_smoke.gd`, el arranque: título sin mundo 3D, carga en otro hilo, pantalla de carga que avanza y se
   va, MENÚ PRINCIPAL desde la pausa y otra partida seguida.
 - Ojo en los tests `--script`: los autoloads no existen al compilar el script, así que no se pueden nombrar

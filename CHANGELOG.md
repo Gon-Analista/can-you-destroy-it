@@ -2,6 +2,55 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-04 · Toma de cine de los combinados: rayos de luz, mundo que se oscurece y fotograma de tinta
+
+**Qué hay nuevo** (pedido del equipo con un vídeo de referencia de otro juego de magos: "quiero que se vean así de
+bien los hechizos")
+
+Del vídeo se tomaron las técnicas, no sus recursos: el hechizo que se carga es el sol de la escena (el mundo se
+apaga y salen rayos de luz), y el golpe tiene un fotograma de impacto a tinta con un círculo de runas antes del
+estallido. Todo en una pasada a pantalla completa nueva, `SpellCinema` (`fx/hd/spell_cinema.gd` y
+`spell_cinema.gdshader`), encima del valle, la magia y las manos y debajo del HUD. Vale para todos los combinados
+sin tocar sus `.tres`:
+
+- **Foco de carga**: mientras cargas, el valle se oscurece y pierde color hacia los bordes (lo que brilla no) y del
+  orbe entre las manos salen rayos de luz del color del hechizo que crecen con cada etapa; al completar la carga dan
+  un pulso. Al soltar, el mundo vuelve en ~0,15 s.
+- **Impacto**: rayos de luz que estallan desde el punto del golpe y giran, onda de choque que deforma la imagen y
+  tinte del color del hechizo que se apaga en ~0,9 s. Escalan con lo cargado (`SpellHit.fx_scale`).
+- **Fotograma de tinta** (sólo si sale cargado, `fx_scale` ≥ 1,32): dos fotogramas de ~45 ms, papel claro con
+  contornos y sombras a tinta y un círculo de runas centrado en el golpe, el segundo invertido, como los golpes de
+  anime. Como mucho uno cada 1,2 s (lluvias y haces dan varios golpes).
+- **Accesibilidad**: con "reducir destellos" no hay fotograma de tinta y rayos y tinte bajan con
+  `HdFx.flash_scale`. Va en tiempo real: el hit-stop no lo congela.
+- **Rendimiento**: sin nada activo la capa se esconde (cero coste); activa es un rectángulo con 1-5 lecturas de la
+  pantalla por píxel.
+- Para capturas de antes/ahora: `--no-cinema` la quita.
+
+![Meteoro antes y ahora](docs/capturas/cine_meteoro_antes_ahora.png)
+
+![Meteoro cargado a nivel 11, antes | ahora](docs/capturas/cine_meteoro.gif)
+
+**Cómo se probó**: Godot 4.7.1 con lavapipe, Bola de Fuego, Meteoro y Trueno a nivel 11 con carga completa, antes
+(`--no-cinema`) y ahora. Test nuevo `tests/smoke/spell_cinema_smoke.gd` (tinta e inverso, sin tinta con destellos
+reducidos, la carga la mantiene y se apaga sola). En verde también `combos`, `boot`, `charge_stages`, `hit_stop`,
+`combine_input` y `meteor`. `gdlint` y `gdformat` limpios en los archivos tocados.
+
+**Pasada de calidad** (pedido: "que todos los hechizos cumplan lo que te pedí, que se vean como el vídeo"):
+
+- **Secuelas** (`fx/hd/spell_aftermath.gd`, `SpellAftermath`): tras un combinado cargado (`fx_scale` ≥ 1,2) el
+  elemento se queda ardiendo ~4,5 s alrededor del golpe con su forma (fuego, arcano, hielo, rayo o viento), salen
+  cascotes del cristal de la capa golpeada que flotan girando como levitados y después caen, y sigue saliendo polvo
+  o humo. Sólo se ve: no hace daño ni da fragmentos. `ShardPool.debris_mesh` / `debris_material` prestan la forma.
+- **Todos reciben la toma de cine**: al soltar cualquier combinado hay onda y rayos desde las manos; el Haz, el Imán
+  y lo que golpea a tics (golpes menores) cuentan su primer golpe como el grande y luego dan un pulso pequeño cada
+  0,5 s; los hechizos de una mano dan una onda y rayos pequeños que crecen con el nivel (más el resonante), sin
+  tinta y como mucho cada 0,2 s.
+- Probado con Meteoro, Terremoto, Haz de Plasma y Chispa + Rayo a una mano a nivel 11. En verde `spell_cinema`,
+  `combos`, `boot`, `meteor`, `hit_stop`, `fireball_flight` y `runes`.
+
+![Secuelas del Meteoro, antes y ahora](docs/capturas/cine_secuelas_meteoro.png)
+
 ## 2026-12-04 · Los cristales dan el doble de maná a mitad de partida
 
 **Qué cambia** (pedido del equipo: "la progresión después del inicio se siente terriblemente lenta, principalmente
