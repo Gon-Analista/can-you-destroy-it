@@ -14,21 +14,21 @@ const C_SHADOW := Color("#c4c7e8")
 ## Vuelta completa alrededor del cristal (s).
 const ORBIT_SEC: float = 1500.0
 ## Nubes que rodean la punta: (ángulo en grados, radio al eje, altura, largo de la nube). La
-## punta principal mide ~28 m de radio en el hombro (~89 m) y se afila hasta ~134 m: a ~31 m
+## punta principal mide ~35 m de radio en el hombro (~111 m) y se afila hasta ~168 m: a ~39 m
 ## del eje, el lado de dentro de cada nube roza la punta.
 const TIP: Array[Vector4] = [
-	Vector4(0.0, 31.0, 104.0, 44.0),
-	Vector4(52.0, 33.0, 118.0, 40.0),
-	Vector4(104.0, 30.0, 98.0, 46.0),
-	Vector4(156.0, 32.0, 112.0, 42.0),
-	Vector4(208.0, 31.0, 124.0, 36.0),
-	Vector4(260.0, 30.0, 101.0, 46.0),
-	Vector4(312.0, 33.0, 115.0, 40.0),
+	Vector4(0.0, 38.8, 130.0, 55.0),
+	Vector4(52.0, 41.2, 147.5, 50.0),
+	Vector4(104.0, 37.5, 122.5, 57.5),
+	Vector4(156.0, 40.0, 140.0, 52.5),
+	Vector4(208.0, 38.8, 155.0, 45.0),
+	Vector4(260.0, 37.5, 126.2, 57.5),
+	Vector4(312.0, 41.2, 143.8, 50.0),
 ]
 ## Techo lejano: cuántas nubes, entre qué radios y alturas.
 const FAR_COUNT: int = 11
 const FAR_RADIUS := Vector2(115.0, 230.0)
-const FAR_HEIGHT := Vector2(96.0, 150.0)
+const FAR_HEIGHT := Vector2(120.0, 188.0)
 
 var _rng := RandomNumberGenerator.new()
 

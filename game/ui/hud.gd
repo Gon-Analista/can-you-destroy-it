@@ -13,6 +13,8 @@ const STREAK_COLORS: Array[Color] = [
 	Color("#c9f6ff"), Color("#c79bff"), Color("#ff7ad9"), Color("#ffd27a")
 ]
 const FLOATERS: int = 24
+## Desde este valor (un fragmento grande, sin Pureza) el número de recoger sale dorado y grande.
+const COLLECT_BIG_WORTH: int = 25
 const SMALL: int = UiFonts.SMALL
 const C_FIRE := Color("#ff9a3a")
 const DISCOVERY_SFX: AudioStream = preload("res://audio/sfx/sfx_combo_discovered_01.ogg")
@@ -79,6 +81,10 @@ var _floater_next: int = 0
 ## Recogidas seguidas en el mismo sitio (Gravedad, Magnetismo) suman en un solo número.
 var _collect_floater: int = -1
 var _collect_count: int = 0
+## Maná que suman los fragmentos de ese número y su texto (si el hueco se reusó para otra cosa,
+## ya no coincide y se empieza otro).
+var _collect_worth: int = 0
+var _collect_text: String = ""
 
 
 func _ready() -> void:
@@ -297,6 +303,13 @@ func _make_theme() -> Theme:
 
 
 ## Número flotante pequeño (negrita de 10 px) o grande (título de 12 px).
+## Color y tamaño del número de recoger según lo que vale: cian lo pequeño, dorado y grande
+## desde un fragmento grande.
+static func _collect_style(f: Label, worth: int) -> void:
+	f.add_theme_color_override(&"font_color", C_GOLD if worth >= COLLECT_BIG_WORTH else C_CYAN)
+	_floater_style(f, worth >= COLLECT_BIG_WORTH)
+
+
 static func _floater_style(f: Label, big: bool) -> void:
 	f.add_theme_font_override(&"font", UiFonts.TITLE if big else UiFonts.BOLD)
 	f.add_theme_font_size_override(&"font_size", UiFonts.HEAD if big else SMALL)
@@ -350,30 +363,41 @@ func _on_shard_targeted(type: ShardType) -> void:
 	_pickup_key.shown = mode == Guidance.Prompt.ICON
 	if _pickup_prompt.visible:
 		_pickup_prompt.text = tr("[F] RECOGER %s") % tr(type.display_name).to_upper()
+		if type.value > 0:
+			_pickup_prompt.text += "  +" + format_int(GameState.shard_value(type))
 
 
 func _on_shard_collected(type: ShardType, _count: int, at: Vector3) -> void:
+	# El número es lo que vale en maná, no cuántos: un fragmento grande tiene que lucir más que
+	# una astilla (antes las dos decían "+1").
+	var worth: int = GameState.shard_value(type)
 	var j: int = _collect_floater
 	if (
 		j >= 0
 		and _floaters[j].visible
-		and _floaters[j].text.begins_with("+")
+		and _floaters[j].text == _collect_text
 		and _floater_age[j] < 0.4
 		and _floater_pos[j].distance_to(at + Vector3.UP * 0.3) < 2.0
 	):
 		# Llega otro al mismo sitio enseguida: el número sube en vez de amontonar textos.
 		_collect_count += 1
-		_floaters[j].text = "+%d %s" % [_collect_count, tr("FRAGMENTOS")]
+		_collect_worth += worth
+		_floaters[j].text = (
+			"%d %s  +%s" % [_collect_count, tr("FRAGMENTOS"), format_int(_collect_worth)]
+		)
+		_collect_text = _floaters[j].text
+		_collect_style(_floaters[j], _collect_worth)
 		_floater_age[j] = 0.0
 		return
 	var i: int = _floater_next
 	_floater_next = (_floater_next + 1) % FLOATERS
 	_collect_floater = i
 	_collect_count = 1
+	_collect_worth = worth
 	var f: Label = _floaters[i]
-	f.text = "+1 " + tr(type.display_name).to_upper()
-	f.add_theme_color_override(&"font_color", C_CYAN)
-	_floater_style(f, false)
+	f.text = "%s  +%s" % [tr(type.display_name).to_upper(), format_int(worth)]
+	_collect_text = f.text
+	_collect_style(f, worth)
 	_floater_pos[i] = at + Vector3.UP * 0.3
 	_floater_age[i] = 0.0
 	f.visible = true

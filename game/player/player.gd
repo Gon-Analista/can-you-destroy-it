@@ -25,7 +25,7 @@ const LEVITATE_EMPTY_SFX: AudioStream = preload("res://audio/sfx/sfx_levitate_em
 ## Mejoras de movimiento (Grimorio, constelación del Mago). En este juego no hay daño por caída.
 @export var double_jump_velocity: float = 6.2
 ## Velocidad de subida que busca la levitación y lo rápido que la alcanza.
-@export var levitate_speed: float = 4.0
+@export var levitate_speed: float = 5.0
 @export var levitate_accel: float = 20.0
 ## Segundos de suelo para recargar la levitación entera.
 @export var levitate_recharge_sec: float = 1.1

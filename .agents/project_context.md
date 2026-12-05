@@ -128,7 +128,7 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
   golpe es el volumen que arranca por la densidad de su capa (las densidades reparten el 1.000.000 como el GDD 6).
   Shader con paleta y dibujo por capa, placas y estrías por fuera, interior que centellea, corazón
   violeta, grietas persistentes (voronoi 3D) y destellos/ondas de impacto. La excavación se guarda aparte
-  (`user://crystal_volume.bin`). Tamaño actual: 108 m de alto, base de ~75 m (escala 1,7 en el script).
+  (`user://crystal_volume.bin`). Tamaño actual: ~168 m de alto, base de ~120 m (escala 2,65625 en el script, celda de 1,0 m).
 - **Casucha del aprendiz** (`world/apprentice_hut.gd`): se empieza dentro y el cristal no se ve hasta abrir la
   puerta (F); el HUD esconde la esencia y el Pilón hasta entonces.
   `ShardPool` con 64 fragmentos físicos reciclados en 3 tamaños según el daño (astilla, fragmento, fragmento
@@ -344,6 +344,7 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-05 | Modo Renacer: Ecos del Cristal por partida (`Legacy.echoes_for_run`, `BalanceConfig` "Renacer") que se gastan en el Altar del Renacer (`RebirthAltar`) en mejoras permanentes (`LegacyPerk`, `data/legacy/`). Vive en `GameState.legacy` (sin autoload nuevo), se guarda en `save.json` y sobrevive a `reset()`. RENACER sustituye a NUEVA PARTIDA en la pantalla final y está en la pausa. | Pedido del equipo; responde a la pregunta abierta de New Game+. |
 | 2026-12-05 | Sellos del Núcleo (`CoreSeals`): cinco sellos que orbitan el Núcleo expuesto, 3 golpes cada uno, sueltan Lágrimas (o fragmentos) y se rehacen 20 s después de romperlos todos. No bloquean la Gran Convergencia. | Pedido del equipo: golpear el Núcleo era aburrido (sólo rebotaba). |
 | 2026-12-05 | Círculos de carga limpios (aros de órbita finos, `thin` en `hd_magic_circle.gdshader`), círculos del cielo con sello "portal" arriba y columna de luz (`fx/hd/hd_pillar.gdshader`) hasta el blanco; fuera los carteles del centro salvo el nombre del combinado. **Cañón Orbital** (arcano + rayo, `recipe_orbital_cannon.tres`, `SpellRecipe.orbital`, `fx/hd/orbital_beam.gd`) sustituye al Eco del Trueno. Fotogramas a tinta: cañón siempre que salga a buena potencia, entregas pesadas (cielo, suelo, nova) desde `fx_scale` medio, el resto sólo cargados; también al romper una geoda y al cambiar de capa, y uno corto en los golpes resonantes de una mano a nivel 6+ (como mucho cada 2,5 s). | Pedido del equipo: los círculos hacia adelante se veían feos, los del cielo poco épicos, los carteles molestaban; cambiar el combinado más aburrido por un cañón orbital (el Eco del Trueno sólo repetía el Juicio del Trueno) e impact frames en todo lo que lo requiera. |
+| 2026-12-05 | Cristal Madre a escala 2,65625 (~168 m, base ~120 m) con celda de 1,0 m (misma rejilla); casucha y estaciones 15 m más al sur, huella 62,5 m. Al recoger y en la bolsa se enseña el maná que vale cada fragmento. | Pedido del equipo: cristal más grande, y "los grandes valen lo mismo que los pequeños" (todos decían "+1"). |
 
 ## 10. Preguntas abiertas
 

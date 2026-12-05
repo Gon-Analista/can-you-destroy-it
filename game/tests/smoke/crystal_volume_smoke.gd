@@ -26,12 +26,12 @@ func _initialize() -> void:
 	_check(v.layer_at(v.core_center) == 4, "el centro de la base es el Núcleo")
 	_check(v.layer_at(Vector3(0.0, 35.0, 0.0)) == 3, "el eje de la punta es Corazón")
 	# Excavar en la superficie del lado del claro.
-	var p := Vector3(0.0, 3.0, 60.0)
+	var p := Vector3(0.0, 3.0, 80.0)
 	while not v.is_solid(p) and p.z > 0.0:
 		p.z -= 0.1
 	_check(v.is_solid(p), "hay superficie delante")
 	_check(v.layer_at(p) == 0, "la superficie es Corteza")
-	var r: Dictionary = v.carve(p, 1.0, 0.6, 0b01111)
+	var r: Dictionary = v.carve(p, 1.25, 0.6, 0b01111)
 	var essence: float = r["essence"]
 	var touched: Array = r["chunks"]
 	_check(essence > 0.5, "excavar quita esencia (%.2f)" % essence)

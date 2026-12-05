@@ -2,6 +2,32 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-05 · Cristal Madre más grande y fragmentos que dicen lo que valen
+
+**Qué cambia** (pedido del equipo: "los cristales grandes valen lo mismo que los pequeños o es mi idea" y "haz el
+cristal más grande moviendo todo lo necesario")
+
+- **Lo que vale cada fragmento, a la vista.** Ya valían distinto (astilla 1, fragmento 5, grande 25, bloque 100,
+  roca 500 de maná), pero al recogerlos todos decían "+1" y en la bolsa cada uno era una casilla. Ahora:
+  - El número al recoger es el maná que vale ("FRAGMENTO GRANDE +25"); si llegan varios, suma ("4 FRAGMENTOS
+    +60"). Desde 25 sale dorado y con letra grande; lo pequeño, cian.
+  - El aviso de apuntar dice su valor ("[F] RECOGER FRAGMENTO GRANDE +25").
+  - La bolsa dice cuánto vale lo que llevas ("BOLSA 5 / 15 · VALE 140"), con la Pureza y el rendimiento del
+    cristal ya aplicados. El reparto del maná no cambia.
+- **Cristal Madre otro 25 % más grande en todo** (`tools/crystal_volume.py`, `S` 2,65625): ~168 m de alto y ~120 m
+  de base. La celda pasa de 0,8 a 1,0 m, así que la rejilla, los trozos de malla y el archivo son del mismo tamaño
+  que antes (es una copia a escala, igual de cara). Capas, Núcleo y geodas crecen igual; la esencia por golpe no
+  cambia (manda el daño; los cráteres se ven mayores).
+- **Todo lo de alrededor, 15 m hacia el sur** (`WorldLayout`): casucha, inicio, Pilón, Santuario, Espejo, Mesa de
+  Runas, Vitrina y Jaula, a la vez. Quedan igual entre sí y a la misma distancia de la cara del cristal que tienen
+  delante (medido en el volumen: el Pilón a 9,9 m libres, antes 9,6). Huella del cristal 50 → 62,5 m (la usan el
+  claro, los cristales que asoman del suelo, los bichos, el tutorial y las tormentas de rayos).
+- Rocas, setas y tocones del borde del claro se colocan desde la huella del cristal (antes, a 24-46 m, caían
+  dentro). Nubes de la punta a la altura nueva. Levitación de 4 a 5 m/s, para subir en proporción.
+- Capturas: [antes / ahora](docs/capturas/cristal_grande_antes_ahora.png), [desde la puerta](docs/capturas/cristal_grande_puerta.png).
+
+**Pruebas**: `crystal_volume_smoke`, `movement_smoke` y `critters_smoke` usan las posiciones nuevas. Toda la batería
+en verde salvo `grimoire_click_smoke` y `ending_smoke`, que fallan igual en `main`.
 ## 2026-12-05 · Modo Renacer con mejoras permanentes y Sellos del Núcleo
 
 **Qué hay nuevo** (pedido del equipo: "falta un modo renacer con mejoras permanentes para la siguiente partida" y

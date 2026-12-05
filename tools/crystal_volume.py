@@ -31,17 +31,19 @@ from scipy import ndimage
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "game" / "crystal" / "data" / "crystal_volume.bin"
 
-H = 0.8  # tamaño de la celda (m)
+# Tamaño de la celda (m). Crece con el cristal (antes 0,8 a escala 2,125) para que la rejilla y los
+# trozos de malla sean los mismos: el cristal grande es una copia a escala, igual de barato.
+H = 1.0
 CHUNK = 16  # celdas por lado de cada trozo de malla
-# Escala de la forma de abajo (diseñada a 1): con 2,125 la punta principal mide ~135 m (antes 1,7 y
-# ~107 m; pedido del equipo: un cristal un 25 % más grande en todo).
-S = 2.125
+# Escala de la forma de abajo (diseñada a 1): con 2,65625 la punta principal mide ~168 m (antes 2,125
+# y ~135 m, y antes 1,7 y ~107 m; pedido del equipo: el cristal más grande, otro 25 % en todo).
+S = 2.65625
 # Lo demás que mide en metros (capas, Núcleo, geodas) crece igual, para que nada cambie de proporción.
 K = S / 1.7
 # El cristal se apoya en el suelo: nada por debajo de FLOOR (no se podría excavar).
 FLOOR = -0.4
-LO = np.array([-78.0, FLOOR - 1.2, -78.0])
-HI = np.array([78.0, 140.0, 78.0])
+LO = np.array([-97.5, FLOOR - 1.2, -97.5])
+HI = np.array([97.5, 175.0, 97.5])
 
 # Puntas: base (x, y, z), eje, radio (al vértice del hexágono), largo hasta el hombro, punta, giro.
 SPIRES = [

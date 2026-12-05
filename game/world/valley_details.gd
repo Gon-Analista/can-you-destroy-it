@@ -226,7 +226,7 @@ func _build_rocks_and_props() -> void:
 	# Rocas: grupos en el borde del claro y alguna suelta.
 	for g: int in 16:
 		var ang: float = _rng.randf() * TAU
-		var r: float = _rng.randf_range(24.0, 46.0)
+		var r: float = WorldLayout.CRYSTAL_FOOTPRINT + _rng.randf_range(4.0, 26.0)
 		var center := Vector3(cos(ang) * r, 0.0, sin(ang) * r)
 		for k: int in _rng.randi_range(1, 4):
 			var p: Vector3 = (
@@ -257,7 +257,7 @@ func _build_rocks_and_props() -> void:
 	# Setas rojas en corros cerca del bosque.
 	for g: int in 12:
 		var ang: float = _rng.randf() * TAU
-		var r: float = _rng.randf_range(20.0, 40.0)
+		var r: float = WorldLayout.CRYSTAL_FOOTPRINT + _rng.randf_range(8.0, 30.0)
 		for k: int in _rng.randi_range(2, 5):
 			var p := (
 				Vector3(cos(ang) * r, 0, sin(ang) * r)
@@ -283,7 +283,7 @@ func _build_rocks_and_props() -> void:
 	# Tocones y troncos caídos en el linde del bosque.
 	for g: int in 7:
 		var ang: float = _rng.randf() * TAU
-		var r: float = _rng.randf_range(30.0, 42.0)
+		var r: float = WorldLayout.CRYSTAL_FOOTPRINT + _rng.randf_range(14.0, 30.0)
 		var p := Vector3(cos(ang) * r, 0, sin(ang) * r)
 		if not _free(p.x, p.z, 1.5):
 			continue
