@@ -134,6 +134,7 @@ func _world(gs: Node, main: Node) -> void:
 	crystal.call(&"receive_hit", hit)
 	_check(prog.essence == before, "el Núcleo no recibe daño (%d)" % prog.essence)
 	_check(VariantCast.to_int(crystal.call(&"hit_layer")) == 4, "el golpe da en el Núcleo")
+	await _seals(gs, crystal, reveal)
 	var space: PhysicsDirectSpaceState3D = crystal.get_world_3d().direct_space_state
 	var q := PhysicsRayQueryParameters3D.create(center + Vector3.BACK * 40.0, center, 1 << 1)
 	var r: Dictionary = space.intersect_ray(q)
@@ -290,6 +291,52 @@ func _fallback(gs: Node) -> void:
 	_check(VariantCast.to_bool(gs.get(&"core_exposed")), "y la cuenta pasa al 99 %")
 	balance.core_reveal_scan_sec = scan_sec
 	gs.call(&"reset")
+
+
+## Sellos del Núcleo: cinco en pie al exponerse; un golpe que pasa por uno lo agrieta y, con
+## `core_seal_hits` golpes, se rompe y suelta una Lágrima (faltan para la Gran Convergencia).
+func _seals(gs: Node, crystal: Node3D, reveal: Node3D) -> void:
+	var seals: Node3D = reveal.call(&"seals")
+	await create_timer(1.6).timeout
+	_check(VariantCast.to_bool(seals.get(&"active")), "los sellos aparecen con el Núcleo expuesto")
+	var alive0: int = seals.call(&"alive_count")
+	_check(alive0 >= 4, "sellos en pie (%d)" % alive0)
+	var target: int = -1
+	for i: int in 5:
+		if int(seals.call(&"hp_of", i)) == gs.get(&"BALANCE").core_seal_hits:
+			target = i
+			break
+	_check(target >= 0, "hay un sello intacto")
+	if target < 0:
+		return
+	var prog: Progression = gs.get(&"progression")
+	var tears0: int = prog.tears_total
+	var events: Node = root.get_node(^"Events")
+	var broken: Array[int] = []
+	events.connect(&"core_seal_broken", func(_p: Vector3, left: int) -> void: broken.append(left))
+	var center: Vector3 = reveal.call(&"core_position")
+	var radius: float = reveal.call(&"core_radius")
+	for k: int in gs.get(&"BALANCE").core_seal_hits:
+		var sp: Vector3 = seals.call(&"position_of", target)
+		var dir: Vector3 = (center - sp).normalized()
+		var hit := SpellHit.new()
+		hit.position = center - dir * radius
+		hit.normal = -dir
+		hit.direction = dir
+		hit.damage = 30
+		hit.element = &"spark"
+		hit.size = 1.0
+		_check(
+			VariantCast.to_bool(seals.call(&"try_hit", hit)), "el golpe %d da en el sello" % (k + 1)
+		)
+	_check(int(seals.call(&"hp_of", target)) == 0, "el sello se rompe")
+	_check(broken.size() == 1 and broken[0] == alive0 - 1, "se anuncia el sello roto")
+	await create_timer(0.3).timeout
+	var tears: Node = crystal.get_tree().get_first_node_in_group(&"core_tears")
+	_check(
+		int(tears.call(&"loose_count")) > 0 or prog.tears_total > tears0,
+		"el sello suelta una Lágrima"
+	)
 
 
 func _check(cond: bool, what: String) -> void:

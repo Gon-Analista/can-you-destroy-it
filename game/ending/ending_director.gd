@@ -29,6 +29,7 @@ var _convergence: GrandConvergence
 var _celebration: ValleyCelebration
 var _blast: CoreBlast
 var _screen: EndingScreen
+var _altar: RebirthAltar
 var _flash: ColorRect
 var _glow: TextureRect
 var _flash_k: float = 0.0
@@ -176,6 +177,11 @@ func _build_overlay() -> void:
 	_hud.move_child(_flash, at + 1)
 	_hud.add_child(_screen)
 	_hud.move_child(_screen, _hud.menu.get_index())
+	# El Altar del Renacer, encima de la pantalla final y por debajo de la pausa.
+	_altar = RebirthAltar.new()
+	_altar.name = "RebirthAltar"
+	_hud.add_child(_altar)
+	_hud.move_child(_altar, _hud.menu.get_index())
 
 
 func _process(delta: float) -> void:
@@ -345,7 +351,12 @@ func _on_continue() -> void:
 
 
 func _on_new_game() -> void:
-	_hud.menu.new_game()
+	_altar.open()
+
+
+## El Altar del Renacer (para tests y depuración).
+func altar() -> RebirthAltar:
+	return _altar
 
 
 func _set_tension(v: float, sec: float) -> void:

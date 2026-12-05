@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="LegacyPerk" format=3]
+
+[ext_resource type="Script" path="res://data/defs/legacy_perk.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"legacy_telekinesis"
+display_name = "Telequinesis innata"
+description = "Los fragmentos vienen a ti desde el primer minuto."
+stat = &"legacy_grant"
+grants = &"telekinesis"
+costs = PackedInt32Array(6)
+values = PackedFloat32Array(0, 1)
+value_format = "+%d Telequinesis"
+color = Color(0.6471, 0.8549, 0.898, 1)

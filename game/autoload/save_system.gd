@@ -46,7 +46,9 @@ func save_game() -> bool:
 	if crystal:
 		crystal.call("save_state")
 	var payload: Dictionary = {
-		"version": SAVE_VERSION, "progression": GameState.progression.to_dict()
+		"version": SAVE_VERSION,
+		"progression": GameState.progression.to_dict(),
+		"legacy": GameState.legacy.to_dict(),
 	}
 	var file: FileAccess = FileAccess.open(TMP_PATH, FileAccess.WRITE)
 	if file == null:
@@ -74,4 +76,7 @@ func load_game() -> void:
 	# Aquí van las migraciones cuando SAVE_VERSION suba.
 	var saved: Dictionary = data.get("progression", {})
 	GameState.progression.load_dict(saved)
+	var legacy: Variant = data.get("legacy", {})
+	if legacy is Dictionary:
+		GameState.legacy.load_dict(legacy)
 	GameState.emit_all()

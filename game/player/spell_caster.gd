@@ -895,7 +895,9 @@ static func _is_arcane_recipe(r: SpellRecipe) -> bool:
 
 ## Más grande, más cristal: la mitad del aumento de tamaño se suma al daño.
 static func _sized_damage(damage: int, size: float) -> int:
-	return maxi(damage, roundi(float(damage) * (1.0 + (size - 1.0) * 0.5)))
+	# La Fuerza ancestral del Renacer multiplica todo el daño del mago.
+	var mult: float = (1.0 + (size - 1.0) * 0.5) * GameState.legacy.value(&"legacy_damage", 1.0)
+	return maxi(damage, roundi(float(damage) * mult))
 
 
 func _start_cooldown(side: int, seconds: float) -> void:
