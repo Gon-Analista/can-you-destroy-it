@@ -237,7 +237,15 @@ func _process(delta: float) -> void:
 	_bag_full_t = maxf(0.0, _bag_full_t - delta)
 	_bag_full_cooldown = maxf(0.0, _bag_full_cooldown - delta)
 	var full: bool = count >= cap
-	_bag.text = (tr("BOLSA  %d / %d") % [count, cap]) + (("  " + tr("¡LLENA!")) if full else "")
+	# Lo que vale la bolsa en maná: un fragmento grande ocupa un hueco como una astilla pero vale
+	# mucho más, y así se ve.
+	var worth: String = Hud.format_int(_bag_worth())
+	if full:
+		_bag.text = tr("BOLSA ¡LLENA!  ·  VALE %s") % worth
+	elif count > 0:
+		_bag.text = tr("BOLSA  %d / %d  ·  VALE %s") % [count, cap, worth]
+	else:
+		_bag.text = tr("BOLSA  %d / %d") % [count, cap]
 	var bag_col: Color = C_TEXT.lerp(C_CYAN, _bag_punch)
 	if full:
 		bag_col = C_GOLD if fmod(_t, 0.6) < 0.35 else C_PINK
@@ -386,6 +394,16 @@ func _draw_levitation() -> void:
 	draw_rect(Rect2(r.position, Vector2(roundf(r.size.x * k), r.size.y)), col)
 	if player.refill_flash > 0.0:
 		draw_rect(r.grow(2), Color(C_GOLD, player.refill_flash), false, 1.0)
+
+
+## Maná que daría ahora todo lo que hay en la bolsa (con la Pureza y el rendimiento del cristal).
+static func _bag_worth() -> int:
+	var total: int = 0
+	for type: ShardType in ShardPool.ALL_TYPES:
+		var n: int = GameState.progression.bag.get(type.id, 0)
+		if n > 0:
+			total += n * GameState.shard_value(type)
+	return total
 
 
 func _draw_bag() -> void:
