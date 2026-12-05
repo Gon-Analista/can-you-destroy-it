@@ -23,8 +23,10 @@ const MAX_CHARGE_CIRCLES: int = 5
 ## anterior: se leen como un túnel de aros que se abre hacia el blanco, cada uno por fuera del
 ## anterior (antes salían todos pegados a las manos y se amontonaban delante de la cara). Sólo
 ## el primero lleva el dibujo entero; los demás son aros huecos.
+## (2026-12-05) Los de fuera son aros finos de órbita y cada uno un 22 % más grande en pantalla:
+## separados, se lee un sello limpio con sus órbitas y no un manojo de bandas de runas.
 const FP_DIST: PackedFloat32Array = [2.2, 3.6, 5.2, 7.0, 9.0]
-const FP_SIZE: PackedFloat32Array = [0.55, 0.99, 1.57, 2.33, 3.29]
+const FP_SIZE: PackedFloat32Array = [0.55, 1.1, 1.94, 3.18, 4.98]
 ## Distancia de la que salen (las manos) y lo que tardan en volar a su sitio (s).
 const FP_LAUNCH_DIST: float = 0.5
 const FP_SLIDE_SEC: float = 0.24
@@ -155,6 +157,7 @@ func charging(
 			_mats[i].set_shader_parameter("ink_alpha", CHARGE_INK if stages > 0 else 0.55)
 			_mats[i].set_shader_parameter("rune_count", 10.0 + c * 3.0)
 			_mats[i].set_shader_parameter("hollow", 1.0 if c > 0 else 0.0)
+			_mats[i].set_shader_parameter("thin", 1.0 if c > 0 else 0.0)
 	var reached: int = _track_stage(k, stages)
 	var full: float = 1.0 if stages > 0 and reached >= stages else 0.0
 	if _wave_id >= 0:
@@ -229,6 +232,7 @@ func charging_sky(
 			_mats[i].set_shader_parameter("ink_alpha", CHARGE_INK if stages > 0 else 0.55)
 			_mats[i].set_shader_parameter("rune_count", 16.0 + c * 4.0)
 			_mats[i].set_shader_parameter("hollow", 1.0 if c > 1 else 0.0)
+			_mats[i].set_shader_parameter("thin", 1.0 if c > 1 else 0.0)
 	var reached: int = _track_stage(k, stages)
 	var full: float = 1.0 if stages > 0 and reached >= stages else 0.0
 	# Todos de cara hacia abajo: anillos horizontales apilados en la columna de la caída.
@@ -499,3 +503,4 @@ func _free_quad(i: int) -> void:
 	_state[i] = 0
 	_quads[i].visible = false
 	_mats[i].set_shader_parameter("hollow", 0.0)
+	_mats[i].set_shader_parameter("thin", 0.0)

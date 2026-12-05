@@ -954,7 +954,6 @@ func _surge(hit: SpellHit) -> void:
 	if cam is CameraRig:
 		(cam as CameraRig).add_trauma(0.45)
 	HitStop.trigger(get_tree(), 0.08)
-	Events.hint.emit(tr("¡EL CRISTAL SE RESQUEBRAJA!"), Color("#a5f0ff"))
 	set_process(true)
 
 

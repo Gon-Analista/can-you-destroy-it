@@ -2,6 +2,26 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-05 · Círculos de carga limpios y sin carteles en el centro
+
+**Qué cambia** (pedido del equipo: "esos círculos mágicos hacia adelante quedan feos… esos anuncios que salen en el
+medio a cada rato son molestos, deja sólo los nombres de los hechizos")
+
+- **Círculos de carga** (`hd_magic_circle.gdshader`, uniforme `thin`; `MagicCircles.FP_SIZE`): el primero es el sello
+  completo con trazo más fino; los de fuera pasan de bandas de runas amontonadas a aros de órbita finos (una línea,
+  marcas y cuatro rombos), cada uno un 22 % más grande en pantalla que el anterior (antes un 10 %). Se lee un sello
+  limpio con sus órbitas, como en el vídeo de referencia. En los del cielo, igual a partir del tercero.
+- **Carteles del centro**: fuera "¡GOLPE RESONANTE!", "¡CONGELADO!/¡QUEBRADIZO!" y "¡RACHA xN!" (el número flotante
+  y el contador de racha ya lo dicen). En el centro sólo sale el nombre del combinado al juntar las manos, pequeño y
+  breve. Los avisos (`Events.hint`) pasan a una línea pequeña abajo, sin el salto de tamaño. Menos frecuentes: las
+  bromas de los bichos (cada 90 s como poco), los combos de bichos (desde 3 y cada 30 s) y sin "¡EL CRISTAL SE
+  RESQUEBRAJA!" (ya lo dicen la grieta, la sacudida y la pausa).
+
+![Círculos antes y ahora](docs/capturas/circulos_limpios_antes_ahora.png)
+
+**Cómo se probó**: Godot 4.7.1 con lavapipe, Bola de Fuego y Meteoro a nivel 11. En verde `localization`, `critters`,
+`spell_levels`, `charge_stages`, `tutorial`, `loop`, `combos` y `staff`.
+
 ## 2026-12-04 · Toma de cine de los combinados: rayos de luz, mundo que se oscurece y fotograma de tinta
 
 **Qué hay nuevo** (pedido del equipo con un vídeo de referencia de otro juego de magos: "quiero que se vean así de
