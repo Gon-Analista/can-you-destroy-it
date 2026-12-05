@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="LegacyPerk" format=3]
+
+[ext_resource type="Script" path="res://data/defs/legacy_perk.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"legacy_bag"
+display_name = "Bolsa del viajero"
+description = "Empiezas con la bolsa ya ampliada."
+stat = &"legacy_grant"
+grants = &"bag"
+costs = PackedInt32Array(3, 7)
+values = PackedFloat32Array(0, 1, 2)
+value_format = "+%d Bolsa"
+color = Color(0.8471, 0.6353, 0.2275, 1)

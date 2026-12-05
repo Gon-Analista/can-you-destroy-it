@@ -41,7 +41,7 @@ const RECIPES: Array[SpellRecipe] = [
 	preload("res://data/spells/recipe_magnetism.tres"),
 	preload("res://data/spells/recipe_echo_fire.tres"),
 	preload("res://data/spells/recipe_echo_ice.tres"),
-	preload("res://data/spells/recipe_echo_thunder.tres"),
+	preload("res://data/spells/recipe_orbital_cannon.tres"),
 	preload("res://data/spells/recipe_gravity.tres"),
 	preload("res://data/spells/recipe_resonance.tres"),
 	preload("res://data/spells/recipe_tornado.tres"),
@@ -895,7 +895,9 @@ static func _is_arcane_recipe(r: SpellRecipe) -> bool:
 
 ## Más grande, más cristal: la mitad del aumento de tamaño se suma al daño.
 static func _sized_damage(damage: int, size: float) -> int:
-	return maxi(damage, roundi(float(damage) * (1.0 + (size - 1.0) * 0.5)))
+	# La Fuerza ancestral del Renacer multiplica todo el daño del mago.
+	var mult: float = (1.0 + (size - 1.0) * 0.5) * GameState.legacy.value(&"legacy_damage", 1.0)
+	return maxi(damage, roundi(float(damage) * mult))
 
 
 func _start_cooldown(side: int, seconds: float) -> void:

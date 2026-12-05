@@ -149,6 +149,7 @@ func _ready() -> void:
 	Events.spell_impacted.connect(_on_impact)
 	Events.streak_changed.connect(_on_streak_changed)
 	Events.streak_milestone.connect(_on_streak_milestone)
+	Events.spell_combine_started.connect(_on_combine_started)
 	Events.streak_broken.connect(_on_streak_broken)
 	Events.shard_collected.connect(_on_shard_collected)
 	Events.shard_targeted.connect(_on_shard_targeted)
@@ -419,20 +420,12 @@ func _on_impact(hit: SpellHit) -> void:
 	f.visible = Settings.damage_numbers
 	if not hit.by_player:
 		return
-	if hit.resonant:
-		_show_banner(tr("¡GOLPE RESONANTE!"), C_GOLD)
-	elif hit.weakened:
+	# Sin carteles en el centro (2026-12-05, molestaban a cada rato): el número flotante ya dice
+	# si fue resonante o si la zona estaba debilitada.
+	if hit.weakened and not hit.resonant:
 		f.text = "-%d  x%s" % [hit.damage, str(roundi(hit.weak_mult))]
 		f.add_theme_color_override(&"font_color", Color("#a5f0ff"))
 		_floater_style(f, true)
-		_show_banner(
-			(
-				tr("¡QUEBRADIZO! x%d") % roundi(hit.weak_mult)
-				if hit.weak_mult >= 3.0
-				else tr("¡CONGELADO! x%d") % roundi(hit.weak_mult)
-			),
-			Color("#a5f0ff")
-		)
 
 
 func _on_streak_changed(streak: int) -> void:
@@ -449,9 +442,9 @@ func _on_streak_changed(streak: int) -> void:
 	_streak_fade = 1.0
 
 
-func _on_streak_milestone(streak: int) -> void:
-	@warning_ignore("integer_division")
-	_show_banner(tr("¡RACHA x%d!") % streak, STREAK_COLORS[clampi(streak / 20, 0, 3)])
+## Los hitos de racha ya no ponen cartel: el contador de racha da el golpe.
+func _on_streak_milestone(_streak: int) -> void:
+	_streak_punch = 1.6
 
 
 func _on_streak_broken(_final: int) -> void:
@@ -479,6 +472,12 @@ func _on_recipe_discovered(recipe: SpellRecipe) -> void:
 	HitStop.trigger(get_tree(), 0.34 if triple else 0.22, 0.15)
 	if triple:
 		AudioDirector.play_sfx(SpellCaster.TRIPLE_SFX, -4.0, 1.12)
+
+
+## Lo único que sale en el centro: el nombre del combinado que juntas, pequeño y breve.
+func _on_combine_started(recipe: SpellRecipe) -> void:
+	if recipe:
+		_show_banner(tr(recipe.display_name).to_upper(), recipe.circle_color.lerp(C_GOLD, 0.35))
 
 
 func _show_banner(text: String, color: Color) -> void:
@@ -536,7 +535,7 @@ func _process(delta: float) -> void:
 	if _banner_time > 0.0:
 		_banner_time -= delta
 		var k: float = clampf(_banner_time / 1.2, 0.0, 1.0)
-		_banner.scale = Vector2.ONE * (1.0 + pow(k, 6.0) * 0.6)
+		_banner.scale = Vector2.ONE * (1.0 + pow(k, 6.0) * 0.15)
 		_banner.modulate.a = clampf(_banner_time / 0.3, 0.0, 1.0)
 		if _banner_time <= 0.0:
 			_banner.visible = false

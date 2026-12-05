@@ -24,6 +24,10 @@ uniform float ink_alpha = 0.55;
 // círculos de carga de fuera van huecos: así se leen como aros que se abren alrededor del primero
 // y no como una maraña de hexagramas uno encima de otro.
 uniform float hollow = 0.0;
+// 1: aro fino de órbita (los círculos de fuera de la carga): una línea, marcas cortas y cuatro
+// rombos. Así los aros se leen limpios alrededor del círculo principal, como en un sello de anime,
+// y no como un manojo de bandas de runas amontonadas.
+uniform float thin = 0.0;
 
 float hash11(float n) {
 	return fract(sin(n * 127.1 + rune_seed * 31.7) * 43758.5453);
@@ -72,6 +76,21 @@ float circle_lines(vec2 p, float r, float w) {
 	float ao = atan(po.y, po.x);
 	float ang01 = fract(ao / TAU + 0.5);
 	float m = 0.0;
+	if (thin > 0.5) {
+		m = band(r, 0.972, 0.982, w * 0.7);
+		// Marcas cortas hacia dentro cada 15 grados.
+		float t = 1.0 - smoothstep(0.0, 0.012 + w * 0.3, abs(fract(ang01 * 24.0) - 0.5) / 24.0 * TAU);
+		m = max(m, t * band(r, 0.93, 0.972, w * 0.5) * 0.8);
+		// Cuatro rombos en los puntos cardinales (giran con el aro).
+		for (int k = 0; k < 4; k++) {
+			float th = float(k) * TAU * 0.25;
+			vec2 c = vec2(cos(th), sin(th)) * 0.977;
+			vec2 d = abs(po - c);
+			float dia = 1.0 - smoothstep(0.0, w * 1.2, abs(d.x + d.y - 0.035));
+			m = max(m, dia);
+		}
+		return m;
+	}
 	m = max(m, band(r, 0.95, 0.975, w));
 	m = max(m, band(r, 0.855, 0.872, w) * 0.95);
 	float tick = step(fract(ang01 * 72.0), 0.2) * band(r, 0.982, 1.0, w * 0.5);
@@ -114,7 +133,7 @@ void fragment() {
 		discard;
 	}
 	// Nunca más fino que ~1,5 píxeles en pantalla (los círculos grandes y lejanos no se pierden).
-	float w = max(0.016, fwidth(r) * 1.6) * (1.0 + flash * 0.6);
+	float w = max(0.011, fwidth(r) * 1.3) * (1.0 + flash * 0.6);
 	float core = circle_lines(p, r, w);
 	float outline = circle_lines(p, r, w * 2.6);
 	// Aparece barriendo el ángulo desde arriba.

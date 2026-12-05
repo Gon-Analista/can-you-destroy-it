@@ -140,6 +140,12 @@ func _rebuild_main() -> void:
 	_main_box.add_child(pause)
 	_button("REANUDAR", _close, true)
 	_button("OPCIONES", _show_options)
+	# Renacer: se puede en cualquier momento (el Altar enseña los Ecos y pide confirmación).
+	if (
+		get_tree().get_first_node_in_group(&"rebirth_altar")
+		and Legacy.echoes_for_run(GameState.progression, GameState.BALANCE)["total"] > 0
+	):
+		_button("RENACER", _open_altar)
 	_button("MENÚ PRINCIPAL", _to_title)
 	_button("GUARDAR Y SALIR", _quit)
 	await get_tree().process_frame
@@ -171,10 +177,22 @@ func _button(text: String, action: Callable, primary: bool = false) -> Button:
 ## Empieza de cero (la usan el menú de depuración y la pantalla final): guarda la partida vacía y
 ## vuelve a montar el juego con la pantalla de carga.
 func new_game() -> void:
-	GameState.reset()
+	GameState.legacy.close_run(GameState.progression, GameState.BALANCE)
+	GameState.reset(true)
 	SaveSystem.save_game()
 	Events.menu_closed.emit()
 	SceneFlow.to_game(get_tree())
+
+
+## Cierra la pausa y abre el Altar del Renacer (que vuelve a pausar).
+func _open_altar() -> void:
+	var altar: RebirthAltar = get_tree().get_first_node_in_group(&"rebirth_altar") as RebirthAltar
+	if altar == null:
+		return
+	visible = false
+	mode = Mode.HIDDEN
+	Events.menu_closed.emit()
+	altar.open()
 
 
 ## Guarda y vuelve a la pantalla de título.

@@ -333,6 +333,13 @@ func _setup_autoplay() -> void:
 			else:
 				var at: float = float(a.get_slice("=", 1)) if a.contains("=") else 3.4
 				get_tree().create_timer(at).timeout.connect(_ending.debug_convergence)
+		elif a == "--altar":
+			# --altar: la partida terminada y el Altar del Renacer abierto (capturas).
+			get_tree().create_timer(3.4).timeout.connect(
+				func() -> void:
+					_ending.demo_complete()
+					_ending.altar().open()
+			)
 		elif a == "--complete":
 			# --complete: la partida ya terminada (el valle de fiesta, sin cristal).
 			_ending.demo_complete.call_deferred()

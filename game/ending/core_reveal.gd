@@ -85,6 +85,7 @@ var _now: float = 0.0
 var _hint_at: float = -100.0
 var _last_peel_sfx: float = -1.0
 var _rng := RandomNumberGenerator.new()
+var _seals: CoreSeals
 
 
 func setup(crystal: MotherCrystal) -> void:
@@ -98,6 +99,10 @@ func _ready() -> void:
 	_build_orb()
 	_build_debris()
 	_build_audio()
+	_seals = CoreSeals.new()
+	_seals.name = "Seals"
+	_seals.reveal = self
+	add_child(_seals)
 	Events.grimoire_final_revealed.connect(begin)
 	var prog: Progression = GameState.progression
 	if prog.game_complete:
@@ -168,6 +173,10 @@ func begin() -> void:
 func react_hard(hit: SpellHit, layer: int) -> bool:
 	if layer != CORE_LAYER or state == State.HIDDEN or state == State.GONE or hit.warmup:
 		return false
+	# Si pasó por un sello, el sello se lleva el golpe (el Núcleo sólo destella).
+	if _seals.try_hit(hit):
+		_flash = maxf(_flash, 0.5)
+		return true
 	_flash = 1.0
 	var s: GPUParticles3D = _sparks[_spark_next]
 	_spark_next = (_spark_next + 1) % _sparks.size()
@@ -178,14 +187,29 @@ func react_hard(hit: SpellHit, layer: int) -> bool:
 	_bounce_player.play()
 	if hit.by_player and _now - _hint_at > HINT_EVERY_SEC:
 		_hint_at = _now
-		Events.hint.emit(tr("EL NÚCLEO NO CEDE"), Color("#e3b6ff"))
+		if _seals.alive_count() > 0:
+			Events.hint.emit(tr("ROMPE LOS SELLOS DEL NÚCLEO"), Color("#e3b6ff"))
+		else:
+			Events.hint.emit(tr("EL NÚCLEO NO CEDE"), Color("#e3b6ff"))
 	return true
+
+
+## Los Sellos del Núcleo (tests y depuración).
+func seals() -> CoreSeals:
+	return _seals
+
+
+## Un sello se rompe: el Núcleo destella y se encoge un instante (`amount` 0..1).
+func flinch(amount: float = 0.6) -> void:
+	_flash = maxf(_flash, amount * 1.5)
+	_crystal.flash(amount * 0.6)
 
 
 ## Fin del juego: el Núcleo estalla (lo hace EndingDirector); aquí se apaga todo y el volumen
 ## se queda vacío (se guarda así: al volver a cargar no hay cristal).
 func vanish() -> void:
 	state = State.GONE
+	_seals.deactivate()
 	_apply_visibility()
 	_hum.stop()
 	charge = 0.0
@@ -383,6 +407,7 @@ func _show_exposed(instant: bool) -> void:
 		_appear = 1.0
 	_hum.play()
 	_apply_visibility()
+	_seals.activate()
 	set_process(true)
 
 

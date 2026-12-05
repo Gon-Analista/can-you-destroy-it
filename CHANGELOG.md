@@ -28,6 +28,80 @@ cristal más grande moviendo todo lo necesario")
 
 **Pruebas**: `crystal_volume_smoke`, `movement_smoke` y `critters_smoke` usan las posiciones nuevas. Toda la batería
 en verde salvo `grimoire_click_smoke` y `ending_smoke`, que fallan igual en `main`.
+## 2026-12-05 · Modo Renacer con mejoras permanentes y Sellos del Núcleo
+
+**Qué hay nuevo** (pedido del equipo: "falta un modo renacer con mejoras permanentes para la siguiente partida" y
+"la parte de pegarle al núcleo es aburrida")
+
+**Renacer** (`core/legacy.gd`, `ui/rebirth_altar.gd`, `data/legacy/*.tres`):
+
+- Al renacer la partida se cobra en **Ecos del Cristal**: hasta 10 por lo destruido (proporcional), 12 por
+  terminarla y hasta 6 por terminarla deprisa (uno por cada 12 min por debajo de 150). Números en
+  `BalanceConfig` (grupo "Renacer").
+- **Altar del Renacer**: se abre con RENACER en la pantalla final (antes NUEVA PARTIDA) o desde la pausa en
+  cualquier momento. Enseña lo ganado y deja gastar los Ecos en 9 mejoras permanentes; nada cuenta hasta pulsar
+  RENACER (VOLVER lo deja todo como estaba). Al renacer, destello y otra partida con el cristal entero.
+- Mejoras (`LegacyPerk`): Fuerza ancestral (daño), Eco de Pureza (maná), Bolsillo heredado (maná inicial), Chispa
+  despierta (+Potencia), Bolsa del viajero, Telequinesis innata, Paso ligero (velocidad), Lágrima guardada
+  (Lágrimas iniciales) y Memoria del mago (el Libro recuerda las combinaciones). Al renacer no hay tutorial; la
+  casucha sí, para volver a ver el cristal.
+- Se guarda en `save.json` (clave `legacy`) y `GameState.reset()` no lo toca. Una partida terminada que se
+  borra con NUEVA PARTIDA también se cobra.
+
+**Sellos del Núcleo** (`ending/core_seals.gd`): con el Núcleo expuesto, cinco sellos de los cinco elementos giran
+a su alrededor en órbitas inclinadas. Cada uno aguanta 3 golpes (nota que sube, destello, chispas); al romperse
+estalla, el Núcleo se estremece y suelta una Lágrima si faltan para la Gran Convergencia (si no, fragmentos
+grandes). Cuantos menos quedan, más rápido giran; rotos los cinco, tormenta de rayos y vuelven a los 20 s. El
+aviso pasa a "ROMPE LOS SELLOS DEL NÚCLEO". Antes los golpes sólo rebotaban.
+
+Pruebas: `tests/smoke/legacy_smoke.gd` (nueva) y los sellos en `ending_smoke.gd`. Demo: `--altar`.
+
+![Altar del Renacer](docs/capturas/altar_del_renacer.png)
+![Sellos del Núcleo](docs/capturas/nucleo_sellos.png)
+## 2026-12-05 · Círculos del cielo épicos, Cañón Orbital y fotogramas de impacto
+
+**Qué hay nuevo** (pedido del equipo: "los círculos mágicos que van de arriba hacia abajo también hacelos más épicos
+y vistosos", "alguno de los hechizos combinados más aburridos por el cañón orbital", "impact frames en todo lo que lo
+requiera")
+
+- **Círculos del cielo** (`MagicCircles`): el de arriba es un sello "portal" grande, los del medio aros huecos que se
+  abren hacia él, y una columna de luz (`fx/hd/hd_pillar.gdshader`) une el blanco con el portal mientras se carga;
+  al soltar destella, se estrecha y se apaga. Con "reducir destellos" baja como el resto.
+- **Cañón Orbital** (arcano + rayo) sustituye al Eco del Trueno, que sólo repetía el Juicio del Trueno: tres sellos
+  apilados en el cielo, un láser fino de puntería y luego un haz de luz cian que cae sobre el blanco con sacudida y
+  fotograma a tinta (`fx/hd/orbital_beam.gd`, `SpellRecipe.orbital`). Mismo par de manos, así que no cambia el
+  grimorio ni los descubrimientos guardados más allá del nombre.
+- **Fotogramas de impacto** (`SpellCinema`): el cañón siempre que salga con potencia; meteoros, terremotos y novas
+  desde carga media; el resto, cargados como antes. Nuevos: al romper una geoda (dorado), al pasar de capa del
+  cristal y uno corto en los golpes resonantes de una mano a nivel 6 o más (como mucho cada 2,5 s).
+
+![Círculos del cielo antes y ahora](docs/capturas/cielo_antes_ahora.jpg)
+![Cañón Orbital](docs/capturas/canon_orbital.jpg)
+
+**Cómo se probó**: Godot 4.7.1 con lavapipe, Meteoro y Cañón Orbital a nivel 11. En verde `combos`, `arcane`,
+`localization`, `spell_levels`, `progression`, `meteor`, `spell_cinema`, `staff`, `boot`, `hit_stop` y
+`charge_stages` (ahora no cuenta la columna de luz como círculo). `grimoire_click` ya fallaba igual en `main` sin
+estos cambios.
+
+## 2026-12-05 · Círculos de carga limpios y sin carteles en el centro
+
+**Qué cambia** (pedido del equipo: "esos círculos mágicos hacia adelante quedan feos… esos anuncios que salen en el
+medio a cada rato son molestos, deja sólo los nombres de los hechizos")
+
+- **Círculos de carga** (`hd_magic_circle.gdshader`, uniforme `thin`; `MagicCircles.FP_SIZE`): el primero es el sello
+  completo con trazo más fino; los de fuera pasan de bandas de runas amontonadas a aros de órbita finos (una línea,
+  marcas y cuatro rombos), cada uno un 22 % más grande en pantalla que el anterior (antes un 10 %). Se lee un sello
+  limpio con sus órbitas, como en el vídeo de referencia. En los del cielo, igual a partir del tercero.
+- **Carteles del centro**: fuera "¡GOLPE RESONANTE!", "¡CONGELADO!/¡QUEBRADIZO!" y "¡RACHA xN!" (el número flotante
+  y el contador de racha ya lo dicen). En el centro sólo sale el nombre del combinado al juntar las manos, pequeño y
+  breve. Los avisos (`Events.hint`) pasan a una línea pequeña abajo, sin el salto de tamaño. Menos frecuentes: las
+  bromas de los bichos (cada 90 s como poco), los combos de bichos (desde 3 y cada 30 s) y sin "¡EL CRISTAL SE
+  RESQUEBRAJA!" (ya lo dicen la grieta, la sacudida y la pausa).
+
+![Círculos antes y ahora](docs/capturas/circulos_limpios_antes_ahora.png)
+
+**Cómo se probó**: Godot 4.7.1 con lavapipe, Bola de Fuego y Meteoro a nivel 11. En verde `localization`, `critters`,
+`spell_levels`, `charge_stages`, `tutorial`, `loop`, `combos` y `staff`.
 
 ## 2026-12-04 · Toma de cine de los combinados: rayos de luz, mundo que se oscurece y fotograma de tinta
 

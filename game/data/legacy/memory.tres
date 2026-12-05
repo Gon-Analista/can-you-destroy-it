@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="LegacyPerk" format=3]
+
+[ext_resource type="Script" path="res://data/defs/legacy_perk.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"legacy_memory"
+display_name = "Memoria del mago"
+description = "El Libro de Combinaciones recuerda todo lo que descubriste."
+stat = &"legacy_memory"
+grants = &""
+costs = PackedInt32Array(5)
+values = PackedFloat32Array(0, 1)
+value_format = "%d"
+level_names = PackedStringArray("Olvida", "Recuerda")
+color = Color(0.7804, 0.6078, 1, 1)

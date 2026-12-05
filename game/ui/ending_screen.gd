@@ -4,7 +4,8 @@ extends Control
 ## idiomas, como el título; debajo, el subtítulo traducido "Sí, pudiste."), y la partida en cifras:
 ## tiempo jugado, combinaciones descubiertas, mejoras compradas, fragmentos recogidos y hechizos
 ## lanzados (las cifras cuentan hacia arriba). Botones: Créditos, Seguir en el valle (se cierra y
-## el valle sigue de fiesta) y Nueva partida (pide confirmación). El valle sigue vivo detrás.
+## el valle sigue de fiesta) y Renacer (abre el Altar del Renacer, `RebirthAltar`). El valle
+## sigue vivo detrás.
 
 signal continue_requested
 signal new_game_requested
@@ -37,7 +38,6 @@ var _formats: Array[int] = []
 var _buttons: HBoxContainer
 var _new_game: Button
 var _credits: VBoxContainer
-var _confirm: bool = false
 
 
 func _ready() -> void:
@@ -77,7 +77,8 @@ func _ready() -> void:
 	_button("CRÉDITOS", _toggle_credits)
 	var stay: Button = _button("SEGUIR EN EL VALLE", _continue)
 	stay.add_theme_color_override(&"font_color", GameMenu.C_GOLD_LIGHT)
-	_new_game = _button("NUEVA PARTIDA", _ask_new_game)
+	_new_game = _button("RENACER", _ask_new_game)
+	_new_game.add_theme_color_override(&"font_color", GameMenu.C_PINK)
 	visible = false
 	Events.locale_changed.connect(_relocalize)
 	Events.menu_closed.connect(_on_menu_closed)
@@ -96,7 +97,6 @@ func open() -> void:
 	_targets[3] = float(prog.shards_collected)
 	_targets[4] = float(prog.spells_cast)
 	_formats = [1, 2, 0, 0, 0]
-	_confirm = false
 	_credits.visible = false
 	_relocalize()
 	_t = 0.0
@@ -230,21 +230,16 @@ func _continue() -> void:
 	continue_requested.emit()
 
 
+## RENACER abre el Altar del Renacer (allí se confirma o se vuelve).
 func _ask_new_game() -> void:
-	if not _confirm:
-		_confirm = true
-		_refresh_buttons()
-		return
 	new_game_requested.emit()
 
 
 func _refresh_buttons() -> void:
 	# i18n
-	var keys: PackedStringArray = ["CRÉDITOS", "SEGUIR EN EL VALLE", "NUEVA PARTIDA"]
+	var keys: PackedStringArray = ["CRÉDITOS", "SEGUIR EN EL VALLE", "RENACER"]
 	for i: int in mini(keys.size(), _buttons.get_child_count()):
 		(_buttons.get_child(i) as Button).text = tr(keys[i])
-	if _new_game and _confirm:
-		_new_game.text = tr("¿SEGURO? OTRA VEZ")
 
 
 func _button(text: String, action: Callable) -> Button:

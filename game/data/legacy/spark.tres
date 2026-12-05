@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="LegacyPerk" format=3]
+
+[ext_resource type="Script" path="res://data/defs/legacy_perk.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"legacy_spark"
+display_name = "Chispa despierta"
+description = "La Chispa ya nace con niveles de Potencia."
+stat = &"legacy_grant"
+grants = &"spark_power"
+costs = PackedInt32Array(2, 5, 9)
+values = PackedFloat32Array(0, 1, 2, 3)
+value_format = "+%d Potencia"
+color = Color(1, 0.8235, 0.4784, 1)
