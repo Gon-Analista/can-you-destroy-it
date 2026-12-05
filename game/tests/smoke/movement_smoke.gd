@@ -24,7 +24,7 @@ func _initialize() -> void:
 	if VariantCast.to_bool(menu.call(&"is_open")):
 		menu.call(&"_close")
 	await process_frame
-	var start := Vector3(0.0, 0.3, 66.0)
+	var start := Vector3(0.0, 0.3, 81.0)
 	# Sin mejoras: dos pulsaciones de Espacio = un solo salto.
 	var peak: float = await _jump_test(player, start, 2, 1.6)
 	_check(peak > 0.8 and peak < 2.4, "salto normal (%.2f m)" % peak)

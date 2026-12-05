@@ -252,7 +252,7 @@ func _check_real_aim(prog: RefCounted) -> bool:
 	var player: Node3D = main.get_node(^"WorldView/WorldViewport/Player")
 	var head: Node3D = player.get_node(^"Head")
 	var caster: Node = player.call(&"get_caster")
-	player.global_position = Vector3(0.0, 0.3, 60.0)
+	player.global_position = Vector3(0.0, 0.3, 75.0)
 	player.rotation.y = 0.0
 	head.rotation.x = deg_to_rad(8.0)
 	await physics_frame

@@ -128,7 +128,7 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
   golpe es el volumen que arranca por la densidad de su capa (las densidades reparten el 1.000.000 como el GDD 6).
   Shader con paleta y dibujo por capa, placas y estrías por fuera, interior que centellea, corazón
   violeta, grietas persistentes (voronoi 3D) y destellos/ondas de impacto. La excavación se guarda aparte
-  (`user://crystal_volume.bin`). Tamaño actual: 108 m de alto, base de ~75 m (escala 1,7 en el script).
+  (`user://crystal_volume.bin`). Tamaño actual: ~168 m de alto, base de ~120 m (escala 2,65625 en el script, celda de 1,0 m).
 - **Casucha del aprendiz** (`world/apprentice_hut.gd`): se empieza dentro y el cristal no se ve hasta abrir la
   puerta (F); el HUD esconde la esencia y el Pilón hasta entonces.
   `ShardPool` con 64 fragmentos físicos reciclados en 3 tamaños según el daño (astilla, fragmento, fragmento
@@ -339,6 +339,7 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-02 | El rim de `terrain.gdshader` se apaga entre 140 y 220 m de la cámara. | Pedido del equipo: de lejos, la sierra tenía un reborde claro en cada silueta que se veía mal. |
 | 2026-12-04 | Toma de cine de los combinados (`SpellCinema`, `fx/hd/spell_cinema.gdshader`): una pasada a pantalla completa bajo el HUD con foco de carga (el valle se oscurece y del orbe salen rayos de luz), rayos y onda de choque en el impacto, tinte del color del hechizo y, si sale cargado (`fx_scale` ≥ 1,32), dos fotogramas a tinta con círculo de runas (el segundo invertido). Sin tinta con "reducir destellos"; tinta como mucho cada 1,2 s; tiempo real (el hit-stop no la frena). `--no-cinema` la quita para capturas. Pasada de calidad: también al soltar, en los golpes a tics (pulso cada 0,5 s) y suave en los de una mano; secuelas en los combinados cargados (`SpellAftermath`, sólo visuales). | Pedido del equipo con un vídeo de referencia: los hechizos tienen que verse tan bien como los de otro juego de magos (rayos de luz, mundo que se oscurece al cargar, fotograma de impacto). Hecho por pantalla y no por hechizo: lo reciben todos los combinados sin tocar sus `.tres`, y sin nada activo no cuesta nada. |
 | 2026-12-04 | Rendimiento del cristal: el maná de cada fragmento se multiplica según el Pilón (`BalanceConfig.mana_yield`: x1 hasta el 0,1 %, x2 del 0,4 al 15 %, x1 desde el 30 %); sólo el maná, no el Pilón. Despertar la Tierra a 10.000 y `tear_essence` a 11.000. | Pedido del equipo: la progresión media era lenta porque los cristales daban muy poco. Simulador (normal): maná/s al minuto 45 115 -> 339, hueco máximo de la 1.ª hora 159 -> 79 s, partida 131 -> 118 min. |
+| 2026-12-05 | Cristal Madre a escala 2,65625 (~168 m, base ~120 m) con celda de 1,0 m (misma rejilla); casucha y estaciones 15 m más al sur, huella 62,5 m. Al recoger y en la bolsa se enseña el maná que vale cada fragmento. | Pedido del equipo: cristal más grande, y "los grandes valen lo mismo que los pequeños" (todos decían "+1"). |
 
 ## 10. Preguntas abiertas
 
