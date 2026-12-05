@@ -22,6 +22,16 @@ const INK_STEP: float = 0.045
 const INK_COOLDOWN: float = 1.2
 ## `fx_scale` a partir del que un combinado se considera cargado (fotograma de tinta).
 const INK_MIN_STRENGTH: float = 0.4
+## Los combinados pesados (del cielo, del suelo, la Supernova) tienen tinta con poca carga; el
+## Cañón Orbital, siempre.
+const INK_HEAVY_STRENGTH: float = 0.12
+const HEAVY: Array[int] = [
+	SpellRecipe.Delivery.SKY, SpellRecipe.Delivery.GROUND, SpellRecipe.Delivery.NOVA
+]
+## Fotograma corto (sólo el de papel) de golpes resonantes de una mano a nivel alto, como mucho
+## cada tanto (s).
+const SHORT_INK_COOLDOWN: float = 2.5
+const SHORT_INK_LEVEL: int = 6
 ## Lo que dura cada parte del golpe (s reales).
 const RAYS_SEC: float = 1.3
 const SHOCK_SEC: float = 0.65
@@ -59,6 +69,8 @@ var _cast_pending: bool = false
 var _last_small: float = -10.0
 ## 0 = papel, 1 = invertido.
 var _ink_phase: int = 0
+## Fotograma corto: sólo el de papel, sin el invertido.
+var _ink_short: bool = false
 var _last_ink: float = -10.0
 
 
@@ -79,22 +91,31 @@ func _ready() -> void:
 		events.connect(&"spell_charge_stage", _on_charge_stage)
 		events.connect(&"spell_combine_started", _on_combine_started)
 		events.connect(&"spell_cast", _on_cast)
+		events.connect(&"geode_broken", _on_geode_broken)
+		events.connect(&"crystal_layer_changed", _on_layer_changed)
 
 
 ## Golpe en la pantalla: `uv` (0..1), `strength` 0..1 (lo cargado) e `ink` para el fotograma de
 ## tinta. Lo usan los impactos y el laboratorio.
 func play_impact(
-	uv: Vector2, color: Color, strength: float, ink: bool, wash_mul: float = 1.0
+	uv: Vector2,
+	color: Color,
+	strength: float,
+	ink: bool,
+	wash_mul: float = 1.0,
+	short_ink: bool = false
 ) -> void:
 	_wash_mul = wash_mul
 	_impact_age = 0.0
 	_impact_uv = uv
 	_impact_color = color
 	_impact_k = clampf(strength, 0.0, 1.0)
-	if ink and HdFx.flash_scale >= 0.99 and _clock - _last_ink >= INK_COOLDOWN:
+	var wait: float = SHORT_INK_COOLDOWN if short_ink else INK_COOLDOWN
+	if ink and HdFx.flash_scale >= 0.99 and _clock - _last_ink >= wait:
 		_last_ink = _clock
 		_ink_age = 0.0
 		_ink_phase = 0
+		_ink_short = short_ink
 		_mat.set_shader_parameter("ring_seed", randf() * 100.0)
 		_mat.set_shader_parameter("ring_center", uv)
 		_mat.set_shader_parameter("ring_radius", lerpf(0.26, 0.4, _impact_k))
@@ -177,7 +198,32 @@ func _on_impacted(hit: SpellHit) -> void:
 		uv = camera.unproject_position(hit.position) / size
 		seen = uv.x > -0.2 and uv.x < 1.2 and uv.y > -0.2 and uv.y < 1.2
 	var k: float = (0.35 + 0.65 * s) * (1.0 if seen else 0.5)
-	play_impact(uv, color, k, seen and s >= INK_MIN_STRENGTH)
+	var need: float = INK_MIN_STRENGTH
+	if hit.recipe.orbital:
+		need = 0.0
+		k = maxf(k, 0.85)
+	elif hit.recipe.delivery in HEAVY:
+		need = INK_HEAVY_STRENGTH
+	play_impact(uv, color, k, seen and s >= need)
+
+
+## Una geoda reventada: fotograma de tinta dorado.
+func _on_geode_broken(at: Vector3) -> void:
+	play_impact(_screen_uv(at), Color("#ffd27a"), 0.7, true)
+
+
+## Se entra en una capa nueva del cristal: un fotograma corto del color de la capa.
+func _on_layer_changed(layer: Resource, index: int) -> void:
+	if index <= 0 or layer == null:
+		return
+	var col: Color = layer.get(&"col_light") if layer.get(&"col_light") != null else Color.WHITE
+	play_impact(Vector2(0.5, 0.45), col, 0.5, true, 0.6, true)
+
+
+func _screen_uv(at: Vector3) -> Vector2:
+	if camera == null or not camera.is_inside_tree() or camera.is_position_behind(at):
+		return Vector2(0.5, 0.45)
+	return camera.unproject_position(at) / camera.get_viewport().get_visible_rect().size
 
 
 ## Golpe de una mano: onda y rayos pequeños que crecen con el nivel (más el resonante), sin tinta
@@ -187,7 +233,12 @@ func _on_single_hit(hit: SpellHit) -> void:
 		return
 	_last_small = _clock
 	var k: float = 0.1 + 0.022 * float(clampi(hit.level, 1, 11)) + (0.2 if hit.resonant else 0.0)
-	_small_pulse(hit, hit.tier.color_glow if hit.tier else Color.WHITE, k, 0.25)
+	var col: Color = hit.tier.color_glow if hit.tier else Color.WHITE
+	if hit.resonant and hit.level >= SHORT_INK_LEVEL:
+		# Resonante a nivel alto: un fotograma corto de tinta (sin el invertido).
+		play_impact(_screen_uv(hit.position), col, k, true, 0.25, true)
+		return
+	_small_pulse(hit, col, k, 0.25)
 
 
 func _small_pulse(hit: SpellHit, color: Color, k: float, wash_mul: float) -> void:
@@ -247,9 +298,9 @@ func _process(delta: float) -> void:
 	var ink: float = 0.0
 	if _ink_age >= 0.0:
 		if _ink_age >= INK_STEP and _ink_phase == 0:
-			_ink_phase = 1
-			_ink_age = 0.0
-		if _ink_age >= INK_STEP and _ink_phase == 1:
+			_ink_phase = 2 if _ink_short else 1
+			_ink_age = INK_STEP if _ink_short else 0.0
+		if _ink_age >= INK_STEP and _ink_phase >= 1:
 			_ink_age = -1.0
 		else:
 			ink = 1.0 if _ink_phase == 0 else -1.0

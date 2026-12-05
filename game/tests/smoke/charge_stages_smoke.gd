@@ -162,7 +162,7 @@ func _check_circles() -> void:
 	var vertical: bool = true
 	for q: Node in circles.get_children():
 		var n3: Node3D = q as Node3D
-		if n3.visible:
+		if n3.visible and q.name != &"Pillar":
 			var flat := Vector2(n3.global_position.x - to.x, n3.global_position.z - to.z)
 			vertical = vertical and flat.length() < 0.01 and n3.global_position.y > to.y
 	_check(vertical, "cielo: los círculos se apilan a plomo sobre el blanco")
@@ -239,7 +239,7 @@ func _check_game() -> void:
 func _visible(n: Node) -> int:
 	var c: int = 0
 	for q: Node in n.get_children():
-		if (q as Node3D).visible:
+		if q.name != &"Pillar" and (q as Node3D).visible:
 			c += 1
 	return c
 

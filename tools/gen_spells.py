@@ -176,9 +176,9 @@ VISUALS = {
                      [(2.2, 2.1, 2.6), (1.2, 1.0, 1.9), (0.9, 0.7, 1.7), (0.7, 0.55, 1.6)],
                      [(0.8, 0.75, 1), (0.6, 0.55, 1), (1, 0.95, 1), (0.85, 0.6, 1)],
                      {"light_color": c(0.75, 0.7, 1, 1), "core_spin": "1.4", "seed": "113", "style": "2"}),
-    "vfx_echo_thunder": ("vfx_frost_3", [(2.7, 2.5, 2.9), (2.0, 1.3, 2.3), (1.3, 0.6, 1.8), (0.6, 0.28, 1.2), (0.2, 0.08, 0.5)],
-                         [(2.5, 2.3, 2.7), (1.8, 1.1, 2.0), (1.2, 0.7, 1.8), (0.9, 0.6, 1.7)],
-                         [(1, 0.8, 1), (0.95, 0.6, 1), (0.8, 0.7, 1), (1, 1, 1)],
+    "vfx_orbital_cannon": ("vfx_frost_3", [(2.8, 2.9, 3.0), (1.6, 2.2, 2.8), (0.8, 1.3, 2.2), (0.4, 0.5, 1.4), (0.12, 0.1, 0.5)],
+                         [(2.6, 2.8, 3.0), (1.5, 2.0, 2.6), (1.0, 1.4, 2.2), (0.8, 0.9, 1.9)],
+                         [(0.85, 0.95, 1), (0.6, 0.85, 1), (0.9, 0.8, 1), (1, 1, 1)],
                          {"flare_color": c(2.6, 2.3, 2.8, 1), "light_color": c(0.9, 0.7, 1, 1), "light_energy": "0.8",
                           "core_spin": "2.0", "ribbon_speed": "2.6", "seed": "127", "style": "3"}),
     # Gravedad: un agujero oscuro con el borde rosa encendido que gira deprisa.
@@ -481,18 +481,19 @@ RECIPES = [
                    crack_radius=1.2, shake=0.18, orb_scale=6.0, trail_width=0.5, trail_length=0.3,
                    core=(0.95, 0.95, 1), glow=(0.6, 0.55, 1), tint=(0.8, 0.75, 1),
                    ramp=[(2.3, 2.2, 2.8), (1.3, 1.1, 2.3), (0.75, 0.55, 1.8), (0.38, 0.25, 1.1), (0.12, 0.08, 0.5)])),
-    dict(id="echo_thunder", name="Eco del Trueno", elements=["arcane", "bolt"], delivery=1,
-         description="Cae el Juicio del Trueno y el cielo lo repite: tres descargas fantasma más, cada una allí donde "
-                     "mires.",
-         riddle="Dicen que un rayo nunca cae dos veces en el mismo sitio. Lo arcano no ha leído ese refrán.",
-         dmg=2.1, echo_of="thunder", echo_count=3, echo_delay=0.42, echo_damage=0.55, chain=4, sky_height=46.0,
-         fall=0.12, sky_circles=3, charge=1.1, cooldown=3.6, visual="vfx_echo_thunder", circle=(1.3, 0.7, 1.9),
-         hot=(2.0, 1.8, 2.4), cast=["sfx_thunder_01"], impact=["sfx_bolt_impact_01"], loop="amb_storm_charge_loop",
-         echo_sfx=["sfx_thunder_01"],
-         tier=dict(damage=8, speed=400.0, wobble=0.0, shards_min=3, shards_max=5, impact_particles=60, light_energy=8.0,
-                   crack_radius=2.2, shake=0.45, orb_scale=10.0, trail_width=1.6, trail_length=0.12,
-                   core=(1, 0.95, 1), glow=(0.85, 0.55, 1), tint=(0.95, 0.75, 1),
-                   ramp=[(2.7, 2.5, 2.9), (2.0, 1.3, 2.3), (1.3, 0.6, 1.8), (0.6, 0.28, 1.2), (0.2, 0.08, 0.5)])),
+    # Cañón Orbital (2026-12-05, sustituye al Eco del Trueno, que sólo repetía el Juicio del Trueno): un láser
+    # de puntería baja del cielo sobre el blanco y, tras un instante, un haz enorme lo arrasa.
+    dict(id="orbital_cannon", name="Cañón Orbital", elements=["arcane", "bolt"], delivery=1, orbital=True,
+         description="Marcas el blanco con un láser desde el cielo y, un instante después, un haz de energía enorme "
+                     "cae sobre él y lo arrasa todo alrededor.",
+         riddle="Lo arcano mira desde muy arriba; el rayo sólo necesita que alguien le diga dónde.",
+         dmg=5.6, area=3.5, area_hits=6, sky_height=46.0, fall=0.45, sky_circles=3, charge=1.3, cooldown=4.0,
+         visual="vfx_orbital_cannon", circle=(0.8, 1.2, 1.9), hot=(1.9, 2.2, 2.6), cast=["sfx_thunder_01"],
+         impact=["sfx_bolt_impact_01"], loop="amb_storm_charge_loop",
+         tier=dict(damage=8, speed=400.0, wobble=0.0, shards_min=3, shards_max=5, impact_particles=70, light_energy=8.0,
+                   crack_radius=2.6, shake=0.6, orb_scale=10.0, trail_width=1.6, trail_length=0.12,
+                   core=(0.95, 1, 1), glow=(0.5, 0.8, 1), tint=(0.8, 0.92, 1),
+                   ramp=[(2.8, 2.9, 3.0), (1.6, 2.2, 2.8), (0.8, 1.3, 2.2), (0.4, 0.5, 1.4), (0.12, 0.1, 0.5)])),
     dict(id="gravity", min_power=1.0, payoff=0.0, name="Gravedad", elements=["arcane", "earth"], delivery=7,
          description="Utilidad: abre un pozo de gravedad delante de ti y todos los fragmentos sueltos del valle vuelan en "
                      "espiral hacia él. Lo que no quepa en la bolsa va derecho a la tolva.",
@@ -704,6 +705,8 @@ def write_recipe(r):
         res.append(f"gravity_sec = {r['gravity']}")
     if r.get("strike"):
         res.append(f'strike_element = &"{r["strike"]}"')
+    if r.get("orbital"):
+        res.append("orbital = true")
     if r.get("storm"):
         res += [f"storm_sec = {r['storm']}", f"storm_interval = {r['storm_interval']}",
                 f"storm_radius = {r['storm_radius']}", f"buff_lockout_sec = {r['lockout']}"]

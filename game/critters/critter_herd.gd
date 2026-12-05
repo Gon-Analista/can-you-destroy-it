@@ -593,7 +593,8 @@ func _count_pop(def: CritterDef) -> void:
 	prog.critters_popped += 1
 	if prog.critters_popped == 1:
 		Events.hint.emit(tr("¡PUM! UN %s MENOS") % tr(def.display_name).to_upper(), C_HINT)
-	elif _rng.randf() < 0.1 and _now - _last_quip > 20.0:
+	elif _rng.randf() < 0.1 and _now - _last_quip > 90.0:
+		# Las bromas, muy de vez en cuando (a cada rato molestaban).
 		_last_quip = _now
 		Events.hint.emit(tr(QUIPS[_rng.randi() % QUIPS.size()]), C_HINT)
 	if _combo_t < 0.0:
@@ -606,7 +607,7 @@ func _end_combo() -> void:
 	var n: int = _combo_n
 	_combo_t = -1.0
 	_combo_n = 0
-	if n < 2 or _now - _last_combo_hint < 5.0:
+	if n < 3 or _now - _last_combo_hint < 30.0:
 		return
 	_last_combo_hint = _now
 	var text: String = tr("¡DOBLE BICHO!")
