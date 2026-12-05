@@ -50,6 +50,13 @@ var _impact_k: float = 0.0
 var _impact_uv: Vector2 = Vector2(0.5, 0.5)
 var _impact_color: Color = Color.WHITE
 var _ink_age: float = -1.0
+## Tinte del golpe en curso (los de una mano, casi nada).
+var _wash_mul: float = 1.0
+## Un combinado acaba de salir de las manos: su primer golpe es el grande aunque sea menor (el
+## primer tic de un haz).
+var _cast_pending: bool = false
+## Último golpe pequeño (de una mano o tic de un haz), para no encadenar destellos.
+var _last_small: float = -10.0
 ## 0 = papel, 1 = invertido.
 var _ink_phase: int = 0
 var _last_ink: float = -10.0
@@ -71,11 +78,15 @@ func _ready() -> void:
 		events.connect(&"spell_impacted", _on_impacted)
 		events.connect(&"spell_charge_stage", _on_charge_stage)
 		events.connect(&"spell_combine_started", _on_combine_started)
+		events.connect(&"spell_cast", _on_cast)
 
 
 ## Golpe en la pantalla: `uv` (0..1), `strength` 0..1 (lo cargado) e `ink` para el fotograma de
 ## tinta. Lo usan los impactos y el laboratorio.
-func play_impact(uv: Vector2, color: Color, strength: float, ink: bool) -> void:
+func play_impact(
+	uv: Vector2, color: Color, strength: float, ink: bool, wash_mul: float = 1.0
+) -> void:
+	_wash_mul = wash_mul
 	_impact_age = 0.0
 	_impact_uv = uv
 	_impact_color = color
@@ -129,9 +140,33 @@ func _on_charge_stage(stage: int, total: int) -> void:
 		_full_pulse = 1.0
 
 
-func _on_impacted(hit: SpellHit) -> void:
-	if hit.warmup or hit.minor or hit.echo or not hit.by_player or hit.recipe == null:
+## Al soltar un combinado (`side` 2 = las dos manos): onda y rayos desde el orbe.
+func _on_cast(_tier: SpellTier, side: int) -> void:
+	if side < 2:
 		return
+	_cast_pending = true
+	if _impact_age >= 0.0 and _impact_age < 0.3:
+		return
+	var uv := Vector2(0.5, 0.75)
+	if hands:
+		var vs: Vector2 = hands.get_viewport().get_visible_rect().size
+		uv = (hands.call(&"palm_screen_position", 2) as Vector2) / vs
+	play_impact(uv, _charge_color, 0.2 + 0.4 * _focus, false, 0.4)
+
+
+func _on_impacted(hit: SpellHit) -> void:
+	if hit.warmup or hit.echo or not hit.by_player:
+		return
+	if hit.recipe == null:
+		_on_single_hit(hit)
+		return
+	if hit.minor and not _cast_pending:
+		# Tics de haz, gotas de lluvia: un pulso pequeño de vez en cuando.
+		if _clock - _last_small >= 0.5:
+			_last_small = _clock
+			_small_pulse(hit, hit.recipe.circle_color, 0.25, 0.4)
+		return
+	_cast_pending = false
 	# Lo cargado: 0 sin cargar, 1 con el premio de la carga a tope en nivel alto (fx ~1,8).
 	var s: float = clampf((hit.fx_scale - 1.0) / 0.8, 0.0, 1.0)
 	var color: Color = hit.recipe.circle_color
@@ -143,6 +178,26 @@ func _on_impacted(hit: SpellHit) -> void:
 		seen = uv.x > -0.2 and uv.x < 1.2 and uv.y > -0.2 and uv.y < 1.2
 	var k: float = (0.35 + 0.65 * s) * (1.0 if seen else 0.5)
 	play_impact(uv, color, k, seen and s >= INK_MIN_STRENGTH)
+
+
+## Golpe de una mano: onda y rayos pequeños que crecen con el nivel (más el resonante), sin tinta
+## y casi sin tinte; como mucho uno cada 0,2 s (se disparan muy seguido).
+func _on_single_hit(hit: SpellHit) -> void:
+	if hit.minor or _clock - _last_small < 0.2 or _impact_age >= 0.0 and _impact_k > 0.45:
+		return
+	_last_small = _clock
+	var k: float = 0.1 + 0.022 * float(clampi(hit.level, 1, 11)) + (0.2 if hit.resonant else 0.0)
+	_small_pulse(hit, hit.tier.color_glow if hit.tier else Color.WHITE, k, 0.25)
+
+
+func _small_pulse(hit: SpellHit, color: Color, k: float, wash_mul: float) -> void:
+	if camera == null or not camera.is_inside_tree() or camera.is_position_behind(hit.position):
+		return
+	var size: Vector2 = camera.get_viewport().get_visible_rect().size
+	var uv: Vector2 = camera.unproject_position(hit.position) / size
+	if uv.x < -0.1 or uv.x > 1.1 or uv.y < -0.1 or uv.y > 1.1:
+		return
+	play_impact(uv, color, k, false, wash_mul)
 
 
 func _process(delta: float) -> void:
@@ -171,8 +226,10 @@ func _process(delta: float) -> void:
 		var a: float = _impact_age
 		var k: float = _impact_k
 		# Rayos del golpe: estallan, giran y se apagan; ganan a los de la carga.
+		# Los pequeños (una mano) duran menos y apenas iluminan.
+		var life: float = RAYS_SEC * (0.35 + 0.65 * k)
 		var rk: float = (
-			smoothstep(0.0, 0.06, a) * pow(maxf(0.0, 1.0 - a / RAYS_SEC), 1.6) * (0.6 + 0.9 * k)
+			smoothstep(0.0, 0.06, a) * pow(maxf(0.0, 1.0 - a / life), 1.6) * (0.15 + 1.35 * k)
 		)
 		if rk * flash > rays:
 			rays = rk * flash
@@ -181,8 +238,8 @@ func _process(delta: float) -> void:
 			rays_len = 0.45 + 0.5 * k
 		var sf: float = clampf(a / SHOCK_SEC, 0.0, 1.0)
 		shock_r = (1.0 - pow(1.0 - sf, 2.2)) * (0.6 + 0.6 * k)
-		shock_s = (1.0 - sf) * (0.5 + 0.8 * k)
-		wash = pow(maxf(0.0, 1.0 - a / WASH_SEC), 2.0) * (0.18 + 0.3 * k) * flash
+		shock_s = (1.0 - sf) * (0.15 + 1.15 * k)
+		wash = pow(maxf(0.0, 1.0 - a / WASH_SEC), 2.0) * (0.18 + 0.3 * k) * flash * _wash_mul
 		if a > maxf(RAYS_SEC, WASH_SEC):
 			_impact_age = -1.0
 	# Fotograma de tinta: papel y luego invertido, cada uno INK_STEP y al menos un fotograma

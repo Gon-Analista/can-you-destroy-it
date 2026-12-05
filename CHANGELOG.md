@@ -36,8 +36,20 @@ sin tocar sus `.tres`:
 reducidos, la carga la mantiene y se apaga sola). En verde también `combos`, `boot`, `charge_stages`, `hit_stop`,
 `combine_input` y `meteor`. `gdlint` y `gdformat` limpios en los archivos tocados.
 
-**Pendiente**: lo del vídeo que no entra aquí (fuego que se queda ardiendo en el suelo, rocas que se levantan) puede
-ser otra pasada.
+**Pasada de calidad** (pedido: "que todos los hechizos cumplan lo que te pedí, que se vean como el vídeo"):
+
+- **Secuelas** (`fx/hd/spell_aftermath.gd`, `SpellAftermath`): tras un combinado cargado (`fx_scale` ≥ 1,2) el
+  elemento se queda ardiendo ~4,5 s alrededor del golpe con su forma (fuego, arcano, hielo, rayo o viento), salen
+  cascotes del cristal de la capa golpeada que flotan girando como levitados y después caen, y sigue saliendo polvo
+  o humo. Sólo se ve: no hace daño ni da fragmentos. `ShardPool.debris_mesh` / `debris_material` prestan la forma.
+- **Todos reciben la toma de cine**: al soltar cualquier combinado hay onda y rayos desde las manos; el Haz, el Imán
+  y lo que golpea a tics (golpes menores) cuentan su primer golpe como el grande y luego dan un pulso pequeño cada
+  0,5 s; los hechizos de una mano dan una onda y rayos pequeños que crecen con el nivel (más el resonante), sin
+  tinta y como mucho cada 0,2 s.
+- Probado con Meteoro, Terremoto, Haz de Plasma y Chispa + Rayo a una mano a nivel 11. En verde `spell_cinema`,
+  `combos`, `boot`, `meteor`, `hit_stop`, `fireball_flight` y `runes`.
+
+![Secuelas del Meteoro, antes y ahora](docs/capturas/cine_secuelas_meteoro.png)
 
 ## 2026-12-02 · La sierra sin reborde claro de lejos
 

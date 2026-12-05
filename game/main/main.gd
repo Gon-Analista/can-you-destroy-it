@@ -50,6 +50,11 @@ func _ready() -> void:
 	cinema.hands = _player.get_caster().hands
 	add_child(cinema)
 	move_child(cinema, $HUDLayer.get_index())
+	# Lo que queda tras un combinado cargado: cascotes que flotan, el elemento ardiendo y polvo.
+	if cinema.enabled:
+		var aftermath := SpellAftermath.new()
+		aftermath.name = "SpellAftermath"
+		_world.add_child(aftermath)
 	_place(_world.get_node(^"ManaPylon") as Node3D, WorldLayout.PYLON)
 	(_world.get_node(^"ManaPylon") as Node3D).rotation.y = WorldLayout.pylon_yaw()
 	_place(_world.get_node(^"Sanctum") as Node3D, WorldLayout.SANCTUM)

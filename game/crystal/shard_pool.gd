@@ -296,6 +296,19 @@ func spawn(
 	set_physics_process(true)
 
 
+## Malla y material de un trozo de cristal (el tipo más grande) para lo que sólo se ve, sin
+## física ni valor: los cascotes que levanta un combinado cargado (`SpellAftermath`).
+func debris_mesh(variant: int) -> Mesh:
+	var meshes: Array = _type_meshes[_type_meshes.size() - 1]
+	return meshes[variant % meshes.size()]
+
+
+func debris_material(layer: int) -> Material:
+	if layer >= 0 and layer < _layer_materials.size():
+		return _layer_materials[layer]
+	return _material
+
+
 ## Fragmentos de un tipo que hay ahora en el suelo (o volando), para los tests y la demo.
 func count_of(type: ShardType) -> int:
 	var n: int = 0
