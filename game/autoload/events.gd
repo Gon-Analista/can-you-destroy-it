@@ -136,3 +136,10 @@ signal hint(text: String, color: Color)
 ## Un bicho reventó (`critter_id`: id de su CritterDef).
 @warning_ignore("unused_signal")
 signal critter_popped(at: Vector3, critter_id: StringName)
+
+## Se empieza una partida nueva con lo heredado (modo Renacer); `rebirths` = veces renacido.
+@warning_ignore("unused_signal")
+signal rebirth_started(rebirths: int)
+## Un Sello del Núcleo se rompe (`left` = los que quedan en pie).
+@warning_ignore("unused_signal")
+signal core_seal_broken(position: Vector3, left: int)

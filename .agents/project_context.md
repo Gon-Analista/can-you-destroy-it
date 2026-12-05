@@ -208,8 +208,10 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
   `RuneBook`), **Vitrina del Báculo** (`sanctum/staff_vitrine.gd`, apagada con el báculo), los nodos hito **Lanzamiento continuo**, **Vórtice** y **Rompefacetas**, y **el final** (`ending/`: Núcleo expuesto, Gran Convergencia, fiesta y
   pantalla "Yes, you could.").
 
-**Aún no hay**: trozos de cristal que caen al quedarse sueltos, logros de Steam, créditos definitivos ni modo tras el final más allá de
-"Seguir en el valle".
+- **Renacer** (`core/legacy.gd`, `ui/rebirth_altar.gd`, `data/legacy/`): Ecos del Cristal por partida y mejoras
+  permanentes en el Altar del Renacer. **Sellos del Núcleo** (`ending/core_seals.gd`) alrededor del Núcleo expuesto.
+
+**Aún no hay**: trozos de cristal que caen al quedarse sueltos, logros de Steam ni créditos definitivos.
 
 ## 8. Hitos
 
@@ -339,6 +341,8 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-02 | El rim de `terrain.gdshader` se apaga entre 140 y 220 m de la cámara. | Pedido del equipo: de lejos, la sierra tenía un reborde claro en cada silueta que se veía mal. |
 | 2026-12-04 | Toma de cine de los combinados (`SpellCinema`, `fx/hd/spell_cinema.gdshader`): una pasada a pantalla completa bajo el HUD con foco de carga (el valle se oscurece y del orbe salen rayos de luz), rayos y onda de choque en el impacto, tinte del color del hechizo y, si sale cargado (`fx_scale` ≥ 1,32), dos fotogramas a tinta con círculo de runas (el segundo invertido). Sin tinta con "reducir destellos"; tinta como mucho cada 1,2 s; tiempo real (el hit-stop no la frena). `--no-cinema` la quita para capturas. Pasada de calidad: también al soltar, en los golpes a tics (pulso cada 0,5 s) y suave en los de una mano; secuelas en los combinados cargados (`SpellAftermath`, sólo visuales). | Pedido del equipo con un vídeo de referencia: los hechizos tienen que verse tan bien como los de otro juego de magos (rayos de luz, mundo que se oscurece al cargar, fotograma de impacto). Hecho por pantalla y no por hechizo: lo reciben todos los combinados sin tocar sus `.tres`, y sin nada activo no cuesta nada. |
 | 2026-12-04 | Rendimiento del cristal: el maná de cada fragmento se multiplica según el Pilón (`BalanceConfig.mana_yield`: x1 hasta el 0,1 %, x2 del 0,4 al 15 %, x1 desde el 30 %); sólo el maná, no el Pilón. Despertar la Tierra a 10.000 y `tear_essence` a 11.000. | Pedido del equipo: la progresión media era lenta porque los cristales daban muy poco. Simulador (normal): maná/s al minuto 45 115 -> 339, hueco máximo de la 1.ª hora 159 -> 79 s, partida 131 -> 118 min. |
+| 2026-12-05 | Modo Renacer: Ecos del Cristal por partida (`Legacy.echoes_for_run`, `BalanceConfig` "Renacer") que se gastan en el Altar del Renacer (`RebirthAltar`) en mejoras permanentes (`LegacyPerk`, `data/legacy/`). Vive en `GameState.legacy` (sin autoload nuevo), se guarda en `save.json` y sobrevive a `reset()`. RENACER sustituye a NUEVA PARTIDA en la pantalla final y está en la pausa. | Pedido del equipo; responde a la pregunta abierta de New Game+. |
+| 2026-12-05 | Sellos del Núcleo (`CoreSeals`): cinco sellos que orbitan el Núcleo expuesto, 3 golpes cada uno, sueltan Lágrimas (o fragmentos) y se rehacen 20 s después de romperlos todos. No bloquean la Gran Convergencia. | Pedido del equipo: golpear el Núcleo era aburrido (sólo rebotaba). |
 
 ## 10. Preguntas abiertas
 
@@ -349,5 +353,5 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 - Golpes enormes del final (miles de daño): excavar cuesta 20-35 ms en el hilo principal (tras optimizar `carve`, 2026-11-21) y
   cada réplica ~10 ms; si molesta, pasarlo a un hilo.
 - Resolución interna final (640x360 propuesta) tras probarla en 1440p y Steam Deck.
-- ¿Modo infinito o New Game+ tras el final?
+- ~~¿Modo infinito o New Game+ tras el final?~~ Resuelto con el modo Renacer (2026-12-05).
 - Precio y fecha objetivo en Steam.

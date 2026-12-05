@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="LegacyPerk" format=3]
+
+[ext_resource type="Script" path="res://data/defs/legacy_perk.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"legacy_tears"
+display_name = "Lágrima guardada"
+description = "Empiezas con Lágrimas del Núcleo en el bolsillo."
+stat = &"legacy_tears"
+grants = &""
+costs = PackedInt32Array(4, 8, 12)
+values = PackedFloat32Array(0, 1, 2, 3)
+value_format = "%d Lágrimas"
+color = Color(1, 0.4784, 0.851, 1)

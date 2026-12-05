@@ -156,7 +156,8 @@ func _cancel_new() -> void:
 
 
 func _new_game() -> void:
-	GameState.reset()
+	GameState.legacy.close_run(GameState.progression, GameState.BALANCE)
+	GameState.reset(true)
 	SaveSystem.save_game()
 	# El cristal excavado de la partida vieja ya no vale (lo protege la esencia, pero mejor no
 	# dejarlo por ahí).

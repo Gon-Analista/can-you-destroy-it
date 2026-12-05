@@ -51,6 +51,9 @@ const UPGRADES: Array[UpgradeNode] = [
 ## Nodo hito del final: al inscribirlo se puede lanzar la Gran Convergencia (GDD 9).
 const GRAND_CONVERGENCE: StringName = &"grand_convergence"
 
+## Mejoras permanentes del Renacer (se pagan con Ecos, ver Legacy y RebirthAltar).
+const LEGACY_PERKS: Array[LegacyPerk] = Legacy.PERKS
+
 ## Capas del Cristal Madre, de fuera a dentro (GDD 6).
 const LAYERS: Array[CrystalLayerDef] = [
 	preload("res://data/crystal/layer_crust.tres"),
@@ -73,6 +76,8 @@ const STAT_RESONANT: StringName = &"resonant_hits"
 const STAT_DELIVERIES: StringName = &"deliveries"
 
 var progression: Progression = Progression.new(BALANCE.total_essence)
+## Lo que sobrevive a cada partida (modo Renacer). `reset()` no lo toca.
+var legacy := Legacy.new()
 ## Esencia que guarda el Núcleo (el último 1 %): ningún golpe baja de aquí; sólo la Gran
 ## Convergencia la rompe (ver EndingDirector).
 var core_floor: int:
@@ -235,6 +240,7 @@ func take_for_delivery() -> ShardType:
 func shard_value(type: ShardType) -> int:
 	var mult: float = (
 		stat(&"purity_mult", 1.0)
+		* legacy.value(&"legacy_purity", 1.0)
 		* RuneBook.harvest_value(progression)
 		* BALANCE.mana_yield(progression.pylon_ratio())
 	)
@@ -310,8 +316,14 @@ func total_upgrade_levels() -> int:
 	return n
 
 
-func reset() -> void:
+## Partida nueva. Con `inherit`, con lo heredado del Renacer (`Legacy.start_run`: sólo si ya se ha
+## renacido alguna vez); la partida anterior se cobra antes, si hace falta, con `Legacy.bank_run` o
+## `Legacy.close_run`.
+func reset(inherit: bool = false) -> void:
 	progression = Progression.new(BALANCE.total_essence)
+	if inherit:
+		legacy.start_run(progression, UPGRADES)
+		Events.rebirth_started.emit(legacy.rebirths)
 	emit_all()
 
 

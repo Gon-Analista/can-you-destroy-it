@@ -2,6 +2,37 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-05 · Modo Renacer con mejoras permanentes y Sellos del Núcleo
+
+**Qué hay nuevo** (pedido del equipo: "falta un modo renacer con mejoras permanentes para la siguiente partida" y
+"la parte de pegarle al núcleo es aburrida")
+
+**Renacer** (`core/legacy.gd`, `ui/rebirth_altar.gd`, `data/legacy/*.tres`):
+
+- Al renacer la partida se cobra en **Ecos del Cristal**: hasta 10 por lo destruido (proporcional), 12 por
+  terminarla y hasta 6 por terminarla deprisa (uno por cada 12 min por debajo de 150). Números en
+  `BalanceConfig` (grupo "Renacer").
+- **Altar del Renacer**: se abre con RENACER en la pantalla final (antes NUEVA PARTIDA) o desde la pausa en
+  cualquier momento. Enseña lo ganado y deja gastar los Ecos en 9 mejoras permanentes; nada cuenta hasta pulsar
+  RENACER (VOLVER lo deja todo como estaba). Al renacer, destello y otra partida con el cristal entero.
+- Mejoras (`LegacyPerk`): Fuerza ancestral (daño), Eco de Pureza (maná), Bolsillo heredado (maná inicial), Chispa
+  despierta (+Potencia), Bolsa del viajero, Telequinesis innata, Paso ligero (velocidad), Lágrima guardada
+  (Lágrimas iniciales) y Memoria del mago (el Libro recuerda las combinaciones). Al renacer no hay tutorial; la
+  casucha sí, para volver a ver el cristal.
+- Se guarda en `save.json` (clave `legacy`) y `GameState.reset()` no lo toca. Una partida terminada que se
+  borra con NUEVA PARTIDA también se cobra.
+
+**Sellos del Núcleo** (`ending/core_seals.gd`): con el Núcleo expuesto, cinco sellos de los cinco elementos giran
+a su alrededor en órbitas inclinadas. Cada uno aguanta 3 golpes (nota que sube, destello, chispas); al romperse
+estalla, el Núcleo se estremece y suelta una Lágrima si faltan para la Gran Convergencia (si no, fragmentos
+grandes). Cuantos menos quedan, más rápido giran; rotos los cinco, tormenta de rayos y vuelven a los 20 s. El
+aviso pasa a "ROMPE LOS SELLOS DEL NÚCLEO". Antes los golpes sólo rebotaban.
+
+Pruebas: `tests/smoke/legacy_smoke.gd` (nueva) y los sellos en `ending_smoke.gd`. Demo: `--altar`.
+
+![Altar del Renacer](docs/capturas/altar_del_renacer.png)
+![Sellos del Núcleo](docs/capturas/nucleo_sellos.png)
+
 ## 2026-12-04 · Toma de cine de los combinados: rayos de luz, mundo que se oscurece y fotograma de tinta
 
 **Qué hay nuevo** (pedido del equipo con un vídeo de referencia de otro juego de magos: "quiero que se vean así de

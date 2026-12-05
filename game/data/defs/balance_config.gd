@@ -117,6 +117,25 @@ var charge_stages_by_level: PackedInt32Array = PackedInt32Array([0, 1, 1, 2, 2, 
 @export_range(0.05, 1.0) var facet_depth_ratio: float = 0.3
 @export var facet_hit_stop_sec: float = 0.16
 
+@export_group("Renacer")
+## Ecos del Cristal al renacer (`Legacy.echoes_for_run`): hasta `legacy_echoes_progress` por lo
+## destruido (proporcional), `legacy_echoes_complete` por terminar la partida y, terminada, uno por
+## cada `legacy_speed_step_min` minutos por debajo de `legacy_speed_par_min` (como mucho
+## `legacy_speed_max`).
+@export var legacy_echoes_progress: int = 10
+@export var legacy_echoes_complete: int = 12
+@export var legacy_speed_par_min: float = 150.0
+@export var legacy_speed_step_min: float = 12.0
+@export var legacy_speed_max: int = 6
+
+@export_group("Sellos del Núcleo")
+## Sellos que orbitan el Núcleo expuesto (`CoreSeals`): golpes que aguanta cada uno, segundos
+## hasta que vuelven a formarse cuando se rompen todos y fragmentos grandes que suelta uno roto
+## cuando ya no hacen falta Lágrimas.
+@export var core_seal_hits: int = 3
+@export var core_seal_respawn_sec: float = 20.0
+@export var core_seal_shards: int = 6
+
 @export_group("Mesa de Runas")
 ## Pilón (progreso real) al que se abre la Mesa de Runas con su primera ranura (GDD 4.3).
 @export_range(0.0, 1.0) var rune_table_pylon: float = 0.1

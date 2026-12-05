@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="LegacyPerk" format=3]
+
+[ext_resource type="Script" path="res://data/defs/legacy_perk.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"legacy_damage"
+display_name = "Fuerza ancestral"
+description = "Tus hechizos recuerdan cuánto rompieron: más daño en todos."
+stat = &"legacy_damage"
+grants = &""
+costs = PackedInt32Array(2, 4, 7, 11)
+values = PackedFloat32Array(1, 1.15, 1.3, 1.5, 1.75)
+value_format = "x%.2f daño"
+color = Color(1, 0.5412, 0.2275, 1)

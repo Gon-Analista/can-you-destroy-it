@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="LegacyPerk" format=3]
+
+[ext_resource type="Script" path="res://data/defs/legacy_perk.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"legacy_speed"
+display_name = "Paso ligero"
+description = "Andas y corres más deprisa entre el cristal y el Pilón."
+stat = &"legacy_speed"
+grants = &""
+costs = PackedInt32Array(2, 4, 7)
+values = PackedFloat32Array(1, 1.1, 1.2, 1.3)
+value_format = "x%.2f velocidad"
+color = Color(0.6235, 0.8784, 0.4157, 1)
