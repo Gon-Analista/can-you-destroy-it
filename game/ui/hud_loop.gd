@@ -88,8 +88,10 @@ func _ready() -> void:
 	_mana = _label("", UiFonts.HEAD, C_TEXT, Rect2(452, MANA_Y, 176, UiFonts.HEAD_LINE), 2, true)
 	_mana_gain = _label("", SMALL, C_PINK, Rect2(452, 302, 176, LINE), 2)
 	_bag = _label("", SMALL, C_TEXT, Rect2(428, 314, 200, LINE), 2)
-	_hint = _label("", UiFonts.HEAD, C_GOLD, Rect2(20, 236, 600, UiFonts.HEAD_LINE), 1, true)
-	_hint.pivot_offset = Vector2(300, 7)
+	# Avisos discretos abajo (2026-12-05): en el centro, en grande y a cada rato molestaban; el
+	# centro queda para los nombres de los hechizos.
+	_hint = _label("", UiFonts.SMALL, C_GOLD, Rect2(120, 326, 400, 12), 1, false)
+	_hint.pivot_offset = Vector2(200, 6)
 	_hint.visible = false
 	_prompt = _label("", SMALL, C_GOLD, Rect2(70, 214, 500, LINE), 1)
 	_key = KeyHint.new()
@@ -247,7 +249,7 @@ func _process(delta: float) -> void:
 	if _hint.visible:
 		_hint_t -= delta
 		var age: float = HINT_SEC - _hint_t
-		_hint.scale = Vector2.ONE * (1.0 + 0.4 * maxf(0.0, 1.0 - age / 0.15))
+		_hint.scale = Vector2.ONE * (1.0 + 0.08 * maxf(0.0, 1.0 - age / 0.15))
 		_hint.modulate.a = clampf(_hint_t / 0.35, 0.0, 1.0)
 		if _hint_t <= 0.0:
 			_next_hint()

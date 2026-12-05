@@ -44,6 +44,7 @@ var _hand_origin: Callable
 var _gravity: GravityWell
 var _storm: ElementalStorm
 var _nova: Supernova
+var _orbital: OrbitalBeam
 var _beam_player: AudioStreamPlayer
 var _rng := RandomNumberGenerator.new()
 ## Haz de Plasma en curso: segundos que le quedan, golpe de plantilla y reloj de golpes.
@@ -71,6 +72,9 @@ func setup(cam: Camera3D, circles: MagicCircles, aim: Callable, hand_origin: Cal
 	_storm.name = "ElementalStorm"
 	add_child(_storm)
 	_storm.setup(self, _circles)
+	_orbital = OrbitalBeam.new()
+	_orbital.name = "OrbitalBeam"
+	add_child(_orbital)
 	_nova = Supernova.new()
 	_nova.name = "Supernova"
 	add_child(_nova)
@@ -206,7 +210,10 @@ func deliver_sky(
 		projectile.orb_charge = lerpf(0.4, 1.0, charge)
 		projectile.launch(origin, target, hit, collider)
 	var c: MotherCrystal = crystal()
-	if c and recipe.fall_sec < 0.3:
+	if recipe.orbital:
+		# Cañón Orbital: láser de puntería y, al llegar el golpe, el haz enorme.
+		_orbital.fire(target, recipe.circle_color, recipe.circle_hot, hit.fx_scale, recipe.fall_sec)
+	elif c and recipe.fall_sec < 0.3:
 		# El Trueno: el rayo baja ya, del cielo al blanco (violeta si es un eco).
 		var col: Color = recipe.circle_hot if hit.tier == recipe.tier else hit.tier.color_glow * 1.8
 		c.sky_bolt(origin, target, col, hit.fx_scale)

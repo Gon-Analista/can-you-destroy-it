@@ -60,6 +60,9 @@ enum Delivery { FRONT, SKY, RAIN, LANCE, BEAM, GROUND, MAGNET, GRAVITY, RESONANC
 @export var sky_height: float = 40.0
 ## SKY: segundos de caída desde el cielo.
 @export var fall_sec: float = 1.0
+## SKY: Cañón Orbital (láser de puntería y haz enorme desde el cielo, `OrbitalBeam`) en vez de
+## lo que cae a plomo.
+@export var orbital: bool = false
 ## Círculos mágicos (en el cielo para SKY/RAIN) a nivel 1; suben con el nivel.
 @export var sky_circles: int = 3
 ## RAIN: proyectiles que caen y radio de la zona (m).

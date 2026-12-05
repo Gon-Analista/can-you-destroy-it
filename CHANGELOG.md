@@ -32,6 +32,50 @@ Pruebas: `tests/smoke/legacy_smoke.gd` (nueva) y los sellos en `ending_smoke.gd`
 
 ![Altar del Renacer](docs/capturas/altar_del_renacer.png)
 ![Sellos del Núcleo](docs/capturas/nucleo_sellos.png)
+## 2026-12-05 · Círculos del cielo épicos, Cañón Orbital y fotogramas de impacto
+
+**Qué hay nuevo** (pedido del equipo: "los círculos mágicos que van de arriba hacia abajo también hacelos más épicos
+y vistosos", "alguno de los hechizos combinados más aburridos por el cañón orbital", "impact frames en todo lo que lo
+requiera")
+
+- **Círculos del cielo** (`MagicCircles`): el de arriba es un sello "portal" grande, los del medio aros huecos que se
+  abren hacia él, y una columna de luz (`fx/hd/hd_pillar.gdshader`) une el blanco con el portal mientras se carga;
+  al soltar destella, se estrecha y se apaga. Con "reducir destellos" baja como el resto.
+- **Cañón Orbital** (arcano + rayo) sustituye al Eco del Trueno, que sólo repetía el Juicio del Trueno: tres sellos
+  apilados en el cielo, un láser fino de puntería y luego un haz de luz cian que cae sobre el blanco con sacudida y
+  fotograma a tinta (`fx/hd/orbital_beam.gd`, `SpellRecipe.orbital`). Mismo par de manos, así que no cambia el
+  grimorio ni los descubrimientos guardados más allá del nombre.
+- **Fotogramas de impacto** (`SpellCinema`): el cañón siempre que salga con potencia; meteoros, terremotos y novas
+  desde carga media; el resto, cargados como antes. Nuevos: al romper una geoda (dorado), al pasar de capa del
+  cristal y uno corto en los golpes resonantes de una mano a nivel 6 o más (como mucho cada 2,5 s).
+
+![Círculos del cielo antes y ahora](docs/capturas/cielo_antes_ahora.jpg)
+![Cañón Orbital](docs/capturas/canon_orbital.jpg)
+
+**Cómo se probó**: Godot 4.7.1 con lavapipe, Meteoro y Cañón Orbital a nivel 11. En verde `combos`, `arcane`,
+`localization`, `spell_levels`, `progression`, `meteor`, `spell_cinema`, `staff`, `boot`, `hit_stop` y
+`charge_stages` (ahora no cuenta la columna de luz como círculo). `grimoire_click` ya fallaba igual en `main` sin
+estos cambios.
+
+## 2026-12-05 · Círculos de carga limpios y sin carteles en el centro
+
+**Qué cambia** (pedido del equipo: "esos círculos mágicos hacia adelante quedan feos… esos anuncios que salen en el
+medio a cada rato son molestos, deja sólo los nombres de los hechizos")
+
+- **Círculos de carga** (`hd_magic_circle.gdshader`, uniforme `thin`; `MagicCircles.FP_SIZE`): el primero es el sello
+  completo con trazo más fino; los de fuera pasan de bandas de runas amontonadas a aros de órbita finos (una línea,
+  marcas y cuatro rombos), cada uno un 22 % más grande en pantalla que el anterior (antes un 10 %). Se lee un sello
+  limpio con sus órbitas, como en el vídeo de referencia. En los del cielo, igual a partir del tercero.
+- **Carteles del centro**: fuera "¡GOLPE RESONANTE!", "¡CONGELADO!/¡QUEBRADIZO!" y "¡RACHA xN!" (el número flotante
+  y el contador de racha ya lo dicen). En el centro sólo sale el nombre del combinado al juntar las manos, pequeño y
+  breve. Los avisos (`Events.hint`) pasan a una línea pequeña abajo, sin el salto de tamaño. Menos frecuentes: las
+  bromas de los bichos (cada 90 s como poco), los combos de bichos (desde 3 y cada 30 s) y sin "¡EL CRISTAL SE
+  RESQUEBRAJA!" (ya lo dicen la grieta, la sacudida y la pausa).
+
+![Círculos antes y ahora](docs/capturas/circulos_limpios_antes_ahora.png)
+
+**Cómo se probó**: Godot 4.7.1 con lavapipe, Bola de Fuego y Meteoro a nivel 11. En verde `localization`, `critters`,
+`spell_levels`, `charge_stages`, `tutorial`, `loop`, `combos` y `staff`.
 
 ## 2026-12-04 · Toma de cine de los combinados: rayos de luz, mundo que se oscurece y fotograma de tinta
 
