@@ -230,9 +230,14 @@ func take_for_delivery() -> ShardType:
 ## Maná que da un fragmento al entregarlo: su valor por la Pureza (GDD 7). Es el único sitio
 ## donde se aplica el multiplicador. El Pilón suma su valor sin Pureza (lo que perdió el cristal),
 ## para que el Pilón y el cristal sigan yendo juntos.
-## La Cosecha inscrita (RuneBook) también multiplica sólo el maná.
+## La Cosecha inscrita (RuneBook) y el rendimiento del cristal según el Pilón
+## (`BalanceConfig.mana_yield`) también multiplican sólo el maná.
 func shard_value(type: ShardType) -> int:
-	var mult: float = stat(&"purity_mult", 1.0) * RuneBook.harvest_value(progression)
+	var mult: float = (
+		stat(&"purity_mult", 1.0)
+		* RuneBook.harvest_value(progression)
+		* BALANCE.mana_yield(progression.pylon_ratio())
+	)
 	return maxi(1, roundi(float(type.value) * mult))
 
 

@@ -334,6 +334,7 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-01 | Pilón en (-10, 0, 61), al oeste del camino, girado para que su frente (la trituradora y su palanca) mire al cristal (`WorldLayout.pylon_yaw`, `pylon_point`, `CRUSHER_LOCAL`, `PYLON_FRONT_LOCAL`); la Jaula de Familiares detrás, en (-9, 0, 67). | Pedido del equipo: en (5, 58) quedaba encajado detrás de un racimo del pie del cristal y había que rodearlo para entregar. |
 | 2026-12-01 | Escalado `fractional` (antes `integer`): el juego llena la ventana a cualquier resolución; la capa de magia HD sigue el mismo factor. | Pedido del equipo: a pantalla completa en resoluciones que no son múltiplo de 640x360 se veía pequeño con bordes negros. |
 | 2026-12-02 | El rim de `terrain.gdshader` se apaga entre 140 y 220 m de la cámara. | Pedido del equipo: de lejos, la sierra tenía un reborde claro en cada silueta que se veía mal. |
+| 2026-12-04 | Rendimiento del cristal: el maná de cada fragmento se multiplica según el Pilón (`BalanceConfig.mana_yield`: x1 hasta el 0,1 %, x2 del 0,4 al 15 %, x1 desde el 30 %); sólo el maná, no el Pilón. Despertar la Tierra a 10.000 y `tear_essence` a 11.000. | Pedido del equipo: la progresión media era lenta porque los cristales daban muy poco. Simulador (normal): maná/s al minuto 45 115 -> 339, hueco máximo de la 1.ª hora 159 -> 79 s, partida 131 -> 118 min. |
 
 ## 10. Preguntas abiertas
 

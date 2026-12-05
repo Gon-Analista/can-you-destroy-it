@@ -49,6 +49,16 @@ var charge_stages_by_level: PackedInt32Array = PackedInt32Array([0, 1, 1, 2, 2, 
 ## Recarga mínima tras un combinado cuando se le descuenta el tiempo de más de la carga (s).
 @export var charge_stage_cooldown_floor_sec: float = 0.25
 
+@export_group("Rendimiento del cristal")
+## Maná de cada fragmento entregado según el Pilón (progreso real, 0-1): tramos lineales entre los
+## puntos `mana_yield_at` con los multiplicadores `mana_yield_mult` (misma longitud). Sólo el maná,
+## como la Pureza: el Pilón sigue sumando el valor real del fragmento. Los primeros minutos van
+## a x1 (ya afinados con el tutorial); a la mitad de la partida, cuando la Corteza y el Manto
+## daban poco y se esperaba demasiado entre mejoras, x2; desde el 15 % vuelve a x1 hacia el 30 %,
+## cuando los combinados grandes ya dan maná de sobra (ver `tools/balance_sim.py`).
+@export var mana_yield_at: PackedFloat32Array = PackedFloat32Array([0.0, 0.001, 0.004, 0.15, 0.3])
+@export var mana_yield_mult: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 2.0, 2.0, 1.0])
+
 @export_group("Resonancia del Pilón")
 ## Daño del rayo del Pilón con el Pilón casi vacío y lleno (crece con su nivel visible).
 @export var pylon_bolt_damage_min: int = 25
@@ -110,3 +120,17 @@ var charge_stages_by_level: PackedInt32Array = PackedInt32Array([0, 1, 1, 2, 2, 
 @export_group("Mesa de Runas")
 ## Pilón (progreso real) al que se abre la Mesa de Runas con su primera ranura (GDD 4.3).
 @export_range(0.0, 1.0) var rune_table_pylon: float = 0.1
+
+
+## Multiplicador de maná de los fragmentos con el Pilón en `pylon_ratio` (ver `mana_yield_at`).
+func mana_yield(pylon_ratio: float) -> float:
+	var n: int = mini(mana_yield_at.size(), mana_yield_mult.size())
+	if n == 0:
+		return 1.0
+	if pylon_ratio <= mana_yield_at[0]:
+		return mana_yield_mult[0]
+	for i: int in range(1, n):
+		if pylon_ratio <= mana_yield_at[i]:
+			var t: float = inverse_lerp(mana_yield_at[i - 1], mana_yield_at[i], pylon_ratio)
+			return lerpf(mana_yield_mult[i - 1], mana_yield_mult[i], t)
+	return mana_yield_mult[n - 1]
