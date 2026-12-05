@@ -16,6 +16,11 @@ extends Node3D
 ##   ellos salen los ecos del Arcano, y tres rodean el pozo de la Gravedad.
 
 const SHADER: Shader = preload("res://fx/hd/hd_magic_circle.gdshader")
+const PILLAR_SHADER: Shader = preload("res://fx/hd/hd_pillar.gdshader")
+## Columna de luz de los hechizos del cielo: ancho (m) respecto al círculo de abajo y lo que
+## tarda en apagarse al soltar (s).
+const PILLAR_WIDTH: float = 0.9
+const PILLAR_RELEASE_SEC: float = 0.55
 const POOL: int = 20
 const MAX_CHARGE_CIRCLES: int = 5
 ## Círculos de carga de las manos: distancia (m) de cada uno a las manos, por la línea hacia el
@@ -54,7 +59,11 @@ const WAVE_LIFE: float = 0.34
 const WAVE_FLASH: float = 0.3
 ## Hechizos del cielo: el círculo de abajo (radio, m) y su altura sobre el blanco; los demás suben
 ## hasta esta fracción de la altura de la caída.
-const SKY_FIRST_SIZE: float = 2.4
+const SKY_FIRST_SIZE: float = 3.2
+## (2026-12-05, "más épicos") Los aros de en medio crecen más deprisa y el de arriba es un
+## portal: el sello entero y mayor, de donde sale lo que cae.
+const SKY_RING_STEP: float = 2.4
+const SKY_PORTAL_K: float = 1.35
 const SKY_FIRST_HEIGHT: float = 1.2
 const SKY_COLUMN: float = 0.6
 
@@ -81,6 +90,11 @@ var _origin := Vector3.ZERO
 var _dir := Vector3.FORWARD
 ## Los círculos de carga actuales son del cielo (no de las manos).
 var _sky: bool = false
+var _pillar: MeshInstance3D
+var _pillar_mat: ShaderMaterial
+## Edad del apagado de la columna al soltar (-1 = no se está apagando).
+var _pillar_out: float = -1.0
+var _pillar_peak: float = 0.0
 ## Última etapa completada de la carga actual y segundos desde entonces.
 var _last_stage: int = 0
 var _stage_age: float = 10.0
@@ -111,6 +125,20 @@ func _ready() -> void:
 		_base_scale.append(1.0)
 		_life.append(1.0)
 		_flash_peak.append(0.9)
+	_pillar = MeshInstance3D.new()
+	_pillar.name = "Pillar"
+	var pq := QuadMesh.new()
+	pq.size = Vector2.ONE
+	_pillar.mesh = pq
+	_pillar.layers = MagicLayer.MAGIC_LAYER
+	_pillar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_pillar.extra_cull_margin = 40.0
+	_pillar_mat = ShaderMaterial.new()
+	_pillar_mat.shader = PILLAR_SHADER
+	_pillar_mat.render_priority = 2
+	_pillar.material_override = _pillar_mat
+	_pillar.visible = false
+	add_child(_pillar)
 
 
 ## Mientras se carga un hechizo combinado: `count` círculos (1..5) que aparecen con la carga `k`,
@@ -226,13 +254,20 @@ func charging_sky(
 			_life[i] = -1.0
 			_spin[i] = randf() * TAU
 			_spin_speed[i] = (0.35 + c * 0.12) * (1.0 if c % 2 == 0 else -1.0)
-			_base_scale[i] = SKY_FIRST_SIZE if c == 0 else SKY_FIRST_SIZE + 0.4 + c * 1.5
+			var portal: bool = c > 0 and c == count - 1
+			_base_scale[i] = SKY_FIRST_SIZE if c == 0 else SKY_FIRST_SIZE + 1.0 + c * SKY_RING_STEP
+			if portal:
+				_base_scale[i] *= SKY_PORTAL_K
 			_mats[i].set_shader_parameter("color", col if c % 2 == 0 else col.lerp(hot, 0.45))
 			_mats[i].set_shader_parameter("color_hot", hot)
 			_mats[i].set_shader_parameter("ink_alpha", CHARGE_INK if stages > 0 else 0.55)
 			_mats[i].set_shader_parameter("rune_count", 16.0 + c * 4.0)
-			_mats[i].set_shader_parameter("hollow", 1.0 if c > 1 else 0.0)
-			_mats[i].set_shader_parameter("thin", 1.0 if c > 1 else 0.0)
+			var ring: bool = c > 0 and not portal
+			_mats[i].set_shader_parameter("hollow", 1.0 if ring else 0.0)
+			_mats[i].set_shader_parameter("thin", 1.0 if ring else 0.0)
+		_pillar_mat.set_shader_parameter("color", col)
+		_pillar_mat.set_shader_parameter("color_hot", hot)
+		_pillar_mat.set_shader_parameter("seed", randf() * 10.0)
 	var reached: int = _track_stage(k, stages)
 	var full: float = 1.0 if stages > 0 and reached >= stages else 0.0
 	# Todos de cara hacia abajo: anillos horizontales apilados en la columna de la caída.
@@ -261,6 +296,14 @@ func charging_sky(
 		if c > 0:
 			h += (top - SKY_FIRST_HEIGHT) * float(c) / float(maxi(count - 1, 1))
 		_place(i, target + Vector3.UP * h, s)
+	# Columna de luz del blanco al portal: crece con la carga y quema al completarla.
+	_pillar_out = -1.0
+	_pillar.visible = true
+	_pillar.global_position = target + Vector3.UP * (top * 0.5)
+	_pillar.scale = Vector3(SKY_FIRST_SIZE * PILLAR_WIDTH * (0.6 + 0.4 * k), top + 3.0, 1.0)
+	_pillar_peak = (0.2 + 0.7 * k) * (1.0 + full * 0.5) * HdFx.flash_scale
+	_pillar_mat.set_shader_parameter("intensity", _pillar_peak)
+	_pillar_mat.set_shader_parameter("flash", 0.0)
 
 
 ## Al lanzar el combinado: los círculos destellan y se abren mientras el hechizo los cruza.
@@ -271,6 +314,8 @@ func release() -> void:
 ## Cancelado (se abre un menú o el libro a media carga): se apagan encogiéndose.
 func cancel() -> void:
 	_wave_id = -1
+	_pillar.visible = false
+	_pillar_out = -1.0
 	for i: int in _charge_ids:
 		if _quads[i].visible:
 			_state[i] = 5
@@ -346,6 +391,15 @@ func stamp(
 
 func _process(delta: float) -> void:
 	_stage_age += delta
+	if _pillar_out >= 0.0:
+		# Al soltar, la columna se estrecha con un destello y se apaga mientras cae el hechizo.
+		_pillar_out += delta
+		var pt: float = _pillar_out / PILLAR_RELEASE_SEC
+		_pillar_mat.set_shader_parameter("flash", maxf(0.0, 1.0 - pt * 2.0))
+		_pillar_mat.set_shader_parameter("intensity", _pillar_peak * (1.6 - 1.6 * pt))
+		if pt >= 1.0:
+			_pillar_out = -1.0
+			_pillar.visible = false
 	for i: int in POOL:
 		if _state[i] == 0:
 			continue
@@ -478,6 +532,11 @@ func _place(i: int, pos: Vector3, s: float) -> void:
 
 func _release_charge(burst: bool) -> void:
 	_wave_id = -1
+	if _pillar.visible:
+		if burst and _sky:
+			_pillar_out = 0.0
+		else:
+			_pillar.visible = false
 	for i: int in _charge_ids:
 		if burst and _quads[i].visible:
 			_state[i] = 2

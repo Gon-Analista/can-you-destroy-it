@@ -41,7 +41,7 @@ const RECIPES: Array[SpellRecipe] = [
 	preload("res://data/spells/recipe_magnetism.tres"),
 	preload("res://data/spells/recipe_echo_fire.tres"),
 	preload("res://data/spells/recipe_echo_ice.tres"),
-	preload("res://data/spells/recipe_echo_thunder.tres"),
+	preload("res://data/spells/recipe_orbital_cannon.tres"),
 	preload("res://data/spells/recipe_gravity.tres"),
 	preload("res://data/spells/recipe_resonance.tres"),
 	preload("res://data/spells/recipe_tornado.tres"),
