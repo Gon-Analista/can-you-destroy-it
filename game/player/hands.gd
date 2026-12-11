@@ -26,7 +26,7 @@ const READY_POS := Vector2(84, 194)
 const JOINED_POS := Vector2(158, 188)
 ## La llama flota sobre la punta de los dedos (las manos 2D tapan el 3D que quede detrás):
 ## posición dentro del sprite de la mano izquierda.
-const FLAME_IN_SPRITE := Vector2(116, 0)
+const FLAME_IN_SPRITE := Vector2(116, 6)
 ## El hechizo combinado flota sobre las palmas juntas: altura respecto al borde superior.
 const ORB_ABOVE_SPRITE_TOP: float = 38.0
 ## Distancia a la cámara de las llamas con el FOV de serie (ver `orb_depth`).
@@ -37,6 +37,12 @@ const ORB_DEPTH_FOV: float = 70.0
 const COMBO_FLOW: float = 0.4
 ## Empujón al lanzar: las manos suben y se cierran hacia el centro.
 const CAST_PUSH := Vector2(10, -22)
+## Inercia al mirar: las manos se quedan atrás al girar la cámara y vuelven con un muelle
+## (píxeles por radián/segundo de giro y tope en píxeles).
+const SWAY_PER_RAD := Vector2(-7.0, 5.0)
+const SWAY_MAX := Vector2(18.0, 12.0)
+## En el aire las manos flotan un poco hacia arriba (píxeles).
+const AIR_LIFT: float = -7.0
 ## Velocidad a la que las manos se juntan y se separan (1/s).
 const JOIN_SPEED: float = 9.0
 ## A partir de esta mezcla las llamas ya se han fundido en el orbe central.
@@ -55,6 +61,8 @@ var combine_charge: float = 0.0
 ## Lanzamiento continuo (AutoCast): 0..1 por mano mientras lanza en ráfaga; tiembla y crepita.
 var tremble: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
 var move_speed: float = 0.0
+## True mientras el mago está en el aire (saltando, cayendo o levitando).
+var airborne: bool = false
 ## Si es false no se muestran los hechizos propios (la galería de VFX pone el suyo).
 var orb_enabled: bool = true:
 	set(value):
@@ -84,6 +92,12 @@ var _ready_pop: float = 0.0
 var _stage_glow: float = 0.0
 var _t: float = 0.0
 var _walk_phase: float = 0.0
+## Inercia al mirar (ver `SWAY_PER_RAD`): desplazamiento actual, su velocidad y la última
+## orientación de la cámara.
+var _sway := Vector2.ZERO
+var _sway_vel := Vector2.ZERO
+var _last_look := Vector2.INF
+var _air: float = 0.0
 
 
 func _ready() -> void:
@@ -347,6 +361,8 @@ func _process(delta: float) -> void:
 		for side: int in 2:
 			_spring_kick(side, dt)
 		_grab = _spring_grab(_grab, dt)
+	_update_sway(delta, steps, dt)
+	_air = move_toward(_air, 1.0 if airborne else 0.0, delta * 5.0)
 	var join_target: float = 1.0 if _combining else 0.0
 	_join = move_toward(_join, join_target, delta * JOIN_SPEED * (1.0 if _combining else 0.6))
 	var join_eased: float = smoothstep(0.0, 1.0, _join)
@@ -387,7 +403,11 @@ func _process(delta: float) -> void:
 func _hand_pos(side: int) -> Vector2:
 	var pos: Vector2 = REST_POS.lerp(READY_POS, _ease(charges[side]))
 	pos = pos.lerp(JOINED_POS, smoothstep(0.0, 1.0, _join))
-	pos += CAST_PUSH * _kick[side] + Vector2(0, 6.0 * _grab) + _bob()
+	pos += CAST_PUSH * _kick[side] + Vector2(0, 6.0 * _grab) + _bob(side)
+	# Inercia al mirar: en pantalla las dos manos se quedan atrás igual (la derecha va reflejada,
+	# así que su x se invierte aquí para que al reflejarla se mueva hacia el mismo lado).
+	pos += Vector2(_sway.x * (1.0 if side == 0 else -1.0), _sway.y)
+	pos.y += AIR_LIFT * smoothstep(0.0, 1.0, _air)
 	# Latido al completar la carga: las manos se aprietan un poco hacia el centro.
 	pos.x += _ready_pop * 3.0
 	return pos
@@ -412,12 +432,35 @@ func _combo_screen_position() -> Vector2:
 	return Vector2(screen_w * 0.5, y)
 
 
-func _bob() -> Vector2:
-	var breathe := Vector2(0, sin(_t * 1.6) * 1.5)
-	var walk := (
-		Vector2(cos(_walk_phase) * 2.0, absf(sin(_walk_phase)) * 4.0) * minf(move_speed / 4.0, 1.0)
-	)
+## Respiración y paso. Cada mano respira con su propio desfase (dos reflejos que se mueven
+## idénticos delatan el espejo) y al andar se balancean a contratiempo, como los brazos.
+## Coordenadas de la mano izquierda: la x de la derecha se refleja después.
+func _bob(side: int = 0) -> Vector2:
+	var phase: float = 0.0 if side == 0 else 1.9
+	var breathe := Vector2(sin(_t * 0.8 + phase) * 1.0, sin(_t * 1.6 + phase) * 1.5)
+	var step: float = _walk_phase + (0.0 if side == 0 else PI)
+	var walk := Vector2(cos(step) * 2.5, absf(sin(step)) * 5.0) * minf(move_speed / 4.0, 1.0)
 	return breathe + walk
+
+
+## Las manos se quedan atrás cuando la cámara gira y vuelven con un muelle.
+func _update_sway(delta: float, steps: int, dt: float) -> void:
+	if _camera == null or not _camera.is_inside_tree() or delta <= 0.0:
+		return
+	var fwd: Vector3 = -_camera.global_basis.z
+	var look := Vector2(atan2(fwd.x, -fwd.z), asin(clampf(fwd.y, -1.0, 1.0)))
+	if _last_look == Vector2.INF:
+		_last_look = look
+	var turn := Vector2(wrapf(look.x - _last_look.x, -PI, PI), look.y - _last_look.y)
+	_last_look = look
+	# Un giro brusco (teletransporte, cámara de cine) no debe lanzar las manos fuera de pantalla.
+	if turn.length() > 0.5:
+		turn = Vector2.ZERO
+	var target := (turn / delta * SWAY_PER_RAD).clamp(-SWAY_MAX, SWAY_MAX)
+	for i: int in steps:
+		_sway_vel += ((target - _sway) * 160.0 - _sway_vel * 17.0) * dt
+		_sway += _sway_vel * dt
+	_sway = _sway.clamp(-SWAY_MAX, SWAY_MAX)
 
 
 ## La mano se cierra deprisa al principio y se asienta al final.

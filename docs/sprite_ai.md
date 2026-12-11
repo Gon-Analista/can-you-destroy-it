@@ -100,3 +100,25 @@ Cuenta 3: 15 de 15 tokens gastados.
 
 En el juego, la carga mueve las manos desde abajo y separadas (recién lanzado) hasta juntas y ahuecadas
 (listas), avanzando los frames a la vez; el `SpellOrb` flota sobre las palmas.
+
+### Cuenta 4: plan para las poses nuevas (15 tokens, pendiente)
+
+Diagnóstico (2026-12-11, capturas en el juego): las manos de la cuenta 3 encajan en paleta y tamaño, pero la pose
+de reposo (palma plana hacia la cámara, dedos rectos hacia arriba) se lee como "manos arriba" o saludo, y la llama
+flota suelta sobre los dedos. El movimiento ya se arregló por código (inercia, balanceo); lo que falta es arte.
+
+Plan, de lo más importante a lo prescindible (nada de `sprite_generate_animation`):
+
+1. `sprite_import` (gratis) del frame 0 de `game/player/hands/hand_l_vertical_strip.png` (192x192): así los
+   restyles conservan manga, brazalete y paleta.
+2. `sprite_restyle` modo pose (2): **sujetar la llama**. Mano izquierda girada 3/4 hacia el centro, palma hacia
+   arriba, dedos algo curvados como sosteniendo una llama sobre la palma. Sustituye al frame de reposo con llama.
+3. `sprite_restyle` modo pose (2): **lanzar**. Mano empujando hacia delante, dedos abiertos y estirados hacia el
+   centro de la pantalla. Se enseña 2-3 frames al disparar (ahora sólo hay empujón de posición).
+4. `sprite_restyle` modo pose (2): **reposo bajo**. Mano relajada y más baja, dedos sueltos (recargando).
+5. Quedan 9 tokens: repetir la pose que salga peor (2 cada una) y, si sobra, una variante de "sujetar"
+   con los dedos más cerrados para el último frame antes de juntar (2).
+
+Integración: las poses nuevas pasan a una tira como la actual (`FRAMES`) y `hands.gd` elige el frame por estado
+(recargando, lista, lanzando, juntando) en vez de sólo por la carga. Rellenar huecos y comprobar el pulgar
+(izquierda con la palma hacia la cámara: pulgar a la izquierda) antes de usarlas.
