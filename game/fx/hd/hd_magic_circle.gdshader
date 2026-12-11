@@ -5,6 +5,9 @@ shader_type spatial;
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;
 
 #include "res://fx/world_depth/world_occlusion.gdshaderinc"
+// Silueta de las manos (HandsMask).
+global uniform sampler2D hands_mask : filter_nearest;
+global uniform float hands_mask_on;
 
 uniform vec4 color : source_color = vec4(1.0, 0.6, 0.2, 1.0);
 uniform vec4 color_hot : source_color = vec4(1.0, 0.95, 0.75, 1.0);
@@ -159,4 +162,10 @@ void fragment() {
 	float world_fade = world_soft_fade(SCREEN_UV, VERTEX, INV_PROJECTION_MATRIX, 1.2);
 	ALBEDO *= world_fade;
 	ALPHA *= world_fade;
+	// Por detrás de las manos (sprites 2D del valle): su silueta llega en `hands_mask`.
+	if (hands_mask_on > 0.5) {
+		float hand = texture(hands_mask, SCREEN_UV - world_view_shift).a;
+		ALBEDO *= 1.0 - hand;
+		ALPHA *= 1.0 - hand;
+	}
 }

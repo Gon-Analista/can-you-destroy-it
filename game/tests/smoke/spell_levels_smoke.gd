@@ -66,6 +66,11 @@ func _initialize() -> void:
 	_check(_visible(circles) == 6, "Apoteosis cargada: 6 círculos (%d)" % _visible(circles))
 	circles.call(&"release")
 	await create_timer(0.7).timeout
+	# Del cielo, cargado a tope: los aros, los satélites en órbita y el sello sobre el portal.
+	circles.call(&"charging_sky", 1.0, 8, Vector3.ZERO, 60.0, Color.ORANGE, Color.WHITE, 0)
+	_check(_visible(circles) > 8 + 3, "cielo: aros, satélites y sello (%d)" % _visible(circles))
+	circles.call(&"release")
+	await create_timer(0.7).timeout
 	_check(_visible(circles) == 0, "al lanzar destellan y se apagan")
 	circles.call(&"muzzle", Vector3.ZERO, Vector3(0, 0, -40), 3, Color.ORANGE, Color.WHITE)
 	await create_timer(0.15).timeout

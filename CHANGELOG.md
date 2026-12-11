@@ -2,7 +2,7 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
-## 2026-12-11 · Fotogramas de impacto con más potencia y nivel 12: Apoteosis
+## 2026-12-11 · Fotogramas de impacto con más potencia, nivel 12 (Apoteosis) y círculos del cielo épicos
 
 **Qué cambia** (pedido del equipo: "los impact frames aún les falta más potencia" y "a los hechizos de nivel
 máximo añádeles un nivel más, aún más espectacular, con un nombre épico")
@@ -30,6 +30,16 @@ máximo añádeles un nivel más, aún más espectacular, con un nombre épico")
     congelado de 0,22 s.
   - En el Grimorio, el último pip de nivel es dorado y la ficha avisa "APOTEOSIS: CON EL CRISTAL AL 80 %".
   - Depuración: el menú (Alt+F1) llega al 12 y `--spell-level=12` en el modo demo.
+
+- **Los círculos mágicos quedan detrás de las manos** (`fx/hands_mask/hands_mask.gd`): las manos son sprites del
+  valle y la magia HD va encima, así que los círculos de carga grandes (6 en la Apoteosis) cruzaban los dedos.
+  Una SubViewport pequeña copia la silueta de las manos cada fotograma al parámetro global `hands_mask` y
+  `hd_magic_circle.gdshader` se recorta ahí. Las llamas de las palmas y los rayos de la toma de cine siguen
+  delante. [Captura](docs/capturas/circulos_detras_manos.png).
+- **Círculos del cielo más espectaculares** (`MagicCircles.charging_sky`, Meteoro, Trueno y lluvias): un gran
+  sello por encima del portal que gira despacio, de 3 a 6 sellos satélite que orbitan por fuera del portal
+  (inclinados hacia fuera, a dos alturas y en sentidos contrarios, el doble de rápido a la potencia completa) y
+  los aros de en medio que ondulan como si respiraran. [GIF](docs/capturas/circulos_cielo.gif).
 
 GIF de la Apoteosis: [apoteosis.gif](docs/capturas/apoteosis.gif). Antes/ahora del fotograma de impacto
 (Bola de Fuego cargada a nivel 11): [impacto_antes_ahora.png](docs/capturas/impacto_antes_ahora.png).

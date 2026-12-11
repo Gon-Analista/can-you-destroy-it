@@ -134,6 +134,14 @@ textures/decals/filter=0
 
 [shader_globals]
 
+hands_mask={
+"type": "sampler2D",
+"value": ""
+}
+hands_mask_on={
+"type": "float",
+"value": 0.0
+}
 world_depth={
 "type": "sampler2D",
 "value": ""
