@@ -443,13 +443,13 @@ func receive_hit(hit: SpellHit) -> void:
 	if hit.minor or not hit.by_player:
 		pass
 	elif hit.resonant:
-		HitStop.trigger(get_tree(), 0.09)
+		HitStop.trigger(get_tree(), 0.13 if hit.apotheosis else 0.09)
 		_accent_player.stream = RESONANT_SFX
 		_accent_player.volume_db = -3.0
 		_accent_player.play()
 	elif hit.recipe:
-		HitStop.trigger(get_tree(), 0.06)
-		_global_flash = maxf(_global_flash, 0.3)
+		HitStop.trigger(get_tree(), ImpactStyle.combo_stop_sec(hit))
+		_global_flash = maxf(_global_flash, 0.5 if hit.apotheosis else 0.3)
 	elif tier.damage >= 3:
 		HitStop.trigger(get_tree(), ImpactStyle.stop_sec(hit))
 	if hit.by_player and balance.streak_milestones.has(hit.streak):

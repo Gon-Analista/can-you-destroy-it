@@ -2,6 +2,60 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-11 · Fotogramas de impacto con más potencia, nivel 12 (Apoteosis) y círculos del cielo épicos
+
+**Qué cambia** (pedido del equipo: "los impact frames aún les falta más potencia" y "a los hechizos de nivel
+máximo añádeles un nivel más, aún más espectacular, con un nombre épico")
+
+- **Fotogramas de impacto más fuertes** (`fx/hd/spell_cinema.gd` y `.gdshader`): la tinta ya no es un fotograma
+  fino sino una ráfaga de anime: destello al rojo blanco del color del hechizo, tinta sobre papel e invertido
+  (55 ms cada uno), con **sombras macizas**, contornos más gruesos, **líneas de velocidad** que apuntan al golpe y el
+  círculo de runas que crece y cambia en cada fotograma. Además, **zoom de golpe** hacia el impacto, temblor de
+  la imagen, **aberración cromática** en la onda de choque (más fuerte y más ancha), tirón de cámara y un
+  **congelado** que crece con la carga (0,06 a 0,14 s, `ImpactStyle.combo_stop_sec`).
+- **El aviso de capa nueva ya no tapa el golpe**: su fotograma corto de tinta bloqueaba el del hechizo que lo
+  provocaba (un combinado que cruzaba de capa se quedaba con un solo fotograma fino); ahora la ráfaga entera
+  lo pisa.
+- **Golpes de una mano**: ya llevan su nivel en `SpellHit.level` (antes siempre 1), así que su onda crece con el
+  nivel y el fotograma corto de los resonantes a nivel 6+ por fin sale.
+- **Nivel 12, Apoteosis** en las ocho Potencias que tenían Ascensión (Chispa, Escarcha, Rayo, Tierra, Arcano,
+  Viento, Bola de Fuego y Choque Térmico). Se abre a la vez que la Ascensión (cristal al 80 %) y cuesta 250 k de
+  maná (150 k las de Bola de Fuego y Choque Térmico). Cada elemento tiene su nombre: *Sol de la Apoteosis*,
+  *Invierno eterno*, *Trueno de los dioses*, *Corazón del mundo*, *Arcano absoluto* y *Aliento divino*.
+  - Daño x3 sobre el 11 (`ElementDef.apotheosis_damage_mult`), 6 etapas de carga y 6 círculos (antes, 5 como
+    máximo), premio de la carga completa x14, un eco más en el Arcano, cuatro círculos de toque por disparo.
+  - Se ve: las llamas de las manos y los proyectiles brillan blanco de sol, más grandes; **la carga apaga casi
+    todo el valle y sus rayos son de arco iris**; el golpe da **seis fotogramas de tinta** (destello, papel,
+    invertido, uno del color del hechizo, invertido y papel), rayos prismáticos que duran casi el doble y un
+    congelado de 0,22 s.
+  - En el Grimorio, el último pip de nivel es dorado y la ficha avisa "APOTEOSIS: CON EL CRISTAL AL 80 %".
+  - Depuración: el menú (Alt+F1) llega al 12 y `--spell-level=12` en el modo demo.
+
+- **Los círculos mágicos quedan detrás de las manos** (`fx/hands_mask/hands_mask.gd`): las manos son sprites del
+  valle y la magia HD va encima, así que los círculos de carga grandes (6 en la Apoteosis) cruzaban los dedos.
+  Una SubViewport pequeña copia la silueta de las manos cada fotograma al parámetro global `hands_mask` y
+  `hd_magic_circle.gdshader` se recorta ahí. Las llamas de las palmas y los rayos de la toma de cine siguen
+  delante. [Captura](docs/capturas/circulos_detras_manos.png).
+- **Círculos del cielo más espectaculares** (`MagicCircles.charging_sky`, Meteoro, Trueno y lluvias): un gran
+  sello por encima del portal que gira despacio, de 3 a 6 sellos satélite que orbitan por fuera del portal
+  (inclinados hacia fuera, a dos alturas y en sentidos contrarios, el doble de rápido a la potencia completa) y
+  los aros de en medio que ondulan como si respiraran. [GIF](docs/capturas/circulos_cielo.gif).
+
+GIF de la Apoteosis: [apoteosis.gif](docs/capturas/apoteosis.gif). Antes/ahora del fotograma de impacto
+(Bola de Fuego cargada a nivel 11): [impacto_antes_ahora.png](docs/capturas/impacto_antes_ahora.png).
+
+**Accesibilidad**: con "reducir destellos" no hay ráfaga de tinta (como antes) y los rayos prismáticos y la
+aberración bajan; el zoom y el temblor escalan con la sacudida de cámara de Opciones.
+
+**Balance** (`tools/balance_sim.py`, ya conoce el nivel 12): el informe sale idéntico al de antes (88:56 el
+jugador eficiente, 118:04 el normal). La Apoteosis es un capricho de final de partida, no cambia el ritmo.
+
+**Cómo se probó**: tests de humo en verde (`spell_cinema`, `progression`, `charge_stages`, `spell_levels`,
+`arcane`, `localization`, `debug_menu`, `combos`, `runes`, `fireball_flight`, `critters`, `world_fx`,
+`milestones`, `combine_input`, `loop`, `hit_stop`, `meteor`, `staff`), `gdlint` y `gdformat` sin problemas
+nuevos, y render fotograma a fotograma (`--write-movie`) de la Bola de Fuego cargada a nivel 11 y 12.
+
+**Problemas conocidos**: `grimoire_click_smoke` y `ending_smoke` ya fallaban en `main` antes de este cambio.
 ## 2026-12-11 · Valle nítido de lejos (sin mareo), menos dientes de sierra y fuera las cáusticas
 
 **Qué cambia** (pedido del equipo: "de lejos se ve tan pixelado que me llego a marear", "los bordes de sierra
@@ -31,7 +85,6 @@ falta, PIXEL vuelve a lo de antes.
 
 **Pruebas**: 31 de 33 smoke pasan; `ending_smoke` ("no queda cristal fuera del Núcleo") y `grimoire_click_smoke`
 fallan igual en `main` antes de este cambio.
-
 ## 2026-12-11 · Gráficos más pro: cámara estable, cristal de verdad, magia tapada por el valle y niebla con rayos de sol
 
 **Qué cambia** (pedido del equipo: propuestas 5, 6, 7 y 8 "bien optimizadas")

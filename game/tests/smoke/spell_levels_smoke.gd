@@ -1,7 +1,8 @@
 extends SceneTree
-## Hechizos hasta nivel 11: los elementos completan sus niveles (daño que sube), las mejoras de
-## Potencia llegan a 11 (la Ascensión espera al cristal casi roto) y los círculos mágicos salen
-## según el nivel (uno por nivel desde el 6 al cargar; 1/2/3 de toque).
+## Hechizos hasta nivel 12: los elementos completan sus niveles (daño que sube), las mejoras de
+## Potencia llegan a 12 (la Ascensión y la Apoteosis esperan al cristal casi roto) y los círculos
+## mágicos salen según el nivel (uno por nivel desde el 6 al cargar, seis en la Apoteosis; 1/2/3/4
+## de toque).
 ## godot --headless --path game --script res://tests/smoke/spell_levels_smoke.gd
 
 var _ok: bool = true
@@ -16,7 +17,16 @@ func _initialize() -> void:
 		var el: Resource = load(path)
 		el.call(&"ensure_levels")
 		var tiers: Array = el.get(&"tiers")
-		_check(tiers.size() == 11, "%s llega a nivel 11" % path.get_file())
+		_check(tiers.size() == 12, "%s llega a nivel 12" % path.get_file())
+		var apex_t: Resource = tiers[10]
+		var top: Resource = tiers[11]
+		_check(
+			(
+				VariantCast.to_float(top.get(&"orb_scale"))
+				> VariantCast.to_float(apex_t.get(&"orb_scale"))
+			),
+			"%s: la Apoteosis se ve más grande que la Ascensión" % path.get_file()
+		)
 		var ok_up: bool = true
 		for i: int in range(1, tiers.size()):
 			var tier: Resource = tiers[i]
@@ -34,7 +44,11 @@ func _initialize() -> void:
 	]:
 		var node: Resource = load("res://data/upgrades/%s.tres" % id)
 		_check(
-			VariantCast.to_int(node.call(&"get_max_level")) == 10, "%s: 10 compras (nivel 11)" % id
+			VariantCast.to_int(node.call(&"get_max_level")) == 11, "%s: 11 compras (nivel 12)" % id
+		)
+		_check(
+			VariantCast.to_bool(node.call(&"is_apotheosis_purchase", 10)),
+			"%s: la última compra es la Apoteosis" % id
 		)
 		_check(
 			VariantCast.to_float(node.get(&"apex_destroyed_ratio")) > 0.0,
@@ -48,6 +62,13 @@ func _initialize() -> void:
 	_check(_visible(circles) == 5, "nivel 10 cargado: 5 círculos (%d)" % _visible(circles))
 	circles.call(&"charging", 0.3, 5, Vector3.ZERO, Vector3(0, 0, -40), Color.ORANGE, Color.WHITE)
 	_check(_visible(circles) == 2, "a media carga aparecen los primeros (%d)" % _visible(circles))
+	circles.call(&"charging", 1.0, 6, Vector3.ZERO, Vector3(0, 0, -40), Color.ORANGE, Color.WHITE)
+	_check(_visible(circles) == 6, "Apoteosis cargada: 6 círculos (%d)" % _visible(circles))
+	circles.call(&"release")
+	await create_timer(0.7).timeout
+	# Del cielo, cargado a tope: los aros, los satélites en órbita y el sello sobre el portal.
+	circles.call(&"charging_sky", 1.0, 8, Vector3.ZERO, 60.0, Color.ORANGE, Color.WHITE, 0)
+	_check(_visible(circles) > 8 + 3, "cielo: aros, satélites y sello (%d)" % _visible(circles))
 	circles.call(&"release")
 	await create_timer(0.7).timeout
 	_check(_visible(circles) == 0, "al lanzar destellan y se apagan")

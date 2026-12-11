@@ -198,7 +198,7 @@ def gd_round(x: float) -> int:
     return int(math.floor(x + 0.5)) if x >= 0 else -int(math.floor(-x + 0.5))
 
 
-MAX_LEVEL, APEX_LEVEL = 11, 11  # ElementDef.MAX_LEVEL y APEX_LEVEL
+MAX_LEVEL, APEX_LEVEL, APOTHEOSIS_LEVEL = 12, 11, 12  # ElementDef.MAX_LEVEL, APEX_LEVEL...
 
 
 def ensure_levels(
@@ -208,19 +208,23 @@ def ensure_levels(
     cd_growth: float = 0.92,
     late: float = 1.0,
     apex: float = 1.0,
+    apotheosis: float = 3.0,
 ) -> list[Tier]:
-    """Copia de ElementDef.ensure_levels (los niveles que faltan hasta el 11): los niveles 9 y 10
-    crecen además x`late` y el 11 (Ascensión) x`apex`."""
+    """Copia de ElementDef.ensure_levels (los niveles que faltan hasta el 12): los niveles 9 y 10
+    crecen además x`late`, el 11 (Ascensión) x`apex` y el 12 (Apoteosis) x`apotheosis` del 11."""
     while len(tiers) < max_level and tiers:
         prev = tiers[-1]
         n = len(tiers)
         level = n + 1
         g = growth * (late if 9 <= level < APEX_LEVEL else apex if level == APEX_LEVEL else 1.0)
-        echoes = prev.echoes + (1 if prev.echoes > 0 and level in (6, 9, APEX_LEVEL) else 0)
+        if level == APOTHEOSIS_LEVEL:
+            g = apotheosis
+        echoes = prev.echoes + (1 if prev.echoes > 0 and (level in (6, 9) or level >= APEX_LEVEL) else 0)
+        cd = prev.cooldown if level == APOTHEOSIS_LEVEL else max(0.1, prev.cooldown * cd_growth)
         tiers.append(
             Tier(
                 max(prev.damage + 1, gd_round(prev.damage * g)),
-                max(0.1, prev.cooldown * cd_growth),
+                cd,
                 prev.shards_min + (1 if n % 2 == 0 else 0),
                 prev.shards_max + 1,
                 echoes,
@@ -287,7 +291,7 @@ class Upgrade:
     prereq: list[str]
     currency: int = 0  # UpgradeNode.Currency: 0 maná, 1 Lágrimas del Núcleo
     reveal: float = 0.0  # UpgradeNode.reveal_destroyed_ratio
-    apex: float = 0.0  # UpgradeNode.apex_destroyed_ratio: el último nivel espera al cristal así de destruido
+    apex: float = 0.0  # UpgradeNode.apex_destroyed_ratio: los dos últimos niveles esperan al cristal así de destruido
     # Runas (RuneDef): tipo (-1 = no es runa), daño por nivel y peso en los combinados.
     rune: int = -1
     rune_damage: list = field(default_factory=list)
@@ -312,6 +316,7 @@ def load():
             cd_growth=float(main.get("cooldown_growth", 0.92)),
             late=float(main.get("late_growth", 1.0)),
             apex=float(main.get("apex_damage_mult", 1.0)),
+            apotheosis=float(main.get("apotheosis_damage_mult", 3.0)),
         )
         elements[main["id"]] = Element(
             main["id"],
@@ -1372,7 +1377,7 @@ class Game:
         if u.reveal > 0 and 1.0 - s.essence / self.total < u.reveal - 1e-9:
             return False
         lv = s.levels.get(u.id, 0)
-        if u.apex > 0 and lv == len(u.costs) - 1 and 1.0 - s.essence / self.total < u.apex - 1e-9:
+        if u.apex > 0 and lv >= len(u.costs) - 2 and 1.0 - s.essence / self.total < u.apex - 1e-9:
             return False  # Progression.purchase_block: &"apex"
         for pr in u.prereq:
             if pr.startswith("pylon:"):

@@ -58,8 +58,10 @@ func stage(stage_index: int, total: int, sky: bool) -> void:
 		AudioDirector.play_sfx(FULL_SFX, -2.0, pitch)
 	else:
 		var idx: int = STAGE_SFX.size() - (total - stage_index)
+		# Con 6 etapas (Apoteosis) la primera suena una cuarta por debajo de la siguiente (Mi4).
+		var below: float = 0.75 if idx < 0 else 1.0
 		AudioDirector.play_sfx(
-			STAGE_SFX[clampi(idx, 0, STAGE_SFX.size() - 1)], lerpf(-9.0, -5.0, f), pitch
+			STAGE_SFX[clampi(idx, 0, STAGE_SFX.size() - 1)], lerpf(-9.0, -5.0, f), pitch * below
 		)
 	if camera is CameraRig:
 		var rig := camera as CameraRig

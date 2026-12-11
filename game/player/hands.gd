@@ -113,6 +113,7 @@ var orb_enabled: bool = true:
 var staff: WizardStaff
 
 var _sprites: Array[Sprite2D] = []
+var _mask: HandsMask
 var _pending_flare: bool = false
 var _flare_side: Array[bool] = [false, false]
 var _night: float = 0.0
@@ -184,6 +185,11 @@ func _ready() -> void:
 	style.bind(_sprites)
 	style.set_param(&"normal_map", STRIP_NORMAL)
 	_style = style
+	# Silueta de las manos para que los círculos mágicos queden por detrás (ver HandsMask).
+	_mask = HandsMask.new()
+	_mask.name = "HandsMask"
+	add_child(_mask)
+	_mask.bind(_sprites, get_viewport())
 
 
 ## Ancla los hechizos a la cámara: `hand_visual` es la llama de cada palma y `combo_visual`
@@ -464,6 +470,8 @@ func _process(delta: float) -> void:
 			sprite.modulate = sprite.modulate.lerp(STAGE_GLOW, tremble[side] * flick)
 	_update_orbs()
 	_update_lights()
+	if _mask:
+		_mask.sync(get_viewport())
 
 
 ## Empieza el gesto `kind` en la mano `side` durante `length` segundos.

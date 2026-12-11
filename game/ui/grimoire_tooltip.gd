@@ -74,9 +74,7 @@ func show_for(node: UpgradeNode, anchor: Vector2, accent: Color) -> void:
 			_cost.text = tr("NECESITA: %s") % _prereqs(node)
 			_cost.add_theme_color_override(&"font_color", C_INK_SOFT)
 		&"apex":
-			_cost.text = (
-				tr("ASCENSIÓN: CON EL CRISTAL AL %d %%") % roundi(node.apex_destroyed_ratio * 100.0)
-			)
+			_cost.text = Grimoire.apex_text(node, level)
 			_cost.add_theme_color_override(&"font_color", C_INK_SOFT)
 		_:
 			var cost: int = node.cost_for_level(level)

@@ -500,9 +500,7 @@ func _refresh() -> void:
 		&"locked":
 			_button.text = tr("NECESITA: %s") % _prereq_names(node)
 		&"apex":
-			_button.text = (
-				tr("ASCENSIÓN: CON EL CRISTAL AL %d %%") % roundi(node.apex_destroyed_ratio * 100.0)
-			)
+			_button.text = apex_text(node, level)
 		&"mana":
 			_button.text = (
 				tr("TE FALTAN %s DE MANÁ") % Hud.format_int(node.cost_for_level(level) - prog.mana)
@@ -741,7 +739,8 @@ func _draw_star(i: int, c: Vector2) -> void:
 		var px0: float = c.x - floorf(pw * 0.5)
 		for k: int in max_level:
 			var pip := Rect2(px0 + k * 3, c.y + half + 2, 2, 2)
-			draw_rect(pip, C_PINK if k < level else C_LOCKED)
+			var pip_on: Color = C_GOLD_LIGHT if node.is_apotheosis_purchase(k) else C_PINK
+			draw_rect(pip, pip_on if k < level else C_LOCKED)
 	if node.id == GameState.GRAND_CONVERGENCE and level == 0:
 		# El hito final: cinco rayos de los colores de los elementos que giran y laten.
 		for k: int in 5:
@@ -903,3 +902,12 @@ func _label(
 	l.size = r.size
 	_content.add_child(l)
 	return l
+
+
+## Por qué espera el último tramo de una Potencia: la Ascensión o la Apoteosis, con el cristal
+## a cierta fracción (lo usa también la ficha, `GrimoireTooltip`).
+static func apex_text(node: UpgradeNode, level: int) -> String:
+	var pct: int = roundi(node.apex_destroyed_ratio * 100.0)
+	if node.is_apotheosis_purchase(level):
+		return node.tr("APOTEOSIS: CON EL CRISTAL AL %d %%") % pct
+	return node.tr("ASCENSIÓN: CON EL CRISTAL AL %d %%") % pct

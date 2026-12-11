@@ -321,6 +321,14 @@ static func stop_sec(hit: SpellHit) -> float:
 	return profile(of(hit)).stop
 
 
+## Congelado de un combinado: acompaña a la ráfaga de tinta de la toma de cine, más largo cuanto
+## más cargado (`fx_scale`); la Apoteosis se queda quieta casi un cuarto de segundo.
+static func combo_stop_sec(hit: SpellHit) -> float:
+	if hit.apotheosis:
+		return 0.22
+	return 0.06 + 0.08 * clampf((hit.fx_scale - 1.0) / 0.8, 0.0, 1.0)
+
+
 static func profile(style: int) -> Profile:
 	if _cache.is_empty():
 		for d: Dictionary in PROFILES:

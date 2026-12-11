@@ -22,7 +22,7 @@ const PILLAR_SHADER: Shader = preload("res://fx/hd/hd_pillar.gdshader")
 const PILLAR_WIDTH: float = 0.9
 const PILLAR_RELEASE_SEC: float = 0.55
 const POOL: int = 20
-const MAX_CHARGE_CIRCLES: int = 5
+const MAX_CHARGE_CIRCLES: int = 6
 ## Círculos de carga de las manos: distancia (m) de cada uno a las manos, por la línea hacia el
 ## blanco, y su radio (m). Cada uno bastante más lejos y un 10 % más grande en pantalla que el
 ## anterior: se leen como un túnel de aros que se abre hacia el blanco, cada uno por fuera del
@@ -30,8 +30,9 @@ const MAX_CHARGE_CIRCLES: int = 5
 ## el primero lleva el dibujo entero; los demás son aros huecos.
 ## (2026-12-05) Los de fuera son aros finos de órbita y cada uno un 22 % más grande en pantalla:
 ## separados, se lee un sello limpio con sus órbitas y no un manojo de bandas de runas.
-const FP_DIST: PackedFloat32Array = [2.2, 3.6, 5.2, 7.0, 9.0]
-const FP_SIZE: PackedFloat32Array = [0.55, 1.1, 1.94, 3.18, 4.98]
+## (2026-12-11) El sexto, sólo en la Apoteosis (nivel 12).
+const FP_DIST: PackedFloat32Array = [2.2, 3.6, 5.2, 7.0, 9.0, 11.2]
+const FP_SIZE: PackedFloat32Array = [0.55, 1.1, 1.94, 3.18, 4.98, 7.4]
 ## Distancia de la que salen (las manos) y lo que tardan en volar a su sitio (s).
 const FP_LAUNCH_DIST: float = 0.5
 const FP_SLIDE_SEC: float = 0.24
@@ -66,6 +67,16 @@ const SKY_RING_STEP: float = 2.4
 const SKY_PORTAL_K: float = 1.35
 const SKY_FIRST_HEIGHT: float = 1.2
 const SKY_COLUMN: float = 0.6
+## (2026-12-11, "más espectaculares") Sellos satélite que orbitan por fuera del portal (más
+## cuantos más aros, hasta 6; tamaño y órbita respecto al portal), un gran sello del cielo por
+## encima del portal que gira despacio y los aros de en medio que ondulan arriba y abajo.
+const SKY_SATELLITE_K: float = 0.2
+const SKY_SATELLITE_ORBIT: float = 1.12
+const SKY_SATELLITE_LOW: float = 0.78
+const SKY_SATELLITE_SPEED: float = 0.7
+const SKY_SEAL_K: float = 1.2
+const SKY_SEAL_RISE: float = 7.0
+const SKY_BOB: float = 0.35
 
 var _quads: Array[MeshInstance3D] = []
 var _mats: Array[ShaderMaterial] = []
@@ -81,6 +92,10 @@ var _base_scale: PackedFloat32Array = []
 var _life: PackedFloat32Array = []
 var _flash_peak: PackedFloat32Array = []
 var _charge_ids: Array[int] = []
+## Hechizos del cielo: cuántos de `_charge_ids` son los aros de la columna (el resto, satélites y
+## el sello del suelo) y reloj de su órbita.
+var _sky_rings: int = 0
+var _sky_t: float = 0.0
 ## Círculos pedidos para la carga actual (si el grupo se quedó sin quads, no se recrean cada
 ## fotograma: eso reiniciaría el encaje de las etapas y repetiría la onda final).
 var _charge_count: int = 0
@@ -265,6 +280,8 @@ func charging_sky(
 			var ring: bool = c > 0 and not portal
 			_mats[i].set_shader_parameter("hollow", 1.0 if ring else 0.0)
 			_mats[i].set_shader_parameter("thin", 1.0 if ring else 0.0)
+		_sky_rings = _charge_ids.size()
+		_add_sky_extras(count, col, hot, stages)
 		_pillar_mat.set_shader_parameter("color", col)
 		_pillar_mat.set_shader_parameter("color_hot", hot)
 		_pillar_mat.set_shader_parameter("seed", randf() * 10.0)
@@ -273,7 +290,7 @@ func charging_sky(
 	# Todos de cara hacia abajo: anillos horizontales apilados en la columna de la caída.
 	_dir = Vector3.DOWN
 	var top: float = maxf(height * SKY_COLUMN, SKY_FIRST_HEIGHT + 4.0)
-	for c: int in _charge_ids.size():
+	for c: int in mini(_sky_rings, _charge_ids.size()):
 		var i: int = _charge_ids[c]
 		var s: float
 		if stages > 0:
@@ -295,7 +312,10 @@ func charging_sky(
 		var h: float = SKY_FIRST_HEIGHT
 		if c > 0:
 			h += (top - SKY_FIRST_HEIGHT) * float(c) / float(maxi(count - 1, 1))
+			# Los aros de en medio ondulan como si respiraran (el de abajo marca el blanco, quieto).
+			h += sin(_sky_t * 2.2 + float(c) * 1.3) * SKY_BOB * k
 		_place(i, target + Vector3.UP * h, s)
+	_place_sky_extras(k, stages, reached, target, top, count)
 	# Columna de luz del blanco al portal: crece con la carga y quema al completarla.
 	_pillar_out = -1.0
 	_pillar.visible = true
@@ -304,6 +324,80 @@ func charging_sky(
 	_pillar_peak = (0.2 + 0.7 * k) * (1.0 + full * 0.5) * HdFx.flash_scale
 	_pillar_mat.set_shader_parameter("intensity", _pillar_peak)
 	_pillar_mat.set_shader_parameter("flash", 0.0)
+
+
+## Satélites y gran sello del suelo de los hechizos del cielo (se suman a `_charge_ids` tras los
+## aros: se lanzan y se cancelan con ellos).
+func _add_sky_extras(count: int, col: Color, hot: Color, stages: int) -> void:
+	var sats: int = 3 + clampi(count - 3, 0, 3)
+	for j: int in sats + 1:
+		var i: int = _free()
+		if i < 0:
+			return
+		var seal: bool = j == sats
+		_charge_ids.append(i)
+		_state[i] = 1
+		_age[i] = 0.0
+		_life[i] = -1.0
+		_spin[i] = randf() * TAU
+		_spin_speed[i] = 0.15 if seal else (1.6 if j % 2 == 0 else -1.6)
+		_base_scale[i] = 1.0
+		_mats[i].set_shader_parameter("color", col.lerp(hot, 0.3) if seal else col.lerp(hot, 0.6))
+		_mats[i].set_shader_parameter("color_hot", hot)
+		_mats[i].set_shader_parameter("ink_alpha", CHARGE_INK if stages > 0 else 0.55)
+		_mats[i].set_shader_parameter("rune_count", 30.0 if seal else 8.0)
+		_mats[i].set_shader_parameter("hollow", 0.0)
+		_mats[i].set_shader_parameter("thin", 0.0)
+		_mats[i].set_shader_parameter("flash", 0.0)
+		_mats[i].set_shader_parameter("fade", 1.0)
+
+
+## Coloca los satélites (orbitan por fuera del portal, la mitad a su altura y la otra mitad algo
+## más abajo, en sentidos contrarios) y el gran sello del cielo (por encima del portal, más ancho
+## y girando despacio). Todo va en lo alto: lo de alrededor del blanco se hundía en el cristal.
+## Aparecen con la carga (el sello desde el principio, los satélites desde la mitad; con etapas,
+## a la mitad de ellas) y a la potencia completa giran el doble.
+func _place_sky_extras(
+	k: float, stages: int, reached: int, target: Vector3, top: float, count: int
+) -> void:
+	var extras: int = _charge_ids.size() - _sky_rings
+	if extras <= 0:
+		return
+	var sats: int = extras - 1
+	var full: bool = stages > 0 and reached >= stages
+	var sat_k: float = clampf((k - 0.45) / 0.25, 0.0, 1.0)
+	if stages > 0:
+		sat_k = 1.0 if reached * 2 >= stages else 0.0
+		sat_k = minf(sat_k, clampf(k * 4.0, 0.0, 1.0))
+	var portal: float = (SKY_FIRST_SIZE + 1.0 + float(count - 1) * SKY_RING_STEP) * SKY_PORTAL_K
+	var spin: float = _sky_t * SKY_SATELLITE_SPEED * (2.0 if full else 1.0)
+	for j: int in extras:
+		var i: int = _charge_ids[_sky_rings + j]
+		if j == sats:
+			var a: float = clampf(k * 1.6, 0.0, 1.0)
+			_mats[i].set_shader_parameter("appear", a)
+			_mats[i].set_shader_parameter("intensity", 0.7 + 0.6 * k)
+			_quads[i].visible = a > 0.0
+			var seal_at: Vector3 = target + Vector3.UP * (top + SKY_SEAL_RISE)
+			_dir = Vector3.DOWN
+			_place(i, seal_at, portal * SKY_SEAL_K * (0.85 + 0.15 * a))
+			continue
+		var upper: bool = j % 2 == 0
+		var turn: float = spin if upper else -spin * 1.3
+		var ang: float = turn + TAU * float(floori(j / 2.0)) / float(maxi(ceili(sats / 2.0), 1))
+		ang += 0.0 if upper else PI / float(maxi(ceili(sats / 2.0), 1))
+		var h: float = top if upper else top * SKY_SATELLITE_LOW
+		var r: float = portal * (SKY_SATELLITE_ORBIT if upper else SKY_SATELLITE_ORBIT * 0.8)
+		var bob: float = sin(_sky_t * 3.0 + float(j)) * 0.6
+		var at: Vector3 = target + Vector3(cos(ang) * r, h + bob, sin(ang) * r)
+		_mats[i].set_shader_parameter("appear", sat_k)
+		_mats[i].set_shader_parameter("intensity", 0.9 + (0.5 if full else 0.0))
+		_quads[i].visible = sat_k > 0.0
+		# Inclinados hacia fuera: se leen como sellos y no como rayas vistos desde el suelo.
+		var out := Vector3(cos(ang), 0.0, sin(ang))
+		_dir = (Vector3.DOWN + out * 1.2).normalized()
+		_place(i, at, portal * SKY_SATELLITE_K * (0.5 + 0.5 * sat_k))
+	_dir = Vector3.DOWN
 
 
 ## Al lanzar el combinado: los círculos destellan y se abren mientras el hechizo los cruza.
@@ -391,6 +485,7 @@ func stamp(
 
 func _process(delta: float) -> void:
 	_stage_age += delta
+	_sky_t += delta
 	if _pillar_out >= 0.0:
 		# Al soltar, la columna se estrecha con un destello y se apaga mientras cae el hechizo.
 		_pillar_out += delta

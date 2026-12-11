@@ -30,13 +30,14 @@ func _run() -> void:
 
 
 func _check_levels(table: PackedInt32Array) -> void:
-	_check(table.size() == 11, "una entrada por nivel (1..11)")
+	_check(table.size() == 12, "una entrada por nivel (1..12)")
 	_check(ChargeStages.count_for_level(1, table) == 0, "nivel 1: carga continua")
 	_check(ChargeStages.count_for_level(2, table) == 1, "nivel 2 (1.ª Potencia): una etapa")
 	_check(ChargeStages.count_for_level(5, table) == 2, "nivel 5: dos etapas")
 	_check(ChargeStages.count_for_level(10, table) == 5, "nivel 10: cinco etapas")
 	var up: bool = true
-	for lvl: int in range(2, 12):
+	_check(ChargeStages.count_for_level(12, table) == 6, "nivel 12 (Apoteosis): seis etapas")
+	for lvl: int in range(2, 13):
 		up = (
 			up
 			and (
@@ -45,7 +46,7 @@ func _check_levels(table: PackedInt32Array) -> void:
 			)
 		)
 	_check(up, "las etapas nunca bajan al subir de nivel")
-	_check(ChargeStages.count_for_level(99, table) == 5, "un nivel fuera de tabla usa el último")
+	_check(ChargeStages.count_for_level(99, table) == 6, "un nivel fuera de tabla usa el último")
 
 
 func _check_transitions() -> void:
@@ -147,25 +148,33 @@ func _check_circles() -> void:
 	circles.call(&"cancel")
 	await create_timer(0.5).timeout
 	_check(_visible(circles) == 0, "al cancelar se apagan")
+	# Los aros de la columna (a plomo sobre el blanco, hasta el portal); por encima va el gran sello
+	# y alrededor, los satélites (ver MagicCircles._place_sky_extras).
+	var top: float = maxf(40.0 * MagicCircles.SKY_COLUMN, MagicCircles.SKY_FIRST_HEIGHT + 4.0)
 	circles.call(&"charging_sky", 0.05, 4, to, 40.0, Color.RED, Color.WHITE, 2)
 	_check(
-		_visible(circles) == 1,
-		"cielo: el círculo del blanco marca dónde caerá desde el principio (%d)" % _visible(circles)
+		_column(circles, to, top) == 1,
+		(
+			"cielo: el círculo del blanco marca dónde caerá desde el principio (%d)"
+			% _column(circles, to, top)
+		)
 	)
 	circles.call(&"charging_sky", 0.5, 4, to, 40.0, Color.RED, Color.WHITE, 2)
 	_check(
-		_visible(circles) == 2,
-		"cielo, 4 círculos en 2 etapas: la 1.ª abre el primero del camino (%d)" % _visible(circles)
+		_column(circles, to, top) == 2,
+		(
+			"cielo, 4 círculos en 2 etapas: la 1.ª abre el primero del camino (%d)"
+			% _column(circles, to, top)
+		)
 	)
 	circles.call(&"charging_sky", 1.0, 4, to, 40.0, Color.RED, Color.WHITE, 2)
-	_check(_visible(circles) == 4, "cielo: con la última, todos (%d)" % _visible(circles))
-	var vertical: bool = true
-	for q: Node in circles.get_children():
-		var n3: Node3D = q as Node3D
-		if n3.visible and q.name != &"Pillar":
-			var flat := Vector2(n3.global_position.x - to.x, n3.global_position.z - to.z)
-			vertical = vertical and flat.length() < 0.01 and n3.global_position.y > to.y
-	_check(vertical, "cielo: los círculos se apilan a plomo sobre el blanco")
+	_check(
+		_column(circles, to, top) == 4,
+		"cielo: con la última, todos (%d)" % _column(circles, to, top)
+	)
+	_check(
+		_visible(circles) > 4 + 3, "cielo: más el sello y los satélites (%d)" % _visible(circles)
+	)
 	circles.call(&"release")
 	await create_timer(0.7).timeout
 	_check(_visible(circles) == 0, "al lanzar destellan y se apagan")
@@ -234,6 +243,20 @@ func _check_game() -> void:
 	var n_before: int = stages.size()
 	await create_timer(dur).timeout
 	_check(stages.size() == n_before, "cancelada, no suena ninguna etapa más")
+
+
+## Círculos visibles a plomo sobre `to` (como mucho `top` m por encima): los aros de la columna.
+func _column(n: Node, to: Vector3, top: float) -> int:
+	var c: int = 0
+	for q: Node in n.get_children():
+		var n3: Node3D = q as Node3D
+		if q.name == &"Pillar" or not n3.visible:
+			continue
+		var flat := Vector2(n3.global_position.x - to.x, n3.global_position.z - to.z)
+		var h: float = n3.global_position.y - to.y
+		if flat.length() < 0.01 and h > 0.0 and h <= top + 0.5:
+			c += 1
+	return c
 
 
 func _visible(n: Node) -> int:

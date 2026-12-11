@@ -236,7 +236,7 @@ func _element_tier(el: ElementDef) -> SpellTier:
 	return el.tiers[clampi(idx, 0, el.tiers.size() - 1)]
 
 
-## Demo y menú de depuración: todos los hechizos a nivel `level` (1..11) sin comprar nada;
+## Demo y menú de depuración: todos los hechizos a nivel `level` (1..12) sin comprar nada;
 ## 0 vuelve a los niveles comprados. Con `celebrate`, las manos lo celebran.
 func set_debug_level(level: int, celebrate: bool = false) -> void:
 	_debug_tier = level - 1
@@ -244,12 +244,12 @@ func set_debug_level(level: int, celebrate: bool = false) -> void:
 	_refresh_hands(celebrate)
 
 
-## Nivel (1..11) del hechizo de una mano.
+## Nivel (1..12) del hechizo de una mano.
 func level_of(side: int) -> int:
 	return element_of(side).tiers.find(tier_for(side)) + 1
 
 
-## Nivel (1..11) de un combinado: 1 + niveles comprados de su Potencia.
+## Nivel (1..12) de un combinado: 1 + niveles comprados de su Potencia.
 func recipe_level(recipe: SpellRecipe) -> int:
 	if debug_recipe_level > 0:
 		return debug_recipe_level
@@ -608,6 +608,8 @@ func _cast_single(side: int) -> void:
 	hit.damage = base_damage * (GameState.BALANCE.resonant_damage_mult if hit.resonant else 1)
 	hit.element = el.id
 	hit.element_def = el
+	hit.level = level_of(side)
+	hit.apotheosis = hit.level >= ElementDef.APOTHEOSIS_LEVEL
 	_delivery.launch(projectile, hit, side)
 	if tier.echoes > 0:
 		_echoes.echo_single(side, hit, base_damage, projectile.target_collider, tier.echoes)
@@ -619,10 +621,12 @@ func _cast_single(side: int) -> void:
 		var crystal: MotherCrystal = _delivery.crystal()
 		if crystal:
 			crystal.draw_bolt(_hand_origin(side), hit.position, 0.06, tier.color_glow, 0.12)
-	# Nivel 6+: círculos de runas que salen de la mano (uno más a nivel 8 y a nivel 10).
+	# Nivel 6+: círculos de runas que salen de la mano (uno más a nivel 8, 10 y 12).
 	var lvl_now: int = level_of(side)
 	if lvl_now >= ElementDef.ASCENDED_LEVEL:
-		var n: int = 1 + int(lvl_now >= 8) + int(lvl_now >= 10)
+		var n: int = (
+			1 + int(lvl_now >= 8) + int(lvl_now >= 10) + int(lvl_now >= ElementDef.APOTHEOSIS_LEVEL)
+		)
 		_circles.muzzle(
 			_hand_origin(side), hit.position, n, tier.color_glow * 1.6, tier.color_core * 1.8
 		)
@@ -781,6 +785,7 @@ func _launch_combine() -> void:
 	hit.tier = tier
 	hit.recipe = effect
 	hit.level = recipe_level(recipe)
+	hit.apotheosis = charge_level(recipe) >= ElementDef.APOTHEOSIS_LEVEL
 	hit.element = effect.elements[0] if not effect.elements.is_empty() else ELEMENT.id
 	hit.resonant = (
 		recipe.delivery == SpellRecipe.Delivery.RESONANCE or _rng.randf() < _resonant_chance()
