@@ -124,6 +124,19 @@ cámara ("hacia delante"); se rehicieron mirando a la llama.
 Procesado: un píxel de hueco en el reposo rellenado; la manga de `CAST` venía en un violeta más oscuro
 (43,0,34) y se pasó al de la paleta (61,2,46) para que `hand_rank.gdshader` la reconozca.
 
-Ideas para una cuenta nueva: un frame intermedio de lanzar (palma hacia delante con los
-dedos a medio abrir, 2) para que el empujón tenga 2 frames; una pose de "recoger" para `play_grab` (2); y
-`sprite_normal_map` de las 4 poses (1 cada una) para que la llama ilumine las manos de verdad.
+### Cuenta 5: cuadros al lanzar, puño y normal maps (en uso)
+
+Se importaron gratis las 4 poses en uso (frames de `hand_l_poses.png`) y desde ellas:
+
+| Archivo (`art_source/sprite_ai/hands_v4/`) | Frame | Qué es | Id (cuenta 5) | Coste |
+|---|---|---|---|---|
+| (importados) | 0-3 | `hand_rest`, `hand_hold`, `hand_cradle`, `hand_cast` | `1706973c-…`, `b6fc54f2-…`, `ab034123-…`, `56ecd640-…` | 0 |
+| `hand_cast_wind.png` | 4 `CAST_WIND` | Dedos juntos en punta, muñeca atrás (reunir poder) | `2e56e2a1-f5c4-4f86-8cb8-a057c96364d6` | 2 |
+| `hand_cast_follow.png` | 5 `CAST_FOLLOW` | Tras el empujón, dedos abiertos relajándose | `d3b1c89c-ee17-4042-89ae-9489717eed5d` | 2 |
+| `hand_grab.png` | 6 `GRAB` | Puño cerrado atrapando un fragmento | `35d96898-e262-4910-b111-5c9e66e893c9` | 2 |
+| `hand_*_n.png` | 0-6 | `sprite_normal_map` (strength 1.5, OpenGL) de cada pose; tira `hand_l_poses_n.png` | - | 7 |
+
+Cuenta 5: 13 de 15 tokens gastados; **quedan 2** (y 1 en la cuenta 4). Todo salió al primer intento.
+
+Ideas para lo que quede o una cuenta nueva: variantes por elemento de la pose `HOLD` (escarcha, chispas; 2 cada una,
+más 1 del normal map); un cuadro entre `HOLD` y `CRADLE` para el gesto de juntar.
