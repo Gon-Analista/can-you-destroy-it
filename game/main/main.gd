@@ -122,6 +122,7 @@ func _ready() -> void:
 ## --delay=s espera antes de empezar. --no-cast no lanza; --mana=N, --bag=N y --warp=x,z
 ## preparan la partida; --grimoire abre el Grimorio (y --buy inscribe y lo cierra).
 ## Con --combo junta las manos, carga la Bola de Fuego `--hold=s` segundos y la suelta.
+## --look-around gira la vista a un lado y a otro (para grabar la inercia de las manos).
 ## En modo demo no se carga ni se guarda la partida (ver SaveSystem).
 func _setup_autoplay() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
@@ -148,6 +149,15 @@ func _setup_autoplay() -> void:
 			)
 	if tier > 0:
 		_player.get_caster().set_tier(tier)
+	if args.has("--look-around"):
+		var yaw0: float = _player.rotation.y
+		var look := create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+		look.tween_property(_player, ^"rotation:y", yaw0 + 0.6, 0.7)
+		look.tween_interval(0.5)
+		look.tween_property(_player, ^"rotation:y", yaw0 - 0.6, 1.0)
+		look.tween_interval(0.5)
+		look.tween_property(_player, ^"rotation:y", yaw0, 0.7)
+		look.tween_interval(0.8)
 	_hud.force_captured_look = true
 	# --menu-hint: enseña "ESC: MENÚ Y OPCIONES" aunque ya se haya abierto el menú alguna vez.
 	_hud.show_menu_hint = args.has("--menu-hint")

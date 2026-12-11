@@ -3,32 +3,47 @@ extends CanvasLayer
 ## Manos del mago en primera persona. Cada mano lleva su elemento (GDD 5.2): una llamita flota
 ## sobre cada palma. Al pulsar las dos a la vez, las manos se juntan, las dos llamas viajan al
 ## centro y se funden en el hechizo combinado (la Bola de Fuego), que crece mientras se mantiene.
-## Sprites pixel art 2D de Sprite AI (ver docs/sprite_ai.md): una tira de 6 frames de la mano
-## IZQUIERDA en vertical pasando de abierta a ahuecada; la derecha es su reflejo. Los hechizos
-## son `SpellOrb` 3D anclados a la cámara.
+## Sprites pixel art 2D de Sprite AI (ver docs/sprite_ai.md): una tira de 4 poses de la mano
+## IZQUIERDA (`Pose`); la derecha es su reflejo. Los hechizos son `SpellOrb` 3D anclados a la
+## cámara.
 ##
 ## Todo lo gobiernan las cargas, siempre a píxel entero (sin rotar ni escalar los sprites):
-##   recién lanzada -> la mano baja, abierta, sin llama
-##   recargando     -> sube a su lado y la llama vuelve a encenderse y crece
-##   combinando     -> las manos se juntan y se ahuecan; las llamas se funden en el orbe central
-##   lanzar         -> empujón hacia arriba de la mano (o de las dos) y la llama (u orbe) estalla
+##   recién lanzada -> la mano baja, relajada (REST), sin llama
+##   recargando     -> sube a su lado, se gira con la palma arriba (HOLD) y la llama se enciende
+##   combinando     -> las manos se juntan y acunan el hechizo (CRADLE); las llamas se funden
+##   lanzar         -> la mano empuja con los dedos abiertos (CAST) y la llama (u orbe) estalla
+
+## Poses de la tira, en orden: relajada, palma vuelta hacia la llama, dedos en C rodeando el
+## hechizo combinado (las palmas se miran) y empujando al lanzar.
+enum Pose { REST, HOLD, CRADLE, CAST }
 
 ## Destello del orbe entre las manos al soltar un combinado. Pegado a la cámara, entero, lavaba
 ## toda la pantalla a blanco y no se veía salir el hechizo (el golpe de poder lo pone `CastBurst`).
 const COMBO_RELEASE_FLASH: float = 0.3
-const STRIP: Texture2D = preload("res://player/hands/hand_l_vertical_strip.png")
-const FRAMES: int = 6
+const STRIP: Texture2D = preload("res://player/hands/hand_l_poses.png")
+const FRAMES: int = 4
+## Carga a partir de la cual la mano se gira para sujetar la llama (cuando la llama reaparece).
+const HOLD_AT: float = 0.2
+## A partir de esta mezcla de juntar las manos, éstas acunan el hechizo.
+const CRADLE_AT: float = 0.35
+## Segundos que se ve la pose de lanzar tras un disparo.
+const CAST_POSE_TIME: float = 0.16
 const FRAME_SIZE := Vector2(192, 192)
 ## Esquina superior izquierda de la mano izquierda (pantalla de 640x360): abajo tras lanzar,
 ## en alto con la llama lista y juntas sosteniendo el hechizo combinado.
 const REST_POS := Vector2(70, 228)
 const READY_POS := Vector2(84, 194)
-const JOINED_POS := Vector2(158, 188)
-## La llama flota sobre la punta de los dedos (las manos 2D tapan el 3D que quede detrás):
-## posición dentro del sprite de la mano izquierda.
-const FLAME_IN_SPRITE := Vector2(116, 0)
-## El hechizo combinado flota sobre las palmas juntas: altura respecto al borde superior.
-const ORB_ABOVE_SPRITE_TOP: float = 38.0
+const JOINED_POS := Vector2(160, 186)
+## La llama flota sobre la palma (las manos 2D tapan el 3D que quede detrás): posición dentro del
+## sprite de la mano izquierda para cada `Pose`.
+const FLAME_IN_POSE: Array[Vector2] = [
+	Vector2(110, 40), Vector2(126, 66), Vector2(122, 70), Vector2(94, 64)
+]
+## Rapidez con la que la llama sigue a la palma al cambiar de pose (1/s).
+const FLAME_FOLLOW: float = 18.0
+## El hechizo combinado flota entre las manos, que lo rodean de lado: altura respecto al borde
+## superior del sprite.
+const ORB_ABOVE_SPRITE_TOP: float = 62.0
 ## Distancia a la cámara de las llamas con el FOV de serie (ver `orb_depth`).
 const ORB_DEPTH: float = 0.85
 const ORB_DEPTH_FOV: float = 70.0
@@ -37,6 +52,12 @@ const ORB_DEPTH_FOV: float = 70.0
 const COMBO_FLOW: float = 0.4
 ## Empujón al lanzar: las manos suben y se cierran hacia el centro.
 const CAST_PUSH := Vector2(10, -22)
+## Inercia al mirar: las manos se quedan atrás al girar la cámara y vuelven con un muelle
+## (píxeles por radián/segundo de giro y tope en píxeles).
+const SWAY_PER_RAD := Vector2(-7.0, 5.0)
+const SWAY_MAX := Vector2(18.0, 12.0)
+## En el aire las manos flotan un poco hacia arriba (píxeles).
+const AIR_LIFT: float = -7.0
 ## Velocidad a la que las manos se juntan y se separan (1/s).
 const JOIN_SPEED: float = 9.0
 ## A partir de esta mezcla las llamas ya se han fundido en el orbe central.
@@ -55,6 +76,8 @@ var combine_charge: float = 0.0
 ## Lanzamiento continuo (AutoCast): 0..1 por mano mientras lanza en ráfaga; tiembla y crepita.
 var tremble: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
 var move_speed: float = 0.0
+## True mientras el mago está en el aire (saltando, cayendo o levitando).
+var airborne: bool = false
 ## Si es false no se muestran los hechizos propios (la galería de VFX pone el suyo).
 var orb_enabled: bool = true:
 	set(value):
@@ -84,6 +107,17 @@ var _ready_pop: float = 0.0
 var _stage_glow: float = 0.0
 var _t: float = 0.0
 var _walk_phase: float = 0.0
+## Inercia al mirar (ver `SWAY_PER_RAD`): desplazamiento actual, su velocidad y la última
+## orientación de la cámara.
+var _sway := Vector2.ZERO
+var _sway_vel := Vector2.ZERO
+var _last_look := Vector2.INF
+var _air: float = 0.0
+## Tiempo que le queda a cada mano en la pose de lanzar.
+var _cast_time: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
+## Pose actual de cada mano y punto de su sprite donde flota la llama (sigue a la palma).
+var _pose: Array[int] = [Pose.HOLD, Pose.HOLD]
+var _flame_anchor: Array[Vector2] = [FLAME_IN_POSE[Pose.HOLD], FLAME_IN_POSE[Pose.HOLD]]
 
 
 func _ready() -> void:
@@ -151,6 +185,7 @@ func attach_camera(
 ## Lanzar con una mano (0 izquierda, 1 derecha): su llama estalla y la mano da un empujón.
 func play_cast(side: int) -> void:
 	_kick_vel[side] = 15.0
+	_cast_time[side] = CAST_POSE_TIME
 	if side < _flames.size() and not _flames[side].is_releasing():
 		_flames[side].release()
 		_flame_spent[side] = true
@@ -187,6 +222,7 @@ func release_combine(strength: float = 0.0) -> void:
 	_stage_glow = maxf(_stage_glow, clampf(0.4 + strength * 0.5, 0.0, 1.0))
 	for side: int in 2:
 		_kick_vel[side] = 18.0 + 16.0 * clampf(strength, 0.0, 2.0)
+		_cast_time[side] = CAST_POSE_TIME * 1.5
 		_flame_spent[side] = true
 		if side < _flames.size():
 			_flames[side].visible = false
@@ -308,6 +344,7 @@ func is_combining() -> bool:
 func play_toss() -> void:
 	_toss_side = 1 - _toss_side
 	_kick_vel[_toss_side] = 9.0
+	_cast_time[_toss_side] = CAST_POSE_TIME
 
 
 ## Al recoger un fragmento: tirón hacia abajo (lo atrapa).
@@ -347,14 +384,19 @@ func _process(delta: float) -> void:
 		for side: int in 2:
 			_spring_kick(side, dt)
 		_grab = _spring_grab(_grab, dt)
+	_update_sway(delta, steps, dt)
+	_air = move_toward(_air, 1.0 if airborne else 0.0, delta * 5.0)
 	var join_target: float = 1.0 if _combining else 0.0
 	_join = move_toward(_join, join_target, delta * JOIN_SPEED * (1.0 if _combining else 0.6))
 	var join_eased: float = smoothstep(0.0, 1.0, _join)
 	var screen_w: float = get_viewport().get_visible_rect().size.x
 	for side: int in 2:
 		var sprite: Sprite2D = _sprites[side]
-		var closed: float = _ease(charges[side])
-		sprite.frame = clampi(roundi(lerpf(closed, float(FRAMES - 1), join_eased)), 0, FRAMES - 1)
+		_cast_time[side] = maxf(0.0, _cast_time[side] - delta)
+		_pose[side] = _pick_pose(side, join_eased)
+		sprite.frame = _pose[side]
+		var anchor_k: float = 1.0 - exp(-FLAME_FOLLOW * delta)
+		_flame_anchor[side] = _flame_anchor[side].lerp(FLAME_IN_POSE[_pose[side]], anchor_k)
 		var pos: Vector2 = _hand_pos(side)
 		if side == 1:
 			pos.x = screen_w - FRAME_SIZE.x - pos.x
@@ -382,12 +424,27 @@ func _process(delta: float) -> void:
 	_update_orbs()
 
 
+## Pose de la mano según su estado: lanzando, juntando, sujetando la llama o recargando.
+func _pick_pose(side: int, join_eased: float) -> int:
+	if _cast_time[side] > 0.0:
+		return Pose.CAST
+	if join_eased > CRADLE_AT:
+		return Pose.CRADLE
+	if charges[side] >= HOLD_AT:
+		return Pose.HOLD
+	return Pose.REST
+
+
 ## Posición de la esquina de la mano `side` en coordenadas de la mano izquierda (la derecha es
 ## su reflejo), antes de redondear.
 func _hand_pos(side: int) -> Vector2:
 	var pos: Vector2 = REST_POS.lerp(READY_POS, _ease(charges[side]))
 	pos = pos.lerp(JOINED_POS, smoothstep(0.0, 1.0, _join))
-	pos += CAST_PUSH * _kick[side] + Vector2(0, 6.0 * _grab) + _bob()
+	pos += CAST_PUSH * _kick[side] + Vector2(0, 6.0 * _grab) + _bob(side)
+	# Inercia al mirar: en pantalla las dos manos se quedan atrás igual (la derecha va reflejada,
+	# así que su x se invierte aquí para que al reflejarla se mueva hacia el mismo lado).
+	pos += Vector2(_sway.x * (1.0 if side == 0 else -1.0), _sway.y)
+	pos.y += AIR_LIFT * smoothstep(0.0, 1.0, _air)
 	# Latido al completar la carga: las manos se aprietan un poco hacia el centro.
 	pos.x += _ready_pop * 3.0
 	return pos
@@ -397,7 +454,7 @@ func _flame_screen_position(side: int) -> Vector2:
 	var screen_w: float = (
 		640.0 if not is_inside_tree() else get_viewport().get_visible_rect().size.x
 	)
-	var pos: Vector2 = _hand_pos(side) + FLAME_IN_SPRITE
+	var pos: Vector2 = _hand_pos(side) + _flame_anchor[side]
 	if side == 1:
 		pos.x = screen_w - pos.x
 	# Al juntar las manos, las llamas viajan hacia el centro donde se funden.
@@ -412,12 +469,35 @@ func _combo_screen_position() -> Vector2:
 	return Vector2(screen_w * 0.5, y)
 
 
-func _bob() -> Vector2:
-	var breathe := Vector2(0, sin(_t * 1.6) * 1.5)
-	var walk := (
-		Vector2(cos(_walk_phase) * 2.0, absf(sin(_walk_phase)) * 4.0) * minf(move_speed / 4.0, 1.0)
-	)
+## Respiración y paso. Cada mano respira con su propio desfase (dos reflejos que se mueven
+## idénticos delatan el espejo) y al andar se balancean a contratiempo, como los brazos.
+## Coordenadas de la mano izquierda: la x de la derecha se refleja después.
+func _bob(side: int = 0) -> Vector2:
+	var phase: float = 0.0 if side == 0 else 1.9
+	var breathe := Vector2(sin(_t * 0.8 + phase) * 1.0, sin(_t * 1.6 + phase) * 1.5)
+	var step: float = _walk_phase + (0.0 if side == 0 else PI)
+	var walk := Vector2(cos(step) * 2.5, absf(sin(step)) * 5.0) * minf(move_speed / 4.0, 1.0)
 	return breathe + walk
+
+
+## Las manos se quedan atrás cuando la cámara gira y vuelven con un muelle.
+func _update_sway(delta: float, steps: int, dt: float) -> void:
+	if _camera == null or not _camera.is_inside_tree() or delta <= 0.0:
+		return
+	var fwd: Vector3 = -_camera.global_basis.z
+	var look := Vector2(atan2(fwd.x, -fwd.z), asin(clampf(fwd.y, -1.0, 1.0)))
+	if _last_look == Vector2.INF:
+		_last_look = look
+	var turn := Vector2(wrapf(look.x - _last_look.x, -PI, PI), look.y - _last_look.y)
+	_last_look = look
+	# Un giro brusco (teletransporte, cámara de cine) no debe lanzar las manos fuera de pantalla.
+	if turn.length() > 0.5:
+		turn = Vector2.ZERO
+	var target := (turn / delta * SWAY_PER_RAD).clamp(-SWAY_MAX, SWAY_MAX)
+	for i: int in steps:
+		_sway_vel += ((target - _sway) * 160.0 - _sway_vel * 17.0) * dt
+		_sway += _sway_vel * dt
+	_sway = _sway.clamp(-SWAY_MAX, SWAY_MAX)
 
 
 ## La mano se cierra deprisa al principio y se asienta al final.

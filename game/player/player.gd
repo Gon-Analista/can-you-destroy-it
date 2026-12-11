@@ -355,6 +355,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_land_and_steps(horizontal.length(), sprinting, delta)
 	_hands.move_speed = horizontal.length() if is_on_floor() else 0.0
+	_hands.airborne = not is_on_floor()
 	_update_pickup(delta)
 
 

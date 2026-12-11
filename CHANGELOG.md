@@ -2,6 +2,41 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-11 · Manos con poses: sujetan la llama, acunan el hechizo y empujan al lanzar
+
+**Qué cambia** (pedido del equipo: "usa las 15 generaciones para mejorar las manos")
+
+- **Cuatro poses nuevas de Sprite AI** (cuenta 4, `docs/sprite_ai.md`) sacadas de la mano actual con `restyle` en
+  modo pose, así que conservan manga, brazalete y paleta: relajada, palma vuelta hacia la llama, mano en C
+  rodeando el hechizo (al juntarlas las palmas se miran, no miran a la cámara) y empujando con los dedos abiertos. Tira nueva `player/hands/hand_l_poses.png`.
+- **`WizardHands` elige la pose por estado** (`_pick_pose`): recargando, relajada; con la llama (carga >= 20 %),
+  palma arriba; al juntar las manos, acunan el orbe; al lanzar (y al soltar el combinado o echar a la tolva), 0,16 s
+  empujando. Adiós a la mano plana con los dedos arriba que parecía "manos arriba".
+- La llama se posa sobre la palma de cada pose (`FLAME_IN_POSE`) y la sigue al cambiar. El orbe combinado baja entre las
+  manos, que lo rodean de lado.
+- La tira vieja pasa a `art_source/sprite_ai/hands_v3/`.
+- Capturas: [antes / ahora](docs/capturas/manos_poses_antes_ahora.png) y [mirando a la llama](docs/capturas/manos_mirando_llama_antes_ahora.png).
+
+**Pruebas**: `combine_input_smoke` y `progression_smoke` en verde.
+
+## 2026-12-11 · Manos con peso: inercia al mirar y balanceo a contratiempo
+
+**Qué cambia** (pedido del equipo: "mejorar las manos")
+
+- **Inercia al mirar** (`WizardHands._update_sway`): al girar la cámara las manos se quedan atrás y vuelven con un
+  muelle (hasta 18 px en horizontal y 12 en vertical a 640x360, siempre a píxel entero). El retroceso del lanzamiento
+  también las empuja hacia abajo. Un giro brusco (teletransporte, cámara de cine) no las mueve.
+- **Cada mano respira a su ritmo** y al andar se balancean a contratiempo, como los brazos: antes eran un reflejo
+  exacto y se notaba el espejo.
+- **En el aire flotan un poco hacia arriba** (`airborne`, lo pone el jugador) y al aterrizar dan el tirón de siempre.
+- La llama baja 6 px, más pegada a la punta de los dedos.
+- Demo: `--look-around` gira la vista a un lado y a otro para grabar la inercia.
+- Captura: [antes / ahora](docs/capturas/manos_inercia_antes_ahora.gif).
+- Siguiente paso (con tokens de Sprite AI, plan en `docs/sprite_ai.md`, cuenta 4): poses nuevas de la mano. La pose
+  actual, palma plana hacia la cámara y dedos arriba, se lee como "manos arriba" y no sujeta la llama.
+
+**Pruebas**: `combine_input_smoke` y `progression_smoke` en verde; `gdlint` limpio.
+
 ## 2026-12-05 · Cristal Madre más grande y fragmentos que dicen lo que valen
 
 **Qué cambia** (pedido del equipo: "los cristales grandes valen lo mismo que los pequeños o es mi idea" y "haz el
