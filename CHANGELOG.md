@@ -2,6 +2,45 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-11 · Dones del Renacer y Mesa de Runas compacta
+
+**Qué cambia** (pedido del equipo: "las mejoras de renacer deben ser más interesantes, no solo números aburridos"
+y "las mejoras de las runas rehazlas, no me gusta que ocupen toda la pantalla")
+
+**Dones del Renacer** (`crystal/crystal_gifts.gd`, `data/legacy/*.tres`): el Altar se parte en **Dones**, que
+cambian cómo se juega, y **Herencia**, lo que te llevas al empezar. Cada mejora lleva su icono.
+
+- **Ojo del Cristal**: un punto débil de luz cian (halo con rayos y un iris que late) se abre en la cara del
+  cristal que tienes delante. Darle hace x3 / x4 / x6 de daño y el golpe siempre resuena; estalla y se abre en
+  otro sitio a los 2,5 s. Si nadie le da en 25 s, cambia de sitio solo.
+- **Racha ardiente**: el daño sube con la racha, hasta +30 / +60 / +100 % a los 30 golpes seguidos. El contador
+  de racha lo dice ("x24  FURIA +80 %"); si la dejas caer, se apaga.
+- **Estrella fugaz**: cada 2:30 / 1:50 / 1:15 cae una estrella del cielo con estela al pie del cristal, del lado
+  donde estás. Revienta y deja fragmentos dorados que valen los últimos 30 s de tu daño; una columna de luz
+  dorada marca el sitio 35 s.
+- **Hucha encantada**: cada minuto el maná guardado crece un 3 / 5 / 8 % (tope 4.000 de una vez). Gastar ya o
+  aguantar para la mejora grande.
+- **Buhito leal**: 1 o 2 familiares recolectores desde el primer minuto.
+- Herencia: Bolsillo heredado, Telequinesis innata y Memoria del mago (como antes).
+- Se quitan las de sólo números (Fuerza ancestral, Eco de Pureza, Chispa despierta, Bolsa del viajero, Paso
+  ligero y Lágrima guardada; quedan en `data/legacy/retired/`). Al cargar una partida, sus Ecos se devuelven
+  y el Altar lo avisa una vez.
+- Números en `BalanceConfig` (grupo "Renacer"). Demo: `--legacy=eye:3,star:1`, `--eye[=s]`, `--star[=s]`.
+
+**Mesa de Runas compacta** (`ui/runes/rune_screen.gd`): ya no tapa la pantalla. Es una losa de 224x256 que entra
+por la derecha y deja ver el valle y la mesa de piedra. Arriba las ranuras (con lo que pide la siguiente), en
+medio las cinco runas como piedrecitas con glifo, niveles y gema si están inscritas, y abajo la ficha de la
+elegida (qué hace ahora, qué hará después) con MEJORAR e INSCRIBIR / BORRAR. Teclado: izquierda / derecha,
+Espacio mejora, Enter inscribe; rueda del ratón para elegir; clic fuera de la losa la cierra.
+
+Capturas: [runas antes / ahora](docs/capturas/runas_antes_ahora.png), [Altar antes / ahora](docs/capturas/altar_antes_ahora.png),
+[Ojo del Cristal](docs/capturas/ojo_del_cristal.png), [Estrella fugaz](docs/capturas/estrella_fugaz.gif).
+
+**Cómo se probó**: Godot 4.7.1 con lavapipe y capturas en español. Nueva `tests/smoke/gifts_smoke.gd` (el Ojo
+multiplica sólo el golpe que le da, resuena, se cierra y se vuelve a abrir; la estrella cae; la Hucha paga) y
+`legacy_smoke` al día (furia, hucha, Ecos devueltos). En verde `legacy`, `gifts`, `localization`, `runes`,
+`boot`, `loop`, `debug_menu` y `progression`; `ending_smoke` falla igual que en `main`.
+
 ## 2026-12-11 · Manos con poses: sujetan la llama, acunan el hechizo y empujan al lanzar
 
 **Qué cambia** (pedido del equipo: "usa las 15 generaciones para mejorar las manos")

@@ -44,12 +44,14 @@ func _initialize() -> void:
 		"se cobran los Ecos (%d)" % gained
 	)
 	var mana_perk: LegacyPerk = load("res://data/legacy/mana.tres")
-	var spark_perk: LegacyPerk = load("res://data/legacy/spark.tres")
-	var damage_perk: LegacyPerk = load("res://data/legacy/damage.tres")
+	var owl_perk: LegacyPerk = load("res://data/legacy/owl.tres")
+	var fury_perk: LegacyPerk = load("res://data/legacy/fury.tres")
 	var memory_perk: LegacyPerk = load("res://data/legacy/memory.tres")
-	for p: LegacyPerk in [mana_perk, spark_perk, damage_perk, memory_perk]:
+	var cost: int = 0
+	for p: LegacyPerk in [mana_perk, owl_perk, fury_perk, memory_perk]:
+		cost += p.cost_for_level(0)
 		_check(legacy.buy(p), "se compra %s" % p.id)
-	_check(legacy.echoes == gained - 2 - 2 - 2 - 5, "se descuentan los Ecos (%d)" % legacy.echoes)
+	_check(legacy.echoes == gained - cost, "se descuentan los Ecos (%d)" % legacy.echoes)
 	legacy.echoes = 0
 	_check(
 		not legacy.buy(mana_perk) and legacy.purchase_block(mana_perk) == &"echoes",
@@ -68,7 +70,7 @@ func _initialize() -> void:
 	)
 	_check(p2.mana == roundi(mana_perk.value_at(1)), "empieza con maná (%d)" % p2.mana)
 	_check(
-		p2.get_level(&"spark_power") == 1 and p2.get_level(&"telekinesis") == 1, "niveles regalados"
+		p2.get_level(&"familiar") == 1 and p2.get_level(&"telekinesis") == 1, "niveles regalados"
 	)
 	_check(p2.discovered_recipes.has(&"fireball"), "la Memoria recuerda las combinaciones")
 	var tutorial: GDScript = load("res://ui/tutorial.gd")
@@ -79,29 +81,46 @@ func _initialize() -> void:
 		),
 		"sin tutorial al renacer"
 	)
-	# Multiplicadores.
-	_check(
-		is_equal_approx(legacy.value(&"legacy_damage", 1.0), damage_perk.value_at(1)),
-		"multiplicador de daño"
-	)
+	# Dones: la Racha ardiente crece con la racha y la Hucha, con el maná guardado.
+	var full: int = balance.legacy_fury_full_streak
+	_check(is_equal_approx(legacy.fury_mult(1, full), 1.0), "racha de 1: sin furia")
 	_check(
 		(
-			int(load("res://player/spell_caster.gd").call(&"_sized_damage", 100, 1.0))
-			== roundi(100.0 * damage_perk.value_at(1))
+			is_equal_approx(legacy.fury_mult(full, full), 1.0 + fury_perk.value_at(1))
+			and legacy.fury_mult(full / 2, full) < legacy.fury_mult(full, full)
+			and is_equal_approx(legacy.fury_mult(full * 3, full), legacy.fury_mult(full, full))
 		),
-		"el daño lo nota"
+		"la furia sube con la racha hasta su tope"
+	)
+	_check(legacy.interest_for(1000, 99999) == 0, "sin Hucha no hay interés")
+	var piggy: LegacyPerk = load("res://data/legacy/interest.tres")
+	legacy.echoes += piggy.cost_for_level(0)
+	legacy.buy(piggy)
+	_check(
+		(
+			legacy.interest_for(1000, 99999) == floori(1000 * piggy.value_at(1))
+			and legacy.interest_for(10000000, 500) == 500
+		),
+		"la Hucha paga su parte, con tope"
+	)
+	_check(legacy.level_of_stat(&"legacy_interest") == 1, "nivel por estadística")
+	# Las mejoras retiradas (sólo números) devuelven sus Ecos al cargar.
+	var old := Legacy.new()
+	old.load_dict(
+		{"echoes": 3, "levels": {"legacy_damage": 2, "legacy_speed": 1, "legacy_mana": 1}}
 	)
 	_check(
-		is_equal_approx(legacy.value(&"legacy_speed", 1.0), 1.0),
-		"sin Paso ligero, velocidad normal"
+		old.echoes == 3 + 2 + 4 + 2 and old.refunded == 8 and old.get_level(&"legacy_damage") == 0,
+		"Ecos devueltos por las mejoras retiradas (%d)" % old.echoes
 	)
+	_check(old.get_level(&"legacy_mana") == 1, "las que siguen se quedan")
 	# Guardado de ida y vuelta, y reset() no lo toca.
 	var back := Legacy.new()
 	back.load_dict(JSON.parse_string(JSON.stringify(legacy.to_dict())))
 	_check(
 		(
 			back.rebirths == 1
-			and back.get_level(&"legacy_damage") == 1
+			and back.get_level(&"legacy_fury") == 1
 			and back.remembered_recipes.has(&"fireball")
 		),
 		"el Renacer se guarda"

@@ -66,6 +66,7 @@ const LAYERS: Array[CrystalLayerDef] = [
 ## Estadísticas del Espejo del Archimago que se cuentan solas (`Progression.stats`).
 ## Segundos tras romper el Núcleo hasta la ceremonia de Leyenda.
 const LEGEND_DELAY_SEC: float = 5.0
+const INTEREST_SFX: AudioStream = preload("res://audio/sfx/sfx_mana_column_01.ogg")
 const STAT_SPELLS: StringName = &"spells_cast"
 const STAT_SHARDS: StringName = &"shards_collected"
 const STAT_MANA: StringName = &"mana_earned"
@@ -93,6 +94,7 @@ var core_exposed: bool:
 
 ## Con un menú abierto (título o pausa) no cuenta el tiempo jugado.
 var _menu_open: bool = false
+var _interest_t: float = 0.0
 
 
 func _ready() -> void:
@@ -123,7 +125,27 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not _menu_open and not progression.game_complete and not get_tree().paused:
 		# Tiempo real (sin hit-stop ni la velocidad de depuración).
-		progression.time_played += delta / maxf(Engine.time_scale, 0.01)
+		var real: float = delta / maxf(Engine.time_scale, 0.01)
+		progression.time_played += real
+		_tick_interest(real)
+
+
+## Hucha encantada (Don del Renacer): cada `legacy_interest_sec` s el maná guardado crece.
+func _tick_interest(real: float) -> void:
+	if legacy.level_of_stat(&"legacy_interest") <= 0 or not progression.hut_door_open:
+		return
+	_interest_t += real
+	if _interest_t < BALANCE.legacy_interest_sec:
+		return
+	_interest_t = 0.0
+	var gain: int = legacy.interest_for(progression.mana, BALANCE.legacy_interest_cap)
+	if gain <= 0:
+		return
+	progression.mana += gain
+	Events.mana_changed.emit(progression.mana)
+	Events.interest_paid.emit(gain)
+	Events.hint.emit(tr("HUCHA ENCANTADA: +%s MANÁ") % Hud.format_int(gain), Color("#ff7ad9"))
+	AudioDirector.play_sfx(INTEREST_SFX, -4.0, 1.25)
 
 
 ## Sube de rango si ya se ha ganado el siguiente (o varios: se celebra el más alto). Se llama al
@@ -240,7 +262,6 @@ func take_for_delivery() -> ShardType:
 func shard_value(type: ShardType) -> int:
 	var mult: float = (
 		stat(&"purity_mult", 1.0)
-		* legacy.value(&"legacy_purity", 1.0)
 		* RuneBook.harvest_value(progression)
 		* BALANCE.mana_yield(progression.pylon_ratio())
 	)

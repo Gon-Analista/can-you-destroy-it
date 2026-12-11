@@ -119,7 +119,7 @@ func _ready() -> void:
 	_crosshair.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_crosshair)
 	_streak = _label("", UiFonts.HEAD, STREAK_COLORS[0], HORIZONTAL_ALIGNMENT_LEFT, true)
-	_place(_streak, Control.PRESET_CENTER, Rect2(14, 6, 90, UiFonts.HEAD_LINE))
+	_place(_streak, Control.PRESET_CENTER, Rect2(14, 6, 220, UiFonts.HEAD_LINE))
 	_streak.pivot_offset = Vector2(0, 7)
 	_banner = _label("", UiFonts.HEAD, C_GOLD, HORIZONTAL_ALIGNMENT_CENTER, true)
 	_place(_banner, Control.PRESET_CENTER, Rect2(-200, -62, 400, UiFonts.HEAD_LINE))
@@ -436,6 +436,10 @@ func _on_streak_changed(streak: int) -> void:
 		return
 	_streak.visible = true
 	_streak.text = "x%d" % streak
+	# Racha ardiente (Don del Renacer): cuánto daño de más da la racha.
+	var fury: float = GameState.legacy.fury_mult(streak, GameState.BALANCE.legacy_fury_full_streak)
+	if fury > 1.005:
+		_streak.text += "  " + tr("FURIA +%d %%") % roundi((fury - 1.0) * 100.0)
 	var idx: int = clampi(int(log(float(streak)) / log(2.6)) - 1, 0, STREAK_COLORS.size() - 1)
 	_streak.add_theme_color_override(&"font_color", STREAK_COLORS[idx])
 	_streak_punch = 1.0

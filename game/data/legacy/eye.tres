@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="LegacyPerk" format=3]
+
+[ext_resource type="Script" path="res://data/defs/legacy_perk.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"legacy_eye"
+display_name = "Ojo del Cristal"
+description = "Un punto débil brilla en la cara del cristal que tienes delante. Si le das, el golpe hace mucho más daño y siempre resuena; luego el ojo se abre en otro sitio."
+stat = &"legacy_eye"
+grants = &""
+costs = PackedInt32Array(4, 8, 14)
+values = PackedFloat32Array(0, 3, 4, 6)
+value_format = "x%d daño"
+level_names = PackedStringArray("Cerrado", "x3 daño en el ojo", "x4 daño en el ojo", "x6 daño en el ojo")
+color = Color(0.4157, 0.9608, 1, 1)
+group = 0
+glyph = PackedStringArray("........", "...##...", ".##..##.", "#..++..#", "#..++..#", ".##..##.", "...##...", "........")
