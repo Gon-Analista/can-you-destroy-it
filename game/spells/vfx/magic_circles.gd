@@ -70,6 +70,16 @@ const SKY_COLUMN: float = 0.6
 ## (2026-12-11, "más espectaculares") Sellos satélite que orbitan por fuera del portal (más
 ## cuantos más aros, hasta 6; tamaño y órbita respecto al portal), un gran sello del cielo por
 ## encima del portal que gira despacio y los aros de en medio que ondulan arriba y abajo.
+## (2026-12-11, "los de enfrente quedaron mal en comparación") Círculos de carga delante de las
+## manos: los aros de fuera se inclinan y cabecean como un giroscopio (precesión), sellos
+## satélite que orbitan el túnel por fuera del último aro (de 2 a 5, desde la mitad de la carga)
+## y un gran sello al fondo, detrás del último, que gira despacio.
+const FP_TILT: float = 0.2
+const FP_SATELLITE_K: float = 0.22
+const FP_SATELLITE_ORBIT: float = 1.08
+const FP_SATELLITE_SPEED: float = 1.1
+const FP_SEAL_K: float = 1.35
+const FP_SEAL_BEHIND: float = 3.0
 const SKY_SATELLITE_K: float = 0.2
 const SKY_SATELLITE_ORBIT: float = 1.12
 const SKY_SATELLITE_LOW: float = 0.78
@@ -95,6 +105,9 @@ var _charge_ids: Array[int] = []
 ## Hechizos del cielo: cuántos de `_charge_ids` son los aros de la columna (el resto, satélites y
 ## el sello del suelo) y reloj de su órbita.
 var _sky_rings: int = 0
+## Círculos de carga delante de las manos: cuántos de `_charge_ids` son los aros (el resto,
+## satélites y el sello del fondo).
+var _fp_rings: int = 0
 var _sky_t: float = 0.0
 ## Círculos pedidos para la carga actual (si el grupo se quedó sin quads, no se recrean cada
 ## fotograma: eso reiniciaría el encaje de las etapas y repetiría la onda final).
@@ -201,15 +214,20 @@ func charging(
 			_mats[i].set_shader_parameter("rune_count", 10.0 + c * 3.0)
 			_mats[i].set_shader_parameter("hollow", 1.0 if c > 0 else 0.0)
 			_mats[i].set_shader_parameter("thin", 1.0 if c > 0 else 0.0)
+		_fp_rings = _charge_ids.size()
+		if count >= 2:
+			_add_fp_extras(count, col, hot, stages)
 	var reached: int = _track_stage(k, stages)
 	var full: float = 1.0 if stages > 0 and reached >= stages else 0.0
 	if _wave_id >= 0:
 		# La onda va con las manos (si no, el temblor de la cámara la deja atrás, descentrada).
 		_quads[_wave_id].set_meta(&"pos", _origin + _dir * FP_DIST[0])
 		_quads[_wave_id].set_meta(&"dir", _dir)
-	for c: int in _charge_ids.size():
+	var aim_dir: Vector3 = _dir
+	for c: int in mini(_fp_rings, _charge_ids.size()):
 		var i: int = _charge_ids[c]
 		var pulse: float = 1.0 + sin(Time.get_ticks_msec() * 0.006 + c) * 0.03 * k
+		_dir = _tilted(aim_dir, c, k)
 		if stages > 0:
 			# Por etapas: sale de las manos al completar la suya y vuela a su sitio.
 			var need: int = ChargeStages.stage_of_circle(c, count, stages)
@@ -231,6 +249,101 @@ func charging(
 		_mats[i].set_shader_parameter("flash", 0.0)
 		_quads[i].visible = a > 0.0
 		_place_fp(i, c, _slide(a), _base_scale[i] * (0.7 + 0.3 * a) * pulse)
+	_dir = aim_dir
+	_place_fp_extras(k, stages, reached, count)
+
+
+## Dirección a la que mira el aro `c`: el primero, de frente; los de fuera, inclinados `FP_TILT`
+## (más con la carga) hacia un lado que gira (precesión), cada uno a su ritmo y en sentidos
+## alternos: se ven como aros de un giroscopio y no como dianas planas.
+func _tilted(aim_dir: Vector3, c: int, k: float) -> Vector3:
+	if c == 0:
+		return aim_dir
+	var up: Vector3 = Vector3.UP if absf(aim_dir.y) < 0.95 else Vector3.RIGHT
+	var x: Vector3 = up.cross(aim_dir).normalized()
+	var y: Vector3 = aim_dir.cross(x).normalized()
+	var ph: float = _sky_t * (0.9 + 0.25 * c) * (1.0 if c % 2 == 0 else -1.0) + c * 1.7
+	var tilt: float = FP_TILT * (0.4 + 0.6 * k)
+	return (aim_dir + (x * cos(ph) + y * sin(ph)) * tilt).normalized()
+
+
+## Satélites y sello del fondo de la carga delante de las manos (se suman a `_charge_ids` tras
+## los aros: se lanzan y se cancelan con ellos).
+func _add_fp_extras(count: int, col: Color, hot: Color, stages: int) -> void:
+	var sats: int = clampi(count, 2, 5)
+	for j: int in sats + 1:
+		var i: int = _free()
+		if i < 0:
+			return
+		var seal: bool = j == sats
+		_charge_ids.append(i)
+		_state[i] = 1
+		_age[i] = 0.0
+		_life[i] = -1.0
+		_spin[i] = randf() * TAU
+		_spin_speed[i] = 0.25 if seal else (2.2 if j % 2 == 0 else -2.2)
+		_base_scale[i] = 1.0
+		_mats[i].set_shader_parameter("color", col.lerp(hot, 0.2) if seal else col.lerp(hot, 0.6))
+		_mats[i].set_shader_parameter("color_hot", hot)
+		_mats[i].set_shader_parameter("ink_alpha", CHARGE_INK if stages > 0 else 0.55)
+		_mats[i].set_shader_parameter("rune_count", 28.0 if seal else 8.0)
+		# El sello del fondo, hueco (banda de runas): no tapa la mirilla.
+		_mats[i].set_shader_parameter("hollow", 1.0 if seal else 0.0)
+		_mats[i].set_shader_parameter("thin", 0.0)
+		_mats[i].set_shader_parameter("flash", 0.0)
+		_mats[i].set_shader_parameter("fade", 1.0)
+
+
+## Aros de carga visibles (sin satélites, sellos ni ondas): para los tests.
+func visible_rings() -> int:
+	var n: int = 0
+	var rings: int = _sky_rings if _sky else _fp_rings
+	for c: int in mini(rings, _charge_ids.size()):
+		if _quads[_charge_ids[c]].visible:
+			n += 1
+	return n
+
+
+## Satélites que orbitan el túnel por fuera del último aro (inclinados hacia fuera, para verse en
+## perspectiva) y el gran sello del fondo. El sello sale con la carga; los satélites desde la
+## mitad (con etapas, a la mitad de ellas) y a la potencia completa giran el doble.
+func _place_fp_extras(k: float, stages: int, reached: int, count: int) -> void:
+	var extras: int = _charge_ids.size() - _fp_rings
+	if extras <= 0:
+		return
+	var sats: int = extras - 1
+	var last: int = clampi(count - 1, 0, FP_DIST.size() - 1)
+	var full: bool = stages > 0 and reached >= stages
+	var sat_k: float = clampf((k - 0.45) / 0.25, 0.0, 1.0)
+	if stages > 0:
+		sat_k = 1.0 if reached * 2 >= stages else 0.0
+		sat_k = minf(sat_k, clampf(k * 4.0, 0.0, 1.0))
+	var aim_dir: Vector3 = _dir
+	var up: Vector3 = Vector3.UP if absf(aim_dir.y) < 0.95 else Vector3.RIGHT
+	var x: Vector3 = up.cross(aim_dir).normalized()
+	var y: Vector3 = aim_dir.cross(x).normalized()
+	var center: Vector3 = _origin + aim_dir * FP_DIST[last]
+	var ring: float = FP_SIZE[last]
+	var spin: float = _sky_t * FP_SATELLITE_SPEED * (2.0 if full else 1.0)
+	for j: int in extras:
+		var i: int = _charge_ids[_fp_rings + j]
+		if j == sats:
+			var a: float = clampf(k * 1.4, 0.0, 1.0)
+			_mats[i].set_shader_parameter("appear", a)
+			_mats[i].set_shader_parameter("intensity", 0.55 + 0.5 * k)
+			_quads[i].visible = a > 0.0
+			_dir = aim_dir
+			_place(i, center + aim_dir * FP_SEAL_BEHIND, ring * FP_SEAL_K * (0.85 + 0.15 * a))
+			continue
+		var ang: float = spin + TAU * float(j) / float(maxi(sats, 1))
+		var radial: Vector3 = x * cos(ang) + y * sin(ang)
+		var at: Vector3 = center + radial * ring * FP_SATELLITE_ORBIT
+		_mats[i].set_shader_parameter("appear", sat_k)
+		_mats[i].set_shader_parameter("intensity", 0.9 + (0.5 if full else 0.0))
+		_quads[i].visible = sat_k > 0.0
+		_dir = (aim_dir + radial * 0.9).normalized()
+		_place(i, at, ring * FP_SATELLITE_K * (0.5 + 0.5 * sat_k))
+	_dir = aim_dir
 
 
 ## Círculo de carga `c` de las manos (quad `i`) camino de su sitio (`fly` 0..1, ya suavizado):

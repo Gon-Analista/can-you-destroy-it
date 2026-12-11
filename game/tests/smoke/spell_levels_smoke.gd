@@ -59,11 +59,11 @@ func _initialize() -> void:
 	root.add_child(circles)
 	await process_frame
 	circles.call(&"charging", 1.0, 5, Vector3.ZERO, Vector3(0, 0, -40), Color.ORANGE, Color.WHITE)
-	_check(_visible(circles) == 5, "nivel 10 cargado: 5 círculos (%d)" % _visible(circles))
+	_check(_rings(circles) == 5, "nivel 10 cargado: 5 círculos (%d)" % _rings(circles))
 	circles.call(&"charging", 0.3, 5, Vector3.ZERO, Vector3(0, 0, -40), Color.ORANGE, Color.WHITE)
-	_check(_visible(circles) == 2, "a media carga aparecen los primeros (%d)" % _visible(circles))
+	_check(_rings(circles) == 2, "a media carga aparecen los primeros (%d)" % _rings(circles))
 	circles.call(&"charging", 1.0, 6, Vector3.ZERO, Vector3(0, 0, -40), Color.ORANGE, Color.WHITE)
-	_check(_visible(circles) == 6, "Apoteosis cargada: 6 círculos (%d)" % _visible(circles))
+	_check(_rings(circles) == 6, "Apoteosis cargada: 6 círculos (%d)" % _rings(circles))
 	circles.call(&"release")
 	await create_timer(0.7).timeout
 	# Del cielo, cargado a tope: los aros, los satélites en órbita y el sello sobre el portal.
@@ -77,6 +77,11 @@ func _initialize() -> void:
 	_check(_visible(circles) >= 2, "toque a nivel 10: círculos en la mano")
 	print("spell_levels_smoke: ", "OK" if _ok else "FALLO")
 	quit(0 if _ok else 1)
+
+
+## Aros de carga visibles (sin satélites, sello del fondo ni onda).
+func _rings(n: Node) -> int:
+	return VariantCast.to_int(n.call(&"visible_rings"))
 
 
 func _visible(n: Node) -> int:
