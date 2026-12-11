@@ -13,8 +13,16 @@ uniform float self_light = 0.0;
 // Plantas (hierba, flores): de lejos se encogen hasta desaparecer (0 = nunca). A esa distancia
 // una mata ocupa uno o dos píxeles y el contorno la convertía en un palito negro.
 uniform float shrink_far = 0.0;
+// Plantas: se doblan con las ondas de choque de los hechizos (0 = nunca).
+uniform float bend = 0.0;
+
+#include "res://fx/world_shock.gdshaderinc"
 
 void vertex() {
+	if (bend > 0.0) {
+		vec3 anchor = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+		VERTEX = world_shock_bend(VERTEX, anchor, MODEL_MATRIX, bend);
+	}
 	if (shrink_far > 0.0) {
 		vec3 origin = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 		float d = distance(origin, CAMERA_POSITION_WORLD);

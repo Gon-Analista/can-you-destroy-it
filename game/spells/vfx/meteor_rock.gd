@@ -128,7 +128,7 @@ func impact(pos: Vector3, normal: Vector3, warmup: bool) -> void:
 	_light.visible = true
 	_animate_impact()
 	if not warmup:
-		AudioDirector.play_sfx(BOOM_SFX, 0.0, randf_range(0.94, 1.04))
+		AudioDirector.play_sfx(BOOM_SFX, 0.0, randf_range(0.94, 1.04), AudioDirector.VALLEY_BUS)
 		var cam: Camera3D = get_viewport().get_camera_3d()
 		if cam is CameraRig:
 			# Más fuerte cuanto más cerca (a 25 m, a tope).
@@ -169,6 +169,9 @@ func _process(delta: float) -> void:
 	if _impact_t >= 0.0:
 		_impact_t += delta
 		_animate_impact()
+		# El cráter humea: el aire tiembla encima mientras se enfría.
+		var cool: float = 1.0 - clampf(_impact_t / IMPACT_SEC, 0.0, 1.0)
+		ScreenDistortion.heat(_impact.global_position, 5.0 * _size, cool * cool)
 		if _impact_t >= IMPACT_SEC:
 			_impact_t = -1.0
 			_impact.visible = false

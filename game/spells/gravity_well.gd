@@ -125,6 +125,8 @@ func _process(delta: float) -> void:
 		_orb.charge = lerpf(0.2, 0.95, k)
 	if active:
 		_light.light_energy = (1.0 + 1.5 * k + _pulse) * (1.0 + sin(_t * 20.0) * 0.15)
+		# El pozo chupa el valle de detrás y lo retuerce, más cuanto más se acerca a cerrarse.
+		ScreenDistortion.pinch(global_position, 3.0 + 1.5 * k, 0.35 + 0.55 * k + _pulse * 0.3)
 	else:
 		_light.light_energy = maxf(0.0, _light.light_energy - delta * 8.0)
 	if cam is CameraRig:

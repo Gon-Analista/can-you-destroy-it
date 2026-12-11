@@ -209,6 +209,10 @@ func deliver_sky(
 	if projectile:
 		projectile.orb_charge = lerpf(0.4, 1.0, charge)
 		projectile.launch(origin, target, hit, collider)
+		# Lo que cae del cielo (no el Trueno, que es instantáneo): el valle se calla y toma aire
+		# justo antes del golpe.
+		if not hit.warmup and hit.by_player and recipe.fall_sec >= 0.3:
+			AudioDirector.hush_before(projectile.flight_time(), AudioDirector.heaviness(hit))
 	var c: MotherCrystal = crystal()
 	if recipe.orbital:
 		# Cañón Orbital: láser de puntería y, al llegar el golpe, el haz enorme.
@@ -372,6 +376,8 @@ func _on_projectile_arrived(projectile: SparkProjectile) -> void:
 	else:
 		AudioDirector.play_sfx(FIZZLE_SFX, -6.0)
 		Events.spell_fizzled.emit(projectile.hit.position)
+		# Un combinado en la hierba no daña, pero el valle sí se entera.
+		WorldReactions.ground_hit(projectile.hit)
 
 
 ## Pantalla de carga: lanza un proyectil de cada aspecto distinto (niveles de cada elemento y

@@ -453,6 +453,9 @@ func _add_forest(rng: RandomNumberGenerator) -> void:
 		var tint_list: Array = tints[kind]
 		tint_list.append(Color(v, v * rng.randf_range(0.97, 1.03), v * 0.97, 1.0))
 		placed += 1
+	# Los árboles se mecen con las ondas de choque de los hechizos (el suelo, no: otro material).
+	var forest_mat: ShaderMaterial = _toon.duplicate() as ShaderMaterial
+	forest_mat.set_shader_parameter("bend", 0.025)
 	# Por trozos de 48 m: la cámara y las sombras descartan los que no ven.
 	for k: int in meshes.size():
 		ChunkedMultiMesh.build(
@@ -461,7 +464,7 @@ func _add_forest(rng: RandomNumberGenerator) -> void:
 			meshes[k],
 			xforms[k],
 			tints[k],
-			_toon,
+			forest_mat,
 			FOREST_CELL_M,
 			GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		)
