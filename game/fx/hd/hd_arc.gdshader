@@ -5,6 +5,8 @@ shader_type spatial;
 // la vida que le queda (se apaga parpadeando).
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;
 
+#include "res://fx/world_depth/world_occlusion.gdshaderinc"
+
 uniform float intensity = 2.4;
 
 void fragment() {
@@ -18,4 +20,8 @@ void fragment() {
 	float a = clamp(body * 0.55, 0.0, 1.0);
 	ALBEDO = col * intensity * body;
 	ALPHA = a * (1.0 - pow(core, 6.0));
+	// Tapado por el valle con borde suave (ver world_occlusion.gdshaderinc).
+	float world_fade = world_soft_fade(SCREEN_UV, VERTEX, INV_PROJECTION_MATRIX, 1.2);
+	ALBEDO *= world_fade;
+	ALPHA *= world_fade;
 }

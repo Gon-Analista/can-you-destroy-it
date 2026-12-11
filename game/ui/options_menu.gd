@@ -134,6 +134,7 @@ func _build_video(page: VBoxContainer) -> void:
 			Settings.apply_video()
 	)
 	_fps_limit_row(page)
+	_fog_row(page)
 	_switch(
 		page,
 		tr("MOSTRAR FPS"),
@@ -354,6 +355,45 @@ func _fps_limit_row(page: VBoxContainer) -> void:
 				b.accept_event()
 	)
 	_focus_tint(b, l)
+
+
+## Niebla y rayos de sol (VolumetricHaze): botón que recorre ALTA / BAJA / NO.
+func _fog_row(page: VBoxContainer) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 8)
+	row.custom_minimum_size = Vector2(W, ROW_H)
+	page.add_child(row)
+	var l: Label = _label("NIEBLA Y RAYOS DE SOL", UiFonts.BOLD, UiFonts.SMALL, GameMenu.C_CYAN)
+	l.custom_minimum_size = Vector2(LABEL_W, UiFonts.LINE)
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(l)
+	var b := Button.new()
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.focus_mode = Control.FOCUS_ALL
+	b.text = _fog_text()
+	row.add_child(b)
+	var step: Callable = func(dir: int) -> void:
+		# Orden del botón: ALTA -> BAJA -> NO (de más a menos).
+		Settings.fog_quality = wrapi(Settings.fog_quality - dir, 0, 3)
+		Settings.changed.emit()
+		b.text = _fog_text()
+		AudioDirector.play_sfx(TICK_SFX, -10.0, 1.0 + 0.08 * Settings.fog_quality)
+	b.pressed.connect(step.bind(1))
+	b.gui_input.connect(
+		func(e: InputEvent) -> void:
+			if e.is_action_pressed(&"ui_right"):
+				step.call(1)
+				b.accept_event()
+			elif e.is_action_pressed(&"ui_left"):
+				step.call(-1)
+				b.accept_event()
+	)
+	_focus_tint(b, l)
+
+
+func _fog_text() -> String:
+	var names: PackedStringArray = [tr("NO"), tr("BAJA"), tr("ALTA")]
+	return "<  %s  >" % names[clampi(Settings.fog_quality, 0, 2)]
 
 
 func _fps_text() -> String:

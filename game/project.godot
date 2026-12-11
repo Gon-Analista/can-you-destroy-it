@@ -134,6 +134,23 @@ textures/decals/filter=0
 
 [shader_globals]
 
+world_depth={
+"type": "sampler2D",
+"value": ""
+}
+world_depth_on={
+"type": "float",
+"value": 0.0
+}
+world_view_shift={
+"type": "vec2",
+"value": Vector2(0, 0)
+}
+crystal_caustics={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+
 terrain_calm={
 "type": "float",
 "value": 1.0

@@ -6,6 +6,8 @@ shader_type spatial;
 // suelo. Capa de magia HD: sin depth_test_disabled (lo tapa lo que tenga delante).
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;
 
+#include "res://fx/world_depth/world_occlusion.gdshaderinc"
+
 #include "res://fx/hd/hd_noise.gdshaderinc"
 
 uniform vec4 color : source_color = vec4(0.45, 0.85, 1.0, 1.0);
@@ -51,4 +53,8 @@ void fragment() {
 	// Luz casi pura: un poco de alfa sólo en el anillo (el suelo no se oscurece).
 	ALBEDO = light * intensity * 0.55;
 	ALPHA = clamp(ring * 0.08 * intensity, 0.0, 0.2);
+	// Tapado por el valle con borde suave (ver world_occlusion.gdshaderinc).
+	float world_fade = world_soft_fade(SCREEN_UV, VERTEX, INV_PROJECTION_MATRIX, 1.2);
+	ALBEDO *= world_fade;
+	ALPHA *= world_fade;
 }

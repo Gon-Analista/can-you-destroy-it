@@ -5,6 +5,8 @@ shader_type spatial;
 // X (ancho) e Y (alto); el nodo lo escala.
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;
 
+#include "res://fx/world_depth/world_occlusion.gdshaderinc"
+
 #include "res://fx/hd/hd_noise.gdshaderinc"
 
 uniform vec4 color : source_color = vec4(1.0, 0.8, 0.4, 1.0);
@@ -48,4 +50,8 @@ void fragment() {
 	vec3 c = mix(min(color.rgb, vec3(1.0)), min(color_hot.rgb, vec3(1.0)), clamp(core + flash, 0.0, 1.0));
 	ALBEDO = c * e;
 	ALPHA = 0.0;
+	// Tapado por el valle con borde suave (ver world_occlusion.gdshaderinc).
+	float world_fade = world_soft_fade(SCREEN_UV, VERTEX, INV_PROJECTION_MATRIX, 1.2);
+	ALBEDO *= world_fade;
+	ALPHA *= world_fade;
 }

@@ -7,8 +7,9 @@ extends TextureRect
 ##
 ## Cómo: una SubViewport que comparte el mundo 3D con la del valle y una cámara que copia cada
 ## fotograma a la del jugador; esa cámara sólo ve la capa visual `MAGIC_LAYER` y la del valle
-## la excluye. Los hechizos no quedan tapados por el mundo (casi siempre están delante: vuelan
-## hacia el cristal y estallan en su superficie).
+## la excluye. Para que una roca o una colina tapen la magia, la profundidad del valle llega a
+## esta capa (WorldDepthCopy) y un quad a pantalla completa la escribe antes que nada
+## (`world_depth_writer.gdshader`); los shaders HD se funden con suavidad al tocarla.
 
 ## Capa visual (bit) de todo lo que es magia HD.
 const MAGIC_LAYER: int = 1 << 10
@@ -59,6 +60,24 @@ func bind(world_camera: Camera3D) -> void:
 	_source = world_camera
 	_source.cull_mask &= ~MAGIC_LAYER
 	_viewport.world_3d = world_camera.get_world_3d()
+	_add_depth_writer()
+
+
+## Quad que escribe la profundidad del valle en esta capa antes que toda la magia.
+func _add_depth_writer() -> void:
+	var quad := MeshInstance3D.new()
+	quad.name = "WorldDepthWriter"
+	var mesh := QuadMesh.new()
+	mesh.size = Vector2.ONE
+	quad.mesh = mesh
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://fx/world_depth/world_depth_writer.gdshader")
+	mat.render_priority = Material.RENDER_PRIORITY_MIN
+	quad.material_override = mat
+	quad.extra_cull_margin = 16384.0
+	quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	quad.layers = MAGIC_LAYER
+	_camera.add_child(quad)
 
 
 ## Copia la cámara del valle después de que se haya movido (sacudida incluida).

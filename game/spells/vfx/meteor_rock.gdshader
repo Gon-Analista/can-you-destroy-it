@@ -5,6 +5,8 @@ shader_type spatial;
 // Alfa premultiplicado con alfa 1: tapa como algo sólido y se ordena con el resto de la magia.
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_back, fog_disabled, shadows_disabled;
 
+#include "res://fx/world_depth/world_occlusion.gdshaderinc"
+
 #include "res://fx/hd/hd_noise.gdshaderinc"
 
 uniform vec4 rock_color : source_color = vec4(0.17, 0.12, 0.11, 1.0);
@@ -79,4 +81,8 @@ void fragment() {
 	col = mix(col, lava * crack_energy * pulse, cr * heat);
 	ALBEDO = col;
 	ALPHA = 1.0;
+	// Tapado por el valle con borde suave (ver world_occlusion.gdshaderinc).
+	float world_fade = world_soft_fade(SCREEN_UV, VERTEX, INV_PROJECTION_MATRIX, 0.5);
+	ALBEDO *= world_fade;
+	ALPHA *= world_fade;
 }

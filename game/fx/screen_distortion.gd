@@ -27,6 +27,8 @@ var camera: Camera3D
 
 var _view: CanvasItem
 var _mat: ShaderMaterial
+## El material que tenía la vista (el de PixelSnapCamera): vuelve al apagarse la distorsión.
+var _base_material: Material
 ## Burbujas en curso: centro (mundo), radio final (m), fuerza, edad y duración (s).
 var _shock_pos: PackedVector3Array = []
 var _shock_data: Array[Vector4] = []
@@ -43,6 +45,7 @@ var _on: bool = false
 ## `view`: el `SubViewportContainer` del valle.
 func setup(view: CanvasItem, cam: Camera3D) -> void:
 	_view = view
+	_base_material = view.material
 	camera = cam
 	_mat = ShaderMaterial.new()
 	_mat.shader = SHADER
@@ -149,7 +152,7 @@ func _process(delta: float) -> void:
 			break
 	if any != _on and _view:
 		_on = any
-		_view.material = _mat if any else null
+		_view.material = _mat if any else _base_material
 	if not any:
 		return
 	_mat.set_shader_parameter(&"shocks", shocks)

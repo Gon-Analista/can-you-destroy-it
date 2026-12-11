@@ -5,6 +5,8 @@ shader_type spatial;
 // algo de alfa (tiñe, no lava) y respeta la profundidad (dev guidelines 5.4).
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;
 
+#include "res://fx/world_depth/world_occlusion.gdshaderinc"
+
 uniform vec4 color : source_color = vec4(0.8, 0.6, 1.0, 1.0);
 uniform vec4 color_hot : source_color = vec4(1.0, 0.95, 1.0, 1.0);
 uniform float intensity = 0.0;
@@ -50,4 +52,8 @@ void fragment() {
 	ALBEDO = c * a * base;
 	// Algo de alfa: el haz tiñe lo de detrás con su color en vez de sumar blanco sobre el cielo.
 	ALPHA = clamp(a * 0.5, 0.0, 0.6);
+	// Tapado por el valle con borde suave (ver world_occlusion.gdshaderinc).
+	float world_fade = world_soft_fade(SCREEN_UV, VERTEX, INV_PROJECTION_MATRIX, 1.2);
+	ALBEDO *= world_fade;
+	ALPHA *= world_fade;
 }

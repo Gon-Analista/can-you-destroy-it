@@ -7,6 +7,8 @@ shader_type spatial;
 // halo suma luz. Respeta la profundidad (el cristal la tapa con sus oclusores).
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;
 
+#include "res://fx/world_depth/world_occlusion.gdshaderinc"
+
 #include "res://fx/hd/hd_noise.gdshaderinc"
 
 uniform int mode = 0;
@@ -60,4 +62,8 @@ void fragment() {
 	vec3 lit = mix(col, vec3(1.0), clamp(core, 0.0, 1.0) * 0.6);
 	ALBEDO = lit * (glow * intensity * fade) + lit * a;
 	ALPHA = a;
+	// Tapado por el valle con borde suave (ver world_occlusion.gdshaderinc).
+	float world_fade = world_soft_fade(SCREEN_UV, VERTEX, INV_PROJECTION_MATRIX, 1.2);
+	ALBEDO *= world_fade;
+	ALPHA *= world_fade;
 }

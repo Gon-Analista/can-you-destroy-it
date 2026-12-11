@@ -44,6 +44,9 @@ var vsync: bool = true
 var fps_limit: int = 0
 var show_fps: bool = false
 var fov: float = DEFAULT_FOV
+## Niebla volumétrica y rayos de sol (VolumetricHaze): 0 no, 1 baja, 2 alta. En la Steam Deck
+## empieza en baja.
+var fog_quality: int = default_fog_quality()
 ## Ya se abrió alguna vez el menú con Esc (deja de enseñarse la ayuda "ESC: MENÚ").
 var menu_hint_seen: bool = false
 ## Código del idioma elegido ("" = el del sistema si lo tenemos, si no inglés).
@@ -151,6 +154,7 @@ func restore_defaults() -> void:
 	fps_limit = 0
 	show_fps = false
 	fov = DEFAULT_FOV
+	fog_quality = default_fog_quality()
 	bus_volumes = {"Master": 1.0, "Music": 0.8, "SFX": 1.0, "UI": 1.0, "Ambience": 0.8}
 	apply_all()
 
@@ -159,6 +163,11 @@ func apply_all() -> void:
 	apply_audio()
 	apply_video()
 	changed.emit()
+
+
+## Calidad de la niebla de serie: baja en la Steam Deck (Steam pone `SteamDeck=1`), alta en PC.
+static func default_fog_quality() -> int:
+	return 1 if OS.get_environment("SteamDeck") == "1" else 2
 
 
 ## Cuánto queda de un destello con la opción de accesibilidad (1 = entero).
@@ -201,6 +210,7 @@ func save_settings() -> void:
 	cfg.set_value("video", "fps_limit", fps_limit)
 	cfg.set_value("video", "show_fps", show_fps)
 	cfg.set_value("video", "fov", fov)
+	cfg.set_value("video", "fog_quality", fog_quality)
 	cfg.set_value("general", "locale", locale)
 	cfg.set_value("general", "menu_hint_seen", menu_hint_seen)
 	for bus_name: String in bus_volumes:
@@ -234,6 +244,9 @@ func load_settings() -> void:
 	fps_limit = maxi(VariantCast.to_int(cfg.get_value("video", "fps_limit", fps_limit)), 0)
 	show_fps = VariantCast.to_bool(cfg.get_value("video", "show_fps", show_fps))
 	fov = clampf(VariantCast.to_float(cfg.get_value("video", "fov", fov)), FOV_MIN, FOV_MAX)
+	fog_quality = clampi(
+		VariantCast.to_int(cfg.get_value("video", "fog_quality", fog_quality)), 0, 2
+	)
 	locale = str(cfg.get_value("general", "locale", locale))
 	menu_hint_seen = VariantCast.to_bool(cfg.get_value("general", "menu_hint_seen", menu_hint_seen))
 	for bus_name: String in bus_volumes:

@@ -207,9 +207,18 @@ sonido y HUD) y la de racha y golpe resonante (GDD 10.4). Si falta una capa, no 
 - **Render sin GPU (agentes).** Para capturas en contenedores: instalar `mesa-vulkan-drivers` y ejecutar con
   `xvfb-run`; sin Vulkan, Godot cae a OpenGL y el contorno (Forward+) no compila.
 - **Bucle de audio.** Activarlo en la importación del OGG (`loop=true`), no duplicando el recurso en código.
-- **Magia HD y paredes.** La capa de magia (`MagicLayer`) es otra SubViewport: no ve la profundidad del valle. Lo
-  único que la tapa son los oclusores del cristal (`crystal/crystal_occluder.gdshader`). Un shader de magia nuevo
-  no debe usar `depth_test_disabled` (o se verá a través del cristal) ni escribir profundidad.
+- **Magia HD y paredes.** La capa de magia (`MagicLayer`) es otra SubViewport: no ve el valle. La profundidad del
+  valle le llega por `WorldDepthCopy` (un `CompositorEffect` en la cámara del valle que la copia al parámetro global
+  `world_depth`) y un quad a pantalla completa la escribe en la capa de magia antes que nada
+  (`fx/world_depth/world_depth_writer.gdshader`), 0,8 m hacia dentro. Un shader de magia nuevo no debe usar
+  `depth_test_disabled` ni escribir profundidad, y para fundirse con suavidad al tocar una superficie incluye
+  `fx/world_depth/world_occlusion.gdshaderinc` y multiplica por `world_soft_fade(...)` (ver `fx/hd/hd_glow.gdshader`).
+  Para pasar una textura RD a un parámetro global usar `RenderingServer.texture_rd_create` (con `Texture2DRD` los
+  materiales fallaban en 4.7: "Texture (binding: 1) is not a valid texture").
+- **Cámara del valle.** El valle no se dibuja con la cámara del jugador (`CameraRig`) sino con `PixelSnapCamera`,
+  que la copia con el giro redondeado a un píxel; el resto se compensa desplazando la imagen
+  (`fx/pixel_snap/world_view.gdshader`). Lo que apunte, proyecte o ancle cosas usa la del jugador
+  (`Player.get_camera()`). Una propiedad nueva de la cámara que deba verse se copia en `PixelSnapCamera._follow`.
 - **Exportar.** `crystal/data/crystal_volume.bin` no es un recurso de Godot: en cada preset de exportación hay que
   añadir `crystal/data/*.bin` a "Filtros para exportar archivos que no son recursos", o el cristal no carga.
 - **Rejilla del cristal y otros hilos.** `CrystalVolume.mesh_chunk` es estática y recibe una copia (COW) de la

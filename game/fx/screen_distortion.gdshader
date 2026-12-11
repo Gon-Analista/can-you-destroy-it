@@ -19,6 +19,9 @@ uniform vec4 heats[MAX_HEAT];
 uniform vec4 pinches[MAX_PINCH];
 uniform float aspect = 1.7778;
 uniform float clock = 0.0;
+// Lo que le falta al giro redondeado de la cámara del valle (PixelSnapCamera, en UV).
+uniform vec2 shift_uv = vec2(0.0);
+uniform vec2 low_res = vec2(640.0, 360.0);
 
 float wobble(vec2 p, float t) {
 	return sin(p.x * 1.7 + t * 1.3 + sin(p.y * 2.3 - t * 0.7))
@@ -86,6 +89,7 @@ void fragment() {
 	}
 
 	uv += disp;
+	uv = clamp(uv - shift_uv, vec2(0.5) / low_res, vec2(1.0) - vec2(0.5) / low_res);
 	vec4 col = texture(TEXTURE, uv);
 	if (fringe > 0.02) {
 		// Filo de color en el frente de la burbuja (rojo fuera, azul dentro), a píxel entero.
