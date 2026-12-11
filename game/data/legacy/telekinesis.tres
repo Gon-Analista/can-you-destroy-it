@@ -13,3 +13,5 @@ costs = PackedInt32Array(6)
 values = PackedFloat32Array(0, 1)
 value_format = "+%d Telequinesis"
 color = Color(0.6471, 0.8549, 0.898, 1)
+group = 1
+glyph = PackedStringArray("+.....+.", "...+....", ".#.#.#..", ".#.#.#.#", ".#####.#", ".######.", "..####..", "..####..")

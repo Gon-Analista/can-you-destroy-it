@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="LegacyPerk" format=3]
+
+[ext_resource type="Script" path="res://data/defs/legacy_perk.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"legacy_star"
+display_name = "Estrella fugaz"
+description = "De vez en cuando cae una estrella junto al cristal y deja un montón de fragmentos que valen medio minuto de golpes. Una columna de luz marca dónde: corre a por ellos."
+stat = &"legacy_star"
+grants = &""
+costs = PackedInt32Array(4, 7, 12)
+values = PackedFloat32Array(0, 150, 110, 75)
+value_format = "%s"
+level_names = PackedStringArray("Ninguna", "una cada 2:30", "una cada 1:50", "una cada 1:15")
+color = Color(1, 0.8627, 0.4196, 1)
+group = 0
+glyph = PackedStringArray("......#.", ".....###", "......#.", "....+...", "...+....", "..#.....", ".#......", "#.......")

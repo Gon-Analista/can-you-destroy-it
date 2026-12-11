@@ -140,6 +140,14 @@ signal critter_popped(at: Vector3, critter_id: StringName)
 ## Se empieza una partida nueva con lo heredado (modo Renacer); `rebirths` = veces renacido.
 @warning_ignore("unused_signal")
 signal rebirth_started(rebirths: int)
+## Dones del Renacer: la Hucha encantada suma `gain` de maná; el Ojo del Cristal recibe un golpe
+## (`mult` = daño); una Estrella fugaz cae en `at`.
+@warning_ignore("unused_signal")
+signal interest_paid(gain: int)
+@warning_ignore("unused_signal")
+signal crystal_eye_hit(at: Vector3, mult: float)
+@warning_ignore("unused_signal")
+signal shooting_star_landed(at: Vector3)
 ## Un Sello del Núcleo se rompe (`left` = los que quedan en pie).
 @warning_ignore("unused_signal")
 signal core_seal_broken(position: Vector3, left: int)

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="LegacyPerk" format=3]
+
+[ext_resource type="Script" path="res://data/defs/legacy_perk.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"legacy_interest"
+display_name = "Hucha encantada"
+description = "El maná que guardas crece solo cada minuto. ¿Gastar ya o aguantar para la mejora grande?"
+stat = &"legacy_interest"
+grants = &""
+costs = PackedInt32Array(3, 6, 10)
+values = PackedFloat32Array(0, 0.03, 0.05, 0.08)
+value_format = "%s"
+level_names = PackedStringArray("Vacía", "+3 % por minuto", "+5 % por minuto", "+8 % por minuto")
+color = Color(1, 0.4784, 0.851, 1)
+group = 0
+glyph = PackedStringArray("...##...", "..#..#..", "...##...", ".#++++#.", "#++##++#", "#+#++#+#", "#++++++#", ".######.")

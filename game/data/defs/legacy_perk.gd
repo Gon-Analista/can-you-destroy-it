@@ -1,17 +1,23 @@
 class_name LegacyPerk
 extends Resource
-## Mejora permanente del Renacer: una estrella de la Constelación del Renacer. Se paga con Ecos del
-## Cristal (`Legacy.echoes`) entre partida y partida y se queda para siempre. Cada nivel da un valor
-## a una estadística (`stat`); todo número de diseño vive en el `.tres` (`data/legacy/`).
+## Mejora permanente del Renacer. Se paga con Ecos del Cristal (`Legacy.echoes`) entre partida y
+## partida y se queda para siempre. Cada nivel da un valor a una estadística (`stat`); todo número
+## de diseño vive en el `.tres` (`data/legacy/`).
 ##
-## Estadísticas que entiende el juego (ver `Legacy`):
+## Hay dos clases (`group`): los **Dones**, que cambian cómo se juega (un punto débil que perseguir,
+## una racha que hay que cuidar, estrellas que caen, maná que crece si lo guardas, un buhito que
+## trabaja contigo), y la **Herencia**, lo que te llevas puesto al empezar.
+##
+## Estadísticas que entiende el juego (ver `Legacy` y `CrystalGifts`):
+## - `legacy_eye`: Ojo del Cristal, multiplicador del daño al dar en el punto débil (0 = sin ojo).
+## - `legacy_fury`: Racha ardiente, daño extra (fracción) con la racha llena.
+## - `legacy_star`: Estrella fugaz, segundos entre estrellas (0 = ninguna).
+## - `legacy_interest`: Hucha encantada, fracción del maná guardado que se suma cada minuto.
 ## - `legacy_mana`: maná con el que empieza la partida.
-## - `legacy_damage`: multiplicador del daño de los hechizos del mago.
-## - `legacy_purity`: multiplicador del maná de los fragmentos.
-## - `legacy_tears`: Lágrimas del Núcleo con las que empieza la partida.
-## - `legacy_speed`: multiplicador de la velocidad al andar y correr.
 ## - `legacy_memory`: 1 = el Libro de Combinaciones recuerda lo descubierto.
 ## - `legacy_grant`: niveles regalados de la mejora del Grimorio `grants` al empezar.
+
+enum Group { GIFT, HERITAGE }
 
 @export var id: StringName
 @export var display_name: String
@@ -29,6 +35,9 @@ extends Resource
 @export var level_names: PackedStringArray = PackedStringArray()
 ## Color de su gema en el Altar.
 @export var color: Color = Color("#c79bff")
+@export var group: Group = Group.HERITAGE
+## Icono 8x8 en el Altar ('#' color, '+' brillo, '.' vacío; ver RuneGlyphs).
+@export var glyph: PackedStringArray = PackedStringArray()
 
 
 func get_max_level() -> int:

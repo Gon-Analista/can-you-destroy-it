@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="LegacyPerk" format=3]
+
+[ext_resource type="Script" path="res://data/defs/legacy_perk.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"legacy_fury"
+display_name = "Racha ardiente"
+description = "Tu racha prende: cuantos más golpes seguidos, más daño. Si la dejas caer, se apaga y vuelta a empezar."
+stat = &"legacy_fury"
+grants = &""
+costs = PackedInt32Array(3, 6, 10)
+values = PackedFloat32Array(0, 0.3, 0.6, 1.0)
+value_format = "%s"
+level_names = PackedStringArray("Apagada", "hasta +30 % de daño", "hasta +60 % de daño", "hasta +100 % de daño")
+color = Color(1, 0.4824, 0.2588, 1)
+group = 0
+glyph = PackedStringArray("...#....", "...##...", "..#+#...", ".#++#.#.", ".#++##+#", "#+++++#.", "#+++++#.", ".#####..")

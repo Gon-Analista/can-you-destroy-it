@@ -127,6 +127,27 @@ var charge_stages_by_level: PackedInt32Array = PackedInt32Array([0, 1, 1, 2, 2, 
 @export var legacy_speed_par_min: float = 150.0
 @export var legacy_speed_step_min: float = 12.0
 @export var legacy_speed_max: int = 6
+## Ojo del Cristal (Don): radio del punto débil (m), segundos hasta que se abre en otro sitio tras
+## acertarle, segundos que aguanta sin que le den antes de cambiar de sitio y alto en el que se
+## busca (m sobre el suelo, desde / hasta).
+@export var legacy_eye_radius: float = 2.2
+@export var legacy_eye_respawn_sec: float = 2.5
+@export var legacy_eye_wander_sec: float = 25.0
+@export var legacy_eye_min_height: float = 2.0
+@export var legacy_eye_max_height: float = 14.0
+## Racha ardiente (Don): golpes seguidos para llegar al daño extra máximo.
+@export var legacy_fury_full_streak: int = 30
+## Estrella fugaz (Don): lo que valen sus fragmentos son los últimos `legacy_star_worth_sec` s de
+## daño del mago (como poco `legacy_star_min_worth`); cae a esta distancia (m) de la cara del
+## cristal y su columna de luz dura `legacy_star_beacon_sec` s.
+@export var legacy_star_worth_sec: float = 30.0
+@export var legacy_star_min_worth: float = 60.0
+@export var legacy_star_ring_m: float = 9.0
+@export var legacy_star_beacon_sec: float = 35.0
+## Hucha encantada (Don): cada `legacy_interest_sec` s el maná guardado crece su fracción, como
+## mucho `legacy_interest_cap` de una vez.
+@export var legacy_interest_sec: float = 60.0
+@export var legacy_interest_cap: int = 4000
 
 @export_group("Sellos del Núcleo")
 ## Sellos que orbitan el Núcleo expuesto (`CoreSeals`): golpes que aguanta cada uno, segundos
