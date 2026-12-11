@@ -1,6 +1,6 @@
 class_name PixelSnapCamera
 extends Camera3D
-## Cámara que dibuja el valle a 640x360 sin que "hierva" al mirar alrededor.
+## Cámara que dibuja el valle a baja resolución sin que "hierva" al mirar alrededor.
 ##
 ## El problema: a baja resolución, cada giro de ratón deja caer los píxeles en un sitio un
 ## poco distinto de la rejilla y los bordes (árboles, tejados, montañas, aristas del cristal)
@@ -16,8 +16,8 @@ extends Camera3D
 ## La sacudida (alabeo) no se redondea. El desplazamiento queda en el parámetro global
 ## `world_view_shift` (en UV) para que la magia lea la profundidad del valle donde toca.
 
-## Resolución del valle (la del SubViewport).
-const LOW_RES := Vector2(640.0, 360.0)
+## Resolución del valle (la del SubViewport; cambia con Opciones > Detalle del valle).
+var low_res := Vector2(640.0, 360.0)
 
 ## Apagada: copia la cámara tal cual (para comparar con `--no-pixel-snap`).
 var enabled: bool = true
@@ -37,8 +37,15 @@ func setup(source: Camera3D, view: CanvasItem) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_view_material = ShaderMaterial.new()
 	_view_material.shader = preload("res://fx/pixel_snap/world_view.gdshader")
-	_view_material.set_shader_parameter(&"low_res", LOW_RES)
 	view.material = _view_material
+	set_low_res(low_res)
+
+
+## La resolución a la que se dibuja el valle (un píxel de giro depende de ella).
+func set_low_res(res: Vector2) -> void:
+	low_res = res
+	if _view_material != null:
+		_view_material.set_shader_parameter(&"low_res", low_res)
 
 
 func _ready() -> void:
@@ -68,19 +75,20 @@ func _follow() -> void:
 		var e: Vector3 = t.basis.get_euler(EULER_ORDER_YXZ)
 		var half: float = tan(deg_to_rad(fov) * 0.5)
 		# Ángulo de un píxel en el centro y distancia focal en píxeles.
-		var step: float = atan(2.0 * half / LOW_RES.y)
-		var focal: float = LOW_RES.y * 0.5 / half
+		var step: float = atan(2.0 * half / low_res.y)
+		var focal: float = low_res.y * 0.5 / half
 		var qx: float = roundf(e.x / step) * step
 		var qy: float = roundf(e.y / step) * step
 		# Girar a la izquierda (+yaw) lleva el valle a la derecha; mirar arriba (+pitch), abajo.
 		shift_px = Vector2(tan(e.y - qy) * focal * cos(e.x), tan(e.x - qx) * focal)
 		t.basis = Basis.from_euler(Vector3(qx, qy, e.z), EULER_ORDER_YXZ)
 	global_transform = t
-	var shift_uv: Vector2 = shift_px / LOW_RES
+	var shift_uv: Vector2 = shift_px / low_res
 	if _view_material != null:
 		_view_material.set_shader_parameter(&"shift_uv", shift_uv)
 	# La distorsión del aire (ScreenDistortion) cambia el material de la vista mientras dura:
 	# su shader también aplica el desplazamiento.
 	if _view != null and _view.material != _view_material and _view.material is ShaderMaterial:
 		(_view.material as ShaderMaterial).set_shader_parameter(&"shift_uv", shift_uv)
+		(_view.material as ShaderMaterial).set_shader_parameter(&"low_res", low_res)
 	RenderingServer.global_shader_parameter_set(&"world_view_shift", shift_uv)

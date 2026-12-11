@@ -40,7 +40,7 @@ const SHOTS: Array[Dictionary] = [
 		"time": 0.4
 	},
 	{
-		"name": "causticas",
+		"name": "pie_del_cristal",
 		"pos": Vector3(-58.0, 0.2, 58.0),
 		"yaw": 45.0,
 		"pitch": -10.0,

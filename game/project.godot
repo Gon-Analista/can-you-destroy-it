@@ -146,10 +146,6 @@ world_view_shift={
 "type": "vec2",
 "value": Vector2(0, 0)
 }
-crystal_caustics={
-"type": "vec4",
-"value": Vector4(0, 0, 0, 0)
-}
 
 terrain_calm={
 "type": "float",
