@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dvjyefk1skuhb"
-path="res://.godot/imported/hand_l_vertical_strip.png-e4bc71dac1839ea277bc425cbf1773ba.ctex"
+uid="uid://bx6holgoiy084"
+path="res://.godot/imported/hand_l_poses.png-e677255d9d97cd73e478c0236a60f7eb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://player/hands/hand_l_vertical_strip.png"
-dest_files=["res://.godot/imported/hand_l_vertical_strip.png-e4bc71dac1839ea277bc425cbf1773ba.ctex"]
+source_file="res://player/hands/hand_l_poses.png"
+dest_files=["res://.godot/imported/hand_l_poses.png-e677255d9d97cd73e478c0236a60f7eb.ctex"]
 
 [params]
 

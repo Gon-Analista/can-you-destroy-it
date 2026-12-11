@@ -2,6 +2,23 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-11 · Manos con poses: sujetan la llama, acunan el hechizo y empujan al lanzar
+
+**Qué cambia** (pedido del equipo: "usa las 15 generaciones para mejorar las manos")
+
+- **Cuatro poses nuevas de Sprite AI** (cuenta 4, `docs/sprite_ai.md`) sacadas de la mano actual con `restyle` en
+  modo pose, así que conservan manga, brazalete y paleta: relajada, palma arriba sujetando la llama, dedos cerrados
+  acunando el hechizo y empujando con los dedos abiertos. Tira nueva `player/hands/hand_l_poses.png`.
+- **`WizardHands` elige la pose por estado** (`_pick_pose`): recargando, relajada; con la llama (carga >= 20 %),
+  palma arriba; al juntar las manos, acunan el orbe; al lanzar (y al soltar el combinado o echar a la tolva), 0,16 s
+  empujando. Adiós a la mano plana con los dedos arriba que parecía "manos arriba".
+- La llama se posa sobre la palma de cada pose (`FLAME_IN_POSE`) y la sigue al cambiar. Las manos juntas quedan un
+  poco más cerca del centro para que las palmas formen un cuenco.
+- La tira vieja pasa a `art_source/sprite_ai/hands_v3/`.
+- Captura: [antes / ahora](docs/capturas/manos_poses_antes_ahora.png).
+
+**Pruebas**: `combine_input_smoke` y `progression_smoke` en verde.
+
 ## 2026-12-11 · Manos con peso: inercia al mirar y balanceo a contratiempo
 
 **Qué cambia** (pedido del equipo: "mejorar las manos")
