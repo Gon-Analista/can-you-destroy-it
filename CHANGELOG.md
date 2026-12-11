@@ -2,6 +2,26 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-11 · Círculos de carga delante de las manos al nivel de los del cielo
+
+**Qué cambia** (pedido del equipo: "mejoraste mucho los círculos desde arriba; ahora los de enfrente quedaron mal
+en comparación")
+
+- **Aros que cabecean como un giroscopio** (`MagicCircles._tilted`): el primero sigue de frente; los de fuera se
+  inclinan hasta ~11° hacia un lado que gira (cada uno a su ritmo y en sentidos alternos), así que se leen en
+  perspectiva y no como una diana plana.
+- **Sellos satélite** (de 2 a 5, según los aros) que orbitan el túnel por fuera del último aro, inclinados hacia
+  fuera; salen a mitad de la carga y a la potencia completa giran el doble.
+- **Gran sello al fondo**, 3 m detrás del último aro: una banda de runas hueca (no tapa la mirilla) que gira
+  despacio y aparece con la carga.
+- Todo queda detrás de las manos (`HandsMask`) y se lanza y cancela con los aros. Para los tests,
+  `MagicCircles.visible_rings()` cuenta sólo los aros.
+
+GIF: [circulos_frente.gif](docs/capturas/circulos_frente.gif) (Bola de Fuego cargando en la Apoteosis).
+
+**Cómo se probó**: `charge_stages`, `spell_levels`, `combos` y `staff` en verde (`ending_smoke` ya fallaba en
+`main`), `gdlint` limpio en lo tocado y render con `--write-movie`.
+
 ## 2026-12-11 · Fotogramas de impacto con más potencia, nivel 12 (Apoteosis) y círculos del cielo épicos
 
 **Qué cambia** (pedido del equipo: "los impact frames aún les falta más potencia" y "a los hechizos de nivel

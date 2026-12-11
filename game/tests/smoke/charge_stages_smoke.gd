@@ -134,16 +134,18 @@ func _check_circles() -> void:
 	var from := Vector3.ZERO
 	var to := Vector3(0, 0, -40)
 	circles.call(&"charging", 0.19, 5, from, to, Color.ORANGE, Color.WHITE, 5)
-	_check(_visible(circles) == 0, "antes de la 1.ª etapa no hay círculo (%d)" % _visible(circles))
+	_check(_rings(circles) == 0, "antes de la 1.ª etapa no hay círculo (%d)" % _rings(circles))
 	circles.call(&"charging", 0.2, 5, from, to, Color.ORANGE, Color.WHITE, 5)
-	_check(_visible(circles) == 1, "1.ª etapa: un círculo (%d)" % _visible(circles))
+	_check(_rings(circles) == 1, "1.ª etapa: un círculo (%d)" % _rings(circles))
 	circles.call(&"charging", 0.61, 5, from, to, Color.ORANGE, Color.WHITE, 5)
-	_check(_visible(circles) == 3, "3.ª etapa: tres círculos (%d)" % _visible(circles))
+	_check(_rings(circles) == 3, "3.ª etapa: tres círculos (%d)" % _rings(circles))
 	circles.call(&"charging", 1.0, 5, from, to, Color.ORANGE, Color.WHITE, 5)
 	await process_frame
 	circles.call(&"charging", 1.0, 5, from, to, Color.ORANGE, Color.WHITE, 5)
+	_check(_rings(circles) == 5, "potencia completa: 5 círculos (%d)" % _rings(circles))
 	_check(
-		_visible(circles) == 6, "potencia completa: 5 círculos y su onda (%d)" % _visible(circles)
+		_visible(circles) >= 5 + 1 + 3,
+		"y su onda, los satélites y el sello del fondo (%d)" % _visible(circles)
 	)
 	circles.call(&"cancel")
 	await create_timer(0.5).timeout
@@ -257,6 +259,11 @@ func _column(n: Node, to: Vector3, top: float) -> int:
 		if flat.length() < 0.01 and h > 0.0 and h <= top + 0.5:
 			c += 1
 	return c
+
+
+## Aros de carga visibles (sin satélites, sello del fondo ni onda).
+func _rings(n: Node) -> int:
+	return VariantCast.to_int(n.call(&"visible_rings"))
 
 
 func _visible(n: Node) -> int:
