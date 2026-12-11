@@ -41,6 +41,24 @@ multiplica sólo el golpe que le da, resuena, se cierra y se vuelve a abrir; la 
 `legacy_smoke` al día (furia, hucha, Ecos devueltos). En verde `legacy`, `gifts`, `localization`, `runes`,
 `boot`, `loop`, `debug_menu` y `progression`; `ending_smoke` falla igual que en `main`.
 
+## 2026-12-11 · Manos con luz propia, cuadros al lanzar y puño al recoger
+
+**Qué cambia** (pedido del equipo: otra cuenta de Sprite AI con 15 tokens para seguir con las manos)
+
+- **La llama ilumina la mano**: normal maps de Sprite AI para las 7 poses (`player/hands/hand_l_poses_n.png`).
+  `hand_rank.gdshader` calcula la luz de cada llama y del orbe combinado desde su sitio en la pantalla (las
+  `PointLight2D` no alcanzan la `CanvasLayer` de las manos), en escalones como el sombreado del pixel art. La palma
+  que sujeta la llama se enciende por dentro y los dedos en C se iluminan por el lado del orbe. El tinte cálido plano
+  de antes baja para no quemarlas en blanco. Cada mano lleva su material (`HandRankStyle.set_param`).
+- **Lanzar en dos tiempos**: empuja con los dedos abiertos (`CAST`) y los relaja (`CAST_FOLLOW`) en 0,24 s.
+- **Dedos en punta reuniendo poder** (`CAST_WIND`) al cambiar de elemento y al subir de nivel la llama.
+- **Puño al recoger un fragmento** (`GRAB`): se cierra una mano, alternando.
+- Gestos breves con `WizardHands._act` (tipo, duración) por encima de la pose de estado.
+- Captura: [antes / ahora](docs/capturas/manos_luz_poses_antes_ahora.png).
+
+**Pruebas**: `combine_input_smoke`, `loop_smoke`, `progression_smoke` y `boot_smoke` en verde; `gdlint` limpio y
+`gd_warnings.py` sin avisos en `hands.gd` y `hand_rank_style.gd`.
+
 ## 2026-12-11 · Manos con poses: sujetan la llama, acunan el hechizo y empujan al lanzar
 
 **Qué cambia** (pedido del equipo: "usa las 15 generaciones para mejorar las manos")

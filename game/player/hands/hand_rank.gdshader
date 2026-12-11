@@ -11,6 +11,15 @@ uniform vec4 rune_color : source_color = vec4(0.0);
 uniform vec4 sleeve_color : source_color = vec4(1.0);
 uniform float prismatic = 0.0;
 uniform float flash = 0.0;
+// Luz de los hechizos (llamas y orbe combinado) sobre las manos con su normal map: las luces 2D
+// de Godot no alcanzan la CanvasLayer de las manos, así que se hace aquí. Por luz: posición en
+// la pantalla (xy, en píxeles de 640x360) y alcance (z); color (rgb) y energía (a).
+uniform vec3 light_pos[3];
+uniform vec4 light_color[3];
+// Altura de las luces sobre la mano (píxeles) y si el sprite va reflejado (mano derecha).
+uniform float light_height = 40.0;
+uniform float mirrored = 0.0;
+uniform sampler2D normal_map : hint_normal, filter_nearest;
 // Animación escalonada como el resto del pixel art.
 uniform float anim_fps = 12.0;
 
@@ -21,9 +30,11 @@ const float SLEEVE_TOP = 124.0;
 const float GEM_TOP = 100.0;
 
 varying vec4 v_mod;
+varying vec2 v_screen;
 
 void vertex() {
 	v_mod = COLOR;
+	v_screen = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 }
 
 bool is_gold(vec4 c) {
@@ -102,5 +113,21 @@ void fragment() {
 		rgb = mix(rgb, vec3(1.0), line * step(0.01, flash) * 0.85);
 		rgb = mix(rgb, mix(trim_color.rgb, vec3(1.0), 0.5), flash * 0.25);
 	}
-	COLOR = vec4(rgb, c.a) * v_mod;
+	// Normal map de Sprite AI (OpenGL: +Y arriba; la pantalla va con Y hacia abajo).
+	vec3 n = texture(normal_map, UV).rgb * 2.0 - 1.0;
+	n.x *= mirrored > 0.5 ? -1.0 : 1.0;
+	vec3 lit = vec3(0.0);
+	for (int i = 0; i < 3; i++) {
+		if (light_color[i].a <= 0.0) {
+			continue;
+		}
+		vec2 d = light_pos[i].xy - v_screen;
+		vec3 l = normalize(vec3(d.x, -d.y, light_height));
+		float fall = 1.0 - clamp(length(d) / max(light_pos[i].z, 1.0), 0.0, 1.0);
+		float k = max(dot(normalize(n), l), 0.0) * fall * fall;
+		// En escalones, como el sombreado del pixel art.
+		k = floor(k * 4.0 + 0.5) / 4.0;
+		lit += light_color[i].rgb * light_color[i].a * k;
+	}
+	COLOR = vec4(rgb * (v_mod.rgb + lit), c.a * v_mod.a);
 }
