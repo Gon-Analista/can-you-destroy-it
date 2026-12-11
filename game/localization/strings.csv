@@ -159,7 +159,6 @@ AHORA: %s,AHORA: %s,NOW: %s
 SIGUIENTE: %s,SIGUIENTE: %s,NEXT: %s
 ¡CONSTELACIÓN COMPLETA!,¡CONSTELACIÓN COMPLETA!,CONSTELLATION COMPLETE!
 NECESITA: %s,NECESITA: %s,REQUIRES: %s
-ASCENSIÓN: CON EL CRISTAL AL %d %%,ASCENSIÓN: CON EL CRISTAL AL %d %%,ASCENSION: WITH THE CRYSTAL AT %d %%
 TE FALTAN %s DE MANÁ,TE FALTAN %s DE MANÁ,YOU NEED %s MORE MANA
 TE FALTA 1 LÁGRIMA,TE FALTA 1 LÁGRIMA,YOU NEED 1 MORE TEAR
 TE FALTAN %d LÁGRIMAS,TE FALTAN %d LÁGRIMAS,YOU NEED %d MORE TEARS
@@ -167,6 +166,8 @@ INSCRIBIR  [CLIC],INSCRIBIR  [CLIC],INSCRIBE  [CLICK]
 VE AL ATRIL DEL SANTUARIO,VE AL ATRIL DEL SANTUARIO,GO TO THE SANCTUM LECTERN
 DESCUBRIR LA BOLA DE FUEGO,DESCUBRIR LA BOLA DE FUEGO,DISCOVER THE FIREBALL
 EL PILÓN AL %d %%,EL PILÓN AL %d %%,PYLON AT %d %%
+APOTEOSIS: CON EL CRISTAL AL %d %%,APOTEOSIS: CON EL CRISTAL AL %d %%,APOTHEOSIS: WITH THE CRYSTAL AT %d %%
+ASCENSIÓN: CON EL CRISTAL AL %d %%,ASCENSIÓN: CON EL CRISTAL AL %d %%,ASCENSION: WITH THE CRYSTAL AT %d %%
 MAGO,MAGO,WIZARD
 CHISPA,CHISPA,SPARK
 ESCARCHA,ESCARCHA,FROST
@@ -262,10 +263,10 @@ B: LIBRO DE COMBINACIONES,B: LIBRO DE COMBINACIONES,B: BOOK OF COMBINATIONS
 SÍ,SÍ,ON
 NO,NO,OFF
 LÍMITE DE FPS,LÍMITE DE FPS,FPS LIMIT
-SIN LÍMITE,SIN LÍMITE,UNLIMITED
 NIEBLA Y RAYOS DE SOL,NIEBLA Y RAYOS DE SOL,FOG AND SUN RAYS
 BAJA,BAJA,LOW
 ALTA,ALTA,HIGH
+SIN LÍMITE,SIN LÍMITE,UNLIMITED
 IDIOMA: %s,IDIOMA: %s,LANGUAGE: %s
 VÍDEO,VÍDEO,VIDEO
 AUDIO,AUDIO,AUDIO
@@ -623,7 +624,7 @@ Tornado,Tornado,Tornado
 Un tornado que taladra el cristal: abre un túnel hondo y escupe los fragmentos hacia ti.,Un tornado que taladra el cristal: abre un túnel hondo y escupe los fragmentos hacia ti.,A tornado that drills the crystal: it opens a deep tunnel and spits the shards toward you.
 El aire que se junta con el aire empieza a girar... y a cavar.,El aire que se junta con el aire empieza a girar... y a cavar.,Air that meets air starts to spin... and to dig.
 Potencia,Potencia,Power
-"Golpes arcanos más fuertes y más ecos (dos a nivel 3, tres a nivel 6, cuatro a nivel 9). Desde el nivel 6 salen de la mano con círculos de runas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes.","Golpes arcanos más fuertes y más ecos (dos a nivel 3, tres a nivel 6, cuatro a nivel 9). Desde el nivel 6 salen de la mano con círculos de runas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes.","Stronger arcane hits and more echoes (two at level 3, three at level 6, four at level 9). From level 6 they leave your hand through rune circles. Level 11, Ascension, opens once the crystal is nearly broken and is worth many hits."
+"Golpes arcanos más fuertes y más ecos (dos a nivel 3, tres a nivel 6, cuatro a nivel 9). Desde el nivel 6 salen de la mano con círculos de runas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes; el 12, Apoteosis, es aún más espectacular.","Golpes arcanos más fuertes y más ecos (dos a nivel 3, tres a nivel 6, cuatro a nivel 9). Desde el nivel 6 salen de la mano con círculos de runas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes; el 12, Apoteosis, es aún más espectacular.","Stronger arcane hits and more echoes (two at level 3, three at level 6, four at level 9). From level 6 they leave your hand through rune circles. Level 11, Ascension, opens once the crystal is nearly broken and is worth many hits; level 12, Apotheosis, is even more spectacular."
 Destello,Destello,Glimmer
 Doble eco,Doble eco,Double echo
 Prisma,Prisma,Prism
@@ -634,6 +635,7 @@ Eco infinito,Eco infinito,Endless echo
 Singularidad,Singularidad,Singularity
 Arcano primordial,Arcano primordial,Primordial arcane
 Arcano ascendido,Arcano ascendido,Ascended Arcane
+Arcano absoluto,Arcano absoluto,Absolute Arcana
 Lanzamiento continuo,Lanzamiento continuo,Continuous Casting
 "Mantén pulsado un botón y esa mano lanza sola a su ritmo: tiembla, crepita y no para hasta que sueltas. Con una mano en ráfaga, pulsa la otra y se juntan.","Mantén pulsado un botón y esa mano lanza sola a su ritmo: tiembla, crepita y no para hasta que sueltas. Con una mano en ráfaga, pulsa la otra y se juntan.","Hold a button and that hand casts on its own at its own pace: it trembles, crackles and keeps going until you let go. With one hand in a burst, press the other and they join."
 Clic a clic,Clic a clic,Click by click
@@ -655,7 +657,7 @@ Despertar el Viento,Despertar el Viento,Awaken Wind
 Bolsa de aprendiz,Bolsa de aprendiz,Apprentice's bag
 Una bolsita encantada: llevas más fragmentos en cada viaje al Pilón.,Una bolsita encantada: llevas más fragmentos en cada viaje al Pilón.,A small enchanted bag: carry more shards on each trip to the Pylon.
 caben %d,caben %d,holds %d
-"El rayo golpea más fuerte, sale antes y salta más. Desde el nivel 6 sale de la mano con círculos de runas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes.","El rayo golpea más fuerte, sale antes y salta más. Desde el nivel 6 sale de la mano con círculos de runas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes.","Lightning hits harder, comes out sooner and jumps further. From level 6 it leaves your hand through rune circles. Level 11, Ascension, opens once the crystal is nearly broken and is worth many hits."
+"El rayo golpea más fuerte, sale antes y salta más. Desde el nivel 6 sale de la mano con círculos de runas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes; el 12, Apoteosis, es aún más espectacular.","El rayo golpea más fuerte, sale antes y salta más. Desde el nivel 6 sale de la mano con círculos de runas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes; el 12, Apoteosis, es aún más espectacular.","Lightning hits harder, comes out sooner and jumps further. From level 6 it leaves your hand through rune circles. Level 11, Ascension, opens once the crystal is nearly broken and is worth many hits; level 12, Apotheosis, is even more spectacular."
 Chispazo,Chispazo,Zap
 Descarga,Descarga,Discharge
 Relámpago,Relámpago,Flash
@@ -666,6 +668,7 @@ Trueno eterno,Trueno eterno,Eternal thunder
 Furia del cielo,Furia del cielo,Fury of the sky
 Juicio,Juicio,Judgment
 Trueno ascendido,Trueno ascendido,Ascended Thunder
+Trueno de los dioses,Trueno de los dioses,Thunder of the Gods
 Cadencia,Cadencia,Cadence
 Las manos recargan antes: lanzas más a menudo.,Las manos recargan antes: lanzas más a menudo.,Your hands recharge sooner: you cast more often.
 recarga x%.2f,recarga x%.2f,recharge x%.2f
@@ -684,7 +687,7 @@ Doble salto,Doble salto,Double jump
 Un segundo impulso de aire mágico en pleno salto. Llega más alto y cae donde quieras.,Un segundo impulso de aire mágico en pleno salto. Llega más alto y cae donde quieras.,A second burst of magic air mid-jump. Reach higher and land wherever you like.
 Un salto,Un salto,One jump
 Dos saltos,Dos saltos,Two jumps
-"Rocas más grandes y más pesadas. Desde el nivel 6 salen de la mano con círculos de runas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes.","Rocas más grandes y más pesadas. Desde el nivel 6 salen de la mano con círculos de runas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes.","Bigger, heavier rocks. From level 6 they leave your hand through rune circles. Level 11, Ascension, opens once the crystal is nearly broken and is worth many hits."
+"Rocas más grandes y más pesadas. Desde el nivel 6 salen de la mano con círculos de runas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes; el 12, Apoteosis, es aún más espectacular.","Rocas más grandes y más pesadas. Desde el nivel 6 salen de la mano con círculos de runas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes; el 12, Apoteosis, es aún más espectacular.","Bigger, heavier rocks. From level 6 they leave your hand through rune circles. Level 11, Ascension, opens once the crystal is nearly broken and is worth many hits; level 12, Apotheosis, is even more spectacular."
 Guijarro,Guijarro,Pebble
 Piedra,Piedra,Stone
 Roca,Roca,Rock
@@ -696,6 +699,7 @@ Corazón de piedra,Corazón de piedra,Heart of stone
 Titán,Titán,Titan
 Planeta,Planeta,Planet
 Tierra ascendida,Tierra ascendida,Ascended Earth
+Corazón del mundo,Corazón del mundo,Heart of the World
 Rompefacetas,Rompefacetas,Facet Breaker
 "Los golpes resonantes parten una faceta entera: una losa del cristal se desprende de golpe y revienta en una lluvia de fragmentos. En el Corazón sólo la arrancan los combinados, y más pequeña.","Los golpes resonantes parten una faceta entera: una losa del cristal se desprende de golpe y revienta en una lluvia de fragmentos. En el Corazón sólo la arrancan los combinados, y más pequeña.","Resonant hits split a whole facet: a slab of crystal breaks off at once and bursts into a shower of shards. In the Heart only combos tear it off, and smaller."
 losa: la resonancia y %.1f golpes más,losa: la resonancia y %.1f golpes más,slab: the resonance plus %.1f more hits
@@ -714,12 +718,12 @@ Sin hechicero,Sin hechicero,No sorcerer
 Alas ligeras,Alas ligeras,Light wings
 Tus familiares vuelan más deprisa y hacen más viajes a la tolva.,Tus familiares vuelan más deprisa y hacen más viajes a la tolva.,Your familiars fly faster and make more trips to the hopper.
 vuelo x%.1f,vuelo x%.1f,flight x%.1f
-"La bola de fuego arde más. Desde el nivel 6, al cargarla se abren círculos mágicos con runas hacia donde apuntas: uno más por nivel. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes.","La bola de fuego arde más. Desde el nivel 6, al cargarla se abren círculos mágicos con runas hacia donde apuntas: uno más por nivel. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes.","The fireball burns hotter. From level 6, magic circles with runes open toward your aim while you charge it: one more per level. Level 11, Ascension, opens once the crystal is nearly broken and is worth many hits."
+"La bola de fuego arde más. Desde el nivel 6, al cargarla se abren círculos mágicos con runas hacia donde apuntas: uno más por nivel. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes; el 12, Apoteosis, es aún más espectacular.","La bola de fuego arde más. Desde el nivel 6, al cargarla se abren círculos mágicos con runas hacia donde apuntas: uno más por nivel. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes; el 12, Apoteosis, es aún más espectacular.","The fireball burns hotter. From level 6, magic circles with runes open toward your aim while you charge it: one more per level. Level 11, Ascension, opens once the crystal is nearly broken and is worth many hits; level 12, Apotheosis, is even more spectacular."
 daño x%.2f,daño x%.2f,damage x%.2f
 Bola colosal,Bola colosal,Colossal fireball
 "La Bola de Fuego se hincha al salir de las manos: explosión, cráter y fuego mucho más grandes.","La Bola de Fuego se hincha al salir de las manos: explosión, cráter y fuego mucho más grandes.","The Fireball swells as it leaves your hands: a much bigger blast, crater and fire."
 tamaño x%.2f,tamaño x%.2f,size x%.2f
-"La escarcha se endurece: más daño, más rápida y congela más grande. Desde el nivel 6 sale de la mano con círculos de runas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes.","La escarcha se endurece: más daño, más rápida y congela más grande. Desde el nivel 6 sale de la mano con círculos de runas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes.","Frost hardens: more damage, faster and a bigger freeze. From level 6 it leaves your hand through rune circles. Level 11, Ascension, opens once the crystal is nearly broken and is worth many hits."
+"La escarcha se endurece: más daño, más rápida y congela más grande. Desde el nivel 6 sale de la mano con círculos de runas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes; el 12, Apoteosis, es aún más espectacular.","La escarcha se endurece: más daño, más rápida y congela más grande. Desde el nivel 6 sale de la mano con círculos de runas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes; el 12, Apoteosis, es aún más espectacular.","Frost hardens: more damage, faster and a bigger freeze. From level 6 it leaves your hand through rune circles. Level 11, Ascension, opens once the crystal is nearly broken and is worth many hits; level 12, Apotheosis, is even more spectacular."
 Hielo,Hielo,Ice
 Glaciar,Glaciar,Glacier
 Escarcha eterna,Escarcha eterna,Eternal frost
@@ -729,6 +733,7 @@ Tormenta polar,Tormenta polar,Polar storm
 Corazón de hielo,Corazón de hielo,Heart of ice
 Era glacial,Era glacial,Ice age
 Invierno ascendido,Invierno ascendido,Ascended Winter
+Invierno eterno,Invierno eterno,Eternal Winter
 Granizo gigante,Granizo gigante,Giant hail
 La escarcha crece en el aire: hiela una zona mucho más grande y arranca más cristal.,La escarcha crece en el aire: hiela una zona mucho más grande y arranca más cristal.,Frost grows in the air: it freezes a much bigger area and tears off more crystal.
 Engranajes,Engranajes,Gears
@@ -754,7 +759,7 @@ Resonancia del Pilón,Resonancia del Pilón,Pylon Resonance
 un rayo cada %d s,un rayo cada %d s,one bolt every %d s
 Más golpes resonantes: triple de daño y el doble de fragmentos.,Más golpes resonantes: triple de daño y el doble de fragmentos.,More resonant hits: triple damage and twice the shards.
 %d %% resonantes,%d %% resonantes,%d %% resonant
-"La chispa arde más: más daño, más rápida y fragmentos más grandes. Desde el nivel 6 sale de la mano con círculos de runas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes.","La chispa arde más: más daño, más rápida y fragmentos más grandes. Desde el nivel 6 sale de la mano con círculos de runas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes.","The spark burns hotter: more damage, faster and bigger shards. From level 6 it leaves your hand through rune circles. Level 11, Ascension, opens once the crystal is nearly broken and is worth many hits."
+"La chispa arde más: más daño, más rápida y fragmentos más grandes. Desde el nivel 6 sale de la mano con círculos de runas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes; el 12, Apoteosis, es aún más espectacular.","La chispa arde más: más daño, más rápida y fragmentos más grandes. Desde el nivel 6 sale de la mano con círculos de runas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes; el 12, Apoteosis, es aún más espectacular.","The spark burns hotter: more damage, faster and bigger shards. From level 6 it leaves your hand through rune circles. Level 11, Ascension, opens once the crystal is nearly broken and is worth many hits; level 12, Apotheosis, is even more spectacular."
 Chispita,Chispita,Tiny spark
 Llama,Llama,Flame
 Llama mágica,Llama mágica,Magic flame
@@ -764,6 +769,7 @@ Llama arcana,Llama arcana,Arcane flame
 Fuego primigenio,Fuego primigenio,Primordial fire
 Sol del mago,Sol del mago,Wizard's sun
 Sol ascendido,Sol ascendido,Ascended Sun
+Sol de la Apoteosis,Sol de la Apoteosis,Apotheosis Sun
 Chispa enorme,Chispa enorme,Huge spark
 "La chispa sale de la mano como siempre y crece en el aire: estalla más ancha, arranca más cristal y suelta más fragmentos.","La chispa sale de la mano como siempre y crece en el aire: estalla más ancha, arranca más cristal y suelta más fragmentos.","The spark leaves your hand as always and grows in the air: it bursts wider, tears off more crystal and drops more shards."
 Báculo,Báculo,Staff
@@ -780,14 +786,14 @@ Los fragmentos cercanos vuelan solos a tus manos si te cabe alguno.,Los fragment
 atrae a %d m,atrae a %d m,pulls from %d m
 Sin telequinesis,Sin telequinesis,No telekinesis
 Choque profundo,Choque profundo,Deep shock
-"El Choque Térmico golpea más fuerte. Desde el nivel 6, al cargarlo se abren círculos mágicos hacia donde apuntas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes.","El Choque Térmico golpea más fuerte. Desde el nivel 6, al cargarlo se abren círculos mágicos hacia donde apuntas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes.","Thermal Shock hits harder. From level 6, magic circles open toward your aim while you charge it. Level 11, Ascension, opens once the crystal is nearly broken and is worth many hits."
+"El Choque Térmico golpea más fuerte. Desde el nivel 6, al cargarlo se abren círculos mágicos hacia donde apuntas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes; el 12, Apoteosis, es aún más espectacular.","El Choque Térmico golpea más fuerte. Desde el nivel 6, al cargarlo se abren círculos mágicos hacia donde apuntas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes; el 12, Apoteosis, es aún más espectacular.","Thermal Shock hits harder. From level 6, magic circles open toward your aim while you charge it. Level 11, Ascension, opens once the crystal is nearly broken and is worth many hits; level 12, Apotheosis, is even more spectacular."
 Choque descomunal,Choque descomunal,Massive shock
 El Choque Térmico crece al salir: deja quebradiza una zona enorme del cristal.,El Choque Térmico crece al salir: deja quebradiza una zona enorme del cristal.,Thermal Shock grows as it flies: it leaves a huge patch of the crystal brittle.
 Vórtice,Vórtice,Vortex
 Un remolino de maná gira a tu alrededor: aspira en espiral los fragmentos sueltos del claro y los manda solos a la tolva. Las Lágrimas no: ésas las recoges tú.,Un remolino de maná gira a tu alrededor: aspira en espiral los fragmentos sueltos del claro y los manda solos a la tolva. Las Lágrimas no: ésas las recoges tú.,A whirl of mana spins around you: it spirals in the clearing's loose shards and sends them to the hopper on their own. Not the Tears: those you collect yourself.
 aspira a %d m,aspira a %d m,pulls from %d m
 Sin vórtice,Sin vórtice,No vortex
-"Ráfagas más fuertes, más seguidas y que barren más fragmentos. Desde el nivel 6 salen de la mano con círculos de runas; el 11, Ascensión, espera a que el cristal esté casi roto.","Ráfagas más fuertes, más seguidas y que barren más fragmentos. Desde el nivel 6 salen de la mano con círculos de runas; el 11, Ascensión, espera a que el cristal esté casi roto.","Stronger, faster gusts that sweep more shards. From level 6 they leave your hand with rune circles; level 11, Ascension, waits until the crystal is nearly broken."
+"Ráfagas más fuertes, más seguidas y que barren más fragmentos. Desde el nivel 6 salen de la mano con círculos de runas; el 11, Ascensión, espera a que el cristal esté casi roto, y el 12, Apoteosis, es aún más espectacular.","Ráfagas más fuertes, más seguidas y que barren más fragmentos. Desde el nivel 6 salen de la mano con círculos de runas; el 11, Ascensión, espera a que el cristal esté casi roto, y el 12, Apoteosis, es aún más espectacular.","Stronger, faster gusts that sweep more shards. From level 6 they leave your hand with rune circles; level 11, Ascension, waits until the crystal is nearly broken, and level 12, Apotheosis, is even more spectacular."
 Brisa,Brisa,Breeze
 Soplo,Soplo,Puff
 Ráfaga,Ráfaga,Gust
@@ -799,3 +805,4 @@ Huracán,Huracán,Hurricane
 Ciclón,Ciclón,Cyclone
 Tifón,Tifón,Typhoon
 Viento ascendido,Viento ascendido,Ascended Wind
+Aliento divino,Aliento divino,Divine Breath

@@ -2,10 +2,14 @@ class_name ElementDef
 extends Resource
 ## Un elemento base (Chispa, Escarcha, Rayo, Tierra, Arcano).
 
-## Nivel máximo de todos los hechizos (el 11 es la Ascensión: ver `apex_damage_mult`).
-const MAX_LEVEL: int = 11
-## Nivel de la Ascensión: el último, el que convierte al mago en un cataclismo.
+## Nivel máximo de todos los hechizos (el 11 es la Ascensión y el 12 la Apoteosis: ver
+## `apex_damage_mult` y `apotheosis_damage_mult`).
+const MAX_LEVEL: int = 12
+## Nivel de la Ascensión: el que convierte al mago en un cataclismo.
 const APEX_LEVEL: int = 11
+## Nivel de la Apoteosis: el último, por encima de la Ascensión. Se abre a la vez que ella pero
+## cuesta mucho más; pega más y, sobre todo, se ve distinto (luz prismática, ráfaga de tinta).
+const APOTHEOSIS_LEVEL: int = 12
 ## Desde este nivel empiezan los efectos de nivel alto (círculos mágicos...).
 const ASCENDED_LEVEL: int = 6
 
@@ -26,6 +30,8 @@ const ASCENDED_LEVEL: int = 6
 ## Nivel 11 (Ascensión): x`apex_damage_mult` del daño del 10. Con todo al máximo, tres o cuatro
 ## combinados cargados a tope deshacen el cristal (ver tools/balance_sim.py).
 @export var apex_damage_mult: float = 1.0
+## Nivel 12 (Apoteosis): x`apotheosis_damage_mult` del daño del 11.
+@export var apotheosis_damage_mult: float = 3.0
 ## Lo que flota sobre la palma de la mano que lleva este elemento.
 @export var hand_visual: SpellVisualDef
 ## Estadística de mejora que da su nivel (índice en `tiers`), p. ej. &"spark_tier".
@@ -67,21 +73,24 @@ const ASCENDED_LEVEL: int = 6
 @export var resonant_bonus: float = 0.0
 
 
-## Completa `tiers` hasta el nivel 11 a partir del último escrito a mano: cada nivel nuevo pega
+## Completa `tiers` hasta el nivel 12 a partir del último escrito a mano: cada nivel nuevo pega
 ## más (`damage_growth`; los niveles 9 y 10, además x`late_growth`), es algo más rápido, más grande
 ## y de más área, y el color tira hacia el violeta arcano. El 11 (Ascensión) multiplica el daño por
-## `apex_damage_mult` y brilla dorado. Los números salen del simulador (tools/balance_sim.py).
+## `apex_damage_mult` y brilla dorado; el 12 (Apoteosis), por `apotheosis_damage_mult` y brilla
+## blanco, casi sol. Los números salen del simulador (tools/balance_sim.py).
 func ensure_levels() -> void:
 	while tiers.size() < MAX_LEVEL and not tiers.is_empty():
 		var prev: SpellTier = tiers[tiers.size() - 1]
 		var t: SpellTier = prev.duplicate()
-		var k: float = float(tiers.size() - 4) / float(MAX_LEVEL - 5)
+		var k: float = clampf(float(tiers.size() - 4) / float(APEX_LEVEL - 5), 0.0, 1.0)
 		var level: int = tiers.size() + 1
 		var growth: float = damage_growth
 		if level >= 9 and level < APEX_LEVEL:
 			growth *= late_growth
 		elif level == APEX_LEVEL:
 			growth *= apex_damage_mult
+		elif level == APOTHEOSIS_LEVEL:
+			growth = apotheosis_damage_mult
 		t.damage = maxi(prev.damage + 1, roundi(float(prev.damage) * growth))
 		t.cooldown_sec = maxf(0.1, prev.cooldown_sec * cooldown_growth)
 		t.speed = prev.speed + 4.0
@@ -94,8 +103,8 @@ func ensure_levels() -> void:
 		t.shake = minf(prev.shake + 0.02, 0.3)
 		t.trail_width = prev.trail_width * 1.06
 		t.color_glow = prev.color_glow.lerp(Color(0.78, 0.45, 1.0), 0.12 + k * 0.1)
-		# Lo que deja ecos suma uno más a nivel 6, a nivel 9 y en la Ascensión.
-		if prev.echoes > 0 and (level == 6 or level == 9 or level == APEX_LEVEL):
+		# Lo que deja ecos suma uno más a nivel 6, a nivel 9, en la Ascensión y en la Apoteosis.
+		if prev.echoes > 0 and (level == 6 or level == 9 or level >= APEX_LEVEL):
 			t.echoes = prev.echoes + 1
 		if level == APEX_LEVEL:
 			# Ascensión: más grande, con más luz y con el resplandor dorado.
@@ -105,4 +114,15 @@ func ensure_levels() -> void:
 			t.light_energy = prev.light_energy * 1.4
 			t.trail_width = prev.trail_width * 1.3
 			t.color_glow = prev.color_glow.lerp(Color(1.0, 0.85, 0.45), 0.45)
+		elif level == APOTHEOSIS_LEVEL:
+			# Apoteosis: aún más grande y con luz blanca de sol (los rayos, de arco iris).
+			t.cooldown_sec = prev.cooldown_sec
+			t.orb_scale = prev.orb_scale * 1.25
+			t.crack_radius = prev.crack_radius * 1.35
+			t.shake = minf(prev.shake + 0.08, 0.48)
+			t.light_energy = prev.light_energy * 1.5
+			t.trail_width = prev.trail_width * 1.3
+			t.impact_particles = prev.impact_particles + 8
+			t.color_glow = prev.color_glow.lerp(Color(1.0, 0.97, 0.9), 0.55)
+			t.color_core = prev.color_core.lerp(Color(1.0, 1.0, 1.0), 0.5)
 		tiers.append(t)

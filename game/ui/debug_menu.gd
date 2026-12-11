@@ -1,7 +1,7 @@
 class_name DebugMenu
 extends Control
 ## Menú de depuración (Alt+F1): un panel a la derecha, sin pausar el juego (los trucos se ven
-## en vivo detrás), con lo más útil para probar: comprarlo todo con los hechizos a nivel 11,
+## en vivo detrás), con lo más útil para probar: comprarlo todo con los hechizos a nivel 12,
 ## maná, bolsa, nivel de los hechizos, Pilón, capas y geodas del cristal, hora, velocidad del
 ## juego, FPS, modo dios, teletransportes y la partida. Arriba, datos en vivo.
 ##
@@ -257,7 +257,7 @@ func _build() -> void:
 	_button(row, tr("LLENAR"), _fill_bag)
 	_button(row, tr("VACIAR"), _empty_bag)
 	_button(row, tr("+3 LÁGRIMAS"), _add_tears)
-	# Niveles 1-5 y AUTO arriba, 6-11 debajo, en la misma rejilla.
+	# Niveles 1-5 y AUTO arriba, 6-12 debajo (la Apoteosis sola al final), en la misma rejilla.
 	row = _row(box, tr("HECHIZOS"))
 	var grid := GridContainer.new()
 	grid.columns = 6
@@ -465,7 +465,7 @@ func _caster() -> SpellCaster:
 
 ## Compra todas las mejoras hasta su nivel máximo (pagando el maná justo, por GameState, así
 ## pasan todas sus consecuencias: elementos, familiares, telequinesis, bolsa, Santuario...),
-## descubre todas las combinaciones y pone todos los hechizos a nivel 11 (la Ascensión).
+## descubre todas las combinaciones y pone todos los hechizos a nivel 12 (la Apoteosis).
 func buy_everything() -> void:
 	var prog: Progression = GameState.progression
 	# Sin tutorial ni casucha: se pasa directamente a jugar con todo.
@@ -553,7 +553,7 @@ func _empty_bag() -> void:
 	_feedback(tr("BOLSA VACÍA"), TICK_SFX)
 
 
-## Todos los hechizos a nivel `level` (1..11); 0 vuelve a los niveles comprados.
+## Todos los hechizos a nivel `level` (1..12); 0 vuelve a los niveles comprados.
 func _set_spell_level(level: int) -> void:
 	if _player == null:
 		return

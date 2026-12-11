@@ -49,6 +49,7 @@ func _ready() -> void:
 	cinema.name = "SpellCinema"
 	cinema.camera = _player.get_camera()
 	cinema.hands = _player.get_caster().hands
+	cinema.caster = _player.get_caster()
 	add_child(cinema)
 	move_child(cinema, $HUDLayer.get_index())
 	# El aire del valle reacciona a la magia: burbujas de choque, calor y vacío (--no-world-fx
@@ -281,7 +282,7 @@ func _setup_autoplay() -> void:
 				func() -> void: Input.action_release(&"jump")
 			)
 		elif a.begins_with("--spell-level="):
-			# --spell-level=N: todos los hechizos a nivel N (1..11), con sus efectos.
+			# --spell-level=N: todos los hechizos a nivel N (1..12), con sus efectos.
 			_player.get_caster().set_debug_level(int(a.get_slice("=", 1)))
 		elif a.begins_with("--discover="):
 			# --discover=fireball,meteor: combinaciones ya descubiertas (Libro de Combinaciones).

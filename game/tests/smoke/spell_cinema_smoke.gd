@@ -1,7 +1,8 @@
 extends SceneTree
 ## La toma de cine de los hechizos grandes (`SpellCinema`): un golpe cargado da el fotograma de
 ## tinta (normal y luego invertido) y la capa se esconde sola al acabar; con "reducir destellos"
-## no hay tinta; la carga oscurece y al soltar vuelve; sin nada activo no cuesta nada.
+## no hay tinta; la carga oscurece y al soltar vuelve; la Apoteosis da la ráfaga larga (con el
+## fotograma del color del hechizo); sin nada activo no cuesta nada.
 ## godot --headless --path game --script res://tests/smoke/spell_cinema_smoke.gd
 
 var _cinema: SpellCinema
@@ -58,9 +59,23 @@ func _process(_delta: float) -> bool:
 				_check(_cinema.is_active(), "la carga la mantiene encendida")
 				_cinema.set_charge(-1.0, Color.WHITE)
 			elif _frames > 30 and not _cinema.is_active():
-				_step = 9
+				# Apoteosis: la ráfaga larga, con el fotograma del color del hechizo, aunque
+				# acabe de haber otra tinta (no espera al enfriamiento).
+				_cinema.play_impact(Vector2(0.5, 0.5), Color.ORANGE, 1.0, true, 1.0, false, false)
+				_cinema.play_impact(Vector2(0.5, 0.5), Color.ORANGE, 1.0, true, 1.0, false, true)
+				_saw_ink = false
+				_frames = 0
+				_step = 4
 			elif _frames > 200:
 				_check(false, "al soltar la carga se apaga")
+				_step = 9
+		4:
+			_saw_ink = _saw_ink or _ink() > 2.5
+			if not _cinema.is_active():
+				_check(_saw_ink, "Apoteosis: fotograma del color del hechizo")
+				_step = 9
+			elif _frames > 600:
+				_check(false, "la Apoteosis también se apaga sola")
 				_step = 9
 		9:
 			var ok: bool = _errors.is_empty()

@@ -22,7 +22,7 @@ const PILLAR_SHADER: Shader = preload("res://fx/hd/hd_pillar.gdshader")
 const PILLAR_WIDTH: float = 0.9
 const PILLAR_RELEASE_SEC: float = 0.55
 const POOL: int = 20
-const MAX_CHARGE_CIRCLES: int = 5
+const MAX_CHARGE_CIRCLES: int = 6
 ## Círculos de carga de las manos: distancia (m) de cada uno a las manos, por la línea hacia el
 ## blanco, y su radio (m). Cada uno bastante más lejos y un 10 % más grande en pantalla que el
 ## anterior: se leen como un túnel de aros que se abre hacia el blanco, cada uno por fuera del
@@ -30,8 +30,9 @@ const MAX_CHARGE_CIRCLES: int = 5
 ## el primero lleva el dibujo entero; los demás son aros huecos.
 ## (2026-12-05) Los de fuera son aros finos de órbita y cada uno un 22 % más grande en pantalla:
 ## separados, se lee un sello limpio con sus órbitas y no un manojo de bandas de runas.
-const FP_DIST: PackedFloat32Array = [2.2, 3.6, 5.2, 7.0, 9.0]
-const FP_SIZE: PackedFloat32Array = [0.55, 1.1, 1.94, 3.18, 4.98]
+## (2026-12-11) El sexto, sólo en la Apoteosis (nivel 12).
+const FP_DIST: PackedFloat32Array = [2.2, 3.6, 5.2, 7.0, 9.0, 11.2]
+const FP_SIZE: PackedFloat32Array = [0.55, 1.1, 1.94, 3.18, 4.98, 7.4]
 ## Distancia de la que salen (las manos) y lo que tardan en volar a su sitio (s).
 const FP_LAUNCH_DIST: float = 0.5
 const FP_SLIDE_SEC: float = 0.24

@@ -116,20 +116,31 @@ func _init() -> void:
 	_check(streak.expire(3.6) and streak.streak == 0, "la racha caduca fuera de la ventana")
 	_check(streak.register_hit(10.0) == 1, "tras caducar se empieza de nuevo")
 
-	# Nivel 11 (Ascensión): la última compra de Potencia espera a que el cristal esté casi roto.
+	# Niveles 11 (Ascensión) y 12 (Apoteosis): las dos últimas compras de Potencia esperan a que
+	# el cristal esté casi roto; las de antes, no.
 	var apex := Progression.new(1000)
 	var power: UpgradeNode = load("res://data/upgrades/spark_power.tres")
-	apex.upgrade_levels[power.id] = power.get_max_level() - 1
 	apex.mana = 10_000_000
+	apex.upgrade_levels[power.id] = power.get_max_level() - 3
+	_check(apex.purchase_block(power) == &"", "nivel 10: no espera al cristal")
+	apex.upgrade_levels[power.id] = power.get_max_level() - 2
 	_check(apex.purchase_block(power) == &"apex", "Ascensión: espera con el cristal entero")
+	apex.upgrade_levels[power.id] = power.get_max_level() - 1
+	_check(apex.purchase_block(power) == &"apex", "Apoteosis: espera con el cristal entero")
 	apex.essence = 150
+	_check(apex.purchase_block(power) == &"", "Apoteosis: se abre con el cristal al 85 %")
+	apex.upgrade_levels[power.id] = power.get_max_level() - 2
 	_check(apex.purchase_block(power) == &"", "Ascensión: se abre con el cristal al 85 %")
 
 	# Cargar a tope vale la pena (y más a nivel 11); los hechizos "de toque" no premian la carga.
 	var bal: BalanceConfig = load("res://data/balance/default_balance.tres")
 	var table: PackedFloat32Array = bal.full_charge_bonus_by_level
-	_check(table.size() == 11, "premio de carga: uno por nivel")
+	_check(table.size() == 12, "premio de carga: uno por nivel")
 	_check(ChargeStages.full_bonus(11, table, 1.0) >= 10.0, "nivel 11 cargado: x10 o más")
+	_check(
+		ChargeStages.full_bonus(12, table, 1.0) > ChargeStages.full_bonus(11, table, 1.0),
+		"nivel 12 cargado: más que la Ascensión"
+	)
 	_check(is_equal_approx(ChargeStages.full_bonus(11, table, 0.0), 1.0), "de toque: sin premio")
 	_check(is_equal_approx(ChargeStages.bonus(0.0, 10.0), 1.0), "sin cargar: sin premio")
 	var fireball: SpellRecipe = load("res://data/spells/recipe_fireball.tres")

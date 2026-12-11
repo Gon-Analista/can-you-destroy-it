@@ -17,7 +17,7 @@ extends RefCounted
 ## Lógica pura (sin escena ni autoloads) para poder probarla en `charge_stages_smoke.gd`.
 
 ## Tope de etapas (y de círculos de carga en las manos, `MagicCircles.MAX_CHARGE_CIRCLES`).
-const MAX_STAGES: int = 5
+const MAX_STAGES: int = 6
 
 ## Etapas de la carga actual (0 = carga continua, sin etapas).
 var count: int = 0
@@ -29,7 +29,7 @@ var duration: float = 0.7
 var stretch: float = 0.0
 
 
-## Etapas de un combinado de nivel `level` (1..10) según la tabla de balance
+## Etapas de un combinado de nivel `level` (1..12) según la tabla de balance
 ## (`BalanceConfig.charge_stages_by_level`, una entrada por nivel).
 static func count_for_level(level: int, table: PackedInt32Array) -> int:
 	if table.is_empty() or level < 1:

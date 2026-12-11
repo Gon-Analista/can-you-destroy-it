@@ -27,8 +27,9 @@ enum Currency { MANA, TEARS }
 ## > 0: la estrella no se ve ni se puede comprar hasta que el cristal esté destruido a esa
 ## fracción (la Gran Convergencia, con el Núcleo expuesto al 99 %).
 @export_range(0.0, 1.0) var reveal_destroyed_ratio: float = 0.0
-## > 0: el último nivel (la Ascensión de los hechizos, nivel 11) no se puede inscribir hasta que el
-## cristal esté destruido a esa fracción: con él, tres o cuatro combinados cargados lo deshacen.
+## > 0: los dos últimos niveles (la Ascensión y la Apoteosis de los hechizos, niveles 11 y 12) no
+## se pueden inscribir hasta que el cristal esté destruido a esa fracción: con ellos, tres o
+## cuatro combinados cargados lo deshacen.
 @export_range(0.0, 1.0) var apex_destroyed_ratio: float = 0.0
 ## Ids de mejoras que hay que tener, o "recipe:<id>" para una combinación ya descubierta.
 @export var prerequisites: Array[StringName] = []
@@ -45,6 +46,17 @@ enum Currency { MANA, TEARS }
 
 func get_max_level() -> int:
 	return costs.size() if not costs.is_empty() else max_level
+
+
+## Niveles comprados a partir de los que espera al cristal (`apex_destroyed_ratio`): la compra
+## de la Ascensión y la de la Apoteosis, las dos últimas.
+func apex_first_level() -> int:
+	return maxi(0, get_max_level() - 2)
+
+
+## True si la compra del nivel `level` (comprados hasta ahora) es la de la Apoteosis.
+func is_apotheosis_purchase(level: int) -> bool:
+	return apex_destroyed_ratio > 0.0 and level == get_max_level() - 1
 
 
 func pays_with_tears() -> bool:
