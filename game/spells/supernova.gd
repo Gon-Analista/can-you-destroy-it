@@ -188,6 +188,8 @@ func _process(delta: float) -> void:
 		)
 		if _camera is CameraRig:
 			(_camera as CameraRig).add_trauma(delta * 0.5 * k)
+		# Se traga la luz y el aire: el valle de detrás cae hacia ella y se retuerce.
+		ScreenDistortion.pinch(_anchor[i], _base_scale[i] * VOID_SIZE * 1.2, 0.2 + 0.8 * k * k)
 		if k >= 1.0:
 			_detonate(i)
 	if not busy:

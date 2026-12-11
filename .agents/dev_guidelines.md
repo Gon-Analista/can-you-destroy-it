@@ -55,6 +55,7 @@ Tecnologías ya previstas (validar la versión al integrarlas):
 | SFX de la carga por etapas | `tools/sfx_charge_stages.py` (campana por escalón en pentatónica de La, acorde de máxima potencia) | Semillas fijas. |
 | SFX del cuerpo del golpe | `tools/sfx_impacts.py` (`sfx_hit_<estilo>_01..03`: fuego, arcano, hielo, rayo, roca, viento; los usa `HdImpact.play_hit`) | Semillas fijas; orden de `ImpactStyle`. |
 | SFX del meteorito | `tools/sfx_meteor.py` (destello en el cielo, silbido de caída, estruendo) | Semillas fijas. |
+| SFX del espacio de los golpes | `tools/sfx_space.py` (cola subgrave, soplo al revés antes del golpe) | Semillas fijas; la reverb y el eco los pone el bus `Valley` de `AudioDirector`. |
 | SFX de los bichos | `tools/sfx_critters.py` (boing, chillidos, splorch, bocina, coscorrón) | Semillas fijas. |
 | SFX de Lágrimas, final, báculo y rangos | `tools/sfx_tears.py`, `sfx_finale.py`, `sfx_staff.py`, `sfx_ranks.py` | Semillas fijas. |
 | SFX de runas y nodos hito | `tools/sfx_runes.py`, `tools/sfx_milestones.py` | Semillas fijas; los bucles se importan con `loop=true`. |
@@ -368,6 +369,8 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   `tests/smoke/milestones_smoke.gd`, el Lanzamiento continuo, el Vórtice y el Rompefacetas (con el tope del Núcleo);
   `tests/smoke/spell_cinema_smoke.gd`, la toma de cine (tinta e inverso, sin tinta con destellos reducidos, se
   apaga sola);
+  `tests/smoke/world_fx_smoke.gd`, el valle que reacciona a los golpes grandes (distorsión, música que bombea y se
+  calla antes, ondas en la hierba, marcas en el suelo; lo pequeño no, y sin sacudida no hay distorsión);
   `tests/smoke/boot_smoke.gd`, el arranque: título sin mundo 3D, carga en otro hilo, pantalla de carga que avanza y se
   va, MENÚ PRINCIPAL desde la pausa y otra partida seguida.
 - Ojo en los tests `--script`: los autoloads no existen al compilar el script, así que no se pueden nombrar

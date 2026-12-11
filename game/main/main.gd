@@ -51,6 +51,17 @@ func _ready() -> void:
 	cinema.hands = _player.get_caster().hands
 	add_child(cinema)
 	move_child(cinema, $HUDLayer.get_index())
+	# El aire del valle reacciona a la magia: burbujas de choque, calor y vacío (--no-world-fx
+	# lo quita, para capturas de antes/ahora).
+	if not OS.get_cmdline_user_args().has("--no-world-fx"):
+		var distortion := ScreenDistortion.new()
+		distortion.name = "ScreenDistortion"
+		distortion.setup($WorldView, _player.get_camera())
+		add_child(distortion)
+		# Y el suelo: la hierba y los árboles se doblan con las ondas; los golpes dejan marca.
+		var reactions := WorldReactions.new()
+		reactions.name = "WorldReactions"
+		_world.add_child(reactions)
 	# Lo que queda tras un combinado cargado: cascotes que flotan, el elemento ardiendo y polvo.
 	if cinema.enabled:
 		var aftermath := SpellAftermath.new()

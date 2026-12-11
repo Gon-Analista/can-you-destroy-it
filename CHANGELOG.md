@@ -50,6 +50,62 @@ está apagada (coste cero). Falta medirlo en una Deck real.
 **Pendiente / conocido**: andar hacia delante sigue teniendo el arrastre natural de la perspectiva (sólo el giro
 se redondea). La niebla no tiene caída por altura (Godot la da sólo con FogVolume; se puede añadir si se quiere
 bruma a ras de suelo).
+## 2026-12-11 · Los golpes grandes suenan con espacio, deforman el aire y el valle reacciona
+
+**Qué cambia** (pedido del equipo: ideas 1, 3 y 4 de "qué más podríamos hacer para que los hechizos sean aún
+más espectaculares")
+
+**Sonido con espacio** (`autoload/audio_director.gd`, `tools/sfx_space.py`):
+
+- **El valle devuelve el golpe**: bus nuevo `Valley` (lo crea `AudioDirector`, manda al de efectos, así que el
+  volumen de Opciones sigue mandando) con reverb de exterior grande y dos ecos que vuelven de las montañas, más
+  apagados. Suenan por él los impactos de hechizo (`MotherCrystal`), el cuerpo del golpe (`HdImpact`) y el
+  estruendo del Meteoro.
+- **Cola subgrave** (`sfx_sub_tail_01..03`): bajo los golpes grandes queda un bombo que cae de tono y un
+  retumbe que rueda unos segundos. Más fuerte cuanto más pesado el golpe (`AudioDirector.heaviness`: lo del
+  cielo, el suelo y la Supernova pesan más; lo cargado, más).
+- **La música "bombea"**: en un golpe grande la música y el ambiente bajan de golpe (4 a 13 dB) y vuelven
+  despacio. Va por un amplificador en esos buses, no por su volumen, así que no toca Opciones.
+- **Silencio antes del golpe**: lo que cae del cielo (Meteoro, Cañón Orbital, Glaciar) calla el valle en los
+  últimos instantes y suena un soplo al revés (`sfx_inhale_01`) que se corta justo en el impacto.
+
+**Distorsión del aire** (`fx/screen_distortion.gd` + `.gdshader`): material del `SubViewportContainer` del
+valle, así que se deforma el mundo y no la magia ni las manos (el hechizo se ve nítido y es el aire de detrás
+el que reacciona). A 640x360 con filtro nearest el aire tiembla a píxel entero.
+
+- **Burbuja de choque** en cada golpe grande: una esfera que crece desde el punto (en metros, sigue al punto
+  aunque gires), abomba la imagen por dentro y el frente refracta con un filo de color.
+- **Calor**: el aire ondula sobre la Bola de Fuego (y todo lo que lleva Chispa) en vuelo, el fuego que arde
+  en el cristal, las secuelas de fuego y el cráter del Meteoro mientras se enfría.
+- **Vacío**: la Gravedad y la Supernova chupan el valle hacia su centro y lo retuercen, más cuanto más
+  cerca están de cerrarse o estallar.
+- Escala con "Sacudida de cámara" de Opciones (accesibilidad; a 0, nada). Sin nada activo se quita el material.
+
+**El valle reacciona** (`fx/world_reactions.gd`, `fx/world_shock.gdshaderinc`):
+
+- **Ondas en las plantas**: cada golpe grande suelta una onda que corre por el suelo a 38 m/s; la hierba y
+  las flores se aplastan al pasar el frente y vuelven con un vaivén, y los árboles del linde se mecen. Va por
+  parámetros globales de shader (`world_shock_0..3`, `world_shock_k`) y `toon`/`terrain` con `bend`: nada en
+  CPU por planta. El suelo no se dobla (los árboles usan su propio material).
+- **Marcas en el suelo** (`Decal`, pool de 20): los golpes cerca del suelo dejan quemadura con brasas que se
+  enfrían (fuego), escarcha (hielo), grietas (roca), quemadura ramificada (rayo) o un círculo de runas que se
+  apaga (arcano). Texturas pixel art hechas por código una vez; duran 26 s y se desvanecen; una marca nueva
+  encima de otra la refresca. Filtro de decals a nearest (`project.godot`). Las paredes del cristal no se
+  manchan (`normal_fade`).
+- **Un combinado que cae en la hierba** (un Meteoro que no da en el cristal) ya no es sólo un "fizzle": no
+  hace daño, pero deja onda, marca, burbuja de choque y el espacio del sonido (`WorldReactions.ground_hit`).
+- `--no-world-fx` quita la distorsión y las reacciones del valle (capturas de antes/ahora).
+
+Capturas: [Meteoro en la hierba: burbuja, marca con brasas y la hierba](docs/capturas/meteoro_valle_reacciona.gif),
+[marca en el suelo antes / ahora](docs/capturas/marcas_suelo_antes_ahora.png), [la Gravedad chupa el valle](docs/capturas/gravedad_vacio.gif)
+y [audio del Meteoro antes / ahora](docs/audio/meteoro_espacio_antes_ahora.ogg).
+
+**Cómo se probó**: Godot 4.7.1 con lavapipe. Nueva `tests/smoke/world_fx_smoke.gd` (lo pequeño no hace nada; lo
+grande deforma el aire, bombea la música, mueve la hierba y deja una marca que se refresca; todo vuelve a la
+calma; silencio antes del golpe; sin sacudida no hay distorsión; el calor se pide por fotograma). En verde `boot`, `combos`, `meteor`, `arcane`, `staff`,
+`fireball_flight`, `spell_cinema`, `loop`, `music_layers`, `settings`, `critters`, `progression`,
+`combine_input`, `charge_stages`, `hit_stop`, `tutorial`, `spell_levels` y `localization`. `gdlint` limpio en lo tocado (`valley_details._free` ya fallaba
+en `main`).
 
 ## 2026-12-11 · Dones del Renacer y Mesa de Runas compacta
 
@@ -89,6 +145,24 @@ Capturas: [runas antes / ahora](docs/capturas/runas_antes_ahora.png), [Altar ant
 multiplica sólo el golpe que le da, resuena, se cierra y se vuelve a abrir; la estrella cae; la Hucha paga) y
 `legacy_smoke` al día (furia, hucha, Ecos devueltos). En verde `legacy`, `gifts`, `localization`, `runes`,
 `boot`, `loop`, `debug_menu` y `progression`; `ending_smoke` falla igual que en `main`.
+
+## 2026-12-11 · Manos con luz propia, cuadros al lanzar y puño al recoger
+
+**Qué cambia** (pedido del equipo: otra cuenta de Sprite AI con 15 tokens para seguir con las manos)
+
+- **La llama ilumina la mano**: normal maps de Sprite AI para las 7 poses (`player/hands/hand_l_poses_n.png`).
+  `hand_rank.gdshader` calcula la luz de cada llama y del orbe combinado desde su sitio en la pantalla (las
+  `PointLight2D` no alcanzan la `CanvasLayer` de las manos), en escalones como el sombreado del pixel art. La palma
+  que sujeta la llama se enciende por dentro y los dedos en C se iluminan por el lado del orbe. El tinte cálido plano
+  de antes baja para no quemarlas en blanco. Cada mano lleva su material (`HandRankStyle.set_param`).
+- **Lanzar en dos tiempos**: empuja con los dedos abiertos (`CAST`) y los relaja (`CAST_FOLLOW`) en 0,24 s.
+- **Dedos en punta reuniendo poder** (`CAST_WIND`) al cambiar de elemento y al subir de nivel la llama.
+- **Puño al recoger un fragmento** (`GRAB`): se cierra una mano, alternando.
+- Gestos breves con `WizardHands._act` (tipo, duración) por encima de la pose de estado.
+- Captura: [antes / ahora](docs/capturas/manos_luz_poses_antes_ahora.png).
+
+**Pruebas**: `combine_input_smoke`, `loop_smoke`, `progression_smoke` y `boot_smoke` en verde; `gdlint` limpio y
+`gd_warnings.py` sin avisos en `hands.gd` y `hand_rank_style.gd`.
 
 ## 2026-12-11 · Manos con poses: sujetan la llama, acunan el hechizo y empujan al lanzar
 

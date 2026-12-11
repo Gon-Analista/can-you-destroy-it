@@ -36,6 +36,11 @@ global uniform vec4 crystal_caustics;
 uniform vec4 caustic_color : source_color = vec4(0.55, 0.9, 1.0, 1.0);
 uniform float caustic_energy = 2.4;
 
+// Árboles: se mecen con las ondas de choque de los hechizos (0 = el suelo, nunca).
+uniform float bend = 0.0;
+
+#include "res://fx/world_shock.gdshaderinc"
+
 varying vec3 v_world;
 varying float v_caustic;
 varying vec3 v_wnormal;
@@ -92,8 +97,13 @@ vec3 ramp3(vec3 base, float t, float dither, float spread) {
 }
 
 void vertex() {
+	// La textura se queda pegada al árbol: se calcula antes de doblarlo.
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_wnormal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	if (bend > 0.0) {
+		vec3 anchor = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+		VERTEX = world_shock_bend(VERTEX, anchor, MODEL_MATRIX, bend);
+	}
 }
 
 void fragment() {

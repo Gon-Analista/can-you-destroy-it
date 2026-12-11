@@ -130,7 +130,7 @@ func play_hit(hit: SpellHit, tier: SpellTier, scale_k: float) -> void:
 func _build_body_sfx() -> void:
 	_body_player = AudioStreamPlayer3D.new()
 	_body_player.name = "Body"
-	_body_player.bus = &"SFX"
+	_body_player.bus = &"Valley"  # AudioDirector.VALLEY_BUS: eco del valle
 	_body_player.unit_size = 40.0
 	_body_player.max_polyphony = 3
 	_body_player.top_level = true

@@ -32,6 +32,8 @@ var _scale: PackedFloat32Array = []
 var _flame_size: PackedFloat32Array = []
 var _age: PackedFloat32Array = []
 var _k: PackedFloat32Array = []
+## Estilo de cada hueco (`ImpactStyle`): el fuego calienta el aire (`ScreenDistortion.heat`).
+var _style: PackedInt32Array = [0, 0, 0]
 var _next: int = 0
 var _cast_pending: bool = false
 var _fire_ramp: Gradient
@@ -124,6 +126,7 @@ func play(hit: SpellHit, style: int) -> void:
 	var t2: Vector3 = n.cross(t1)
 	root.global_position = hit.position
 	_play_debris(i, hit, n, t1, t2, size, s)
+	_style[i] = style
 	_play_flames(i, hit, style, n, t1, t2, size)
 	var smoke: GPUParticles3D = _smoke[i]
 	smoke.global_position = hit.position + n * size * 0.4
@@ -220,6 +223,8 @@ func _process(delta: float) -> void:
 			var flicker: float = 0.85 + 0.15 * sin(age * 9.0 + float(f) * 1.7)
 			q.scale = Vector3.ONE * maxf(h * grow * flicker * (0.6 + 0.4 * fade), 0.01)
 			(q.material_override as ShaderMaterial).set_shader_parameter("fade", fade)
+		if _style[i] == ImpactStyle.FIRE:
+			ScreenDistortion.heat(_roots[i].global_position, 3.0 * _k[i], 0.8 * fade)
 	if not busy:
 		set_process(false)
 

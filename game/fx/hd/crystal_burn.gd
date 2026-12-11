@@ -135,6 +135,7 @@ func _process(delta: float) -> void:
 			f.scale = Vector3.ONE * base * k
 			(f.material_override as ShaderMaterial).set_shader_parameter("fade", k)
 		_audio[i].volume_db = lerpf(-30.0, -8.0, k)
+		ScreenDistortion.heat(_roots[i].global_position, _size[i] * 1.3, 0.75 * k)
 		_tick[i] -= delta
 		if _tick[i] <= 0.0 and life > 0.15:
 			_tick[i] = _tick_sec[i]

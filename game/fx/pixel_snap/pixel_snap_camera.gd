@@ -25,12 +25,14 @@ var enabled: bool = true
 var shift_px := Vector2.ZERO
 
 var _source: Camera3D
+var _view: CanvasItem
 var _view_material: ShaderMaterial
 
 
 ## `source`: la cámara del jugador. `view`: el contenedor que dibuja el valle en pantalla.
 func setup(source: Camera3D, view: CanvasItem) -> void:
 	_source = source
+	_view = view
 	process_priority = 1000
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_view_material = ShaderMaterial.new()
@@ -77,4 +79,8 @@ func _follow() -> void:
 	var shift_uv: Vector2 = shift_px / LOW_RES
 	if _view_material != null:
 		_view_material.set_shader_parameter(&"shift_uv", shift_uv)
+	# La distorsión del aire (ScreenDistortion) cambia el material de la vista mientras dura:
+	# su shader también aplica el desplazamiento.
+	if _view != null and _view.material != _view_material and _view.material is ShaderMaterial:
+		(_view.material as ShaderMaterial).set_shader_parameter(&"shift_uv", shift_uv)
 	RenderingServer.global_shader_parameter_set(&"world_view_shift", shift_uv)
