@@ -343,9 +343,7 @@ func _physics_process(delta: float) -> void:
 	var sprinting: bool = (
 		not _locked and Input.is_action_pressed(&"sprint") and input.y < -0.3 and on_floor
 	)
-	var speed: float = (
-		(sprint_speed if sprinting else walk_speed) * GameState.legacy.value(&"legacy_speed", 1.0)
-	)
+	var speed: float = sprint_speed if sprinting else walk_speed
 	var wish: Vector3 = (global_basis * Vector3(input.x, 0.0, input.y)).normalized() * speed
 	# En el aire se controla menos (levitando, algo más).
 	var accel: float = acceleration * (1.0 if on_floor else (0.7 if levitating else 0.35))

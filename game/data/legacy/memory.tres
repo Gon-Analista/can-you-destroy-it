@@ -14,3 +14,5 @@ values = PackedFloat32Array(0, 1)
 value_format = "%d"
 level_names = PackedStringArray("Olvida", "Recuerda")
 color = Color(0.7804, 0.6078, 1, 1)
+group = 1
+glyph = PackedStringArray("........", "###..###", "#++##++#", "#+#..#+#", "#++##++#", "#+#..#+#", "########", "........")

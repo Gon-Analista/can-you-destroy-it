@@ -350,6 +350,23 @@ func _setup_autoplay() -> void:
 					_ending.demo_complete()
 					_ending.altar().open()
 			)
+		elif a.begins_with("--legacy="):
+			# --legacy=eye:3,star:1: ya renacido, con esos Dones del Renacer (id sin "legacy_").
+			var legacy: Legacy = GameState.legacy
+			legacy.rebirths = maxi(legacy.rebirths, 1)
+			for part: String in a.get_slice("=", 1).split(","):
+				legacy.levels[StringName("legacy_" + part.get_slice(":", 0))] = int(
+					part.get_slice(":", 1)
+				)
+		elif a.begins_with("--eye") or a.begins_with("--star"):
+			# --eye / --star[=s]: abre el Ojo del Cristal (donde mira la cámara) o hace caer una
+			# Estrella fugaz a los s.
+			var gifts: CrystalGifts = _world.get_node(^"MotherCrystal/Gifts")
+			var at: float = float(a.get_slice("=", 1)) if a.contains("=") else 3.4
+			var call: Callable = (
+				gifts.open_eye_at_aim if a.begins_with("--eye") else gifts.drop_star_now
+			)
+			get_tree().create_timer(at).timeout.connect(func() -> void: call.call())
 		elif a == "--complete":
 			# --complete: la partida ya terminada (el valle de fiesta, sin cristal).
 			_ending.demo_complete.call_deferred()

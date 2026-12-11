@@ -1,12 +1,10 @@
 class_name MotherCrystal
 extends Node3D
-## El Cristal Madre. Recibe impactos y reacciona: destello y onda en la faceta, grieta que se
-## queda, temblor, pulso del corazón violeta, fragmentos que saltan, partículas, luz y sonido
-## ("tink") que sube de tono con la racha. Ver GDD 10.3.
-##
-## Es destructible de verdad: un volumen (`CrystalVolume`) que cada golpe erosiona, y su malla
-## se rehace por trozos. Las capas (GDD 6) están por profundidad: se llega a ellas excavando.
-## La esencia que quita un golpe es el volumen sólido que arranca por la densidad de su capa.
+## El Cristal Madre. Recibe impactos y reacciona: destello y onda, grieta que se queda, temblor,
+## pulso del corazón, fragmentos, partículas, luz y "tink" que sube con la racha (GDD 10.3).
+## Destructible de verdad: un volumen (`CrystalVolume`) que cada golpe erosiona y se remalla por
+## trozos; las capas (GDD 6) van por profundidad y la esencia que quita un golpe es el volumen que
+## arranca por la densidad de su capa. Los Dones del Renacer viven en su hijo `Gifts`.
 
 const CRYSTAL_SHADER: Shader = preload("res://crystal/crystal.gdshader")
 const MAX_HITS: int = 6
@@ -86,6 +84,7 @@ var _geodes: CrystalGeodes
 var _tears: CoreTears
 ## El final: el Núcleo expuesto al 99 % (ver CoreReveal).
 var _reveal: CoreReveal
+var _gifts: CrystalGifts
 var _facets := FacetBreaker.new()  # Rompefacetas (nodo hito): losas enteras en los resonantes
 var _aftershocks := CrystalAftershocks.new()  # golpes enormes: el resto del cráter, en réplicas
 ## Aspecto del golpe que está excavando (las réplicas estallan con él).
@@ -209,6 +208,7 @@ func _ready() -> void:
 	_aftershocks.name = "Aftershocks"
 	add_child(_aftershocks)
 	_aftershocks.setup(self)
+	_gifts = CrystalGifts.attach(self, _shards, _hd_fx)
 	_burn_fire = CrystalBurn.new()
 	_burn_fire.name = "Burn"
 	_burn_fire.burned.connect(_on_burn_tick)
@@ -354,6 +354,7 @@ func receive_hit(hit: SpellHit) -> void:
 		return
 	var balance: BalanceConfig = GameState.BALANCE
 	hit.streak = _streak.register_hit(_now) if hit.by_player else 0
+	_gifts.apply(hit)
 	_apply_weakness(hit)
 	_combos.check_temper(hit)
 	_geodes.check_hit(hit)

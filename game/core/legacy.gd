@@ -6,7 +6,9 @@ extends RefCounted
 ## - Al renacer, la partida se gana unos Ecos del Cristal (`echoes_for_run`): por lo destruido, por
 ##   terminarla y por terminarla deprisa. Se suman a `echoes`.
 ## - Los Ecos se gastan en el Altar del Renacer (`RebirthAltar`) en mejoras permanentes
-##   (`LegacyPerk`, `data/legacy/`), que se quedan para todas las partidas siguientes.
+##   (`LegacyPerk`, `data/legacy/`), que se quedan para todas las partidas siguientes: los Dones
+##   cambian cómo se juega (sus efectos viven en `CrystalGifts` y en `GameState`) y la Herencia es
+##   lo que te llevas al empezar.
 ## - `start_run` prepara una partida nueva con lo heredado (maná, Lágrimas, niveles regalados del
 ##   Grimorio, combinaciones recordadas y sin tutorial).
 ## Se guarda dentro de `user://save.json` (clave "legacy") y `GameState.reset()` no lo toca.
@@ -15,15 +17,23 @@ extends RefCounted
 const TUTORIAL_DONE: int = 9
 ## Las mejoras permanentes, en el orden del Altar.
 const PERKS: Array[LegacyPerk] = [
-	preload("res://data/legacy/damage.tres"),
-	preload("res://data/legacy/purity.tres"),
+	preload("res://data/legacy/eye.tres"),
+	preload("res://data/legacy/fury.tres"),
+	preload("res://data/legacy/star.tres"),
+	preload("res://data/legacy/interest.tres"),
+	preload("res://data/legacy/owl.tres"),
 	preload("res://data/legacy/mana.tres"),
-	preload("res://data/legacy/spark.tres"),
-	preload("res://data/legacy/bag.tres"),
 	preload("res://data/legacy/telekinesis.tres"),
-	preload("res://data/legacy/speed.tres"),
-	preload("res://data/legacy/tears.tres"),
 	preload("res://data/legacy/memory.tres"),
+]
+## Mejoras de la primera versión (sólo números) que ya no están: al cargar, sus Ecos se devuelven.
+const RETIRED: Array[LegacyPerk] = [
+	preload("res://data/legacy/retired/damage.tres"),
+	preload("res://data/legacy/retired/purity.tres"),
+	preload("res://data/legacy/retired/spark.tres"),
+	preload("res://data/legacy/retired/bag.tres"),
+	preload("res://data/legacy/retired/speed.tres"),
+	preload("res://data/legacy/retired/tears.tres"),
 ]
 
 var echoes: int = 0
@@ -34,6 +44,8 @@ var best_time: float = 0.0
 var levels: Dictionary[StringName, int] = {}
 ## Combinaciones descubiertas en cualquier partida (para la Memoria del mago).
 var remembered_recipes: Array[StringName] = []
+## Ecos devueltos al cargar por mejoras retiradas (el Altar lo cuenta una vez y lo pone a 0).
+var refunded: int = 0
 
 
 func duplicate_legacy() -> Legacy:
@@ -44,6 +56,30 @@ func duplicate_legacy() -> Legacy:
 
 func get_level(perk_id: StringName) -> int:
 	return levels.get(perk_id, 0)
+
+
+## Nivel de la mejora que da la estadística `stat_id` (0 si no se tiene).
+func level_of_stat(stat_id: StringName) -> int:
+	for p: LegacyPerk in PERKS:
+		if p.stat == stat_id:
+			return get_level(p.id)
+	return 0
+
+
+## Racha ardiente: multiplicador del daño con una racha de `streak` golpes (1 = sin Don).
+func fury_mult(streak: int, full_streak: int) -> float:
+	var top: float = value(&"legacy_fury", 0.0)
+	if top <= 0.0 or streak <= 1:
+		return 1.0
+	return 1.0 + top * clampf(float(streak) / float(maxi(full_streak, 1)), 0.0, 1.0)
+
+
+## Hucha encantada: maná que suma un minuto con `mana` guardado (0 = sin Don).
+func interest_for(mana: int, cap: int) -> int:
+	var rate: float = value(&"legacy_interest", 0.0)
+	if rate <= 0.0 or mana <= 0:
+		return 0
+	return mini(floori(float(mana) * rate), cap)
 
 
 func value_of(perk: LegacyPerk) -> float:
@@ -141,9 +177,6 @@ func start_run(prog: Progression, upgrades: Array[UpgradeNode]) -> void:
 	# Ya sabe jugar: sin tutorial (la casucha y su puerta siguen, es el momento de volver a verlo).
 	prog.tutorial_step = TUTORIAL_DONE
 	prog.mana += roundi(value(&"legacy_mana", 0.0))
-	var tears: int = roundi(value(&"legacy_tears", 0.0))
-	prog.tears += tears
-	prog.tears_total += tears
 	if value(&"legacy_memory", 0.0) >= 1.0:
 		for r: StringName in remembered_recipes:
 			if not prog.discovered_recipes.has(r):
@@ -172,6 +205,18 @@ func to_dict() -> Dictionary:
 	}
 
 
+## Devuelve los Ecos de las mejoras retiradas y las quita de `levels`.
+func _refund_retired() -> void:
+	var back: int = 0
+	for p: LegacyPerk in RETIRED:
+		var lvl: int = mini(levels.get(p.id, 0), p.get_max_level())
+		levels.erase(p.id)
+		for k: int in lvl:
+			back += p.cost_for_level(k)
+	echoes += back
+	refunded += back
+
+
 func load_dict(data: Dictionary) -> void:
 	echoes = maxi(0, VariantCast.to_int(data.get("echoes", 0)))
 	echoes_total = maxi(echoes, VariantCast.to_int(data.get("echoes_total", 0)))
@@ -181,6 +226,7 @@ func load_dict(data: Dictionary) -> void:
 	var saved: Dictionary = data.get("levels", {})
 	for key: Variant in saved:
 		levels[StringName(str(key))] = maxi(0, VariantCast.to_int(saved[key]))
+	_refund_retired()
 	remembered_recipes.clear()
 	var recipes: Array = data.get("remembered_recipes", [])
 	for r: Variant in recipes:

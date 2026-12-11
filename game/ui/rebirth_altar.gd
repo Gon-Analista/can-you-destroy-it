@@ -11,8 +11,10 @@ const DENY_SFX: AudioStream = preload("res://audio/sfx/sfx_ui_deny_01.ogg")
 const REBIRTH_SFX: AudioStream = preload("res://audio/sfx/sfx_ending_fanfare_01.ogg")
 const LEFT := Rect2(20, 58, 196, 236)
 const RIGHT := Rect2(228, 58, 392, 236)
-const ROW_Y: int = 68
-const ROW_H: int = 24
+const ROW_Y: int = 66
+const ROW_H: int = 20
+## Alto del rótulo de cada grupo (Dones / Herencia).
+const HEAD_H: int = 15
 const C_ECHO := Color("#c79bff")
 const C_DIM := Color("#8a95c9")
 ## Filas de "esta partida" (Ecos por lo destruido, por terminarla, por rapidez y el total).
@@ -31,6 +33,7 @@ var _hover: int = -1
 var _title: Label
 var _subtitle: Label
 var _head: Label
+var _group_heads: Array[Label] = []
 var _gain_rows: Array[Label] = []
 var _gain_vals: Array[Label] = []
 var _echo_label: Label
@@ -89,13 +92,22 @@ func _ready() -> void:
 	)
 	_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_desc.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	for g: int in 2:
+		var gh: Label = _label(
+			UiFonts.BOLD,
+			UiFonts.SMALL,
+			GameMenu.C_GOLD_LIGHT if g == 0 else GameMenu.C_CYAN,
+			Rect2(RIGHT.position.x + 12, _group_y(g) + 2, RIGHT.size.x - 24, 12)
+		)
+		gh.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_group_heads.append(gh)
 	for i: int in GameState.LEGACY_PERKS.size():
-		var y: float = ROW_Y + i * ROW_H
+		var y: float = _row_y(i)
 		var n: Label = _label(
 			UiFonts.BOLD,
 			UiFonts.SMALL,
 			GameMenu.C_TEXT,
-			Rect2(RIGHT.position.x + 26, y + 4, 128, 12)
+			Rect2(RIGHT.position.x + 32, y + 4, 122, 12)
 		)
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		n.clip_text = true
@@ -104,14 +116,15 @@ func _ready() -> void:
 			UiFonts.BODY,
 			UiFonts.SMALL,
 			GameMenu.C_CYAN,
-			Rect2(RIGHT.position.x + 196, y + 4, 120, 12)
+			Rect2(RIGHT.position.x + 190, y + 4, 134, 12)
 		)
 		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		v.clip_text = true
 		_values.append(v)
 		var b := Button.new()
-		b.position = Vector2(RIGHT.end.x - 72, y + 1)
-		b.size = Vector2(62, 20)
-		b.custom_minimum_size = Vector2(62, 20)
+		b.position = Vector2(RIGHT.end.x - 68, y + 1)
+		b.size = Vector2(60, 18)
+		b.custom_minimum_size = Vector2(60, 18)
 		b.focus_mode = Control.FOCUS_ALL
 		b.pressed.connect(_buy_perk.bind(i))
 		b.mouse_entered.connect(_set_hover.bind(i))
@@ -124,6 +137,27 @@ func _ready() -> void:
 	_go.add_theme_color_override(&"font_color", GameMenu.C_GOLD_LIGHT)
 	visible = false
 	Events.locale_changed.connect(_refresh)
+
+
+## Fila de la mejora `i`: los Dones primero, luego la Herencia, cada grupo bajo su rótulo.
+static func _row_y(i: int) -> float:
+	var perk: LegacyPerk = Legacy.PERKS[i]
+	var y: float = _group_y(perk.group) + HEAD_H
+	for k: int in i:
+		if Legacy.PERKS[k].group == perk.group:
+			y += ROW_H
+	return y
+
+
+## Rótulo del grupo `g` (0 Dones, 1 Herencia).
+static func _group_y(g: int) -> float:
+	if g == 0:
+		return ROW_Y
+	var gifts: int = 0
+	for p: LegacyPerk in Legacy.PERKS:
+		if p.group == LegacyPerk.Group.GIFT:
+			gifts += 1
+	return ROW_Y + HEAD_H + gifts * ROW_H + 4
 
 
 func is_open() -> bool:
@@ -234,6 +268,13 @@ func _refresh() -> void:
 	_subtitle.text = (
 		tr("Renacimiento %d · lo que compres aquí se queda para siempre") % _draft.rebirths
 	)
+	if GameState.legacy.refunded > 0:
+		_subtitle.text = (
+			tr("Las mejoras de antes cambiaron: te devolvemos %d Ecos para elegir de nuevo")
+			% GameState.legacy.refunded
+		)
+	_group_heads[0].text = tr("DONES · CAMBIAN CÓMO JUEGAS")
+	_group_heads[1].text = tr("HERENCIA · LO QUE TE LLEVAS")
 	_head.text = tr("ESTA PARTIDA")
 	var vals: Array[int] = [
 		_gained.get("progress", 0),
@@ -293,19 +334,23 @@ func _draw() -> void:
 	)
 	if _draft == null:
 		return
+	for g: int in 2:
+		var gy: float = _group_y(g) + 13
+		var col: Color = GameMenu.C_GOLD if g == 0 else GameMenu.C_CYAN
+		draw_rect(Rect2(RIGHT.position.x + 12, gy, RIGHT.size.x - 24, 1), Color(col, 0.45))
 	for i: int in GameState.LEGACY_PERKS.size():
 		var perk: LegacyPerk = GameState.LEGACY_PERKS[i]
 		var lvl: int = _draft.get_level(perk.id)
-		var y: float = ROW_Y + i * ROW_H
-		var row := Rect2(RIGHT.position.x + 6, y, RIGHT.size.x - 12, ROW_H - 2)
+		var y: float = _row_y(i)
+		var row := Rect2(RIGHT.position.x + 6, y, RIGHT.size.x - 12, ROW_H - 1)
 		if i == _hover:
 			draw_rect(row, Color(GameMenu.C_PANEL_LIGHT, 0.8))
 		if _flash[i] > 0.0:
 			draw_rect(row, Color(perk.color, 0.45 * _flash[i]))
-		_draw_gem(Vector2(RIGHT.position.x + 16, y + 10), perk.color, lvl > 0, _flash[i])
+		_draw_icon(Vector2(RIGHT.position.x + 12, y + 2), perk, lvl > 0, _flash[i])
 		# Pips de nivel.
 		for k: int in perk.get_max_level():
-			var p := Vector2(RIGHT.position.x + 156 + k * 8, y + 7)
+			var p := Vector2(RIGHT.position.x + 156 + k * 7, y + 7)
 			draw_rect(Rect2(p, Vector2(6, 6)), GameMenu.C_BG)
 			var c: Color = perk.color if k < lvl else Color(GameMenu.C_PANEL_LIGHT, 1.0)
 			draw_rect(Rect2(p + Vector2(1, 1), Vector2(4, 4)), c)
@@ -313,6 +358,18 @@ func _draw() -> void:
 	if _leaving >= 0.0:
 		var k: float = clampf(_leaving / 1.2, 0.0, 1.0)
 		draw_rect(Rect2(0, 0, 640, 360), Color(0.95, 0.85, 1.0, k * k))
+
+
+## Icono de la mejora (glifo 8x8 a x2) sobre su piedrecita; apagado si aún no tiene nivel.
+func _draw_icon(at: Vector2, perk: LegacyPerk, lit: bool, flash: float) -> void:
+	if perk.glyph.is_empty():
+		_draw_gem(at + Vector2(8, 8), perk.color, lit, flash)
+		return
+	var box := Rect2(at - Vector2(1, 1), Vector2(18, 18))
+	draw_rect(box.grow(1), GameMenu.C_BG)
+	draw_rect(box, perk.color.darkened(0.65) if lit else Color(GameMenu.C_PANEL_LIGHT, 1.0))
+	var col: Color = perk.color if lit else perk.color.darkened(0.35).lerp(C_DIM, 0.5)
+	RuneGlyphs.draw(self, perk.glyph, at, 2, col.lerp(Color.WHITE, flash))
 
 
 ## Gema en rombo, encendida si ya tiene algún nivel.

@@ -1,5 +1,6 @@
 keys,es,en
 LANGUAGE_NAME,ESPAÑOL,ENGLISH
+HUCHA ENCANTADA: +%s MANÁ,HUCHA ENCANTADA: +%s MANÁ,ENCHANTED PIGGY BANK: +%s MANA
 NI COSQUILLAS LE HACES,NI COSQUILLAS LE HACES,YOU DON'T EVEN TICKLE IT
 ¡PUM! UN %s MENOS,¡PUM! UN %s MENOS,POP! ONE LESS %s
 ¡DOBLE BICHO!,¡DOBLE BICHO!,DOUBLE CRITTER!
@@ -12,6 +13,8 @@ NI COSQUILLAS LE HACES,NI COSQUILLAS LE HACES,YOU DON'T EVEN TICKLE IT
 NO HAY FRAGMENTOS CERCA,NO HAY FRAGMENTOS CERCA,NO SHARDS NEARBY
 ¡UNA GEODA! REVIÉNTALA,¡UNA GEODA! REVIÉNTALA,A GEODE! BURST IT
 ¡GEODA! +%d FRAGMENTOS GRANDES,¡GEODA! +%d FRAGMENTOS GRANDES,GEODE! +%d BIG SHARDS
+¡EN EL OJO! x%d,¡EN EL OJO! x%d,RIGHT IN THE EYE! x%d
+¡UNA ESTRELLA FUGAZ CAYÓ AL PIE DEL CRISTAL!,¡UNA ESTRELLA FUGAZ CAYÓ AL PIE DEL CRISTAL!,A SHOOTING STAR FELL AT THE FOOT OF THE CRYSTAL!
 ¡VENA DE %s! DAÑO x%d,¡VENA DE %s! DAÑO x%d,%s VEIN! DAMAGE x%d
 FRAGMENTOS RESONANTES: VALEN x5,FRAGMENTOS RESONANTES: VALEN x5,RESONANT SHARDS: WORTH x5
 ESTA VENA ES DÉBIL A: %s,ESTA VENA ES DÉBIL A: %s,THIS VEIN IS WEAK TO: %s
@@ -19,6 +22,7 @@ ESTA VENA ES DÉBIL A: %s,ESTA VENA ES DÉBIL A: %s,THIS VEIN IS WEAK TO: %s
 ¡DEMASIADO DURO!,¡DEMASIADO DURO!,TOO HARD!
 NUEVA CAPA: %s,NUEVA CAPA: %s,NEW LAYER: %s
 ¡EL CRISTAL SE RESQUEBRAJA!,¡EL CRISTAL SE RESQUEBRAJA!,THE CRYSTAL IS CRACKING!
+ROMPE LOS SELLOS DEL NÚCLEO,ROMPE LOS SELLOS DEL NÚCLEO,BREAK THE CORE SEALS
 EL NÚCLEO NO CEDE,EL NÚCLEO NO CEDE,THE CORE WON'T GIVE
 EL NÚCLEO QUEDA EXPUESTO,EL NÚCLEO QUEDA EXPUESTO,THE CORE LIES EXPOSED
 EL VALLE ES TUYO,EL VALLE ES TUYO,THE VALLEY IS YOURS
@@ -129,8 +133,8 @@ NO SE GUARDA EN MODO DEMO,NO SE GUARDA EN MODO DEMO,NOT SAVED IN DEMO MODE
 PULSA OTRA VEZ PARA BORRAR LA PARTIDA,PULSA OTRA VEZ PARA BORRAR LA PARTIDA,PRESS AGAIN TO ERASE THE SAVE
 CRÉDITOS,CRÉDITOS,CREDITS
 SEGUIR EN EL VALLE,SEGUIR EN EL VALLE,STAY IN THE VALLEY
+RENACER,RENACER,REBIRTH
 "Sí, pudiste.","Sí, pudiste.","Yes, you could."
-¿SEGURO? OTRA VEZ,¿SEGURO? OTRA VEZ,SURE? PRESS AGAIN
 CAN YOU DESTROY IT?,CAN YOU DESTROY IT?,CAN YOU DESTROY IT?
 "Diseño, programación, arte 3D, música y sonido: el equipo del juego","Diseño, programación, arte 3D, música y sonido: el equipo del juego","Design, programming, 3D art, music and sound: the game team"
 Manos y orbe mágico: Sprite AI,Manos y orbe mágico: Sprite AI,Hands and magic orb: Sprite AI
@@ -204,20 +208,16 @@ EL CRISTAL MADRE YA NO EXISTE,EL CRISTAL MADRE YA NO EXISTE,THE MOTHER CRYSTAL I
 +%d MANÁ,+%d MANÁ,+%d MANA
 [F] RECOGER %s,[F] RECOGER %s,[F] PICK UP %s
 ¡RESONANTE!,¡RESONANTE!,RESONANT!
-¡GOLPE RESONANTE!,¡GOLPE RESONANTE!,RESONANT HIT!
-¡QUEBRADIZO! x%d,¡QUEBRADIZO! x%d,BRITTLE! x%d
-¡CONGELADO! x%d,¡CONGELADO! x%d,FROZEN! x%d
-¡RACHA x%d!,¡RACHA x%d!,STREAK x%d!
+FURIA +%d %%,FURIA +%d %%,FURY +%d %%
 ¡COMBINACIÓN TRIPLE!,¡COMBINACIÓN TRIPLE!,TRIPLE COMBINATION!
 %d / %d  ·  B LIBRO,%d / %d  ·  B LIBRO,%d / %d  ·  B BOOK
 PILÓN DE MANÁ,PILÓN DE MANÁ,MANA PYLON
 ¡RECOGE LOS FRAGMENTOS CON [F]!,¡RECOGE LOS FRAGMENTOS CON [F]!,PICK UP THE SHARDS WITH [F]!
 ¡LLÉVALOS AL PILÓN DE MANÁ!,¡LLÉVALOS AL PILÓN DE MANÁ!,TAKE THEM TO THE MANA PYLON!
 ¡BOLSA LLENA! A LA TRITURADORA,¡BOLSA LLENA! A LA TRITURADORA,BAG FULL! TO THE CRUSHER
-BOLSA  %d / %d,BOLSA  %d / %d,BAG  %d / %d
-BOLSA  %d / %d  ·  VALE %s,BOLSA  %d / %d  ·  VALE %s,BAG  %d / %d  ·  WORTH %s
 BOLSA ¡LLENA!  ·  VALE %s,BOLSA ¡LLENA!  ·  VALE %s,BAG FULL!  ·  WORTH %s
-¡LLENA!,¡LLENA!,FULL!
+BOLSA  %d / %d  ·  VALE %s,BOLSA  %d / %d  ·  VALE %s,BAG  %d / %d  ·  WORTH %s
+BOLSA  %d / %d,BOLSA  %d / %d,BAG  %d / %d
 ¡MEJORA DISPONIBLE EN EL SANTUARIO!,¡MEJORA DISPONIBLE EN EL SANTUARIO!,UPGRADE AVAILABLE AT THE SANCTUM!
 [F] ABRIR EL GRIMORIO,[F] ABRIR EL GRIMORIO,[F] OPEN THE GRIMOIRE
 CONSEJO,CONSEJO,TIP
@@ -287,6 +287,20 @@ F / ESC CERRAR,F / ESC CERRAR,F / ESC CLOSE
 o Pilón %s,o Pilón %s,or Pylon %s
 ¡ERES %s!,¡ERES %s!,YOU ARE NOW %s!
 RANGO %d DE %d,RANGO %d DE %d,RANK %d OF %d
+ALTAR DEL RENACER,ALTAR DEL RENACER,ALTAR OF REBIRTH
+Renacimiento %d · lo que compres aquí se queda para siempre,Renacimiento %d · lo que compres aquí se queda para siempre,Rebirth %d · what you buy here stays forever
+Las mejoras de antes cambiaron: te devolvemos %d Ecos para elegir de nuevo,Las mejoras de antes cambiaron: te devolvemos %d Ecos para elegir de nuevo,The old upgrades changed: here are %d Echoes back to choose again
+DONES · CAMBIAN CÓMO JUEGAS,DONES · CAMBIAN CÓMO JUEGAS,GIFTS · CHANGE HOW YOU PLAY
+HERENCIA · LO QUE TE LLEVAS,HERENCIA · LO QUE TE LLEVAS,HERITAGE · WHAT YOU CARRY OVER
+ESTA PARTIDA,ESTA PARTIDA,THIS RUN
+ECOS DEL CRISTAL,ECOS DEL CRISTAL,CRYSTAL ECHOES
+MÁX,MÁX,MAX
+%d ECOS,%d ECOS,%d ECHOES
+"Gasta Ecos en mejoras eternas y renace: el cristal brota entero y tú, más fuerte.","Gasta Ecos en mejoras eternas y renace: el cristal brota entero y tú, más fuerte.","Spend Echoes on eternal upgrades and be reborn: the crystal grows back whole, and you stronger."
+Cristal destruido,Cristal destruido,Crystal destroyed
+Partida terminada,Partida terminada,Run finished
+Rapidez,Rapidez,Speed
+ECOS GANADOS,ECOS GANADOS,ECHOES EARNED
 "¡%s, NIVEL %d!","¡%s, NIVEL %d!","%s, LEVEL %d!"
 %s BORRADA DE SU RANURA,%s BORRADA DE SU RANURA,%s ERASED FROM ITS SLOT
 ¡RANURA NUEVA! YA PUEDES INSCRIBIR %d RUNAS,¡RANURA NUEVA! YA PUEDES INSCRIBIR %d RUNAS,NEW SLOT! YOU CAN NOW INSCRIBE %d RUNES
@@ -307,11 +321,11 @@ túnel de %s m,túnel de %s m,%s m tunnel
 maná x%s,maná x%s,mana x%s
 daño x%s,daño x%s,damage x%s
 al %d %% de daño,al %d %% de daño,at %d %% damage
+%d %% daño,%d %% daño,%d %% damage
 MESA DE RUNAS,MESA DE RUNAS,RUNE TABLE
-RANURA %d,RANURA %d,SLOT %d
-CERRADA,CERRADA,LOCKED
 PILÓN %d %%,PILÓN %d %%,PYLON %d %%
 INSCRITA,INSCRITA,INSCRIBED
+SIN APRENDER,SIN APRENDER,NOT LEARNED
 NIVEL %d: %s,NIVEL %d: %s,LEVEL %d: %s
 LUEGO: %s,LUEGO: %s,NEXT: %s
 MÁXIMO,MÁXIMO,MAX
@@ -319,7 +333,7 @@ APRENDER,APRENDER,LEARN
 MEJORAR,MEJORAR,UPGRADE
 BORRAR,BORRAR,ERASE
 INSCRIBIR,INSCRIBIR,INSCRIBE
-CLIC: ELEGIR  ·  ARRIBA / ABAJO  ·  ENTER: INSCRIBIR O BORRAR  ·  F / ESC: CERRAR,CLIC: ELEGIR  ·  ARRIBA / ABAJO  ·  ENTER: INSCRIBIR O BORRAR  ·  F / ESC: CERRAR,CLICK: SELECT  ·  UP / DOWN  ·  ENTER: INSCRIBE OR ERASE  ·  F / ESC: CLOSE
+ESPACIO MEJORAR · ENTER INSCRIBIR,ESPACIO MEJORAR · ENTER INSCRIBIR,SPACE UPGRADE · ENTER INSCRIBE
 LIBRO DE COMBINACIONES,LIBRO DE COMBINACIONES,BOOK OF COMBINATIONS
 %d / %d DESCUBIERTAS,%d / %d DESCUBIERTAS,%d / %d DISCOVERED
 Reacción: no se lanza. Pasa en el cristal cuando un elemento toca la huella de otro.,Reacción: no se lanza. Pasa en el cristal cuando un elemento toca la huella de otro.,Reaction: it isn't cast. It happens on the crystal when one element touches another's mark.
@@ -358,10 +372,12 @@ LA PREGUNTA ES RETÓRICA. CREEMOS.,LA PREGUNTA ES RETÓRICA. CREEMOS.,THE QUESTI
 "VALE, VALE...","VALE, VALE...","OKAY, OKAY..."
 ¿EN SERIO? ¿AL LOGO?,¿EN SERIO? ¿AL LOGO?,REALLY? THE LOGO?
 ¡ESTÁ BIEN! ¡SÍ PUEDES!,¡ESTÁ BIEN! ¡SÍ PUEDES!,"FINE! YES, YOU CAN!"
+SIGUIENTE MEJORA RECOMENDADA: BOLSA DE APRENDIZ,SIGUIENTE MEJORA RECOMENDADA: BOLSA DE APRENDIZ,RECOMMENDED NEXT UPGRADE: APPRENTICE'S BAG
 ¡AHORA SÍ ERES UN MAGO! (CASI),¡AHORA SÍ ERES UN MAGO! (CASI),NOW YOU'RE A WIZARD! (ALMOST)
 ...NI UN RASGUÑO.,...NI UN RASGUÑO.,...NOT EVEN A SCRATCH.
 ...TAMPOCO. QUÉ VERGÜENZA.,...TAMPOCO. QUÉ VERGÜENZA.,...NOPE. HOW EMBARRASSING.
 ¡1 DE DAÑO! ¡CAYÓ UN PEDACITO!,¡1 DE DAÑO! ¡CAYÓ UN PEDACITO!,1 DAMAGE! A TINY PIECE FELL!
+JUNTA %d DE MANÁ  (%d / %d),JUNTA %d DE MANÁ  (%d / %d),GATHER %d MANA  (%d / %d)
 ACÉRCATE AL CRISTAL,ACÉRCATE AL CRISTAL,WALK UP TO THE CRYSTAL
 CLIC IZQUIERDO: LANZA TU MAGIA,CLIC IZQUIERDO: LANZA TU MAGIA,LEFT CLICK: CAST YOUR MAGIC
 CLIC DERECHO: TU OTRA MANO,CLIC DERECHO: TU OTRA MANO,RIGHT CLICK: YOUR OTHER HAND
@@ -369,7 +385,6 @@ CLIC IZQUIERDO: TU OTRA MANO,CLIC IZQUIERDO: TU OTRA MANO,LEFT CLICK: YOUR OTHER
 LOS DOS CLICS A LA VEZ: JUNTA TUS HECHIZOS,LOS DOS CLICS A LA VEZ: JUNTA TUS HECHIZOS,BOTH CLICKS AT ONCE: JOIN YOUR SPELLS
 RECOGE EL PEDACITO,RECOGE EL PEDACITO,PICK UP THE TINY PIECE
 LLÉVALO A LA TRITURADORA,LLÉVALO A LA TRITURADORA,TAKE IT TO THE CRUSHER
-JUNTA %d DE MANÁ  (%d / %d),JUNTA %d DE MANÁ  (%d / %d),GATHER %d MANA  (%d / %d)
 VE AL SANTUARIO,VE AL SANTUARIO,GO TO THE SANCTUM
 Sigue el camino. De cerca es aún más grande.,Sigue el camino. De cerca es aún más grande.,Follow the path. Up close it's even bigger.
 Tu mano izquierda guarda una chispa. Más o menos.,Tu mano izquierda guarda una chispa. Más o menos.,Your left hand holds a spark. Sort of.
@@ -379,6 +394,8 @@ Todo cristal cuenta. Hasta ése.,Todo cristal cuenta. Hasta ése.,Every crystal 
 Sigue el rombo: está junto al Pilón.,Sigue el rombo: está junto al Pilón.,Follow the diamond: it's next to the Pylon.
 "Junta hechizos, recoge y tritura.","Junta hechizos, recoge y tritura.","Join spells, pick up and crush."
 Inscribe «Potencia»: tu magia hará 2 de daño.,Inscribe «Potencia»: tu magia hará 2 de daño.,"Inscribe ""Power"": your magic will deal 2 damage."
+Consigue maná para mejorar la Bola de Fuego.,Consigue maná para mejorar la Bola de Fuego.,Earn mana to upgrade Fireball.
+Inscribe la primera mejora de Bola de Fuego.,Inscribe la primera mejora de Bola de Fuego.,Inscribe the first Fireball upgrade.
 [F] ABRIR LA PUERTA,[F] ABRIR LA PUERTA,[F] OPEN THE DOOR
 EL CRISTAL MADRE,EL CRISTAL MADRE,THE MOTHER CRYSTAL
 EL VALLE DESPIERTA: AURORAS DE MANÁ,EL VALLE DESPIERTA: AURORAS DE MANÁ,THE VALLEY AWAKENS: MANA AURORAS
@@ -406,6 +423,65 @@ Arcano,Arcano,Arcane
 Viento,Viento,Wind
 Familiar hechicero,Familiar hechicero,Sorcerer familiar
 Familiar recolector,Familiar recolector,Gatherer familiar
+Ojo del Cristal,Ojo del Cristal,Crystal Eye
+"Un punto débil brilla en la cara del cristal que tienes delante. Si le das, el golpe hace mucho más daño y siempre resuena; luego el ojo se abre en otro sitio.","Un punto débil brilla en la cara del cristal que tienes delante. Si le das, el golpe hace mucho más daño y siempre resuena; luego el ojo se abre en otro sitio.",A weak spot glows on the crystal face in front of you. Hit it and the blow deals far more damage and always resonates; then the eye opens somewhere else.
+x%d daño,x%d daño,x%d damage
+Cerrado,Cerrado,Closed
+x3 daño en el ojo,x3 daño en el ojo,x3 damage on the eye
+x4 daño en el ojo,x4 daño en el ojo,x4 damage on the eye
+x6 daño en el ojo,x6 daño en el ojo,x6 damage on the eye
+Racha ardiente,Racha ardiente,Blazing Streak
+"Tu racha prende: cuantos más golpes seguidos, más daño. Si la dejas caer, se apaga y vuelta a empezar.","Tu racha prende: cuantos más golpes seguidos, más daño. Si la dejas caer, se apaga y vuelta a empezar.","Your streak catches fire: the more hits in a row, the more damage. Let it drop and it goes out, back to square one."
+Apagada,Apagada,Unlit
+hasta +30 % de daño,hasta +30 % de daño,up to +30 % damage
+hasta +60 % de daño,hasta +60 % de daño,up to +60 % damage
+hasta +100 % de daño,hasta +100 % de daño,up to +100 % damage
+Hucha encantada,Hucha encantada,Enchanted Piggy Bank
+El maná que guardas crece solo cada minuto. ¿Gastar ya o aguantar para la mejora grande?,El maná que guardas crece solo cada minuto. ¿Gastar ya o aguantar para la mejora grande?,"The mana you save grows by itself every minute. Spend now, or hold out for the big upgrade?"
+Vacía,Vacía,Empty
++3 % por minuto,+3 % por minuto,+3 % per minute
++5 % por minuto,+5 % por minuto,+5 % per minute
++8 % por minuto,+8 % por minuto,+8 % per minute
+Bolsillo heredado,Bolsillo heredado,Inherited Purse
+Empiezas cada partida con maná ahorrado de la anterior.,Empiezas cada partida con maná ahorrado de la anterior.,You start every run with mana saved from the last one.
+%d maná,%d maná,%d mana
+Memoria del mago,Memoria del mago,Wizard's Memory
+El Libro de Combinaciones recuerda todo lo que descubriste.,El Libro de Combinaciones recuerda todo lo que descubriste.,The Book of Combinations remembers everything you discovered.
+Olvida,Olvida,Forgets
+Recuerda,Recuerda,Remembers
+Buhito leal,Buhito leal,Loyal Owlet
+Los buhitos de luz te recuerdan: desde el primer minuto recogen fragmentos del suelo y los trituran por ti.,Los buhitos de luz te recuerdan: desde el primer minuto recogen fragmentos del suelo y los trituran por ti.,The little light owls remember you: from the first minute they gather shards from the ground and crush them for you.
++%d familiar,+%d familiar,+%d familiar
+Sin buhito,Sin buhito,No owlet
+1 buhito desde el inicio,1 buhito desde el inicio,1 owlet from the start
+2 buhitos desde el inicio,2 buhitos desde el inicio,2 owlets from the start
+Bolsa del viajero,Bolsa del viajero,Traveler's Bag
+Empiezas con la bolsa ya ampliada.,Empiezas con la bolsa ya ampliada.,You start with a bigger bag.
++%d Bolsa,+%d Bolsa,+%d Bag
+Fuerza ancestral,Fuerza ancestral,Ancestral Might
+Tus hechizos recuerdan cuánto rompieron: más daño en todos.,Tus hechizos recuerdan cuánto rompieron: más daño en todos.,Your spells remember all they broke: more damage on every one.
+x%.2f daño,x%.2f daño,x%.2f damage
+Eco de Pureza,Eco de Pureza,Echo of Purity
+Cada fragmento triturado da más maná.,Cada fragmento triturado da más maná.,Every crushed shard gives more mana.
+x%.2f maná,x%.2f maná,x%.2f mana
+Chispa despierta,Chispa despierta,Awakened Spark
+La Chispa ya nace con niveles de Potencia.,La Chispa ya nace con niveles de Potencia.,The Spark is born with Power levels.
++%d Potencia,+%d Potencia,+%d Power
+Paso ligero,Paso ligero,Light Step
+Andas y corres más deprisa entre el cristal y el Pilón.,Andas y corres más deprisa entre el cristal y el Pilón.,You walk and run faster between the crystal and the Pylon.
+x%.2f velocidad,x%.2f velocidad,x%.2f speed
+Lágrima guardada,Lágrima guardada,Saved Tear
+Empiezas con Lágrimas del Núcleo en el bolsillo.,Empiezas con Lágrimas del Núcleo en el bolsillo.,You start with Core Tears in your pocket.
+%d Lágrimas,%d Lágrimas,%d Tears
+Estrella fugaz,Estrella fugaz,Shooting Star
+De vez en cuando cae una estrella junto al cristal y deja un montón de fragmentos que valen medio minuto de golpes. Una columna de luz marca dónde: corre a por ellos.,De vez en cuando cae una estrella junto al cristal y deja un montón de fragmentos que valen medio minuto de golpes. Una columna de luz marca dónde: corre a por ellos.,Every so often a star falls by the crystal and leaves a pile of shards worth half a minute of hits. A pillar of light marks the spot: run for them.
+Ninguna,Ninguna,None
+una cada 2:30,una cada 2:30,one every 2:30
+una cada 1:50,una cada 1:50,one every 1:50
+una cada 1:15,una cada 1:15,one every 1:15
+Telequinesis innata,Telequinesis innata,Innate Telekinesis
+Los fragmentos vienen a ti desde el primer minuto.,Los fragmentos vienen a ti desde el primer minuto.,Shards come to you from the very first minute.
++%d Telequinesis,+%d Telequinesis,+%d Telekinesis
 Aprendiz,Aprendiz,Apprentice
 Tu chispa da pena. Por ahora.,Tu chispa da pena. Por ahora.,Your spark is pitiful. For now.
 Empiezas aquí,Empiezas aquí,You start here
@@ -474,9 +550,6 @@ Lo arcano no crea: repite. Pídele que repita tu primer fuego.,Lo arcano no crea
 Eco de Hielo,Eco de Hielo,Ice Echo
 Una Lanza de Hielo y dos ecos que la siguen por el mismo túnel (o por el que mires): el cristal se congela por dentro.,Una Lanza de Hielo y dos ecos que la siguen por el mismo túnel (o por el que mires): el cristal se congela por dentro.,An Ice Lance and two echoes following it down the same tunnel (or wherever you look): the crystal freezes from within.
 "Lo que atraviesa una vez, ¿por qué no tres? Pregúntale al eco del frío.","Lo que atraviesa una vez, ¿por qué no tres? Pregúntale al eco del frío.","If it pierces once, why not three times? Ask the echo of the cold."
-Eco del Trueno,Eco del Trueno,Thunder Echo
-"Cae el Juicio del Trueno y el cielo lo repite: tres descargas fantasma más, cada una allí donde mires.","Cae el Juicio del Trueno y el cielo lo repite: tres descargas fantasma más, cada una allí donde mires.","The Thunder Judgment falls and the sky repeats it: three more ghostly strikes, each wherever you look."
-Dicen que un rayo nunca cae dos veces en el mismo sitio. Lo arcano no ha leído ese refrán.,Dicen que un rayo nunca cae dos veces en el mismo sitio. Lo arcano no ha leído ese refrán.,They say lightning never strikes the same place twice. The arcane hasn't heard that saying.
 Eco del Viento,Eco del Viento,Wind Echo
 "Un Tornado y dos ecos fantasma que taladran detrás de él, cada uno donde mires.","Un Tornado y dos ecos fantasma que taladran detrás de él, cada uno donde mires.","A Tornado and two ghost echoes that drill behind it, each wherever you look."
 Lo arcano repite. ¿Qué pasa si repite un remolino?,Lo arcano repite. ¿Qué pasa si repite un remolino?,The arcane repeats. What happens if it repeats a whirlwind?
@@ -504,6 +577,9 @@ Utilidad: un pulso magnético atrae hacia ti todos los fragmentos del suelo que 
 Meteoro,Meteoro,Meteor
 "Círculos mágicos se abren en el cielo, uno sobre otro. Al soltar, una roca ardiendo cae del cielo y abre un cráter enorme.","Círculos mágicos se abren en el cielo, uno sobre otro. Al soltar, una roca ardiendo cae del cielo y abre un cráter enorme.","Magic circles open in the sky, one above another. On release, a burning rock falls from the sky and opens a huge crater."
 El fuego solo vuela. Dale un cuerpo de piedra y caerá del cielo.,El fuego solo vuela. Dale un cuerpo de piedra y caerá del cielo.,Fire alone just flies. Give it a body of stone and it will fall from the sky.
+Cañón Orbital,Cañón Orbital,Orbital Cannon
+"Marcas el blanco con un láser desde el cielo y, un instante después, un haz de energía enorme cae sobre él y lo arrasa todo alrededor.","Marcas el blanco con un láser desde el cielo y, un instante después, un haz de energía enorme cae sobre él y lo arrasa todo alrededor.","You mark the target with a laser from the sky and, a moment later, a huge energy beam slams down on it and wipes out everything around."
+Lo arcano mira desde muy arriba; el rayo sólo necesita que alguien le diga dónde.,Lo arcano mira desde muy arriba; el rayo sólo necesita que alguien le diga dónde.,The arcane watches from high above; lightning only needs someone to tell it where.
 Haz de Plasma,Haz de Plasma,Plasma Beam
 Un haz continuo de plasma que sigue tu mirilla durante un segundo y medio: barre el cristal.,Un haz continuo de plasma que sigue tu mirilla durante un segundo y medio: barre el cristal.,A continuous plasma beam that follows your crosshair for a second and a half: sweep the crystal.
 El fuego que no se apaga y el rayo que no se va: mantenlos y no sueltes la mirada.,El fuego que no se apaga y el rayo que no se va: mantenlos y no sueltes la mirada.,The fire that won't go out and the lightning that won't leave: hold them and keep your eyes on it.
@@ -574,9 +650,6 @@ Despertar la Escarcha,Despertar la Escarcha,Awaken Frost
 Despertar el Viento,Despertar el Viento,Awaken Wind
 "Aprendes el Viento: rápido y ligero, y cada golpe barre hacia ti los fragmentos del suelo cercanos. Combínalo con todo.","Aprendes el Viento: rápido y ligero, y cada golpe barre hacia ti los fragmentos del suelo cercanos. Combínalo con todo.","You learn Wind: fast and light, and every hit sweeps nearby shards on the ground toward you. Combine it with everything."
 Bolsa de aprendiz,Bolsa de aprendiz,Apprentice's bag
-SIGUIENTE MEJORA RECOMENDADA: BOLSA DE APRENDIZ,SIGUIENTE MEJORA RECOMENDADA: BOLSA DE APRENDIZ,RECOMMENDED NEXT UPGRADE: APPRENTICE'S BAG
-Consigue maná para mejorar la Bola de Fuego.,Consigue maná para mejorar la Bola de Fuego.,Earn mana to upgrade Fireball.
-Inscribe la primera mejora de Bola de Fuego.,Inscribe la primera mejora de Bola de Fuego.,Inscribe the first Fireball upgrade.
 Una bolsita encantada: llevas más fragmentos en cada viaje al Pilón.,Una bolsita encantada: llevas más fragmentos en cada viaje al Pilón.,A small enchanted bag: carry more shards on each trip to the Pylon.
 caben %d,caben %d,holds %d
 "El rayo golpea más fuerte, sale antes y salta más. Desde el nivel 6 sale de la mano con círculos de runas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes.","El rayo golpea más fuerte, sale antes y salta más. Desde el nivel 6 sale de la mano con círculos de runas. El nivel 11, Ascensión, se abre con el cristal casi roto y vale por muchos golpes.","Lightning hits harder, comes out sooner and jumps further. From level 6 it leaves your hand through rune circles. Level 11, Ascension, opens once the crystal is nearly broken and is worth many hits."
@@ -595,7 +668,6 @@ Las manos recargan antes: lanzas más a menudo.,Las manos recargan antes: lanzas
 recarga x%.2f,recarga x%.2f,recharge x%.2f
 Ojo del Núcleo,Ojo del Núcleo,Eye of the Core
 Abre un ojo dentro del Corazón: las Lágrimas del Núcleo caen un 50 % más a menudo y vuelan solas hacia ti desde lejos.,Abre un ojo dentro del Corazón: las Lágrimas del Núcleo caen un 50 % más a menudo y vuelan solas hacia ti desde lejos.,Opens an eye inside the Heart: Core Tears drop 50 % more often and fly to you on their own from afar.
-Cerrado,Cerrado,Closed
 Abierto,Abierto,Open
 Impulso del cristal,Impulso del cristal,Crystal impulse
 Cada golpe que das al cristal en el aire te devuelve carga de levitación. Golpea y sube: así se llega a la punta.,Cada golpe que das al cristal en el aire te devuelve carga de levitación. Golpea y sube: así se llega a la punta.,Every hit you land on the crystal while airborne gives you back levitation charge. Hit and climb: that's how you reach the tip.
@@ -724,47 +796,3 @@ Huracán,Huracán,Hurricane
 Ciclón,Ciclón,Cyclone
 Tifón,Tifón,Typhoon
 Viento ascendido,Viento ascendido,Ascended Wind
-ROMPE LOS SELLOS DEL NÚCLEO,ROMPE LOS SELLOS DEL NÚCLEO,BREAK THE CORE SEALS
-RENACER,RENACER,REBIRTH
-ALTAR DEL RENACER,ALTAR DEL RENACER,ALTAR OF REBIRTH
-Renacimiento %d · lo que compres aquí se queda para siempre,Renacimiento %d · lo que compres aquí se queda para siempre,Rebirth %d · what you buy here stays forever
-ESTA PARTIDA,ESTA PARTIDA,THIS RUN
-ECOS DEL CRISTAL,ECOS DEL CRISTAL,CRYSTAL ECHOES
-MÁX,MÁX,MAX
-%d ECOS,%d ECOS,%d ECHOES
-"Gasta Ecos en mejoras eternas y renace: el cristal brota entero y tú, más fuerte.","Gasta Ecos en mejoras eternas y renace: el cristal brota entero y tú, más fuerte.","Spend Echoes on eternal upgrades and be reborn: the crystal grows back whole, and you stronger."
-Cristal destruido,Cristal destruido,Crystal destroyed
-Partida terminada,Partida terminada,Run finished
-Rapidez,Rapidez,Speed
-ECOS GANADOS,ECOS GANADOS,ECHOES EARNED
-Bolsa del viajero,Bolsa del viajero,Traveler's Bag
-Empiezas con la bolsa ya ampliada.,Empiezas con la bolsa ya ampliada.,You start with a bigger bag.
-+%d Bolsa,+%d Bolsa,+%d Bag
-Fuerza ancestral,Fuerza ancestral,Ancestral Might
-Tus hechizos recuerdan cuánto rompieron: más daño en todos.,Tus hechizos recuerdan cuánto rompieron: más daño en todos.,Your spells remember all they broke: more damage on every one.
-x%.2f daño,x%.2f daño,x%.2f damage
-Bolsillo heredado,Bolsillo heredado,Inherited Purse
-Empiezas cada partida con maná ahorrado de la anterior.,Empiezas cada partida con maná ahorrado de la anterior.,You start every run with mana saved from the last one.
-%d maná,%d maná,%d mana
-Memoria del mago,Memoria del mago,Wizard's Memory
-El Libro de Combinaciones recuerda todo lo que descubriste.,El Libro de Combinaciones recuerda todo lo que descubriste.,The Book of Combinations remembers everything you discovered.
-Olvida,Olvida,Forgets
-Recuerda,Recuerda,Remembers
-Eco de Pureza,Eco de Pureza,Echo of Purity
-Cada fragmento triturado da más maná.,Cada fragmento triturado da más maná.,Every crushed shard gives more mana.
-x%.2f maná,x%.2f maná,x%.2f mana
-Chispa despierta,Chispa despierta,Awakened Spark
-La Chispa ya nace con niveles de Potencia.,La Chispa ya nace con niveles de Potencia.,The Spark is born with Power levels.
-+%d Potencia,+%d Potencia,+%d Power
-Paso ligero,Paso ligero,Light Step
-Andas y corres más deprisa entre el cristal y el Pilón.,Andas y corres más deprisa entre el cristal y el Pilón.,You walk and run faster between the crystal and the Pylon.
-x%.2f velocidad,x%.2f velocidad,x%.2f speed
-Lágrima guardada,Lágrima guardada,Saved Tear
-Empiezas con Lágrimas del Núcleo en el bolsillo.,Empiezas con Lágrimas del Núcleo en el bolsillo.,You start with Core Tears in your pocket.
-%d Lágrimas,%d Lágrimas,%d Tears
-Telequinesis innata,Telequinesis innata,Innate Telekinesis
-Los fragmentos vienen a ti desde el primer minuto.,Los fragmentos vienen a ti desde el primer minuto.,Shards come to you from the very first minute.
-+%d Telequinesis,+%d Telequinesis,+%d Telekinesis
-Cañón Orbital,Cañón Orbital,Orbital Cannon
-"Marcas el blanco con un láser desde el cielo y, un instante después, un haz de energía enorme cae sobre él y lo arrasa todo alrededor.","Marcas el blanco con un láser desde el cielo y, un instante después, un haz de energía enorme cae sobre él y lo arrasa todo alrededor.","You mark the target with a laser from the sky and, a moment later, a huge energy beam slams down on it and wipes out everything around."
-Lo arcano mira desde muy arriba; el rayo sólo necesita que alguien le diga dónde.,Lo arcano mira desde muy arriba; el rayo sólo necesita que alguien le diga dónde.,The arcane watches from high above; lightning only needs someone to tell it where.
