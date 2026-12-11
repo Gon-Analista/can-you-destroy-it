@@ -1,11 +1,13 @@
 shader_type canvas_item;
 // Distorsión del valle (`ScreenDistortion`), sólo sobre la vista del mundo (la magia, las manos y
 // el HUD van encima sin deformar). Todo en UV de pantalla con el aspecto corregido; el valle está
-// a 640x360 con filtro nearest, así que el aire "tiembla" a píxel entero, como el resto del arte.
+// a baja resolución con escalado nítido, así que el aire "tiembla" a píxel entero, como el resto del arte.
 // - Burbuja de choque: una esfera que crece desde el golpe; dentro la imagen se abomba (lente) y
 //   el frente refracta con un filo de color (aberración cromática).
 // - Calor: el aire ondula sobre el fuego (Bola de Fuego en vuelo, fuego que arde, Meteoro).
 // - Vacío: la Gravedad y la Supernova chupan la imagen hacia su centro y la retuercen.
+
+#include "res://fx/pixel_snap/sharp_sample.gdshaderinc"
 
 const int MAX_SHOCKS = 4;
 const int MAX_HEAT = 6;
@@ -90,10 +92,10 @@ void fragment() {
 
 	uv += disp;
 	uv = clamp(uv - shift_uv, vec2(0.5) / low_res, vec2(1.0) - vec2(0.5) / low_res);
-	vec4 col = texture(TEXTURE, uv);
+	vec4 col = texture(TEXTURE, sharp_uv(uv, low_res));
 	if (fringe > 0.02) {
 		// Filo de color en el frente de la burbuja (rojo fuera, azul dentro), a píxel entero.
-		vec2 fd = normalize(fringe_dir + vec2(0.0001)) / asp * TEXTURE_PIXEL_SIZE.y * 360.0;
+		vec2 fd = normalize(fringe_dir + vec2(0.0001)) / asp * TEXTURE_PIXEL_SIZE.y * low_res.y;
 		float a = clamp(fringe, 0.0, 1.0) * 0.0035;
 		col.r = texture(TEXTURE, uv + fd * a).r;
 		col.b = texture(TEXTURE, uv - fd * a).b;

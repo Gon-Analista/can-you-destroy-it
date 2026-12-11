@@ -72,7 +72,7 @@ Todos estos números viven en recursos de datos (`.tres`), nunca hardcodeados (v
 
 ## 6. Dirección visual (resumen)
 
-- Mundo **3D renderizado a baja resolución** (640x360) escalado para llenar la pantalla, filtro nearest, shading
+- Mundo **3D renderizado a baja resolución** (1280x720 de serie, 640x360 en PIXEL; ver Detalle del valle) escalado para llenar la pantalla con "sharp bilinear", shading
   por bandas, contorno por post-proceso. Fondo lejano (cielo, montañas, castillo, aldea) en **capas 2D con parallax**.
 - **Manos**: sprites pixel art 2D generados con **Sprite AI**: animación de 6 frames de la mano izquierda en
   vertical (antebrazo desde abajo) que se ahueca; la derecha es su reflejo. Con la carga suben desde abajo y
@@ -352,6 +352,7 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-11 | **Cámara del valle estable**: se dibuja con `PixelSnapCamera`, que gira en pasos de un píxel exacto, y el resto del giro se compensa desplazando la imagen a resolución de pantalla. `--no-pixel-snap` la quita. | Pedido del equipo: el valle "hervía" al mirar alrededor a 640x360. El movimiento sigue suave y la rejilla de pixel art no se mueve. Andar hacia delante sigue teniendo el arrastre natural de la perspectiva. |
 | 2026-12-11 | **La magia HD queda tapada por el valle**: su profundidad (640x360) pasa a la capa de magia con un `CompositorEffect` (`WorldDepthCopy`) y se escribe allí antes que la magia; los shaders HD se funden con borde suave (`world_soft_fade`). `--no-world-depth` lo quita. | La magia atravesaba rocas, casas y colinas. Coste: un dispatch de 640x360 y un quad de profundidad. |
 | 2026-12-11 | **Cristal con fondo**: capas internas por paralaje (velos y motas a 2, 5 y 10 m sobre el rayo refractado), destellos de facetitas que reflejan el sol según dónde estés, y **cáusticas** en el suelo de alrededor (red de voronoi animada a 8 fps, más fuerte a la sombra del cristal, `crystal_caustics`). `--no-caustics` las quita. | Pedido del equipo: "cristal que parezca cristal". Sólo ALU en los píxeles del cristal y del anillo de suelo. |
+| 2026-12-11 | **Detalle del valle**: el mundo 3D se dibuja a 1280x720 de serie (opción PIXEL 640x360 / NÍTIDO 1280x720 / ULTRA 1920x1080, siempre múltiplos enteros) con `size_2d_override` a 640x360, y se escala con "sharp bilinear" en vez de nearest. Fuera las cáusticas del suelo. La interfaz sigue a 640x360. | Pedido del equipo: de lejos se veía muy pixelado y mareaba (píxeles de tamaños desiguales con escalado fraccional que corrían al girar), quedaban dientes de sierra y las cáusticas se veían feas. MSAA se probó y se descartó (borraba el contorno). |
 | 2026-12-11 | **Niebla volumétrica** (`VolumetricHaze`) al amanecer y al atardecer: el sol bajo saca rayos por los bordes del cristal y los árboles, y las luces de los hechizos la tiñen. Opción "Niebla y rayos de sol": Alta (64³ con filtro y bruma finísima todo el día), Baja (40³ sin filtro, sólo amanecer y atardecer; de serie en Steam Deck) y No. `--no-haze` la quita. | Pedido del equipo, con opción pensada para la Deck. Fuera de esas horas, en Baja, la niebla volumétrica está apagada (coste cero). |
 
 ## 10. Preguntas abiertas

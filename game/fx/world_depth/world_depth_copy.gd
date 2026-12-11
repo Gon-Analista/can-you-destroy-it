@@ -11,7 +11,8 @@ extends CompositorEffect
 ## y los shaders HD la leen para fundirse con suavidad donde tocan una superficie
 ## (`world_occlusion.gdshaderinc`). Coste: un dispatch de 80x45 grupos, despreciable.
 
-## Tamaño del valle (WorldViewport).
+## Tamaño inicial del valle (WorldViewport); si cambia (Opciones > Detalle del valle) la
+## textura se rehace a la medida nueva.
 const SIZE := Vector2i(640, 360)
 const SHADER_PATH: String = "res://fx/world_depth/world_depth_copy.glsl"
 
@@ -22,6 +23,7 @@ var _sampler: RID
 var _out: RID
 ## La misma textura vista desde el servidor de render (para el parámetro global).
 var _rs_texture: RID
+var _out_size := Vector2i.ZERO
 
 
 func _init() -> void:
@@ -76,6 +78,7 @@ func _create_output(size: Vector2i) -> void:
 		| RenderingDevice.TEXTURE_USAGE_CAN_COPY_FROM_BIT
 	)
 	_out = _rd.texture_create(fmt, RDTextureView.new())
+	_out_size = size
 
 
 func _render_callback(_type: int, render_data: RenderData) -> void:
@@ -87,9 +90,10 @@ func _render_callback(_type: int, render_data: RenderData) -> void:
 	var size: Vector2i = buffers.get_internal_size()
 	if size.x <= 0 or size.y <= 0:
 		return
-	# El valle siempre se dibuja a 640x360 (WorldViewport).
-	if size != SIZE or not _out.is_valid():
+	if not _out.is_valid():
 		return
+	if size != _out_size:
+		_resize_output(size)
 	var depth: RID = buffers.get_depth_texture()
 	var u_depth := RDUniform.new()
 	u_depth.uniform_type = RenderingDevice.UNIFORM_TYPE_SAMPLER_WITH_TEXTURE
@@ -108,3 +112,25 @@ func _render_callback(_type: int, render_data: RenderData) -> void:
 	_rd.compute_list_set_push_constant(list, push.to_byte_array(), push.size() * 4)
 	_rd.compute_list_dispatch(list, ceili(size.x / 8.0), ceili(size.y / 8.0), 1)
 	_rd.compute_list_end()
+
+
+## En el hilo de render: el valle cambió de resolución. Textura nueva y se vuelve a publicar.
+func _resize_output(size: Vector2i) -> void:
+	var old_out: RID = _out
+	var old_rs: RID = _rs_texture
+	_create_output(size)
+	_rs_texture = RenderingServer.texture_rd_create(_out)
+	_publish.call_deferred()
+	_free_later.call_deferred(old_rs, old_out)
+
+
+## Las texturas viejas se sueltan cuando el parámetro global ya apunta a las nuevas.
+func _free_later(rs: RID, out: RID) -> void:
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	if rs.is_valid():
+		RenderingServer.free_rid(rs)
+	RenderingServer.call_on_render_thread(
+		func() -> void:
+			if out.is_valid() and _rd != null:
+				_rd.free_rid(out)
+	)
