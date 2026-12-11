@@ -88,37 +88,42 @@ Procesado: `sprite_generate_animation` devuelve frames donde la mano puede tener
 fondo a través); hay que rellenar los huecos internos antes de usarlos sobre 3D. El último frame dibujó una bola
 beige (el orbe lo pone `SpellOrb`), por eso se usan sólo los 7 primeros.
 
-### Cuenta 3: manos verticales que se juntan sobre el hechizo (en uso)
+### Cuenta 3: manos verticales que se juntan sobre el hechizo (base de la cuenta 4)
 
 | Archivo | Qué es | Id (cuenta 3) | Coste |
 |---|---|---|---|
 | `art_source/sprite_ai/hand_vertical_base.png` | Mano izquierda en vertical (antebrazo desde abajo), dedos inclinados hacia el centro | `9bd396f4-c966-4964-a100-82a36703a0fe` | 1 |
 | `art_source/sprite_ai/hand_vertical_anim_sheet.png` | Animación Custom de 8 frames: los dedos se curvan para acunar el hechizo | `ab94cbab-e861-49d6-a128-77492aa311b6` | 14 |
-| `game/player/hands/hand_l_vertical_strip.png` | Frames 0-5 de esa animación (los 6-7 dibujan una bola) | derivado | 0 |
+| `art_source/sprite_ai/hands_v3/hand_l_vertical_strip.png` | Frames 0-5 de esa animación (los 6-7 dibujan una bola); sustituida por las poses de la cuenta 4 | derivado | 0 |
 
 Cuenta 3: 15 de 15 tokens gastados.
 
 En el juego, la carga mueve las manos desde abajo y separadas (recién lanzado) hasta juntas y ahuecadas
 (listas), avanzando los frames a la vez; el `SpellOrb` flota sobre las palmas.
 
-### Cuenta 4: plan para las poses nuevas (15 tokens, pendiente)
+### Cuenta 4: poses nuevas desde la mano vertical (en uso)
 
-Diagnóstico (2026-12-11, capturas en el juego): las manos de la cuenta 3 encajan en paleta y tamaño, pero la pose
-de reposo (palma plana hacia la cámara, dedos rectos hacia arriba) se lee como "manos arriba" o saludo, y la llama
-flota suelta sobre los dedos. El movimiento ya se arregló por código (inercia, balanceo); lo que falta es arte.
+Diagnóstico previo: la pose de reposo de la cuenta 3 (palma plana hacia la cámara, dedos rectos hacia arriba) se
+leía como "manos arriba" y la llama flotaba suelta sobre los dedos. Se importó el frame 0 de la tira vertical
+(gratis) y se sacaron poses con `sprite_restyle` modo `pose`, tier normal (2 tokens cada una).
 
-Plan, de lo más importante a lo prescindible (nada de `sprite_generate_animation`):
+| Archivo (`art_source/sprite_ai/hands_v4/`) | Frame en `hand_l_poses.png` | Qué es | Id (cuenta 4) | Coste |
+|---|---|---|---|---|
+| (importado) | - | Frame 0 de `hands_v3/hand_l_vertical_strip.png` | `42ed8ff1-cbab-4f0d-b766-05e7db402e89` | 0 |
+| `hand_rest.png` | 0 `REST` | Relajada, dedos sueltos hacia el centro (segundo intento) | `1f17d7ad-99f0-4e67-9a95-bb1b996d4cae` | 2 |
+| `hand_hold_frente.png` | (antes 1) | 3/4 hacia el centro, palma arriba hacia la cámara, dedos curvados | `81fcf4ea-de44-4cbb-a71a-733df757bab4` | 2 |
+| `hand_cradle_frente.png` | (antes 2) | Como la anterior con los dedos más cerrados | `053a0ec4-e032-4061-8851-f0ec64ce83d9` | 2 |
+| `hand_hold.png` | 1 `HOLD` | Palma vuelta hacia la llama (a la derecha), lado del pulgar a la vista. Venía con una llama dibujada: borrada | ver `sprite_list_creations` | 2 |
+| `hand_cradle.png` | 2 `CRADLE` | Mano en C de lado rodeando el orbe: al juntarlas, las palmas se miran | ver `sprite_list_creations` | 2 |
+| `hand_cast.png` | 3 `CAST` | Dorso a la cámara, dedos abiertos empujando | `c262a891-1283-4498-bfd7-60670c3ce30c` | 2 |
+| (descartado) | - | Primer reposo: dedos colgando hacia fuera y muñeca corrida | `749603cb-6646-4696-a81a-c365fdea9bb1` | 2 |
 
-1. `sprite_import` (gratis) del frame 0 de `game/player/hands/hand_l_vertical_strip.png` (192x192): así los
-   restyles conservan manga, brazalete y paleta.
-2. `sprite_restyle` modo pose (2): **sujetar la llama**. Mano izquierda girada 3/4 hacia el centro, palma hacia
-   arriba, dedos algo curvados como sosteniendo una llama sobre la palma. Sustituye al frame de reposo con llama.
-3. `sprite_restyle` modo pose (2): **lanzar**. Mano empujando hacia delante, dedos abiertos y estirados hacia el
-   centro de la pantalla. Se enseña 2-3 frames al disparar (ahora sólo hay empujón de posición).
-4. `sprite_restyle` modo pose (2): **reposo bajo**. Mano relajada y más baja, dedos sueltos (recargando).
-5. Quedan 9 tokens: repetir la pose que salga peor (2 cada una) y, si sobra, una variante de "sujetar"
-   con los dedos más cerrados para el último frame antes de juntar (2).
+Cuenta 4: 14 de 15 tokens gastados; **queda 1**. Las dos primeras versiones de sujetar y acunar miraban a la
+cámara ("hacia delante"); se rehicieron mirando a la llama.
 
-Integración: las poses nuevas pasan a una tira como la actual (`FRAMES`) y `hands.gd` elige el frame por estado
-(recargando, lista, lanzando, juntando) en vez de sólo por la carga. Rellenar huecos y comprobar el pulgar
-(izquierda con la palma hacia la cámara: pulgar a la izquierda) antes de usarlas.
+Procesado: un píxel de hueco en el reposo rellenado; la manga de `CAST` venía en un violeta más oscuro
+(43,0,34) y se pasó al de la paleta (61,2,46) para que `hand_rank.gdshader` la reconozca.
+
+Ideas para una cuenta nueva: un frame intermedio de lanzar (palma hacia delante con los
+dedos a medio abrir, 2) para que el empujón tenga 2 frames; una pose de "recoger" para `play_grab` (2); y
+`sprite_normal_map` de las 4 poses (1 cada una) para que la llama ilumine las manos de verdad.
