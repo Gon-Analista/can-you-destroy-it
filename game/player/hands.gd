@@ -13,8 +13,8 @@ extends CanvasLayer
 ##   combinando     -> las manos se juntan y acunan el hechizo (CRADLE); las llamas se funden
 ##   lanzar         -> la mano empuja con los dedos abiertos (CAST) y la llama (u orbe) estalla
 
-## Poses de la tira, en orden: relajada, palma arriba sujetando la llama, dedos cerrados acunando
-## el hechizo combinado y empujando al lanzar.
+## Poses de la tira, en orden: relajada, palma vuelta hacia la llama, dedos en C rodeando el
+## hechizo combinado (las palmas se miran) y empujando al lanzar.
 enum Pose { REST, HOLD, CRADLE, CAST }
 
 ## Destello del orbe entre las manos al soltar un combinado. Pegado a la cámara, entero, lavaba
@@ -33,16 +33,17 @@ const FRAME_SIZE := Vector2(192, 192)
 ## en alto con la llama lista y juntas sosteniendo el hechizo combinado.
 const REST_POS := Vector2(70, 228)
 const READY_POS := Vector2(84, 194)
-const JOINED_POS := Vector2(176, 190)
+const JOINED_POS := Vector2(160, 186)
 ## La llama flota sobre la palma (las manos 2D tapan el 3D que quede detrás): posición dentro del
 ## sprite de la mano izquierda para cada `Pose`.
 const FLAME_IN_POSE: Array[Vector2] = [
-	Vector2(110, 40), Vector2(104, 62), Vector2(106, 52), Vector2(94, 64)
+	Vector2(110, 40), Vector2(126, 66), Vector2(122, 70), Vector2(94, 64)
 ]
 ## Rapidez con la que la llama sigue a la palma al cambiar de pose (1/s).
 const FLAME_FOLLOW: float = 18.0
-## El hechizo combinado flota sobre las palmas juntas: altura respecto al borde superior.
-const ORB_ABOVE_SPRITE_TOP: float = 38.0
+## El hechizo combinado flota entre las manos, que lo rodean de lado: altura respecto al borde
+## superior del sprite.
+const ORB_ABOVE_SPRITE_TOP: float = 62.0
 ## Distancia a la cámara de las llamas con el FOV de serie (ver `orb_depth`).
 const ORB_DEPTH: float = 0.85
 const ORB_DEPTH_FOV: float = 70.0

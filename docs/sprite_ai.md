@@ -111,16 +111,19 @@ leía como "manos arriba" y la llama flotaba suelta sobre los dedos. Se importó
 |---|---|---|---|---|
 | (importado) | - | Frame 0 de `hands_v3/hand_l_vertical_strip.png` | `42ed8ff1-cbab-4f0d-b766-05e7db402e89` | 0 |
 | `hand_rest.png` | 0 `REST` | Relajada, dedos sueltos hacia el centro (segundo intento) | `1f17d7ad-99f0-4e67-9a95-bb1b996d4cae` | 2 |
-| `hand_hold.png` | 1 `HOLD` | 3/4 hacia el centro, palma arriba, dedos curvados | `81fcf4ea-de44-4cbb-a71a-733df757bab4` | 2 |
-| `hand_cradle.png` | 2 `CRADLE` | Como `HOLD` con los dedos más cerrados (restyle de `HOLD`) | `053a0ec4-e032-4061-8851-f0ec64ce83d9` | 2 |
+| `hand_hold_frente.png` | (antes 1) | 3/4 hacia el centro, palma arriba hacia la cámara, dedos curvados | `81fcf4ea-de44-4cbb-a71a-733df757bab4` | 2 |
+| `hand_cradle_frente.png` | (antes 2) | Como la anterior con los dedos más cerrados | `053a0ec4-e032-4061-8851-f0ec64ce83d9` | 2 |
+| `hand_hold.png` | 1 `HOLD` | Palma vuelta hacia la llama (a la derecha), lado del pulgar a la vista. Venía con una llama dibujada: borrada | ver `sprite_list_creations` | 2 |
+| `hand_cradle.png` | 2 `CRADLE` | Mano en C de lado rodeando el orbe: al juntarlas, las palmas se miran | ver `sprite_list_creations` | 2 |
 | `hand_cast.png` | 3 `CAST` | Dorso a la cámara, dedos abiertos empujando | `c262a891-1283-4498-bfd7-60670c3ce30c` | 2 |
 | (descartado) | - | Primer reposo: dedos colgando hacia fuera y muñeca corrida | `749603cb-6646-4696-a81a-c365fdea9bb1` | 2 |
 
-Cuenta 4: 10 de 15 tokens gastados; **quedan 5**.
+Cuenta 4: 14 de 15 tokens gastados; **queda 1**. Las dos primeras versiones de sujetar y acunar miraban a la
+cámara ("hacia delante"); se rehicieron mirando a la llama.
 
 Procesado: un píxel de hueco en el reposo rellenado; la manga de `CAST` venía en un violeta más oscuro
 (43,0,34) y se pasó al de la paleta (61,2,46) para que `hand_rank.gdshader` la reconozca.
 
-Ideas para los 5 tokens que quedan (o una cuenta nueva): un frame intermedio de lanzar (palma hacia delante con los
+Ideas para una cuenta nueva: un frame intermedio de lanzar (palma hacia delante con los
 dedos a medio abrir, 2) para que el empujón tenga 2 frames; una pose de "recoger" para `play_grab` (2); y
 `sprite_normal_map` de las 4 poses (1 cada una) para que la llama ilumine las manos de verdad.
