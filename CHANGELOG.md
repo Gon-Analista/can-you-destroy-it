@@ -2,6 +2,55 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-11 · Gráficos más pro: cámara estable, cristal de verdad, magia tapada por el valle y niebla con rayos de sol
+
+**Qué cambia** (pedido del equipo: propuestas 5, 6, 7 y 8 "bien optimizadas")
+
+- **Cámara pixel-perfect estable** (`fx/pixel_snap/`): el valle se dibuja con `PixelSnapCamera`, que copia la
+  cámara del jugador con el giro redondeado a un píxel exacto; lo que sobra se compensa desplazando la imagen ya
+  escalada (`world_view.gdshader`). Al mirar alrededor el valle no "hierve": en un giro lento, los píxeles que
+  cambian aparte del desplazamiento bajan de ~6,3 % a ~4,5 % por fotograma (mediana). Apuntar, manos, HUD y magia
+  siguen usando la cámara suave. `--no-pixel-snap` lo quita.
+- **Cristal que parece cristal** (`crystal/crystal.gdshader`): capas internas (velos de fractura y motas) a 2, 5
+  y 10 m sobre el rayo refractado, que se mueven entre sí con el paralaje; destellos de facetitas que reflejan el
+  sol según dónde estés (titilan al moverte, se apagan de noche); y **cáusticas** en el suelo al pie del cristal
+  (`world/terrain.gdshader`, red de voronoi a manchas animada a 8 fps, más fuerte a la sombra). `--no-caustics`.
+- **Hechizos con profundidad** (`fx/world_depth/`): la magia HD ya no atraviesa rocas, casas ni colinas. Un
+  `CompositorEffect` copia la profundidad del valle (640x360) y un quad la escribe en la capa de magia antes que
+  nada (tapa también las partículas con StandardMaterial3D); los 14 shaders HD y la roca del Meteoro se funden con
+  borde suave al tocar una superficie (`world_soft_fade`). `--no-world-depth`.
+- **Niebla volumétrica y rayos de sol** (`world/volumetric_haze.gd`): bruma al amanecer y al atardecer, con rayos
+  por los bordes del cristal y los árboles, teñida por las luces de los hechizos. Opción en Vídeo: **Niebla y
+  rayos de sol** Alta (64³ con filtro y bruma fina todo el día) / Baja (40³ sin filtro, sólo amanecer y atardecer;
+  de serie en Steam Deck) / No. `--no-haze`.
+
+Capturas: [magia tapada](docs/capturas/magia_tapada_por_el_valle.png), [borde suave y cáusticas](docs/capturas/magia_borde_suave_y_causticas.png),
+[cristal](docs/capturas/cristal_profundidad_destellos.png), [atardecer](docs/capturas/niebla_rayos_atardecer.png),
+[amanecer](docs/capturas/niebla_amanecer.png), [valle](docs/capturas/valle_antes_ahora.png),
+[cámara estable](docs/capturas/camara_estable_antes_ahora.gif).
+
+**Coste** (`tests/stress/world_bench.gd`, ahora con tiempo de GPU y `--time=` / `--fog=`; atardecer, cinco vistas,
+lavapipe en CPU: vale para comparar, no como cifra de la Deck). Draw calls, objetos y triángulos iguales que antes.
+
+| Configuración | GPU media | vs. antes |
+|---|---|---|
+| Antes (main) | 216,3 ms | |
+| Todo apagado (`--no-*`) | 211,6 ms | -2 % |
+| Ahora, niebla No (cámara + profundidad + cristal + cáusticas) | 215,6 ms | 0 % |
+| Ahora, niebla Baja | 237,6 ms | +10 % |
+| Ahora, niebla Alta | 254,4 ms | +18 % |
+
+En lavapipe el ruido entre corridas es de ±5 %. Fuera del amanecer y del atardecer, en Baja, la niebla volumétrica
+está apagada (coste cero). Falta medirlo en una Deck real.
+
+**Cómo se probó**: Godot 4.7 con lavapipe a 1280x720; capturas con `tests/stress/graphics_shots.gd` y el giro con
+`tests/stress/pan_frames.gd` (nuevos) en main y en esta rama. `settings_smoke` (guarda la calidad de niebla) y
+`localization_smoke` en verde; sin errores de shader ni de RenderingDevice al arrancar.
+
+**Pendiente / conocido**: andar hacia delante sigue teniendo el arrastre natural de la perspectiva (sólo el giro
+se redondea). La niebla no tiene caída por altura (Godot la da sólo con FogVolume; se puede añadir si se quiere
+bruma a ras de suelo).
+
 ## 2026-12-11 · Dones del Renacer y Mesa de Runas compacta
 
 **Qué cambia** (pedido del equipo: "las mejoras de renacer deben ser más interesantes, no solo números aburridos"

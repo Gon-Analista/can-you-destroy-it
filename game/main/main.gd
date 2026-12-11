@@ -41,6 +41,7 @@ var _ending: EndingDirector
 func _ready() -> void:
 	# Todo en su sitio según WorldLayout (y a ras del suelo ondulado).
 	_magic.bind(_player.get_camera())
+	_setup_render_camera()
 	# Toma de cine de los hechizos grandes: encima del valle, la magia y las manos; bajo el HUD.
 	# (--no-cinema la quita, para capturas de antes/ahora.)
 	var cinema := SpellCinema.new()
@@ -84,6 +85,11 @@ func _ready() -> void:
 	_world.add_child(_day_night)
 	var env: Environment = (_world.get_node(^"WorldEnvironment") as WorldEnvironment).environment
 	_day_night.setup(_sun, env)
+	# Bruma volumétrica y rayos de sol al amanecer y al atardecer (calidad en Opciones).
+	var haze := VolumetricHaze.new()
+	haze.name = "VolumetricHaze"
+	_world.add_child(haze)
+	haze.setup(env, _day_night)
 	# Luciérnagas sobre la hierba cuando cae la noche.
 	var fireflies := Fireflies.new()
 	fireflies.name = "Fireflies"
@@ -115,6 +121,27 @@ func _ready() -> void:
 	if OS.is_debug_build():
 		_setup_autoplay()
 	_warm_up()
+
+
+## El valle se dibuja con una cámara aparte que gira en pasos de un píxel (PixelSnapCamera,
+## sin parpadeo al mirar alrededor) y pasa su profundidad a la capa de magia (WorldDepthCopy).
+## `--no-pixel-snap` la deja girar libre (capturas de antes/ahora).
+func _setup_render_camera() -> void:
+	var snap := PixelSnapCamera.new()
+	snap.name = "RenderCamera"
+	snap.enabled = not OS.get_cmdline_user_args().has("--no-pixel-snap")
+	snap.setup(_player.get_camera(), $WorldView as CanvasItem)
+	var comp := Compositor.new()
+	if not OS.get_cmdline_user_args().has("--no-world-depth"):
+		comp.compositor_effects = [WorldDepthCopy.new()]
+	snap.compositor = comp
+	_world.add_child(snap)
+	# Cáusticas del cristal en el suelo de alrededor (terrain.gdshader); `--no-caustics` las quita.
+	var crystal_at: Vector3 = (_world.get_node(^"MotherCrystal") as Node3D).global_position
+	var caustics := Vector4(crystal_at.x, crystal_at.y, crystal_at.z, WorldLayout.CRYSTAL_FOOTPRINT)
+	if OS.get_cmdline_user_args().has("--no-caustics"):
+		caustics.w = 0.0
+	RenderingServer.global_shader_parameter_set(&"crystal_caustics", caustics)
 
 
 ## Modo demo para grabar capturas sin ratón (sólo debug):

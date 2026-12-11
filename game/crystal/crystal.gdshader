@@ -68,6 +68,13 @@ uniform float weak_sec[8];
 uniform vec4 col_frost : source_color = vec4(0.85, 0.97, 1.0, 1.0);
 uniform vec4 col_ice_line : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 
+// Profundidad interior (m) de las tres capas que se ven a través de la superficie.
+const float DEPTH_LAYERS[3] = float[](2.0, 5.0, 10.0);
+uniform float depth_darken = 0.22;
+// Destellos que titilan al moverse: celdas por metro y brillo (HDR).
+uniform float glint_density = 6.5;
+uniform float glint_energy = 3.0;
+
 varying vec3 world_pos;
 varying vec3 world_nrm;
 varying float v_depth;
@@ -179,10 +186,46 @@ void fragment() {
 	vec3 tang = normalize(cross(vec3(0.0, 1.0, 0.0), n) + vec3(1e-4));
 	float stripe = step(fract(dot(world_pos, tang) * 0.42 + plate.x * 7.0), 0.035);
 	c = mix(c, pal_light[li].rgb, stripe * (1.0 - abs(n.y)) * (1.0 - interior_k) * 0.25);
-	// Escarcha: destellos diminutos que se encienden al moverse la luz (sólo por fuera).
-	float fr = hash13(floor(world_pos * 9.0));
-	float spark = step(0.993, fr) * step(0.5, fract(fr * 53.0 + now * 0.35 + dot(v, vec3(0.7))));
-	c = mix(c, vec3(1.0), spark * (1.0 - interior_k) * 0.9);
+	// Profundidad: el cristal es translúcido. Siguiendo el rayo de la vista refractado hacia
+	// dentro se ven planos internos (fracturas, velos y motas) a 2, 5 y 10 m; como cada capa
+	// queda a otra distancia, al moverse se desplazan entre sí (paralaje) y el cristal tiene
+	// fondo. Mirando de frente se ve más hondo y más oscuro; de canto, la superficie.
+	vec3 rd = refract(-v, n, 0.66);
+	float facing = clamp(dot(n, v), 0.0, 1.0);
+	float depth_k = (1.0 - interior_k) * smoothstep(0.15, 0.7, facing);
+	if (depth_k > 0.01) {
+		float veil = 0.0;
+		float motes = 0.0;
+		for (int i = 0; i < 3; i++) {
+			float dd = DEPTH_LAYERS[i];
+			vec3 q = world_pos + rd * dd;
+			// Velos: planos de fractura grandes (bandas de una celda inclinada).
+			vec3 cq = q * (0.11 + float(i) * 0.05);
+			vec3 cell = floor(cq);
+			vec3 h3 = hash33(cell + float(i) * 17.0);
+			float plane = fract(dot(cq - cell, normalize(h3 - 0.5)) * 2.0 + h3.x);
+			veil += step(plane, 0.06) * step(0.6, h3.y) * (1.0 - float(i) * 0.25);
+			// Motas atrapadas (píxeles sueltos que brillan desde dentro).
+			float m = hash13(floor(q * 2.2) + float(i) * 31.0);
+			motes += step(0.996, m) * step(0.5, float(i));
+		}
+		vec3 deep = mix(pal_mid[li].rgb, col_core.rgb, 0.35);
+		c = mix(c, deep, depth_k * depth_darken);
+		c = mix(c, pal_highlight[li].rgb, clamp(veil, 0.0, 1.0) * depth_k * 0.22);
+		c = mix(c, pal_highlight[li].rgb * 1.3, clamp(motes, 0.0, 1.0) * depth_k * 0.8);
+	}
+	// Destellos: cada celda de 15 cm es una facetita con su propia inclinación; brilla cuando
+	// refleja el sol hacia la cámara. Como depende de dónde estés, al moverte titilan (y no
+	// parpadean solos). HDR: el resplandor del valle les pone un halo pequeño.
+	float daylight = smoothstep(0.5, 0.8, world_tint.g);
+	vec3 gcell = floor(world_pos * glint_density);
+	vec3 gh = hash33(gcell);
+	if (gh.z > 0.55) {
+		vec3 gn = normalize(n + (gh - 0.5) * 1.1);
+		float spec = dot(reflect(-L, gn), v);
+		float glint = step(0.996, spec) * (1.0 - interior_k) * daylight;
+		c = mix(c, vec3(1.0) * glint_energy, glint);
+	}
 	// Cara excavada (bajo la superficie original): estamos dentro del cristal.
 	float interior = smoothstep(0.5, 1.7, v_depth);
 	c *= 1.0 - layer_shade[li] * interior;

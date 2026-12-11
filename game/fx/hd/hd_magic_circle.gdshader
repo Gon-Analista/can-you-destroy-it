@@ -4,6 +4,8 @@ shader_type spatial;
 // Todo procedural sobre un quad. Luz pura (alfa 0 premultiplicado): florece con el glow.
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;
 
+#include "res://fx/world_depth/world_occlusion.gdshaderinc"
+
 uniform vec4 color : source_color = vec4(1.0, 0.6, 0.2, 1.0);
 uniform vec4 color_hot : source_color = vec4(1.0, 0.95, 0.75, 1.0);
 uniform float intensity = 1.0;
@@ -153,4 +155,8 @@ void fragment() {
 	vec3 c = mix(ink * outline, hot * k * (0.75 + 0.35 * core), core);
 	ALBEDO = c * fade;
 	ALPHA = clamp(outline * ink_alpha * (1.0 - flash), 0.0, 1.0) * fade;
+	// Tapado por el valle con borde suave (ver world_occlusion.gdshaderinc).
+	float world_fade = world_soft_fade(SCREEN_UV, VERTEX, INV_PROJECTION_MATRIX, 1.2);
+	ALBEDO *= world_fade;
+	ALPHA *= world_fade;
 }

@@ -10,6 +10,8 @@ shader_type spatial;
 // Alfa premultiplicado: el fuego tapa con su color y el núcleo además suma luz.
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;
 
+#include "res://fx/world_depth/world_occlusion.gdshaderinc"
+
 #include "res://fx/hd/hd_noise.gdshaderinc"
 
 uniform sampler2D ramp : source_color, filter_linear, repeat_disable;
@@ -153,4 +155,8 @@ void fragment() {
 	float a = clamp(a0 * smoothstep(0.0, 0.3, fade * hd_near) * border_mask(p), 0.0, 1.0);
 	ALBEDO = col * a;
 	ALPHA = a * (1.0 - core * 0.5);
+	// Tapado por el valle con borde suave (ver world_occlusion.gdshaderinc).
+	float world_fade = world_soft_fade(SCREEN_UV, VERTEX, INV_PROJECTION_MATRIX, 1.2);
+	ALBEDO *= world_fade;
+	ALPHA *= world_fade;
 }

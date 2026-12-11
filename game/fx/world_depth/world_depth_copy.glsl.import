@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://d08a7ocqbsbkh"
+path="res://.godot/imported/world_depth_copy.glsl-e039dcc35dd687dd3867f330285e0e62.res"
+
+[deps]
+
+source_file="res://fx/world_depth/world_depth_copy.glsl"
+dest_files=["res://.godot/imported/world_depth_copy.glsl-e039dcc35dd687dd3867f330285e0e62.res"]
+
+[params]
+

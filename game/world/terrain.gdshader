@@ -30,7 +30,14 @@ global uniform float terrain_calm;
 // Cuánto de la trama se quita del todo donde hay calma (lo que queda, con menos contraste).
 const float terrain_calm_mix = 0.8;
 
+// Cáusticas del Cristal Madre: la luz que lo atraviesa se enfoca en el suelo de alrededor en
+// una red de líneas que ondula. xyz = centro del cristal, w = radio de la base (0: apagadas).
+global uniform vec4 crystal_caustics;
+uniform vec4 caustic_color : source_color = vec4(0.55, 0.9, 1.0, 1.0);
+uniform float caustic_energy = 2.4;
+
 varying vec3 v_world;
+varying float v_caustic;
 varying vec3 v_wnormal;
 varying float v_dither;
 varying float v_calm;
@@ -186,6 +193,44 @@ void fragment() {
 		float t = vnoise(vec2(uv.x * 6.0, uv.y * 0.6));
 		c = ramp3(base, t, d, 0.3);
 	}
+	// Cáusticas: sólo en el suelo del anillo alrededor del cristal (fuera, nada que calcular).
+	// Contornos donde dos ruidos se cruzan, en la rejilla de texeles y a 8 fps (pixel art).
+	v_caustic = 0.0;
+	if (crystal_caustics.w > 0.0 && n.y > 0.6 && lod < 3.0) {
+		float R = crystal_caustics.w;
+		float r = length(v_world.xz - crystal_caustics.xz) + (d - 0.5) * 2.0;
+		float ring = smoothstep(0.8 * R, 0.9 * R, r) * (1.0 - smoothstep(1.0 * R, 1.2 * R, r));
+		if (ring > 0.0) {
+			// Red de celdas (voronoi, F2 - F1) cuyos puntos bailan: los bordes son las líneas
+			// de luz enfocada, como bajo el agua.
+			float t = floor(TIME * 8.0) / 8.0;
+			vec2 q = cw * 0.8;
+			vec2 iq = floor(q);
+			vec2 fq = fract(q);
+			float f1 = 8.0;
+			float f2 = 8.0;
+			for (int y = -1; y <= 1; y++) {
+				for (int x = -1; x <= 1; x++) {
+					vec2 g = vec2(float(x), float(y));
+					float h1 = hash12(iq + g);
+					float h2 = hash12(iq + g + 19.7);
+					vec2 o = 0.5 + 0.38 * sin(t * vec2(1.3, 1.7) + vec2(h1, h2) * 6.2831);
+					vec2 rr = g + o - fq;
+					float dd = dot(rr, rr);
+					if (dd < f1) {
+						f2 = f1;
+						f1 = dd;
+					} else if (dd < f2) {
+						f2 = dd;
+					}
+				}
+			}
+			float line = 1.0 - smoothstep(0.0, 0.16, sqrt(f2) - sqrt(f1));
+			// A manchas (donde el cristal enfoca), no una red por todo el suelo.
+			line *= smoothstep(0.42, 0.6, vnoise(cw * 0.06 + vec2(t * 0.03, 0.0)));
+			v_caustic = step(0.5, line * ring + (d - 0.5) * 0.35);
+		}
+	}
 	if (smooth_t >= 0.0 && calm > 0.0) {
 		// Tono medio de la rampa oscuro/base/claro: sin píxeles sueltos que parpadeen.
 		vec3 mid = smooth_t < 0.5
@@ -204,6 +249,11 @@ void light() {
 	// Con calma, la luz pasa a degradado suave: sin bordes de banda tramados que bailen.
 	q = mix(q, clamp(ndl * (1.0 + 0.35 / bands), 0.0, 1.0), v_calm);
 	DIFFUSE_LIGHT += q * LIGHT_COLOR / PI;
+	if (v_caustic > 0.0 && LIGHT_IS_DIRECTIONAL) {
+		// Más fuertes a la sombra del cristal (la luz que lo atraviesa cae ahí).
+		float shade = mix(0.45, 1.0, 1.0 - ATTENUATION);
+		DIFFUSE_LIGHT += v_caustic * shade * caustic_energy * caustic_color.rgb * LIGHT_COLOR / PI;
+	}
 	if (v_rim > 0.0) {
 		float r = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 		DIFFUSE_LIGHT += step(0.72, r) * step(0.2, ndl) * v_rim * rim_color.rgb * LIGHT_COLOR / PI;
