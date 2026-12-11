@@ -322,7 +322,7 @@ func _setup_audio() -> void:
 	_accent_player.max_polyphony = 2
 	add_child(_accent_player)
 	_spell_player = AudioStreamPlayer3D.new()
-	_spell_player.bus = &"SFX"
+	_spell_player.bus = &"Valley"  # AudioDirector.VALLEY_BUS: eco del valle
 	_spell_player.unit_size = 40.0
 	_spell_player.max_polyphony = 2
 	add_child(_spell_player)

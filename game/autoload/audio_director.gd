@@ -6,6 +6,22 @@ const SFX_POOL_SIZE: int = 24
 ## Volumen de una capa apagada (silencio práctico sin parar la reproducción ni perder la sincronía).
 const MUTED_DB: float = -60.0
 
+## Espacio de los golpes (ver `_setup_space`): bus "Valley" con reverb y eco que devuelve el
+## valle; los golpes grandes llevan además cola subgrave y "bombean" la música.
+const VALLEY_BUS: StringName = &"Valley"
+const SUB_TAILS: Array[AudioStream] = [
+	preload("res://audio/sfx/sfx_sub_tail_01.ogg"),
+	preload("res://audio/sfx/sfx_sub_tail_02.ogg"),
+	preload("res://audio/sfx/sfx_sub_tail_03.ogg"),
+]
+const INHALE_SFX: AudioStream = preload("res://audio/sfx/sfx_inhale_01.ogg")
+## Lo que dura el soplo al revés de `INHALE_SFX` (s): termina justo en el golpe.
+const INHALE_SEC: float = 0.9
+## Golpe grande que ya cuenta (0..1): por debajo, ni cola ni bombeo.
+const HEAVY_MIN: float = 0.2
+## Cuánto baja (dB) la música y el ambiente en el silencio de antes del golpe.
+const HUSH_DB: float = -22.0
+
 var _pool: Array[AudioStreamPlayer] = []
 var _next: int = 0
 var _ambience: AudioStreamPlayer
@@ -21,6 +37,17 @@ var _music_base_db: float = -8.0
 var _muffle: AudioEffectLowPassFilter
 var _muffle_tween: Tween
 
+## Baja música y ambiente sin tocar el volumen de Opciones (es un efecto del bus, no el bus).
+var _duck: Array[AudioEffectAmplify] = []
+var _duck_tween: Tween
+var _duck_db: float = 0.0
+var _space_player: AudioStreamPlayer
+var _inhale_player: AudioStreamPlayer
+var _last_tail: float = -10.0
+## Silencio en curso hasta este momento (s de `_clock`): el golpe lo rompe.
+var _hush_until: float = -1.0
+var _clock: float = 0.0
+
 
 func _ready() -> void:
 	for i: int in SFX_POOL_SIZE:
@@ -33,6 +60,7 @@ func _ready() -> void:
 		_muffle = AudioEffectLowPassFilter.new()
 		_muffle.cutoff_hz = 20000.0
 		AudioServer.add_bus_effect(bus, _muffle)
+	_setup_space()
 
 
 ## Música amortiguada (dentro de un sitio cerrado) o abierta, con un fundido.
@@ -67,11 +95,15 @@ func stop_world() -> void:
 
 ## Reproduce un sonido. Usar AudioStreamRandomizer para variar tono y sample.
 ## `pitch` desplaza el tono (p. ej. un hechizo más grave cuanto más nivel tiene).
-func play_sfx(stream: AudioStream, volume_db: float = 0.0, pitch: float = 1.0) -> void:
+## `bus`: `VALLEY_BUS` para que el valle lo devuelva con eco (golpes, estruendos).
+func play_sfx(
+	stream: AudioStream, volume_db: float = 0.0, pitch: float = 1.0, bus: StringName = &"SFX"
+) -> void:
 	if stream == null:
 		return
 	var player: AudioStreamPlayer = _pool[_next]
 	_next = (_next + 1) % SFX_POOL_SIZE
+	player.bus = bus
 	player.stream = stream
 	player.volume_db = volume_db
 	player.pitch_scale = pitch
@@ -182,3 +214,151 @@ func stop_theme(fade_sec: float = 2.5) -> void:
 	if _music:
 		_theme_tween.tween_property(_music, "volume_db", _music_base_db, fade_sec * 1.2)
 	_theme_tween.chain().tween_callback(_theme.stop)
+
+
+## El valle tiene espacio: un bus "Valley" (tras el de efectos, al que manda, así el volumen de
+## Opciones manda) con reverb de exterior grande y dos ecos que vuelven de las montañas, más
+## apagados. Los impactos de hechizo suenan por él (`play_sfx(..., VALLEY_BUS)` o
+## `player.bus`). La música y el ambiente llevan un amplificador para bajarlos un momento.
+func _setup_space() -> void:
+	if AudioServer.get_bus_index(VALLEY_BUS) < 0:
+		var sfx: int = AudioServer.get_bus_index(&"SFX")
+		AudioServer.add_bus()
+		var idx: int = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(idx, VALLEY_BUS)
+		AudioServer.set_bus_send(idx, &"SFX" if sfx >= 0 else &"Master")
+		var verb := AudioEffectReverb.new()
+		verb.room_size = 0.82
+		verb.damping = 0.55
+		verb.spread = 0.9
+		verb.predelay_msec = 45.0
+		verb.predelay_feedback = 0.25
+		verb.hipass = 0.12
+		verb.dry = 1.0
+		verb.wet = 0.2
+		AudioServer.add_bus_effect(idx, verb)
+		var echo := AudioEffectDelay.new()
+		echo.dry = 1.0
+		echo.tap1_active = true
+		echo.tap1_delay_ms = 340.0
+		echo.tap1_level_db = -15.0
+		echo.tap1_pan = -0.35
+		echo.tap2_active = true
+		echo.tap2_delay_ms = 720.0
+		echo.tap2_level_db = -21.0
+		echo.tap2_pan = 0.4
+		echo.feedback_active = true
+		echo.feedback_delay_ms = 1050.0
+		echo.feedback_level_db = -26.0
+		echo.feedback_lowpass = 1800.0
+		AudioServer.add_bus_effect(idx, echo)
+	for bus_name: StringName in [&"Music", &"Ambience"]:
+		var b: int = AudioServer.get_bus_index(bus_name)
+		if b < 0:
+			continue
+		var amp := AudioEffectAmplify.new()
+		AudioServer.add_bus_effect(b, amp)
+		_duck.append(amp)
+	_space_player = AudioStreamPlayer.new()
+	_space_player.bus = &"SFX"
+	add_child(_space_player)
+	_inhale_player = AudioStreamPlayer.new()
+	_inhale_player.bus = &"SFX"
+	add_child(_inhale_player)
+	var events: Node = get_node_or_null(^"/root/Events")
+	if events:
+		events.connect(&"spell_impacted", _on_spell_impacted)
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+
+
+## Lo pesado que es un golpe para el oído (0 = nada especial .. 1 = Meteoro cargado a tope).
+static func heaviness(hit: SpellHit) -> float:
+	if hit.warmup or hit.echo or hit.familiar:
+		return 0.0
+	if hit.recipe == null:
+		return 0.22 if hit.resonant and hit.level >= 6 else 0.0
+	if hit.minor:
+		return 0.0
+	var charge: float = clampf((hit.fx_scale - 1.0) / 0.8, 0.0, 1.0)
+	match hit.recipe.delivery:
+		SpellRecipe.Delivery.SKY, SpellRecipe.Delivery.GROUND, SpellRecipe.Delivery.NOVA:
+			return 0.6 + 0.4 * charge
+	return 0.25 + 0.55 * charge
+
+
+## Silencio antes del golpe: lo que viene del cielo (Meteoro, Cañón) avisa con `lead` s; el
+## valle se calla los últimos instantes y "toma aire" (soplo al revés que se corta en el golpe).
+## El golpe (`spell_impacted`) rompe el silencio.
+func hush_before(lead: float, strength: float) -> void:
+	var k: float = clampf(strength, 0.0, 1.0)
+	var quiet_at: float = maxf(0.0, lead - 0.55)
+	_hush_until = _clock + lead + 0.4
+	get_tree().create_timer(quiet_at, false).timeout.connect(
+		func() -> void:
+			if _clock <= _hush_until:
+				_tween_duck(HUSH_DB * (0.6 + 0.4 * k), minf(0.45, lead), Tween.EASE_OUT)
+	)
+	if lead >= 0.35:
+		var start: float = maxf(0.0, lead - INHALE_SEC)
+		var offset: float = maxf(0.0, INHALE_SEC - lead)
+		get_tree().create_timer(start, false).timeout.connect(
+			func() -> void:
+				_inhale_player.stream = INHALE_SFX
+				_inhale_player.volume_db = lerpf(-12.0, -4.0, k)
+				_inhale_player.play(offset)
+		)
+
+
+func _on_spell_impacted(hit: SpellHit) -> void:
+	impact_space(hit)
+
+
+## Lo que el valle hace con un golpe: cola subgrave y bombeo si es grande; si había silencio
+## de antes del golpe, lo rompe. También para lo que cae en el suelo (`WorldReactions`).
+func impact_space(hit: SpellHit) -> void:
+	var k: float = heaviness(hit)
+	if k < HEAVY_MIN:
+		if _hush_until > _clock and hit.recipe and not hit.minor:
+			_release_duck(1.2)
+		return
+	_hush_until = -1.0
+	if _clock - _last_tail >= 0.35:
+		_last_tail = _clock
+		_space_player.stream = SUB_TAILS[randi() % SUB_TAILS.size()]
+		_space_player.volume_db = lerpf(-15.0, -1.0, k)
+		_space_player.pitch_scale = randf_range(0.94, 1.06)
+		_space_player.play()
+	# La música "bombea": baja de golpe y vuelve despacio, como si el golpe la empujara.
+	var dip: float = lerpf(-4.0, -13.0, k)
+	if _duck_db > dip:
+		_set_duck(dip)
+	_release_duck(0.5 + 1.6 * k)
+
+
+func _tween_duck(db: float, sec: float, ease_mode: Tween.EaseType) -> void:
+	if _duck_tween:
+		_duck_tween.kill()
+	_duck_tween = create_tween()
+	(
+		_duck_tween
+		. tween_method(_set_duck, _duck_db, db, maxf(sec, 0.01))
+		. set_trans(Tween.TRANS_SINE)
+		. set_ease(ease_mode)
+	)
+
+
+func _release_duck(sec: float) -> void:
+	_tween_duck(0.0, sec, Tween.EASE_IN)
+
+
+func _set_duck(db: float) -> void:
+	_duck_db = db
+	for amp: AudioEffectAmplify in _duck:
+		amp.volume_db = db
+
+
+func get_duck_db() -> float:
+	return _duck_db

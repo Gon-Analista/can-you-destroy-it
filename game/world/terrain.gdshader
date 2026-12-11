@@ -30,6 +30,11 @@ global uniform float terrain_calm;
 // Cuánto de la trama se quita del todo donde hay calma (lo que queda, con menos contraste).
 const float terrain_calm_mix = 0.8;
 
+// Árboles: se mecen con las ondas de choque de los hechizos (0 = el suelo, nunca).
+uniform float bend = 0.0;
+
+#include "res://fx/world_shock.gdshaderinc"
+
 varying vec3 v_world;
 varying vec3 v_wnormal;
 varying float v_dither;
@@ -85,8 +90,13 @@ vec3 ramp3(vec3 base, float t, float dither, float spread) {
 }
 
 void vertex() {
+	// La textura se queda pegada al árbol: se calcula antes de doblarlo.
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_wnormal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	if (bend > 0.0) {
+		vec3 anchor = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+		VERTEX = world_shock_bend(VERTEX, anchor, MODEL_MATRIX, bend);
+	}
 }
 
 void fragment() {

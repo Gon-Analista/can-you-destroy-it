@@ -53,6 +53,8 @@ func _ready() -> void:
 	_toon.set_shader_parameter("rim", 0.2)
 	_plant = _toon.duplicate() as ShaderMaterial
 	_plant.set_shader_parameter("shrink_far", PLANT_FADE_M)
+	# La hierba y las flores se aplastan al paso de las ondas de choque (`WorldReactions`).
+	_plant.set_shader_parameter("bend", 2.6)
 	_terrain = ShaderMaterial.new()
 	_terrain.shader = TERRAIN_SHADER
 	_terrain.set_shader_parameter("rim", 0.2)

@@ -27,6 +27,8 @@ var active: bool = false
 var hit: SpellHit
 var target_collider: Object
 
+## Lleva fuego: calienta el aire (`ScreenDistortion.heat`) mientras vuela.
+var _hot: bool = false
 var _orb: SpellOrb
 var _light_peak: float = 1.0
 var _orb_def: SpellVisualDef
@@ -91,6 +93,11 @@ func _ready() -> void:
 	_deactivate()
 
 
+## Lo que tarda en llegar al blanco desde que sale (s de juego).
+func flight_time() -> float:
+	return _duration
+
+
 func launch(from: Vector3, to: Vector3, p_hit: SpellHit, collider: Object) -> void:
 	var tier: SpellTier = p_hit.tier
 	hit = p_hit
@@ -105,6 +112,11 @@ func launch(from: Vector3, to: Vector3, p_hit: SpellHit, collider: Object) -> vo
 		# cayendo sólo tapaba la columna.
 		_vis = 1.0
 	_t = 0.0
+	# Lo que lleva fuego (la Chispa y sus combinaciones) calienta el aire por donde pasa.
+	_hot = (
+		not p_hit.warmup
+		and (p_hit.element == &"spark" or (r0 != null and r0.elements.has(&"spark")))
+	)
 	_wobble = tier.wobble
 	_wobble_phase = randf() * TAU
 	_arc = 0.6 * (1.0 - tier.wobble * 0.5)
@@ -228,6 +240,8 @@ func _process(delta: float) -> void:
 		* fade_w
 	)
 	global_position = pos
+	if _hot:
+		ScreenDistortion.heat(pos, 1.4 * _orb_scale * _grow + 0.6, 0.55 + 0.35 * k)
 	# Las brasas sólo cuando ya va lejos: pegadas a la cámara se verían como manchas enormes.
 	_embers.emitting = k < 1.0 and _from.distance_to(pos) > EMBERS_FROM
 	# La luz se enciende al alejarse: pegada al mago teñía el suelo a sus pies.
