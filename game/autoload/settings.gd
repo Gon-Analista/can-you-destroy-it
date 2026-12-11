@@ -47,6 +47,11 @@ var fov: float = DEFAULT_FOV
 ## Niebla volumétrica y rayos de sol (VolumetricHaze): 0 no, 1 baja, 2 alta. En la Steam Deck
 ## empieza en baja.
 var fog_quality: int = default_fog_quality()
+## Detalle del valle: resolución a la que se dibuja el mundo 3D (`WORLD_RES`). 0 pixel
+## (640x360, el pixel art grueso de antes), 1 nítido (1280x720), 2 ultra (1920x1080). Siempre
+## múltiplos enteros de 640x360 para que las manos (2D, dentro del valle) sigan a píxel entero.
+## De lejos, a 640x360 un árbol o una arista eran 2-3 píxeles que saltaban al moverse y mareaban.
+var world_detail: int = default_world_detail()
 ## Ya se abrió alguna vez el menú con Esc (deja de enseñarse la ayuda "ESC: MENÚ").
 var menu_hint_seen: bool = false
 ## Código del idioma elegido ("" = el del sistema si lo tenemos, si no inglés).
@@ -155,6 +160,7 @@ func restore_defaults() -> void:
 	show_fps = false
 	fov = DEFAULT_FOV
 	fog_quality = default_fog_quality()
+	world_detail = default_world_detail()
 	bus_volumes = {"Master": 1.0, "Music": 0.8, "SFX": 1.0, "UI": 1.0, "Ambience": 0.8}
 	apply_all()
 
@@ -168,6 +174,20 @@ func apply_all() -> void:
 ## Calidad de la niebla de serie: baja en la Steam Deck (Steam pone `SteamDeck=1`), alta en PC.
 static func default_fog_quality() -> int:
 	return 1 if OS.get_environment("SteamDeck") == "1" else 2
+
+
+## Resoluciones del valle por `world_detail` (todas 16:9; la interfaz sigue a 640x360).
+const WORLD_RES: Array[Vector2i] = [Vector2i(640, 360), Vector2i(1280, 720), Vector2i(1920, 1080)]
+
+
+## Detalle del valle de serie: nítido (1280x720, la pantalla de la Steam Deck).
+static func default_world_detail() -> int:
+	return 1
+
+
+## Resolución a la que se dibuja el valle ahora.
+func world_resolution() -> Vector2i:
+	return WORLD_RES[clampi(world_detail, 0, WORLD_RES.size() - 1)]
 
 
 ## Cuánto queda de un destello con la opción de accesibilidad (1 = entero).
@@ -211,6 +231,7 @@ func save_settings() -> void:
 	cfg.set_value("video", "show_fps", show_fps)
 	cfg.set_value("video", "fov", fov)
 	cfg.set_value("video", "fog_quality", fog_quality)
+	cfg.set_value("video", "world_detail", world_detail)
 	cfg.set_value("general", "locale", locale)
 	cfg.set_value("general", "menu_hint_seen", menu_hint_seen)
 	for bus_name: String in bus_volumes:
@@ -246,6 +267,9 @@ func load_settings() -> void:
 	fov = clampf(VariantCast.to_float(cfg.get_value("video", "fov", fov)), FOV_MIN, FOV_MAX)
 	fog_quality = clampi(
 		VariantCast.to_int(cfg.get_value("video", "fog_quality", fog_quality)), 0, 2
+	)
+	world_detail = clampi(
+		VariantCast.to_int(cfg.get_value("video", "world_detail", world_detail)), 0, 2
 	)
 	locale = str(cfg.get_value("general", "locale", locale))
 	menu_hint_seen = VariantCast.to_bool(cfg.get_value("general", "menu_hint_seen", menu_hint_seen))

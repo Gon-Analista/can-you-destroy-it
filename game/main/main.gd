@@ -30,6 +30,8 @@ var _flock: FamiliarFlock
 var _critters: CritterHerd
 ## El final (GDD 9): Núcleo expuesto, Gran Convergencia, fiesta y pantalla final.
 var _ending: EndingDirector
+## La cámara que dibuja el valle (giro a píxel exacto, ver PixelSnapCamera).
+var _render_camera: PixelSnapCamera
 
 @onready var _world: SubViewport = $WorldView/WorldViewport
 @onready var _sun: DirectionalLight3D = $WorldView/WorldViewport/Sun
@@ -148,12 +150,35 @@ func _setup_render_camera() -> void:
 		comp.compositor_effects = [WorldDepthCopy.new()]
 	snap.compositor = comp
 	_world.add_child(snap)
-	# Cáusticas del cristal en el suelo de alrededor (terrain.gdshader); `--no-caustics` las quita.
-	var crystal_at: Vector3 = (_world.get_node(^"MotherCrystal") as Node3D).global_position
-	var caustics := Vector4(crystal_at.x, crystal_at.y, crystal_at.z, WorldLayout.CRYSTAL_FOOTPRINT)
-	if OS.get_cmdline_user_args().has("--no-caustics"):
-		caustics.w = 0.0
-	RenderingServer.global_shader_parameter_set(&"crystal_caustics", caustics)
+	_render_camera = snap
+	# `--detail=N` (0 pixel, 1 fino, 2 nítido) fuerza el detalle del valle para capturas.
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--detail="):
+			Settings.world_detail = clampi(a.trim_prefix("--detail=").to_int(), 0, 2)
+	_apply_world_detail()
+	Settings.changed.connect(_apply_world_detail)
+
+
+## Opciones > Detalle del valle: el mundo 3D se dibuja a 640x360, 960x540 o 1280x720. Lo 2D del
+## valle (manos, marcas) y todo lo que proyecta a pantalla (`unproject_position`) sigue en
+## 640x360 gracias a `size_2d_override`; la vista se escala para ocupar lo mismo en pantalla.
+func _apply_world_detail() -> void:
+	var res: Vector2i = Settings.world_resolution()
+	var view: SubViewportContainer = $WorldView
+	if _world.size == res and not view.stretch:
+		return
+	view.stretch = false
+	_world.size = res
+	_world.size_2d_override = Vector2i(640, 360)
+	_world.size_2d_override_stretch = true
+	# Las manos y lo 2D del valle se estiran de 640x360 a esta resolución: a píxel entero.
+	_world.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	view.size = Vector2(res)
+	view.scale = Vector2(640.0 / float(res.x), 360.0 / float(res.y))
+	# Escalado "sharp bilinear" en world_view.gdshader: necesita la textura con filtro lineal.
+	view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	if _render_camera != null:
+		_render_camera.set_low_res(Vector2(res))
 
 
 ## Modo demo para grabar capturas sin ratón (sólo debug):

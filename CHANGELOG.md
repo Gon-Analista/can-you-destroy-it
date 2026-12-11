@@ -56,7 +56,35 @@ jugador eficiente, 118:04 el normal). La Apoteosis es un capricho de final de pa
 nuevos, y render fotograma a fotograma (`--write-movie`) de la Bola de Fuego cargada a nivel 11 y 12.
 
 **Problemas conocidos**: `grimoire_click_smoke` y `ending_smoke` ya fallaban en `main` antes de este cambio.
+## 2026-12-11 · Valle nítido de lejos (sin mareo), menos dientes de sierra y fuera las cáusticas
 
+**Qué cambia** (pedido del equipo: "de lejos se ve tan pixelado que me llego a marear", "los bordes de sierra
+siguen en algunos objetos", "el reflejo del cristal sácalo del suelo, se ve feo")
+
+- **Detalle del valle** (Opciones > Vídeo, `Settings.world_detail`): el mundo 3D se dibuja a **1280x720 (NÍTIDO,
+  de serie)**, 1920x1080 (ULTRA) o 640x360 (PIXEL, lo de antes). Siempre múltiplos enteros de 640x360: las manos
+  (2D dentro del valle) siguen a píxel entero y la interfaz sigue a 640x360. De lejos, un árbol o una arista ya no
+  son 2-3 píxeles gordos que saltan al moverse. `size_2d_override` mantiene en 640x360 todo lo que proyecta a
+  pantalla (HUD, marcadores, cine), así que no cambia ningún cálculo. `--detail=0|1|2` para capturas.
+- **Escalado "sharp bilinear"** (`fx/pixel_snap/sharp_sample.gdshaderinc`, en `world_view.gdshader` y en la
+  distorsión): cada píxel del valle sale sólido y sólo el borde entre dos (un píxel de pantalla) se mezcla. Con
+  nearest y una ventana que no es múltiplo exacto (1366x768, 1600x900, 1440p con NÍTIDO...) unos píxeles medían 2 y
+  otros 3 y esa irregularidad corría por la imagen al girar: era lo que más mareaba.
+- **Dientes de sierra**: con el doble de resolución los escalones de las siluetas (rocas, cristal, tejados) miden la
+  mitad y ya no son desiguales. Se probó MSAA 2x en el valle y se descartó: borraba el contorno oscuro del pixel art.
+- **Fuera las cáusticas** del suelo al pie del cristal (`terrain.gdshader`, parámetro global `crystal_caustics`
+  quitado): se veían como manchas de líneas feas. Menos ALU en el suelo.
+- `WorldDepthCopy` (profundidad del valle para la magia) rehace su textura si cambia la resolución del valle.
+- `graphics_shots.gd`: la vista `causticas` pasa a llamarse `pie_del_cristal`.
+
+Captura: [valle antes | ahora y pie del cristal](docs/capturas/valle_nitido_antes_ahora.png).
+
+**Coste** (`world_bench.gd`, 1280x720, lavapipe en CPU: para comparar): GPU media 239,7 ms en PIXEL → 334,6 ms en
+NÍTIDO (+40 %; las sombras y la capa de magia no cambian). Draw calls y triángulos iguales. En la Deck, si hiciera
+falta, PIXEL vuelve a lo de antes.
+
+**Pruebas**: 31 de 33 smoke pasan; `ending_smoke` ("no queda cristal fuera del Núcleo") y `grimoire_click_smoke`
+fallan igual en `main` antes de este cambio.
 ## 2026-12-11 · Gráficos más pro: cámara estable, cristal de verdad, magia tapada por el valle y niebla con rayos de sol
 
 **Qué cambia** (pedido del equipo: propuestas 5, 6, 7 y 8 "bien optimizadas")

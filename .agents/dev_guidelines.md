@@ -219,6 +219,10 @@ sonido y HUD) y la de racha y golpe resonante (GDD 10.4). Si falta una capa, no 
   que la copia con el giro redondeado a un píxel; el resto se compensa desplazando la imagen
   (`fx/pixel_snap/world_view.gdshader`). Lo que apunte, proyecte o ancle cosas usa la del jugador
   (`Player.get_camera()`). Una propiedad nueva de la cámara que deba verse se copia en `PixelSnapCamera._follow`.
+- **Resolución del valle.** El `WorldViewport` se dibuja a `Settings.world_resolution()` (640x360, 1280x720 o
+  1920x1080) con `size_2d_override` = 640x360: `unproject_position` y `get_visible_rect()` siguen dando 640x360,
+  pero `get_viewport().size` y `VIEWPORT_SIZE` en los shaders del valle dan la resolución real. Un efecto que cuente
+  píxeles del valle debe leerla (no suponer 640x360). Lo aplica `Main._apply_world_detail`.
 - **Exportar.** `crystal/data/crystal_volume.bin` no es un recurso de Godot: en cada preset de exportación hay que
   añadir `crystal/data/*.bin` a "Filtros para exportar archivos que no son recursos", o el cristal no carga.
 - **Rejilla del cristal y otros hilos.** `CrystalVolume.mesh_chunk` es estática y recibe una copia (COW) de la
