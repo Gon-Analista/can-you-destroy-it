@@ -11,23 +11,43 @@ extends CanvasLayer
 ##   recién lanzada -> la mano baja, relajada (REST), sin llama
 ##   recargando     -> sube a su lado, se gira con la palma arriba (HOLD) y la llama se enciende
 ##   combinando     -> las manos se juntan y acunan el hechizo (CRADLE); las llamas se funden
-##   lanzar         -> la mano empuja con los dedos abiertos (CAST) y la llama (u orbe) estalla
+##   lanzar         -> la mano empuja con los dedos abiertos (CAST), los relaja (CAST_FOLLOW) y la
+##                     llama (u orbe) estalla
+##   cambiar/subir  -> los dedos se juntan en punta reuniendo poder (CAST_WIND)
+##   recoger        -> una mano se cierra en puño atrapando el fragmento (GRAB)
+## Cada pose tiene su normal map (`STRIP_NORMAL`): las llamas y el orbe iluminan las manos desde
+## donde están (`_update_lights`, la luz la calcula `hand_rank.gdshader`).
 
 ## Poses de la tira, en orden: relajada, palma vuelta hacia la llama, dedos en C rodeando el
-## hechizo combinado (las palmas se miran) y empujando al lanzar.
-enum Pose { REST, HOLD, CRADLE, CAST }
+## hechizo combinado (las palmas se miran), empujando al lanzar, dedos en punta antes de soltar,
+## dedos relajándose tras el empujón y puño al recoger.
+enum Pose { REST, HOLD, CRADLE, CAST, CAST_WIND, CAST_FOLLOW, GRAB }
+## Gestos breves que se superponen a la pose de estado (ver `_act`).
+enum Act { NONE, CAST, WIND, GRAB }
 
 ## Destello del orbe entre las manos al soltar un combinado. Pegado a la cámara, entero, lavaba
 ## toda la pantalla a blanco y no se veía salir el hechizo (el golpe de poder lo pone `CastBurst`).
 const COMBO_RELEASE_FLASH: float = 0.3
 const STRIP: Texture2D = preload("res://player/hands/hand_l_poses.png")
-const FRAMES: int = 4
+## Normal maps de Sprite AI (OpenGL, +Y arriba), mismo orden que `STRIP`.
+const STRIP_NORMAL: Texture2D = preload("res://player/hands/hand_l_poses_n.png")
+const FRAMES: int = 7
 ## Carga a partir de la cual la mano se gira para sujetar la llama (cuando la llama reaparece).
 const HOLD_AT: float = 0.2
 ## A partir de esta mezcla de juntar las manos, éstas acunan el hechizo.
 const CRADLE_AT: float = 0.35
-## Segundos que se ve la pose de lanzar tras un disparo.
-const CAST_POSE_TIME: float = 0.16
+## Segundos que dura el gesto de lanzar (empuja y luego relaja los dedos) y parte que empuja.
+const CAST_POSE_TIME: float = 0.24
+const CAST_PUSH_PART: float = 0.5
+## Segundos de los dedos en punta (cambiar de elemento, subir de nivel) y del puño al recoger.
+const WIND_POSE_TIME: float = 0.16
+const GRAB_POSE_TIME: float = 0.28
+## Luz de las llamas sobre las manos (energía con la carga completa) y la del orbe combinado.
+const FLAME_LIGHT_ENERGY: float = 1.3
+const COMBO_LIGHT_ENERGY: float = 1.0
+## Alcance de esas luces en píxeles de 640x360.
+const FLAME_LIGHT_RANGE: float = 130.0
+const COMBO_LIGHT_RANGE: float = 190.0
 const FRAME_SIZE := Vector2(192, 192)
 ## Esquina superior izquierda de la mano izquierda (pantalla de 640x360): abajo tras lanzar,
 ## en alto con la llama lista y juntas sosteniendo el hechizo combinado.
@@ -37,7 +57,13 @@ const JOINED_POS := Vector2(160, 186)
 ## La llama flota sobre la palma (las manos 2D tapan el 3D que quede detrás): posición dentro del
 ## sprite de la mano izquierda para cada `Pose`.
 const FLAME_IN_POSE: Array[Vector2] = [
-	Vector2(110, 40), Vector2(126, 66), Vector2(122, 70), Vector2(94, 64)
+	Vector2(110, 40),
+	Vector2(126, 66),
+	Vector2(122, 70),
+	Vector2(94, 64),
+	Vector2(100, 44),
+	Vector2(96, 66),
+	Vector2(112, 52),
 ]
 ## Rapidez con la que la llama sigue a la palma al cambiar de pose (1/s).
 const FLAME_FOLLOW: float = 18.0
@@ -113,8 +139,13 @@ var _sway := Vector2.ZERO
 var _sway_vel := Vector2.ZERO
 var _last_look := Vector2.INF
 var _air: float = 0.0
-## Tiempo que le queda a cada mano en la pose de lanzar.
-var _cast_time: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
+## Gesto breve de cada mano (`Act`), lo que le queda y lo que dura.
+var _act_kind: Array[int] = [Act.NONE, Act.NONE]
+var _act_left: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
+var _act_len: PackedFloat32Array = PackedFloat32Array([1.0, 1.0])
+var _grab_side: int = 1
+## Aspecto de rango de las manos; también lleva sus materiales, donde va la luz de los hechizos.
+var _style: HandRankStyle
 ## Pose actual de cada mano y punto de su sprite donde flota la llama (sigue a la palma).
 var _pose: Array[int] = [Pose.HOLD, Pose.HOLD]
 var _flame_anchor: Array[Vector2] = [FLAME_IN_POSE[Pose.HOLD], FLAME_IN_POSE[Pose.HOLD]]
@@ -151,6 +182,8 @@ func _ready() -> void:
 	style.name = "RankStyle"
 	add_child(style)
 	style.bind(_sprites)
+	style.set_param(&"normal_map", STRIP_NORMAL)
+	_style = style
 
 
 ## Ancla los hechizos a la cámara: `hand_visual` es la llama de cada palma y `combo_visual`
@@ -185,7 +218,7 @@ func attach_camera(
 ## Lanzar con una mano (0 izquierda, 1 derecha): su llama estalla y la mano da un empujón.
 func play_cast(side: int) -> void:
 	_kick_vel[side] = 15.0
-	_cast_time[side] = CAST_POSE_TIME
+	_act(side, Act.CAST, CAST_POSE_TIME)
 	if side < _flames.size() and not _flames[side].is_releasing():
 		_flames[side].release()
 		_flame_spent[side] = true
@@ -222,7 +255,7 @@ func release_combine(strength: float = 0.0) -> void:
 	_stage_glow = maxf(_stage_glow, clampf(0.4 + strength * 0.5, 0.0, 1.0))
 	for side: int in 2:
 		_kick_vel[side] = 18.0 + 16.0 * clampf(strength, 0.0, 2.0)
-		_cast_time[side] = CAST_POSE_TIME * 1.5
+		_act(side, Act.CAST, CAST_POSE_TIME * 1.5)
 		_flame_spent[side] = true
 		if side < _flames.size():
 			_flames[side].visible = false
@@ -293,6 +326,7 @@ func set_flame_visual(def: SpellVisualDef, celebrate: bool = false, only_side: i
 ## destello pequeño.
 func play_switch(side: int) -> void:
 	_kick_vel[side] = -10.0
+	_act(side, Act.WIND, WIND_POSE_TIME)
 	if side < _flames.size():
 		_flames[side].flare()
 
@@ -309,6 +343,7 @@ func _play_level_up() -> void:
 		_flare_side[side] = false
 		_flames[side].flare()
 		_kick_vel[side] = -14.0
+		_act(side, Act.WIND, WIND_POSE_TIME * 1.5)
 	_ready_pop = 1.0
 	AudioDirector.play_sfx(LEVEL_UP_SFX, -2.0)
 
@@ -344,12 +379,16 @@ func is_combining() -> bool:
 func play_toss() -> void:
 	_toss_side = 1 - _toss_side
 	_kick_vel[_toss_side] = 9.0
-	_cast_time[_toss_side] = CAST_POSE_TIME
+	_act(_toss_side, Act.CAST, CAST_POSE_TIME)
 
 
-## Al recoger un fragmento: tirón hacia abajo (lo atrapa).
+## Al recoger un fragmento: tirón hacia abajo y una mano (se alternan) se cierra en puño.
 func play_grab() -> void:
 	_grab_vel = 10.0
+	if not _combining:
+		_grab_side = 1 - _grab_side
+		if _act_kind[_grab_side] != Act.CAST:
+			_act(_grab_side, Act.GRAB, GRAB_POSE_TIME)
 
 
 func play_ready() -> void:
@@ -392,7 +431,7 @@ func _process(delta: float) -> void:
 	var screen_w: float = get_viewport().get_visible_rect().size.x
 	for side: int in 2:
 		var sprite: Sprite2D = _sprites[side]
-		_cast_time[side] = maxf(0.0, _cast_time[side] - delta)
+		_act_left[side] = maxf(0.0, _act_left[side] - delta)
 		_pose[side] = _pick_pose(side, join_eased)
 		sprite.frame = _pose[side]
 		var anchor_k: float = 1.0 - exp(-FLAME_FOLLOW * delta)
@@ -411,7 +450,9 @@ func _process(delta: float) -> void:
 		sprite.position = pos.round()
 		# La luz del hechizo baña las manos: cálidas al cargar la Bola de Fuego y un poco al
 		# sostener su llama (las manos son 2D y no reciben la luz 3D del orbe).
-		var warm: float = 0.25 * _ease(charges[side]) + combine_charge * join_eased * 0.9
+		# Ahora la luz que da forma la ponen las luces del normal map (`_update_lights`): aquí sólo
+		# queda un tinte cálido suave, o se quemaba en blanco.
+		var warm: float = 0.1 * _ease(charges[side]) + combine_charge * join_eased * 0.35
 		# De noche las manos se oscurecen (son 2D: no reciben luz), salvo lo que ilumina el hechizo.
 		var base: Color = Color.WHITE.lerp(NIGHT_TINT, _night)
 		sprite.modulate = base.lerp(HAND_GLOW, clampf(warm + _night * 0.25, 0.0, 1.0))
@@ -422,12 +463,28 @@ func _process(delta: float) -> void:
 			var flick: float = 0.35 + 0.35 * float(randi() % 3 == 0)
 			sprite.modulate = sprite.modulate.lerp(STAGE_GLOW, tremble[side] * flick)
 	_update_orbs()
+	_update_lights()
 
 
-## Pose de la mano según su estado: lanzando, juntando, sujetando la llama o recargando.
+## Empieza el gesto `kind` en la mano `side` durante `length` segundos.
+func _act(side: int, kind: int, length: float) -> void:
+	_act_kind[side] = kind
+	_act_left[side] = length
+	_act_len[side] = length
+
+
+## Pose de la mano según su estado: un gesto breve (lanzar, reunir poder, recoger) manda; si no,
+## juntando, sujetando la llama o recargando.
 func _pick_pose(side: int, join_eased: float) -> int:
-	if _cast_time[side] > 0.0:
-		return Pose.CAST
+	if _act_left[side] > 0.0:
+		match _act_kind[side]:
+			Act.CAST:
+				var done: float = 1.0 - _act_left[side] / _act_len[side]
+				return Pose.CAST if done < CAST_PUSH_PART else Pose.CAST_FOLLOW
+			Act.WIND:
+				return Pose.CAST_WIND if join_eased <= CRADLE_AT else Pose.CRADLE
+			Act.GRAB:
+				return Pose.GRAB
 	if join_eased > CRADLE_AT:
 		return Pose.CRADLE
 	if charges[side] >= HOLD_AT:
@@ -561,3 +618,30 @@ func _apply_orb_visibility() -> void:
 		flame.visible = orb_enabled and flame.visible
 	if _combo_orb:
 		_combo_orb.visible = orb_enabled and _combining
+
+
+## Las llamas iluminan las manos a través de su normal map: una luz por llama en su sitio de la
+## pantalla y otra, más fuerte, en el orbe combinado. Parpadean un poco. Cada mano recibe las
+## luces en sus coordenadas de pantalla (la derecha va reflejada, pero su posición es la real).
+func _update_lights() -> void:
+	if _style == null or _combo_orb == null:
+		return
+	var flick: float = 0.92 + 0.08 * sin(_t * 23.0) * sin(_t * 7.3)
+	var pos := PackedVector3Array()
+	var col := PackedColorArray()
+	for side: int in 2:
+		var flame: SpellOrb = _flames[side]
+		var on: bool = flame.visible and orb_enabled and not _flame_spent[side]
+		var c: Color = flame.def.light_color
+		c.a = FLAME_LIGHT_ENERGY * clampf(flame.charge, 0.0, 1.0) * flick if on else 0.0
+		var p: Vector2 = _flame_screen_position(side)
+		pos.append(Vector3(p.x, p.y, FLAME_LIGHT_RANGE))
+		col.append(c)
+	var combo_c: Color = _combo_orb.def.light_color
+	var combo_on: bool = _combo_orb.visible and orb_enabled
+	combo_c.a = COMBO_LIGHT_ENERGY * lerpf(0.4, 1.0, _combo_orb.charge) * flick if combo_on else 0.0
+	var cp: Vector2 = _combo_screen_position()
+	pos.append(Vector3(cp.x, cp.y, COMBO_LIGHT_RANGE))
+	col.append(combo_c)
+	_style.set_param(&"light_pos", pos)
+	_style.set_param(&"light_color", col)

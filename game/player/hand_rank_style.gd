@@ -9,6 +9,8 @@ const SHADER: Shader = preload("res://player/hands/hand_rank.gdshader")
 const FLASH_SEC: float = 1.6
 
 var _mat: ShaderMaterial
+## Un material por mano (comparten el aspecto del rango; la luz de los hechizos es de cada una).
+var _mats: Array[ShaderMaterial] = []
 var _flash: float = 0.0
 
 
@@ -19,11 +21,26 @@ func _ready() -> void:
 
 ## Pone el material a los sprites de las manos con el aspecto del rango actual.
 func bind(sprites: Array[Sprite2D]) -> void:
-	_mat = ShaderMaterial.new()
-	_mat.shader = SHADER
+	_mats.clear()
 	for s: Sprite2D in sprites:
-		s.material = _mat
+		var m := ShaderMaterial.new()
+		m.shader = SHADER
+		m.set_shader_parameter("mirrored", 1.0 if s.flip_h else 0.0)
+		s.material = m
+		_mats.append(m)
+	_mat = _mats[0] if not _mats.is_empty() else null
 	apply(GameState.progression.rank)
+
+
+## Pone el mismo parámetro del shader a las dos manos.
+func set_param(param: StringName, value: Variant) -> void:
+	for m: ShaderMaterial in _mats:
+		m.set_shader_parameter(param, value)
+
+
+## Material de cada mano, para la luz de los hechizos (ver WizardHands).
+func material_of(index: int) -> ShaderMaterial:
+	return _mats[index] if index < _mats.size() else null
 
 
 ## Aspecto del rango `rank`, sin destello.
@@ -31,11 +48,11 @@ func apply(rank: int) -> void:
 	if _mat == null:
 		return
 	var def: RankDef = WizardRanks.def_of(rank)
-	_mat.set_shader_parameter("gem_color", def.hand_gem)
-	_mat.set_shader_parameter("trim_color", def.hand_trim)
-	_mat.set_shader_parameter("rune_color", def.hand_runes)
-	_mat.set_shader_parameter("sleeve_color", def.hand_sleeve)
-	_mat.set_shader_parameter("prismatic", 1.0 if def.hand_prismatic else 0.0)
+	set_param(&"gem_color", def.hand_gem)
+	set_param(&"trim_color", def.hand_trim)
+	set_param(&"rune_color", def.hand_runes)
+	set_param(&"sleeve_color", def.hand_sleeve)
+	set_param(&"prismatic", 1.0 if def.hand_prismatic else 0.0)
 
 
 ## Subida de rango: el aspecto nuevo con la luz que recorre la manga (lo llama RankCeremony).
@@ -48,6 +65,6 @@ func celebrate(rank: int) -> void:
 func _process(delta: float) -> void:
 	_flash = maxf(0.0, _flash - delta / FLASH_SEC)
 	# La luz sube deprisa y se apaga suave.
-	_mat.set_shader_parameter("flash", _flash)
+	set_param(&"flash", _flash)
 	if _flash <= 0.0:
 		set_process(false)
