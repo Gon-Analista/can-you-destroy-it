@@ -2,6 +2,19 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-13 · Fuera la sombra circular que seguía al mago
+
+**Qué cambia** (pedido del equipo: "hay una sombra rara circular que sigue a mi personaje")
+
+- **Causa:** no era una sombra. El brillo de borde ("rim") de `world/terrain.gdshader` se enciende cuando una
+  cara se mira de canto (`1 - N·V > 0,72`). En el suelo llano eso pasa a partir de unos 5,5 m de los ojos del mago,
+  así que todo el suelo lejano se aclaraba de golpe y el de alrededor de los pies quedaba como un disco oscuro que
+  se movía contigo.
+- **Arreglo:** en las caras que miran arriba (suelo, caminos) el rim entra en degradado largo (`smoothstep(0.55, 1.0, r)`)
+  en vez de con corte; en siluetas (troncos, rocas, laderas) sigue igual. El suelo lejano conserva casi el mismo
+  tono y ya no hay borde. Descartadas: sombras del sol, niebla volumétrica y la calma del suelo.
+- Captura: `docs/capturas/sombra_circular_antes_ahora.png` (izquierda antes, derecha ahora).
+
 ## 2026-12-11 · Círculos de carga delante de las manos al nivel de los del cielo
 
 **Qué cambia** (pedido del equipo: "mejoraste mucho los círculos desde arriba; ahora los de enfrente quedaron mal

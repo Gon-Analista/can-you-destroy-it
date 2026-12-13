@@ -40,6 +40,8 @@ varying vec3 v_wnormal;
 varying float v_dither;
 varying float v_calm;
 varying float v_rim;
+// 1 en suelo casi llano (mira arriba), 0 en paredes, troncos y laderas: elige cómo se enciende el rim.
+varying float v_flat;
 
 float hash12(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -129,6 +131,7 @@ void fragment() {
 	v_dither = d;
 	v_calm = calm;
 	v_rim = rim * (1.0 - smoothstep(rim_fade_start, rim_fade_end, dist));
+	v_flat = smoothstep(0.55, 0.8, n.y);
 	if (kind == 1) {
 		// Hierba: manchas grandes tramadas, matas sueltas y alguna florecilla; en las cuestas, roca.
 		float t = vnoise(cw * 0.07) * 0.65 + vnoise(cw * 0.33 + 17.0) * 0.35;
@@ -216,6 +219,11 @@ void light() {
 	DIFFUSE_LIGHT += q * LIGHT_COLOR / PI;
 	if (v_rim > 0.0) {
 		float r = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-		DIFFUSE_LIGHT += step(0.72, r) * step(0.2, ndl) * v_rim * rim_color.rgb * LIGHT_COLOR / PI;
+		// En el suelo llano el borde no es una silueta: `r` sólo crece con la distancia (se mira más
+		// de canto), y el corte duro en 0,72 encendía todo el suelo a más de ~5,5 m y dejaba un
+		// círculo oscuro pegado a los pies del mago, como una sombra que lo sigue. En el suelo, la
+		// misma luz entra en degradado largo; en siluetas (troncos, rocas, laderas) sigue el corte.
+		float edge = mix(step(0.72, r), smoothstep(0.55, 1.0, r), v_flat);
+		DIFFUSE_LIGHT += edge * step(0.2, ndl) * v_rim * rim_color.rgb * LIGHT_COLOR / PI;
 	}
 }
