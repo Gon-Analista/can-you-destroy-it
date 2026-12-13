@@ -17,8 +17,14 @@ uniform float shrink_far = 0.0;
 uniform float bend = 0.0;
 
 #include "res://fx/world_shock.gdshaderinc"
+#include "res://fx/art_style/art_style.gdshaderinc"
+
+varying vec3 v_wpos;
+varying vec3 v_wnrm;
 
 void vertex() {
+	v_wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	if (bend > 0.0) {
 		vec3 anchor = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 		VERTEX = world_shock_bend(VERTEX, anchor, MODEL_MATRIX, bend);
@@ -37,6 +43,8 @@ void fragment() {
 		vec3 v = COLOR.rgb;
 		c *= mix(pow((v + 0.055) / 1.055, vec3(2.4)), v / 12.92, lessThan(v, vec3(0.04045)));
 	}
+	// Pintado: manchas, polvo y suciedad (lo que tiene luz propia, menos).
+	c = art_paint(c, v_wpos, normalize(v_wnrm), art_style * (1.0 - 0.6 * step(0.01, self_light)));
 	ALBEDO = c;
 	EMISSION = c * self_light;
 	ROUGHNESS = 1.0;
@@ -44,9 +52,18 @@ void fragment() {
 }
 
 void light() {
-	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION;
+	float ndl_raw = dot(NORMAL, LIGHT);
+	float ndl = clamp(ndl_raw, 0.0, 1.0) * ATTENUATION;
 	float q = floor(ndl * bands + 0.35) / bands;
+	// Pintado: degradado suave con el terminador ancho y un brillo mate de pintura gastada.
+	float soft = art_soft_diffuse(ndl_raw) * ATTENUATION;
+	q = mix(q, soft, art_style);
 	DIFFUSE_LIGHT += q * LIGHT_COLOR / PI;
+	if (art_style > 0.0) {
+		vec3 hv = normalize(LIGHT + VIEW);
+		float sp = pow(clamp(dot(NORMAL, hv), 0.0, 1.0), 18.0) * 0.12 * ATTENUATION;
+		SPECULAR_LIGHT += sp * art_style * LIGHT_COLOR;
+	}
 	if (rim > 0.0) {
 		float r = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 		DIFFUSE_LIGHT += step(0.72, r) * step(0.2, ndl) * rim * rim_color.rgb * LIGHT_COLOR / PI;

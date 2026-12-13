@@ -34,6 +34,7 @@ const float terrain_calm_mix = 0.8;
 uniform float bend = 0.0;
 
 #include "res://fx/world_shock.gdshaderinc"
+#include "res://fx/art_style/art_style.gdshaderinc"
 
 varying vec3 v_world;
 varying vec3 v_wnormal;
@@ -121,16 +122,20 @@ void fragment() {
 	float lod = max(0.0, ceil(log2(pix * 1.15 / base_tex)));
 	float tex = base_tex * exp2(lod);
 	vec2 cell = floor(uv / tex);
-	vec2 cw = (cell + 0.5) * tex;
-	float d = bayer4(cell);
+	// Pintado: sin rejilla de texeles ni trama; el dibujo es continuo.
+	bool paint = art_style > 0.5;
+	vec2 cw = paint ? uv : (cell + 0.5) * tex;
+	float d = paint ? 0.5 : bayer4(cell);
 	float h = hash12(cell + lod * 37.0);
 	float detail = 1.0 - smoothstep(2.0, 4.0, lod);
 	// 0 cerca (trama entera) -> 1 cuando el texel ya mide menos de ~2 píxeles (tono medio sin trama).
 	float calm = terrain_calm * (1.0 - smoothstep(2.0, 4.0, base_tex / pix));
+	calm = mix(calm, 1.0, art_style);
+	float snow = 0.0;
 	float smooth_t = -1.0;
 	v_dither = d;
 	v_calm = calm;
-	v_rim = rim * (1.0 - smoothstep(rim_fade_start, rim_fade_end, dist));
+	v_rim = rim * (1.0 - smoothstep(rim_fade_start, rim_fade_end, dist)) * (1.0 - 0.75 * art_style);
 	v_flat = smoothstep(0.55, 0.8, n.y);
 	if (kind == 1) {
 		// Hierba: manchas grandes tramadas, matas sueltas y alguna florecilla; en las cuestas, roca.
@@ -143,13 +148,17 @@ void fragment() {
 		} else if (clump < 0.04) {
 			c = tone_dark(c);
 		}
-		if (lod < 1.0 && h > 0.996) {
+		if (!paint && lod < 1.0 && h > 0.996) {
 			c = hash12(cell + 91.0) > 0.5 ? vec3(1.0, 0.9, 0.5) : vec3(0.97, 0.97, 1.0);
 		}
 		float steep = smoothstep(0.68, 0.52, n.y) + (d - 0.5) * 0.4;
 		if (steep > 0.5) {
 			float s = vnoise(vec2(cw.x + cw.y, v_world.y * 3.0) * 0.6);
 			c = ramp3(rock_tone.rgb, s, d, 0.4);
+			if (paint) {
+				base = rock_tone.rgb;
+				smooth_t = s;
+			}
 		}
 	} else if (kind == 2) {
 		// Tierra: vetas suaves y guijarros de 2x2 texeles con luz arriba a la izquierda.
@@ -157,7 +166,7 @@ void fragment() {
 		c = ramp3(base, t, d, 0.25);
 		smooth_t = t;
 		vec2 big = floor(cell / 2.0);
-		if (hash12(big + 7.7 + lod) > 0.975) {
+		if (!paint && hash12(big + 7.7 + lod) > 0.975) {
 			vec2 sub = cell - big * 2.0;
 			vec3 pebble = vec3(0.84, 0.76, 0.66);
 			c = (sub.x + (1.0 - sub.y) < 1.5) ? pebble : tone_dark(pebble);
@@ -169,6 +178,9 @@ void fragment() {
 		vec2 st = side ? vec2(uv.x * 0.18, uv.y * 0.9) : uv * 0.3;
 		float t = vnoise(st + 2.0) * 0.7 + vnoise(cw * 0.9) * 0.3;
 		c = ramp3(base, t, d, 0.3);
+		if (paint) {
+			smooth_t = t;
+		}
 		float crack = vnoise(cw * vec2(0.6, 2.4) + 9.0);
 		if (abs(crack - 0.5) < 0.025 * detail) {
 			c = tone_dark(tone_dark(base));
@@ -181,6 +193,7 @@ void fragment() {
 			if (v_world.y > edge && n.y > 0.25 + (d - 0.5) * 0.2) {
 				float sn = vnoise(cw * 0.4);
 				c = sn + (d - 0.5) * 0.3 < 0.3 ? snow_color.rgb * vec3(0.84, 0.89, 1.0) : snow_color.rgb;
+				snow = 1.0;
 			}
 		}
 	} else if (kind == 4) {
@@ -198,14 +211,26 @@ void fragment() {
 		// Corteza: vetas verticales.
 		float t = vnoise(vec2(uv.x * 6.0, uv.y * 0.6));
 		c = ramp3(base, t, d, 0.3);
+		if (paint) {
+			smooth_t = t;
+		}
 	}
 	if (smooth_t >= 0.0 && calm > 0.0) {
 		// Tono medio de la rampa oscuro/base/claro: sin píxeles sueltos que parpadeen.
 		vec3 mid = smooth_t < 0.5
 			? mix(tone_dark(base), base, smoothstep(0.2, 0.5, smooth_t))
 			: mix(base, tone_light(base), smoothstep(0.5, 0.8, smooth_t));
-		c = mix(c, mid, calm * terrain_calm_mix);
+		vec3 snowed = c;
+		c = mix(c, mid, calm * mix(terrain_calm_mix, 1.0, art_style));
+		c = mix(c, snowed, snow);
 	}
+	if (paint && kind == 1) {
+		// Pintado: la hierba en grandes manchas más claras y más oscuras (mismo verde).
+		float patchy = vnoise(v_world.xz * 0.045) * 0.7 + vnoise(v_world.xz * 0.21 + 9.0) * 0.3;
+		c *= mix(0.84, 1.1, smoothstep(0.25, 0.8, patchy));
+	}
+	// Pintado: manchas de pintura, polvo y suciedad en espacio de mundo.
+	c = art_paint(c, v_world, n, art_style * 0.8);
 	ALBEDO = to_linear(c);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
@@ -216,6 +241,7 @@ void light() {
 	float q = clamp(floor(ndl * bands + 0.35 + (v_dither - 0.5) * band_dither * 2.0), 0.0, bands) / bands;
 	// Con calma, la luz pasa a degradado suave: sin bordes de banda tramados que bailen.
 	q = mix(q, clamp(ndl * (1.0 + 0.35 / bands), 0.0, 1.0), v_calm);
+	q = mix(q, art_soft_diffuse(dot(NORMAL, LIGHT)) * ATTENUATION, art_style);
 	DIFFUSE_LIGHT += q * LIGHT_COLOR / PI;
 	if (v_rim > 0.0) {
 		float r = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);

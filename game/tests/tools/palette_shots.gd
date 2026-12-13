@@ -3,6 +3,7 @@ extends SceneTree
 ## hora y vista, guarda una imagen del juego. Necesita ventana (xvfb-run):
 ## xvfb-run godot --path game --script res://tests/tools/palette_shots.gd -- --autoplay --no-cast
 ##   --out=/tmp/paleta --palettes=actual,noche --times=0.45,0.0 --views=claro,valle,cristal
+##   [--style=pixel|pintado] (estilo gráfico, Settings.art_style; por defecto el guardado)
 
 const VIEWS: Dictionary = {
 	"claro": {"pos": Vector3(-6.0, 0.2, 76.0), "yaw": -20.0, "pitch": 1.0},
@@ -30,6 +31,12 @@ func _run() -> void:
 	var palettes: PackedStringArray = _arg("palettes", "actual").split(",")
 	var times: PackedStringArray = _arg("times", "0.45").split(",")
 	var views: PackedStringArray = _arg("views", "claro").split(",")
+	var style: String = _arg("style", "")
+	if style != "":
+		# Autoload por nodo: un script de SceneTree no ve los nombres globales al compilar.
+		var settings: Node = root.get_node(^"Settings")
+		settings.set(&"art_style", 0 if style == "pixel" else 1)
+		settings.call(&"apply_art_style")
 	var main: Node = (load("res://main/main.tscn") as PackedScene).instantiate()
 	root.add_child(main)
 	for i: int in 160:

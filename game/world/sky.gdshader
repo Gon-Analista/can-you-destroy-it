@@ -8,6 +8,8 @@ uniform vec4 horizon_color : source_color = vec4(0.655, 0.796, 0.827, 1.0);
 uniform vec4 cloud_light : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform vec4 cloud_mid : source_color = vec4(0.86, 0.9, 0.98, 1.0);
 uniform vec4 cloud_shadow : source_color = vec4(0.66, 0.67, 0.82, 1.0);
+#include "res://fx/art_style/art_style.gdshaderinc"
+
 uniform sampler2D cloud_noise : filter_linear_mipmap, repeat_enable;
 uniform float cloud_cover = 0.52;
 uniform float cloud_speed = 0.004;
@@ -52,6 +54,8 @@ void sky() {
 	float dither = AT_CUBEMAP_PASS ? 0.5 : bayer4(FRAGCOORD.xy);
 	float steps = 9.0;
 	float g = floor(pow(h, 0.55) * steps + dither) / steps;
+	// Pintado: degradado continuo (sin bandas ni trama).
+	g = mix(g, pow(h, 0.55), art_style);
 	vec3 col = mix(horizon_color.rgb, mid_color.rgb, smoothstep(0.0, 0.45, g));
 	col = mix(col, top_color.rgb, smoothstep(0.45, 1.0, g));
 
@@ -102,7 +106,13 @@ void sky() {
 	}
 	// Sol y luna: discos de píxeles con un halo en bandas.
 	float sd = dot(d, normalize(sun_dir));
-	if (sd > 0.9985) {
+	if (art_style > 0.5) {
+		// Pintado: sol blando con un halo ancho que tiñe la calima.
+		float core = smoothstep(0.9975, 0.9992, sd);
+		float halo = pow(max(sd, 0.0), 24.0) * 0.35 + pow(max(sd, 0.0), 300.0) * 0.4;
+		col = mix(col, sun_color.rgb, clamp(halo, 0.0, 1.0));
+		col = mix(col, sun_color.rgb * 1.6, core);
+	} else if (sd > 0.9985) {
 		col = sun_color.rgb * 1.6;
 	} else if (sd > 0.996) {
 		col = mix(col, sun_color.rgb, 0.45);
@@ -122,7 +132,17 @@ void sky() {
 		// Más nubes cerca del horizonte, como en la referencia.
 		float cover = cloud_cover - (1.0 - h) * 0.12;
 		float shade = texture(cloud_noise, uv + vec2(0.0, -0.012)).r;
-		if (n > cover) {
+		if (art_style > 0.5) {
+			// Pintado: nubes blandas que se funden con el cielo, sombra por debajo.
+			float a = smoothstep(cover - 0.02, cover + 0.14, n) * step(0.0, h);
+			float lit = smoothstep(n - 0.08, n + 0.02, shade);
+			vec3 cc = mix(cloud_shadow.rgb, cloud_light.rgb, lit);
+			float hd = dot(d, normalize(hole_dir));
+			float in_hole = hole_size > 0.0 ? smoothstep(hole_size - 0.02, hole_size, hd) : 0.0;
+			col = mix(col, cc * cloud_tint.rgb, a * smoothstep(0.0, 0.06, h) * (1.0 - in_hole) * 0.92);
+			float glow = hole_size > 0.0 ? smoothstep(hole_size - 0.05, hole_size, hd) * (1.0 - in_hole) : 0.0;
+			col = mix(col, hole_color.rgb * 1.3, glow * a * 0.4);
+		} else if (n > cover) {
 			vec3 cc = cloud_light.rgb;
 			if (shade < n - 0.025) {
 				cc = cloud_mid.rgb;

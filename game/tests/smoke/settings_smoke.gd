@@ -36,6 +36,7 @@ func _check_persistence() -> void:
 	a.set(&"screen_shake", 0.25)
 	a.set(&"mouse_sensitivity", 1.7)
 	a.set(&"menu_hint_seen", true)
+	a.set(&"art_style", 0)
 	var vols: Dictionary = a.get(&"bus_volumes")
 	vols["Music"] = 0.35
 	vols["UI"] = 0.5
@@ -58,6 +59,7 @@ func _check_persistence() -> void:
 		"sensibilidad guardada"
 	)
 	_check(VariantCast.to_bool(b.get(&"menu_hint_seen")), "ayuda del menú vista guardada")
+	_check(VariantCast.to_int(b.get(&"art_style")) == 0, "estilo gráfico guardado")
 	var vb: Dictionary = b.get(&"bus_volumes")
 	_check(is_equal_approx(VariantCast.to_float(vb["Music"]), 0.35), "volumen de música guardado")
 	_check(is_equal_approx(VariantCast.to_float(vb["UI"]), 0.5), "volumen de interfaz guardado")
@@ -77,6 +79,7 @@ func _check_persistence() -> void:
 	)
 	b.call(&"restore_defaults")
 	_check(is_equal_approx(VariantCast.to_float(b.get(&"fov")), 70.0), "restaurar: FOV de serie")
+	_check(VariantCast.to_int(b.get(&"art_style")) == 1, "restaurar: estilo pintado de serie")
 	_check(
 		VariantCast.to_bool(b.get(&"vsync")) and VariantCast.to_int(b.get(&"fps_limit")) == 0,
 		"restaurar: vídeo de serie"
