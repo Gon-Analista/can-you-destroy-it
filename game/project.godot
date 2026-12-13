@@ -134,6 +134,10 @@ textures/decals/filter=0
 
 [shader_globals]
 
+art_style={
+"type": "float",
+"value": 1.0
+}
 hands_mask={
 "type": "sampler2D",
 "value": ""

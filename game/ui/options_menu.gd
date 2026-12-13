@@ -134,6 +134,7 @@ func _build_video(page: VBoxContainer) -> void:
 			Settings.apply_video()
 	)
 	_fps_limit_row(page)
+	_style_row(page)
 	_detail_row(page)
 	_fog_row(page)
 	_switch(
@@ -390,6 +391,48 @@ func _fog_row(page: VBoxContainer) -> void:
 				b.accept_event()
 	)
 	_focus_tint(b, l)
+
+
+## Estilo gráfico del mundo 3D: botón que alterna PINTADO / PIXEL (Settings.art_style).
+func _style_row(page: VBoxContainer) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 8)
+	row.custom_minimum_size = Vector2(W, ROW_H)
+	page.add_child(row)
+	var l: Label = _label("ESTILO GRÁFICO", UiFonts.BOLD, UiFonts.SMALL, GameMenu.C_CYAN)
+	l.custom_minimum_size = Vector2(LABEL_W, UiFonts.LINE)
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(l)
+	var b := Button.new()
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.focus_mode = Control.FOCUS_ALL
+	b.text = _style_text()
+	row.add_child(b)
+	var step: Callable = func(_dir: int) -> void:
+		Settings.art_style = (
+			Settings.ART_PIXEL
+			if Settings.art_style == Settings.ART_PAINTED
+			else Settings.ART_PAINTED
+		)
+		Settings.changed.emit()
+		b.text = _style_text()
+		AudioDirector.play_sfx(TICK_SFX, -10.0, 1.0 + 0.08 * Settings.art_style)
+	b.pressed.connect(step.bind(1))
+	b.gui_input.connect(
+		func(e: InputEvent) -> void:
+			if e.is_action_pressed(&"ui_right"):
+				step.call(1)
+				b.accept_event()
+			elif e.is_action_pressed(&"ui_left"):
+				step.call(-1)
+				b.accept_event()
+	)
+	_focus_tint(b, l)
+
+
+func _style_text() -> String:
+	var v: String = tr("PINTADO") if Settings.art_style == Settings.ART_PAINTED else tr("PIXEL")
+	return "<  %s  >" % v
 
 
 ## Detalle del valle (resolución del mundo 3D): botón que recorre ULTRA / NÍTIDO / PIXEL.

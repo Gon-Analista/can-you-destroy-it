@@ -494,6 +494,7 @@ func _setup_autoplay() -> void:
 			GameState.progression.critters_popped = 37
 		elif a.begins_with("--palette="):
 			# --palette=actual|suave|pastel: otra paleta del valle (por defecto, azulada).
+			_day_night.auto_palette = false
 			_day_night.set_palette(StringName(a.get_slice("=", 1)))
 		elif a.begins_with("--time="):
 			_day_night.time_of_day = float(a.get_slice("=", 1))

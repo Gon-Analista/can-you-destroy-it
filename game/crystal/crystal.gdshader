@@ -29,6 +29,7 @@ uniform float crack_scale = 1.7;
 uniform float global_flash = 0.0;
 // Luz del momento del día (DayNight): el cristal no usa la iluminación del motor.
 global uniform vec4 world_tint;
+#include "res://fx/art_style/art_style.gdshaderinc"
 // Luz cálida del fuego que se acerca (FireGlow): xyz = posición, w = radio (m); color con la
 // fuerza en el alfa (0: apagada).
 global uniform vec4 fire_glow;
@@ -111,6 +112,13 @@ vec3 layer_bands(int li, float level) {
 	return pal_dark[li].rgb;
 }
 
+// Pintado: la misma rampa pero en degradado (sin escalones).
+vec3 layer_smooth(int li, float level) {
+	vec3 c = mix(pal_dark[li].rgb, pal_mid[li].rgb, smoothstep(0.3, 0.54, level));
+	c = mix(c, pal_light[li].rgb, smoothstep(0.54, 0.74, level));
+	return mix(c, pal_highlight[li].rgb, smoothstep(0.74, 0.95, level));
+}
+
 // Distancia al borde de celda (F2 - F1): líneas finas de fractura.
 float voronoi_edge(vec3 p) {
 	vec3 ip = floor(p);
@@ -176,6 +184,7 @@ void fragment() {
 	level += (plate.x - 0.5) * 0.16;
 	int li = layer_of(v_depth, world_pos);
 	vec3 c = layer_bands(li, level);
+	c = mix(c, layer_smooth(li, level), art_style);
 	float fres = 1.0 - clamp(dot(n, v), 0.0, 1.0);
 	c = mix(c, pal_light[li].rgb, step(0.9, fres) * 0.55);
 	// Vetas entre placas sólo en algunas (no un mosaico entero) y estrías de crecimiento a lo
@@ -384,6 +393,18 @@ void fragment() {
 			float ring = (1.0 - step(0.22, abs(d - age * 9.0))) * exp(-age * 3.0);
 			flash = max(flash, fc * clamp(core_glow * 1.4 + ring * 0.7, 0.0, 1.0));
 		}
+	}
+	if (art_style > 0.0) {
+		// Pintado: piedra preciosa pulida. Reflejo del sol blando, brillo de borde y un velo
+		// iridiscente (película fina) que cambia de color con el ángulo y con cada placa.
+		vec3 hv = normalize(L + v);
+		float sp = pow(clamp(dot(n, hv), 0.0, 1.0), 48.0) * 0.55 + pow(clamp(dot(n, hv), 0.0, 1.0), 6.0) * 0.08;
+		float phase = fres * 1.6 + plate.x * 0.8 + dot(world_pos, vec3(0.013, 0.021, 0.017));
+		vec3 irid = 0.5 + 0.5 * cos(TAU * (phase + vec3(0.0, 0.33, 0.67)));
+		float ik = fres * fres * 0.4 + 0.08;
+		c = mix(c, c * (0.55 + irid * 0.9), ik * art_style * (1.0 - interior_k * 0.5));
+		c += sp * art_style * vec3(1.0, 0.96, 0.88) * (1.0 - interior_k);
+		c = mix(c, pal_highlight[li].rgb, smoothstep(0.55, 1.0, fres) * 0.25 * art_style);
 	}
 	c = mix(c, flash / max(max(flash.r, max(flash.g, flash.b)), 0.001),
 		clamp(max(flash.r, max(flash.g, flash.b)), 0.0, 1.0));

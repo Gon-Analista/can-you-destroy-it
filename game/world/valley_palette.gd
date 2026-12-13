@@ -14,6 +14,100 @@ const LUT_SIZE: int = 33
 
 const PALETTES: Dictionary = {
 	&"actual": {},
+	# Calima: la del estilo pintado (Settings.art_style). Aire con polvo dorado: cielo azul
+	# lechoso que se vuelve crema hacia el horizonte, sol cálido, niebla beige que empieza
+	# cerca y se come el fondo, verdes oliva, colores apagados y sombras pardas. Amanecer y
+	# atardecer más anaranjados y polvorientos.
+	&"calima":
+	{
+		"sat": 0.94,
+		"contrast": 1.04,
+		"bright": 1.0,
+		"fog": {"begin": 10.0, "end": 230.0, "curve": 1.15, "density": 0.9},
+		"env": {"glow": 0.7, "bloom": 0.04, "ssao": 2.2},
+		"day":
+		{
+			0.26:
+			{
+				1: "#4a5a8a",
+				2: "#c48e86",
+				3: "#f0c59a",
+				4: "#f2c4a8",
+				5: "#ffb27a",
+				6: 0.8,
+				7: "#b8a2b0",
+				8: 0.4,
+				9: "#d8ab92",
+				10: "#f2d2c2",
+			},
+			0.33:
+			{
+				1: "#6d8fb5",
+				2: "#a9bccb",
+				3: "#e6dccb",
+				4: "#fbf3e6",
+				5: "#ffe6c0",
+				6: 1.45,
+				7: "#a9a4b0",
+				8: 0.44,
+				9: "#d9cdb9",
+				10: "#fff4e8",
+			},
+			0.5:
+			{
+				1: "#6a8cb4",
+				2: "#a6bccd",
+				3: "#e2dccd",
+				4: "#fcf6ea",
+				5: "#ffeed2",
+				6: 1.6,
+				7: "#a6a6b4",
+				8: 0.44,
+				9: "#d6cdbd",
+				10: "#fff8f0",
+			},
+			0.68:
+			{
+				1: "#6f88ad",
+				2: "#b4b8c4",
+				3: "#ecd6bc",
+				4: "#fae8d4",
+				5: "#ffd8a6",
+				6: 1.45,
+				7: "#b0a2a8",
+				8: 0.44,
+				9: "#e0c9ad",
+				10: "#fff0e0",
+			},
+			0.75:
+			{
+				1: "#5a5d8a",
+				2: "#c98a7a",
+				3: "#f2b07a",
+				4: "#f6b894",
+				5: "#ff9a52",
+				6: 0.95,
+				7: "#c0a0a4",
+				8: 0.4,
+				9: "#e0a886",
+				10: "#ffd8bc",
+			},
+		},
+		"grade":
+		{
+			"chroma_knee": 0.22,
+			"chroma_keep": 0.55,
+			"green_shift": -0.025,
+			"green_sat": 0.72,
+			"green_val": 0.86,
+			"orange_sat": 0.92,
+			"shadow_tint": Color(0.97, 0.92, 0.9),
+			"high_tint": Color(1.04, 1.0, 0.92),
+			"lift": 0.035,
+			"white_knee": 0.82,
+			"white_keep": 0.6,
+		},
+	},
 	# Suave: lo mismo de siempre con menos volumen. Menos sol, cielo menos eléctrico, verdes y
 	# naranjas menos saturados y sin contraste extra.
 	&"suave":
@@ -204,7 +298,9 @@ const AGX_CONTRAST: float = 0.94
 static func apply_env(id: StringName, env: Environment, base: Dictionary) -> void:
 	var p: Dictionary = PALETTES.get(id, {})
 	env.adjustment_saturation = p.get("sat", base["sat"])
-	env.adjustment_contrast = VariantCast.to_float(p.get("contrast", base["contrast"])) * AGX_CONTRAST
+	env.adjustment_contrast = (
+		VariantCast.to_float(p.get("contrast", base["contrast"])) * AGX_CONTRAST
+	)
 	env.adjustment_brightness = p.get("bright", base["bright"])
 	env.adjustment_color_correction = lut(id) if p.has("grade") else base["lut"]
 	# Niebla lejana: lo de cerca queda nítido y el fondo se funde con el aire.
@@ -213,6 +309,11 @@ static func apply_env(id: StringName, env: Environment, base: Dictionary) -> voi
 	env.fog_depth_end = fog.get("end", base["fog_end"])
 	env.fog_depth_curve = fog.get("curve", base["fog_curve"])
 	env.fog_density = fog.get("density", base["fog_density"])
+	# Resplandor y oclusión ambiental (el estilo pintado los quiere más marcados).
+	var e: Dictionary = p.get("env", {})
+	env.glow_intensity = e.get("glow", base.get("glow", env.glow_intensity))
+	env.glow_bloom = e.get("bloom", base.get("bloom", env.glow_bloom))
+	env.ssao_intensity = e.get("ssao", base.get("ssao", env.ssao_intensity))
 
 
 static func lut(id: StringName) -> Texture3D:

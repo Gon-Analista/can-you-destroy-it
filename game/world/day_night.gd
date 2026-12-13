@@ -198,6 +198,9 @@ const KEYS: Array[Array] = [
 
 var night: float = 0.0
 var palette: StringName = &"azulada"
+## La paleta sigue al estilo gráfico (Settings.art_style): calima en pintado, azulada en pixel.
+## `--palette=` (y las herramientas de capturas) la fijan a mano.
+var auto_palette: bool = true
 ## El final (GDD 9). `tension` (0..1): con el Núcleo expuesto el valle se oscurece hacia el
 ## violeta. `finale` (0..1): tras romperlo, un crepúsculo violeta con el cielo lleno de auroras.
 var tension: float = 0.0
@@ -232,6 +235,9 @@ func setup(sun: DirectionalLight3D, env: Environment) -> void:
 		"fog_end": env.fog_depth_end,
 		"fog_curve": env.fog_depth_curve,
 		"fog_density": env.fog_density,
+		"glow": env.glow_intensity,
+		"bloom": env.glow_bloom,
+		"ssao": env.ssao_intensity,
 	}
 	_setup_sun_shadows(sun)
 	_moon = DirectionalLight3D.new()
@@ -249,7 +255,28 @@ func setup(sun: DirectionalLight3D, env: Environment) -> void:
 		p.attenuation_filter_cutoff_hz = 6000.0
 		add_child(p)
 		_oneshots.append(p)
+	if auto_palette:
+		palette = style_palette()
 	set_palette(palette)
+	Settings.changed.connect(_on_settings_changed)
+	_apply_style_shadows()
+
+
+## Pintado: sombras del sol con el borde blando (en pixel, nítidas).
+func _apply_style_shadows() -> void:
+	if _sun != null:
+		_sun.shadow_blur = 2.5 if Settings.art_style == Settings.ART_PAINTED else 1.0
+
+
+## Paleta que toca con el estilo gráfico elegido.
+static func style_palette() -> StringName:
+	return &"calima" if Settings.art_style == Settings.ART_PAINTED else &"azulada"
+
+
+func _on_settings_changed() -> void:
+	_apply_style_shadows()
+	if auto_palette and palette != style_palette():
+		set_palette(style_palette())
 
 
 ## Sombras del sol estables a cualquier hora (el sol va de rasante a alto):
