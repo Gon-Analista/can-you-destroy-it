@@ -2,28 +2,23 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
-## 2026-12-13 · Estilo gráfico "Pintado" (3D pintado con calima, inspirado en SCRAPSCRAP)
+## 2026-12-13 · Estilo gráfico "Pintado" (3D pintado, inspirado en SCRAPSCRAP)
 
-**Qué cambia** (pedido del equipo: "quiero un estilo gráfico como el de SCRAPSCRAP"). Se toma el aire general
-de ese juego, sin copiar nada suyo: 3D estilizado con luz suave, materiales con manchas de pintura y suciedad,
-aristas gastadas, sombras blandas y una calima cálida que se come el fondo. Es el estilo de serie; el pixel art
-de antes sigue en *Opciones → Vídeo → Estilo gráfico* (PINTADO / PIXEL).
+**Qué cambia** (pedido del equipo: "quiero un estilo gráfico como el de SCRAPSCRAP", manteniendo sus colores e
+iluminación). Se toma el aire general de ese juego, sin copiar nada suyo: 3D estilizado con luz suave, materiales
+con manchas de pintura y aristas gastadas. **La paleta, el cielo, la niebla y la luz son los de siempre**
+(azulada); sólo cambia cómo se pintan las superficies. Es el estilo de serie; el pixel art de antes sigue en
+*Opciones → Vídeo → Estilo gráfico* (PINTADO / PIXEL).
 
 - **Parámetro global `art_style`** (`Settings.art_style`, `fx/art_style/art_style.gdshaderinc`): los shaders del
   mundo mezclan los dos caminos. En pintado:
-  - `fx/toon.gdshader`, `world/hut_toon.gdshader` y `world/terrain.gdshader`: luz en degradado con el terminador
-    ancho (sin bandas), sin rejilla de texeles ni trama, manchas de pintura cálidas y frías, polvo en lo que mira
-    arriba y suciedad en lo que mira abajo (ruido en espacio de mundo, estable al moverse); la hierba en grandes
-    manchas de verde hondo a amarillo seco; un brillo mate de pintura en los objetos.
-  - `fx/outline.gdshader`: el contorno oscuro casi desaparece y las aristas se ven **gastadas** (pintura saltada,
-    más clara y desigual a lo largo del borde, anclada al mundo).
-  - `world/sky.gdshader`: degradado continuo, sol blando con halo ancho y nubes que se funden.
-  - `crystal/crystal.gdshader`: la rampa de cada capa en degradado, reflejo del sol y un velo iridiscente según
-    el ángulo y la placa: piedra preciosa pulida.
-- **Paleta `calima`** (`ValleyPalette`): cielo azul lechoso que se vuelve crema al horizonte, sol cálido, niebla
-  beige que empieza a 10 m, verdes oliva, colores apagados y blancos comprimidos (sigue el cuidado de la vista);
-  amanecer y atardecer anaranjados. Más resplandor y oclusión ambiental, y sombras del sol con borde blando.
-  `DayNight` elige la paleta según el estilo (`auto_palette`; `--palette=` la fija a mano).
+  - `fx/toon.gdshader`, `world/hut_toon.gdshader` y `world/terrain.gdshader`: sombreado en degradado (sin bandas),
+    sin rejilla de texeles ni trama, manchas más claras y más oscuras del mismo color, algo de suciedad en lo que
+    mira abajo (ruido en espacio de mundo, estable al moverse) y un brillo mate de pintura en los objetos.
+  - `fx/outline.gdshader`: el contorno oscuro casi desaparece y las aristas se ven **gastadas** (el mismo color
+    más claro, desigual a lo largo del borde y anclado al mundo).
+  - `world/sky.gdshader`: los mismos colores en degradado continuo, sol con halo blando y nubes que se funden.
+  - `crystal/crystal.gdshader`: la rampa de cada capa en degradado y reflejo del sol con sus propios colores.
 - Capturas: `tests/tools/palette_shots.gd` acepta `--style=pixel|pintado`.
 - Las manos, la interfaz y los hechizos HD no cambian.
 

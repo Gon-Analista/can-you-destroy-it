@@ -395,15 +395,11 @@ void fragment() {
 		}
 	}
 	if (art_style > 0.0) {
-		// Pintado: piedra preciosa pulida. Reflejo del sol blando, brillo de borde y un velo
-		// iridiscente (película fina) que cambia de color con el ángulo y con cada placa.
+		// Pintado: piedra preciosa pulida. Reflejo del sol blando y brillo de borde con los
+		// colores de la propia capa.
 		vec3 hv = normalize(L + v);
 		float sp = pow(clamp(dot(n, hv), 0.0, 1.0), 48.0) * 0.55 + pow(clamp(dot(n, hv), 0.0, 1.0), 6.0) * 0.08;
-		float phase = fres * 1.6 + plate.x * 0.8 + dot(world_pos, vec3(0.013, 0.021, 0.017));
-		vec3 irid = 0.5 + 0.5 * cos(TAU * (phase + vec3(0.0, 0.33, 0.67)));
-		float ik = fres * fres * 0.4 + 0.08;
-		c = mix(c, c * (0.55 + irid * 0.9), ik * art_style * (1.0 - interior_k * 0.5));
-		c += sp * art_style * vec3(1.0, 0.96, 0.88) * (1.0 - interior_k);
+		c += sp * art_style * pal_highlight[li].rgb * (1.0 - interior_k);
 		c = mix(c, pal_highlight[li].rgb, smoothstep(0.55, 1.0, fres) * 0.25 * art_style);
 	}
 	c = mix(c, flash / max(max(flash.r, max(flash.g, flash.b)), 0.001),

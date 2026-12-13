@@ -18,7 +18,6 @@ uniform float max_distance = 140.0;
 // más clara y desigual a lo largo del borde).
 uniform float paint_outline = 0.18;
 uniform float paint_wear = 0.42;
-uniform vec4 wear_color : source_color = vec4(1.0, 0.94, 0.82, 1.0);
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy * 2.0, 1.0, 1.0);
@@ -65,8 +64,8 @@ void fragment() {
 			vec4 vp = INV_PROJECTION_MATRIX * vec4(uv * 2.0 - 1.0, texture(depth_tex, uv).r, 1.0);
 			vec3 wp = (INV_VIEW_MATRIX * vec4(vp.xyz / vp.w, 1.0)).xyz;
 			float chip = smoothstep(0.3, 0.7, art_fbm(wp * 1.7));
-			// Pintura saltada: más clara y menos saturada, tirando al color del metal de debajo.
-			vec3 worn = mix(c * 1.3, vec3(dot(c, vec3(0.333))) * 1.6 * wear_color.rgb, 0.5);
+			// Pintura saltada: el mismo color, más claro.
+			vec3 worn = c * 1.35;
 			hc = mix(hc, mix(c * 1.12, worn, chip), art_style);
 			hl = mix(1.0, paint_wear, art_style);
 		}

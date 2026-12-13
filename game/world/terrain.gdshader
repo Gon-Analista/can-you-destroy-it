@@ -222,9 +222,9 @@ void fragment() {
 		c = mix(c, snowed, snow);
 	}
 	if (paint && kind == 1) {
-		// Pintado: la hierba en grandes manchas, de verde hondo a amarillo seco.
+		// Pintado: la hierba en grandes manchas más claras y más oscuras (mismo verde).
 		float patchy = vnoise(v_world.xz * 0.045) * 0.7 + vnoise(v_world.xz * 0.21 + 9.0) * 0.3;
-		c *= mix(vec3(0.74, 0.84, 0.8), vec3(1.16, 1.1, 0.8), smoothstep(0.25, 0.8, patchy));
+		c *= mix(0.84, 1.1, smoothstep(0.25, 0.8, patchy));
 	}
 	// Pintado: manchas de pintura, polvo y suciedad en espacio de mundo.
 	c = art_paint(c, v_world, n, art_style * 0.8);
