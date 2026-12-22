@@ -35,6 +35,16 @@ const C_CHAR := Color("#2b1d1a")
 const C_ICE := Color("#7fd0ff")
 const SP_TINT: StringName = &"tint"
 const SP_FLASH: StringName = &"flash"
+const SP_DRAG: StringName = &"drag"
+const SP_BREEZE: StringName = &"breeze"
+## Lo blando (hojas, pelo, rizo) va por detrás del cuerpo: muelle, amortiguación, cuánto lo tira
+## la velocidad y su tope (m).
+const DRAG_K: float = 120.0
+const DRAG_DAMP: float = 7.0
+const DRAG_GAIN: float = 0.045
+const DRAG_MAX: float = 0.16
+## Giro del párpado cerrado del todo (grados; 0 = mirando al frente).
+const LID_CLOSED_DEG: float = 12.0
 
 static var _sphere: SphereMesh
 static var _small_sphere: SphereMesh
@@ -69,6 +79,7 @@ var _stalks: Array[MeshInstance3D] = []
 var _scleras: Array[MeshInstance3D] = []
 var _pupils: Array[MeshInstance3D] = []
 var _glints: Array[MeshInstance3D] = []
+var _lids: Array[MeshInstance3D] = []
 var _legs: Array[Node3D] = []
 var _leg_mis: Array[MeshInstance3D] = []
 var _tintables: Array[GeometryInstance3D] = []
@@ -99,6 +110,9 @@ var _pupil_v := PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
 var _jig: float = 0.0
 var _jig_v: float = 0.0
 var _seed_t: float = 0.0
+var _drag := Vector3.ZERO
+var _drag_v := Vector3.ZERO
+var _last_pos := Vector3.ZERO
 ## Pose de este frame (la ponen los estados y la aplica `_apply_pose`).
 var _py: float = 0.0
 var _sx: float = 1.0
@@ -128,13 +142,13 @@ func setup(herd: CritterHerd, index: int) -> void:
 		_sphere = SphereMesh.new()
 		_sphere.radius = 1.0
 		_sphere.height = 2.0
-		_sphere.radial_segments = 10
-		_sphere.rings = 6
+		_sphere.radial_segments = 20
+		_sphere.rings = 12
 		_small_sphere = SphereMesh.new()
 		_small_sphere.radius = 1.0
 		_small_sphere.height = 2.0
-		_small_sphere.radial_segments = 6
-		_small_sphere.rings = 3
+		_small_sphere.radial_segments = 10
+		_small_sphere.rings = 5
 	_model = Node3D.new()
 	_model.name = "Model"
 	add_child(_model)
@@ -146,7 +160,7 @@ func setup(herd: CritterHerd, index: int) -> void:
 	_model.add_child(_mouth)
 	_mouth_mi = _mesh_child(_mouth, "Smile", herd.body_material)
 	_mouth_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# Lengua y dientes no se estiran al abrir la boca: van aparte, en el mismo sitio.
+	# Lengua y dientes no se mueven al abrir la boca: van aparte, en el mismo sitio.
 	_tongue = _mesh_child(_model, "Tongue", herd.body_material)
 	_teeth = _mesh_child(_model, "Teeth", herd.body_material)
 	_teeth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -162,11 +176,13 @@ func setup(herd: CritterHerd, index: int) -> void:
 		var sclera: MeshInstance3D = _mesh_child(eye, "Sclera", herd.sclera_material)
 		sclera.mesh = _sphere
 		var pupil: MeshInstance3D = _mesh_child(eye, "Pupil", herd.pupil_material)
-		pupil.mesh = _sphere
 		pupil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var glint: MeshInstance3D = _mesh_child(eye, "Glint", herd.glint_material)
 		glint.mesh = _small_sphere
 		glint.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var lid: MeshInstance3D = _mesh_child(eye, "Lid", herd.body_material)
+		lid.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_lids.append(lid)
 		_eye_bases.append(base)
 		_eyes.append(eye)
 		_scleras.append(sclera)
@@ -178,7 +194,7 @@ func setup(herd: CritterHerd, index: int) -> void:
 		_model.add_child(hip)
 		_legs.append(hip)
 		_leg_mis.append(_mesh_child(hip, "Mesh", herd.body_material))
-	_tintables = [_body, _stalks[0], _stalks[1], _teeth]
+	_tintables = [_body, _stalks[0], _stalks[1], _teeth, _lids[0], _lids[1]]
 	_tintables.append_array(_leg_mis)
 	_hitbox = StaticBody3D.new()
 	_hitbox.name = "Hitbox"
@@ -217,6 +233,10 @@ func spawn(p_def: CritterDef, at: Vector3, emerge: bool, face: Vector3) -> void:
 	_body.visible = true
 	_xray.visible = false
 	_frozen = false
+	_body.set_instance_shader_parameter(SP_BREEZE, 1.0)
+	_drag = Vector3.ZERO
+	_drag_v = Vector3.ZERO
+	_last_pos = global_position
 	_fleeing = false
 	_jig = 0.0
 	_jig_v = 0.0
@@ -560,6 +580,7 @@ func _tick_doomed() -> void:
 		Flavor.FROST:
 			# Congelado al instante: sin moverse (ni los ojos), tiritando al final.
 			_frozen = true
+			_body.set_instance_shader_parameter(SP_BREEZE, 0.0)
 			_set_tint(Color(C_ICE, 0.78), 0.04 + 0.12 * k)
 			_lean_z = sin(_t * 70.0) * 0.012 * k
 			if k > 0.5 and _once(2):
@@ -668,7 +689,9 @@ func _apply_pose(delta: float) -> void:
 	for i: int in _legs.size():
 		var side: float = 1.0 if i % 2 == 0 else -1.0
 		_legs[i].rotation.x = _legs_swing * side * (1.0 if i < 2 else -1.0)
-	_mouth.scale = Vector3(1.0, _mouth_open, 1.0)
+	# 1 = sonrisa; 2,9 (el mayor bostezo) = abierta del todo.
+	_mouth_mi.set_blend_shape_value(0, clampf((_mouth_open - 1.0) / 1.9, 0.0, 1.0))
+	_tick_drag(delta)
 	_tongue.visible = _tongue_k > 0.02
 	if _tongue.visible:
 		_tongue.scale = Vector3(1.0, 1.0, _tongue_k)
@@ -681,6 +704,21 @@ func _apply_pose(delta: float) -> void:
 			)
 
 
+## Las hojas, el pelo y el rizo se quedan atrás al moverse y rebotan al parar.
+func _tick_drag(delta: float) -> void:
+	if delta <= 0.0:
+		return
+	var at: Vector3 = _model.global_position
+	var vel: Vector3 = ((at - _last_pos) / delta).limit_length(6.0) * global_basis
+	_last_pos = at
+	var want: Vector3 = (-vel * DRAG_GAIN).limit_length(DRAG_MAX)
+	# Pasos cortos: con tirones de fotograma el muelle no debe dispararse.
+	var dt: float = minf(delta, 0.04)
+	_drag_v += ((want - _drag) * DRAG_K - _drag_v * DRAG_DAMP) * dt
+	_drag = (_drag + _drag_v * dt).limit_length(DRAG_MAX * 1.5)
+	_body.set_instance_shader_parameter(SP_DRAG, _drag)
+
+
 func _tick_blink(delta: float) -> void:
 	_blink_t -= delta
 	if _blink_t <= 0.0:
@@ -691,9 +729,15 @@ func _tick_blink(delta: float) -> void:
 	var k: float = minf(delta * 12.0, 1.0)
 	_bulge = lerpf(_bulge, _bulge_to, k)
 	_pupil_scale = lerpf(_pupil_scale, _pupil_to, k)
-	var sy: float = lerpf(1.0, 0.12, closed)
+	# Los párpados: con los ojos fuera se retiran, siguen un poco a la pupila y se cierran.
+	var fear: float = clampf((_bulge - 1.0) / 0.4, 0.0, 1.0)
 	for i: int in _eye_count:
-		_eyes[i].scale = Vector3(_bulge, _bulge * sy, _bulge)
+		_eyes[i].scale = Vector3.ONE * _bulge
+		var open: float = lerpf(def.lid_open_deg + _pupil[i].y * 22.0, 88.0, fear)
+		var angle: float = lerpf(90.0 + open, LID_CLOSED_DEG, closed)
+		var tilt: float = def.lid_tilt_deg * (1.0 if i == 0 else -1.0) * (1.0 - closed)
+		_lids[i].rotation = Vector3(deg_to_rad(angle), 0.0, deg_to_rad(tilt))
+		_glints[i].visible = closed < 0.5
 
 
 ## Pupilas: miran al mago (o a donde se les antoje) con un muelle que las hace bailar.
@@ -727,13 +771,23 @@ func _place_pupil(i: int) -> void:
 	var p2: Vector2 = _pupil[i]
 	var n := Vector3(p2.x, p2.y, -sqrt(maxf(0.0, 1.0 - p2.length_squared())))
 	var r: float = rig.eye_r[i]
-	var pr: float = r * def.pupil_ratio * _pupil_scale
+	place_pupil(_pupils[i], _glints[i], n, r, r * def.pupil_ratio * _pupil_scale)
+
+
+## Pega la pupila (radio `pr`) y su reflejo a un ojo de radio `r` que mira hacia `n`. No sobresalen
+## más que el párpado. También la usan los ojos que ruedan al reventar (`CritterGore`).
+static func place_pupil(
+	pupil: MeshInstance3D, glint: MeshInstance3D, n: Vector3, r: float, pr: float
+) -> void:
 	var b := Basis.looking_at(n, Vector3.UP)
-	_pupils[i].transform = Transform3D(Basis(b.x * pr, b.y * pr, b.z * (pr * 0.4)), n * (r * 0.9))
+	var k: float = pr * 1.12
+	# El casquete sigue la curva del ojo sea cual sea su tamaño.
+	var top: float = r * 1.03
+	var edge: float = sqrt(maxf(top * top - k * k, 0.0))
+	pupil.transform = Transform3D(Basis(b.x * k, b.y * k, b.z * (top - edge)), n * edge)
 	var g: float = pr * 0.3
-	_glints[i].transform = Transform3D(
-		Basis.from_scale(Vector3.ONE * g),
-		n * (r * 0.9 + pr * 0.42) + (b.y * 0.38 - b.x * 0.32) * pr
+	glint.transform = Transform3D(
+		Basis(b.x * g, b.y * g, b.z * (r * 0.03)), n * (r * 1.005) + (b.y * 0.38 - b.x * 0.32) * pr
 	)
 
 
@@ -778,6 +832,9 @@ func _set_species(p_def: CritterDef) -> void:
 		_stalks[i].visible = rig.stalk != null
 		_eyes[i].position = Vector3(0.0, rig.stalk_len, 0.0)
 		_scleras[i].scale = Vector3.ONE * rig.eye_r[i]
+		_pupils[i].mesh = rig.pupil
+		_lids[i].mesh = rig.lid
+		_lids[i].scale = Vector3.ONE * rig.eye_r[i]
 	for i: int in MAX_LEGS:
 		var on: bool = rig.leg != null and i < rig.leg_pos.size()
 		_legs[i].visible = on

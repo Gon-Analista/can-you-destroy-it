@@ -67,6 +67,36 @@ batería de `tests/smoke` y `tools/balance_sim.py`. `ending_smoke` fallaba en `m
 Núcleo desde que creció: corregido. `grimoire_click_smoke` sigue fallando igual que en `main` (3 comprobaciones).
 Salir del juego justo cuando se abre el Núcleo ya no lo cierra con un error.
 
+## 2026-12-22 · Bichos y buhitos modelados en Blender
+
+**Qué cambia** (pedido del equipo: "usa blender para hacer lo más feo del juego, como criaturas, etc."). Los cinco
+bichos del valle y los dos familiares eran prismas y cajas hechos por código y desentonaban con el estilo Pintado.
+Ahora son modelos de Blender:
+
+- **Gelatín** se derrite en una falda de gotas y le tiembla el rizo; **Dientón** es una zanahoria con surcos, brazos
+  de raíz y hojas de verdad; **Pelusín** tiene el pelo peinado y orejas; **Babosín** es una babosa con falda ondulada
+  y lunares en relieve; el **Cíclope** tiene ceja, cuernos con anillos, garras, cola y colmillos.
+- **Caras**: párpados que parpadean y siguen a la pupila (antes el ojo se aplastaba), iris de color por especie, y
+  bocas que se abren de verdad (forma «Open») en bostezos, gestos y sustos.
+- **Lo blando se queda atrás** al correr y saltar (hojas, pelo, rizo) y rebota al parar.
+- **Buhitos** con plumas en capas, disco facial, garras y alas de tres filas; el recolector lleva alforja y el
+  hechicero, sombrero de mago. En estilo Pintado aletean sin saltar de pose en pose.
+- **Al reventar**: ojos con su iris, y baba, dientes, huesos y esqueleto nuevos.
+- `critters/critter_toon.gdshader` sigue ahora el estilo gráfico (degradado en PINTADO, bandas en PIXEL).
+- El comportamiento, las recompensas y las zonas de golpe no cambian.
+
+**Cómo se rehacen**: `pip install bpy` y `python tools/blender/critters.py` / `owls.py` (`--preview CARPETA` los
+dibuja sin abrir el juego; `--blend CARPETA` guarda el `.blend`). Capturas: `tests/tools/creature_shots.gd`.
+
+**Rendimiento** (`world_bench`, vistas claro y bosque): tiempo de frame igual dentro del ruido; triángulos 244 k -> 244 k
+y 81 k -> 86 k, con LOD automático. Falta medirlo en una Steam Deck.
+
+[Bichos antes / ahora](docs/capturas/bichos_antes_ahora.png) ·
+[en movimiento](docs/capturas/bichos_en_movimiento.gif) ·
+[buhitos antes / ahora](docs/capturas/buhitos_antes_ahora.png)
+
+**Problemas conocidos**: `ending_smoke` ya fallaba en `main` antes de este cambio.
+
 ## 2026-12-13 · Estilo gráfico "Pintado" (3D pintado, inspirado en SCRAPSCRAP)
 
 **Qué cambia** (pedido del equipo: "quiero un estilo gráfico como el de SCRAPSCRAP", manteniendo sus colores e

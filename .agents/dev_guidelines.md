@@ -46,6 +46,7 @@ Tecnologías ya previstas (validar la versión al integrarlas):
 | Steam (logros, nube) | GodotSteam (GDExtension) | Sólo a partir de M4. |
 | Arte pixel | Aseprite (fuentes `.aseprite`) + exportación PNG | Importar con filtro nearest. |
 | Mallas del prototipo | `core/mesh_kit.gd` (prismas, conos, cajas con normales planas y color por vértice) | Corrige el orden de vértices solo. |
+| Bichos y familiares | **Blender** por código (`pip install bpy`): `tools/blender/{kit,critters,owls}.py` -> `critters/models/*.glb`, `familiars/models/*.glb` | Colores, tamaño y ojos salen de los `.tres`: si cambian, volver a ejecutarlo. UV.x = vaivén, UV.y = brillo (`critter_toon.gdshader`). |
 | Contorno pixel art | `fx/outline.gdshader`: post-proceso de profundidad + normales | Técnica estándar de "3D pixel art" en Godot 4. |
 | SFX del prototipo | `tools/sfx_synth.py` y `tools/sfx_loop.py` (numpy + scipy + ffmpeg) | Reproducible con semillas fijas; afinado en La mayor. |
 | Elementos y combinaciones | `tools/gen_spells.py` -> `game/data/elements/{bolt,earth,arcane}.tres`, `game/data/spells/{vfx_*,recipe_*}.tres` | Números, textos, colores y sonidos de Rayo, Tierra, Arcano y sus combinaciones; Chispa, Escarcha, Bola de Fuego y Choque Térmico siguen a mano. |

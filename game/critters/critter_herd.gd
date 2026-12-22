@@ -659,13 +659,15 @@ func _build_materials() -> void:
 	sclera_material = ShaderMaterial.new()
 	sclera_material.shader = SHADER
 	sclera_material.set_shader_parameter("use_vertex_color", false)
+	sclera_material.set_shader_parameter("uv_data", false)
 	sclera_material.set_shader_parameter("albedo", Color("#fbfbff"))
 	sclera_material.set_shader_parameter("self_light", 0.6)
 	sclera_material.set_shader_parameter("bands", 2.0)
 	sclera_material.set_shader_parameter("rim", 0.0)
 	pupil_material = StandardMaterial3D.new()
 	pupil_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	pupil_material.albedo_color = Color("#120e1a")
+	pupil_material.vertex_color_use_as_albedo = true
+	pupil_material.vertex_color_is_srgb = true
 	glint_material = StandardMaterial3D.new()
 	glint_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	glint_material.albedo_color = Color(1.4, 1.4, 1.4)
