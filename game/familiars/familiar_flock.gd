@@ -12,7 +12,7 @@ const DEFS: Array[FamiliarDef] = [
 	preload("res://data/familiars/collector.tres"),
 	preload("res://data/familiars/caster.tres"),
 ]
-const TOON_SHADER: Shader = preload("res://fx/toon.gdshader")
+const TOON_SHADER: Shader = preload("res://critters/critter_toon.gdshader")
 const SHARD_SHADER: Shader = preload("res://crystal/shard.gdshader")
 const HOOT_SFX: Array[AudioStream] = [
 	preload("res://audio/sfx/sfx_familiar_hoot_01.ogg"),

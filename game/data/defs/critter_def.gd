@@ -4,8 +4,8 @@ extends Resource
 ## pasean por la hierba como animales, nunca atacan y revientan de forma muy cómica al darles con
 ## un hechizo. Aspecto, carácter y recompensa de cada especie (`data/critters/*.tres`).
 
-## Forma del cuerpo (ver CritterRig): gelatina redonda, zanahoria con dientes, pompón peludo con
-## patitas, babosa con ojos en antenas y cíclope saltarín.
+## Forma del cuerpo (el modelo está en `critters/models/`): gelatina redonda, zanahoria con
+## dientes, pompón peludo con patitas, babosa con ojos en antenas y cíclope saltarín.
 enum Shape { BLOB, TOOTHY, FUZZY, SLUG, CYCLOPS }
 ## Cómo se mueve: a saltitos, andando como un pato, correteando o arrastrándose.
 enum Gait { HOP, WADDLE, SCURRY, SLIDE }
@@ -28,10 +28,16 @@ enum Gait { HOP, WADDLE, SCURRY, SLIDE }
 @export var cheek_color: Color = Color("#ff7ad9")
 
 @export_group("Ojos")
+## Color del iris, alrededor de la pupila.
+@export var iris_color: Color = Color("#ffb03a")
 ## Radio de cada ojo (m). Grandes: es lo que se tiene que leer a 640x360.
 @export var eye_radius: float = 0.17
 ## Tamaño de la pupila respecto al ojo.
 @export_range(0.2, 0.9) var pupil_ratio: float = 0.55
+## Cuánto abre el párpado en reposo (grados sobre el frente del ojo) y cuánto se ladea hacia fuera:
+## la mirada de cada especie (despistada, pilla, mansa...).
+@export_range(10.0, 85.0) var lid_open_deg: float = 52.0
+@export_range(-30.0, 30.0) var lid_tilt_deg: float = 8.0
 ## Cuánto bailan las pupilas (muelle poco amortiguado: ojos locos).
 @export var eye_wobble: float = 1.0
 

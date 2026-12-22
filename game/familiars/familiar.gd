@@ -1,7 +1,7 @@
 class_name Familiar
 extends Node3D
-## Un familiar (GDD 4.3 y 7): un buhito mágico de malla low-poly con el shader toon (como los
-## objetos del Santuario), ojos que brillan, alas que aletean en cuatro poses a 12 fps y una estela
+## Un familiar (GDD 4.3 y 7): un buhito mágico modelado en Blender con el shader toon de los
+## bichos, ojos que brillan, alas que aletean en cuatro poses a 12 fps y una estela
 ## de chispitas con halo en la capa de magia HD. Lo maneja `FamiliarFlock`, que le da la jaula,
 ## la trituradora, los fragmentos y el cristal. Vuela en arcos (curvas de Bézier), sin navmesh.
 ## - Recolector: busca fragmentos sueltos, se lleva hasta `carry` colgando de las garras, vuela a
@@ -15,6 +15,10 @@ enum State { HIDDEN, PERCHED, FLYING, GRAB, DROP, LEVER, ORBIT, CHARGE }
 enum Goal { NONE, SHARD, HOPPER, LEVER, NEST, ORBIT }
 
 const SPARK: ElementDef = preload("res://data/elements/spark.tres")
+const MODELS: Dictionary[StringName, PackedScene] = {
+	&"collector": preload("res://familiars/models/collector.glb"),
+	&"caster": preload("res://familiars/models/caster.glb"),
+}
 const MAX_CARRY: int = 6
 const ANIM_FPS: float = 12.0
 ## Poses del aleteo (grados): arriba, medio, abajo, medio.
@@ -252,9 +256,13 @@ func _update_pose(delta: float) -> void:
 	if state == State.FLYING or state == State.ORBIT:
 		pitch = -0.55 * clampf(flat.length() / speed(), 0.0, 1.0) + clampf(_vel.y * 0.04, -0.3, 0.3)
 	rotation.x = lerpf(rotation.x, pitch, 1.0 - exp(-delta * 6.0))
-	# Aleteo en poses fijas a 12 fps (como un sprite animado a mano).
+	# Aleteo en poses fijas a 12 fps (como un sprite animado a mano; estilo PIXEL).
 	var frame: int = floori((_t + _phase_offset) * ANIM_FPS)
 	var deg: float = FLAP_POSES[frame % FLAP_POSES.size()]
+	if Settings.art_style == Settings.ART_PAINTED:
+		# En pintado el aleteo es continuo (el mismo recorrido, sin saltar de pose en pose).
+		var beat: float = (_t + _phase_offset) * ANIM_FPS / float(FLAP_POSES.size())
+		deg = lerpf(FLAP_POSES[2], FLAP_POSES[0], 0.5 + 0.5 * cos(beat * TAU))
 	var sweep: float = 0.0
 	match state:
 		State.PERCHED:
@@ -589,106 +597,29 @@ func _on_projectile_arrived(projectile: SparkProjectile) -> void:
 
 ## Buhito low-poly: cuerpo y cabeza octogonales, disco facial, orejas de pluma, pico, alas en
 ## dos pivotes (hombros) y cola. Colores por vértice para el shader toon.
+## El modelo de Blender (tools/blender/owls.py, mide 1): cuerpo, ojos que brillan y las dos alas,
+## con el origen en el hombro.
 func _build_model() -> void:
 	var s: float = def.size
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 5
 	_model = Node3D.new()
 	_model.name = "Model"
 	add_child(_model)
-	var st: SurfaceTool = MeshKit.begin()
-	var body: Color = def.body_color
-	var dark: Color = def.body_color.darkened(0.25)
-	# Cuerpo de huevo (cabeza y cuerpo en uno, como un buhito), barriga clara delante.
-	_add_egg(st, s, body, dark)
-	# Disco facial, orejas y pico.
-	MeshKit.add_prism(
-		st,
-		Vector3(0, 0.24, -0.24) * s,
-		Vector3.FORWARD,
-		0.2 * s,
-		0.07 * s,
-		0.0,
-		8,
-		def.belly_color,
-		def.belly_color,
-		rng
-	)
-	for side: float in [-1.0, 1.0]:
-		MeshKit.add_prism(
-			st,
-			Vector3(0.17 * side, 0.34, 0.0) * s,
-			Vector3(0.45 * side, 1.0, 0.1),
-			0.075 * s,
-			0.001,
-			0.2 * s,
-			4,
-			def.wing_color,
-			def.wing_color,
-			rng
-		)
-		# Pupila oscura delante del ojo brillante.
-		MeshKit.add_box(
-			st,
-			Vector3(0.1 * side, 0.25, -0.338) * s,
-			Vector3(0.05, 0.06, 0.02) * s,
-			Color("#1b1838")
-		)
-		# Patitas.
-		MeshKit.add_box(
-			st,
-			Vector3(0.08 * side, -0.46, -0.04) * s,
-			Vector3(0.05, 0.08, 0.08) * s,
-			def.beak_color
-		)
-	MeshKit.add_prism(
-		st,
-		Vector3(0, 0.19, -0.3) * s,
-		Vector3(0, -0.45, -1.0),
-		0.045 * s,
-		0.001,
-		0.1 * s,
-		4,
-		def.beak_color,
-		def.beak_color,
-		rng
-	)
-	# Cola de plumas.
-	MeshKit.add_prism(
-		st,
-		Vector3(0, -0.2, 0.22) * s,
-		Vector3(0, -0.5, 1.0),
-		0.11 * s,
-		0.001,
-		0.22 * s,
-		3,
-		def.wing_color,
-		def.wing_tip_color,
-		rng
-	)
-	var mi := MeshInstance3D.new()
-	mi.name = "Body"
-	mi.mesh = MeshKit.commit(st)
-	mi.material_override = flock.toon
-	_model.add_child(mi)
+	var owl: Node3D = MODELS[def.id].instantiate()
+	owl.name = "Owl"
+	owl.scale = Vector3.ONE * s
+	_model.add_child(owl)
+	for mi: MeshInstance3D in owl.find_children("*", "MeshInstance3D", true, false):
+		mi.material_override = flock.toon
 	# Ojos que brillan (sin luz: HDR para que el resplandor del valle los recoja).
-	var est: SurfaceTool = MeshKit.begin()
-	for side: float in [-1.0, 1.0]:
-		MeshKit.add_box(
-			est, Vector3(0.095 * side, 0.26, -0.312) * s, Vector3(0.12, 0.12, 0.03) * s, Color.WHITE
-		)
-	var eyes := MeshInstance3D.new()
-	eyes.name = "Eyes"
-	eyes.mesh = MeshKit.commit(est)
+	var eyes: MeshInstance3D = owl.find_child("Eyes") as MeshInstance3D
 	var em := StandardMaterial3D.new()
 	em.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	# Del color del halo pero sin quemarse a blanco.
 	em.albedo_color = Color(def.glow_color.r, def.glow_color.g, def.glow_color.b) * 0.7
 	eyes.material_override = em
 	eyes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_model.add_child(eyes)
-	_wing_r = _make_wing(1.0)
-	_wing_l = _make_wing(-1.0)
+	_wing_r = owl.find_child("WingR") as Node3D
+	_wing_l = owl.find_child("WingL") as Node3D
 	# Fragmentos colgando de las garras.
 	for k: int in MAX_CARRY:
 		var c := MeshInstance3D.new()
@@ -702,91 +633,6 @@ func _build_model() -> void:
 		c.visible = false
 		_model.add_child(c)
 		_carry_meshes.append(c)
-
-
-## Huevo low-poly de 8 lados y 7 anillos: más ancho abajo; las caras de delante y abajo son la
-## barriga (clara) y las de arriba, la cabeza (algo más oscura).
-func _add_egg(st: SurfaceTool, s: float, body: Color, dark: Color) -> void:
-	var rings: int = 7
-	var sides: int = 8
-	var half: float = 0.44
-	var pts: Array[PackedVector3Array] = []
-	for r: int in rings + 1:
-		var y: float = lerpf(-half, half, float(r) / float(rings))
-		var k: float = y / half
-		var rad: float = 0.34 * sqrt(maxf(0.0, 1.0 - k * k)) * (1.0 - 0.08 * k)
-		var ring := PackedVector3Array()
-		for i: int in sides:
-			var a: float = TAU * (float(i) + 0.5) / float(sides)
-			ring.append(Vector3(sin(a) * rad, y, -cos(a) * rad) * s)
-		pts.append(ring)
-	var center := Vector3.ZERO
-	var head: Color = body.darkened(0.1)
-	for r: int in rings:
-		for i: int in sides:
-			var j: int = (i + 1) % sides
-			var a: Vector3 = pts[r][i]
-			var b: Vector3 = pts[r][j]
-			var c: Vector3 = pts[r + 1][j]
-			var d: Vector3 = pts[r + 1][i]
-			var mid: Vector3 = (a + b + c + d) * 0.25
-			var n: Vector3 = mid.normalized()
-			var col: Color = body
-			if r == 0:
-				col = dark
-			elif n.z < -0.55 and mid.y < 0.08 * s:
-				col = def.belly_color
-			elif r >= rings - 2:
-				col = head
-			# En los polos el anillo es un punto: add_tri descarta el triángulo vacío.
-			MeshKit.add_quad(st, a, b, c, d, col, center)
-
-
-## Ala (lado +1 derecha, -1 izquierda): plana con grosor, plumas claras en la punta.
-func _make_wing(side: float) -> Node3D:
-	var s: float = def.size
-	var pivot := Node3D.new()
-	pivot.name = "WingR" if side > 0.0 else "WingL"
-	pivot.position = Vector3(0.26 * side, 0.02, 0.02) * s
-	_model.add_child(pivot)
-	var pts: Array[Vector3] = [
-		Vector3(0.0, 0.05, -0.12),
-		Vector3(0.42, 0.06, -0.1),
-		Vector3(0.66, 0.0, 0.1),
-		Vector3(0.34, 0.02, 0.2),
-		Vector3(0.0, -0.02, 0.17),
-	]
-	for i: int in pts.size():
-		pts[i] = Vector3(pts[i].x * side, pts[i].y, pts[i].z) * s
-	var th := Vector3(0.0, 0.025 * s, 0.0)
-	var st: SurfaceTool = MeshKit.begin()
-	var center: Vector3 = (pts[0] + pts[2]) * 0.5
-	for i: int in range(1, pts.size() - 1):
-		var a: Vector3 = pts[0]
-		var b: Vector3 = pts[i]
-		var c: Vector3 = pts[i + 1]
-		MeshKit.add_tri(st, a + th, b + th, c + th, def.wing_color, center - Vector3.UP)
-		MeshKit.add_tri(st, a - th, b - th, c - th, def.wing_tip_color, center + Vector3.UP)
-	# Bordes (para que no se vea hueca de canto).
-	for i: int in pts.size():
-		var p0: Vector3 = pts[i]
-		var p1: Vector3 = pts[(i + 1) % pts.size()]
-		MeshKit.add_quad(
-			st, p0 + th, p1 + th, p1 - th, p0 - th, def.wing_color.darkened(0.2), center
-		)
-	# Tres plumas largas al final del ala.
-	for k: int in 3:
-		var root: Vector3 = pts[2].lerp(pts[3], float(k) / 3.0)
-		var tip: Vector3 = root + Vector3(0.06 * side, -0.01, 0.13) * s
-		var root2: Vector3 = pts[2].lerp(pts[3], (float(k) + 0.8) / 3.0)
-		MeshKit.add_tri(st, root, tip, root2, def.wing_tip_color, root + Vector3.DOWN * s)
-		MeshKit.add_tri(st, root, tip, root2, def.wing_tip_color, root + Vector3.UP * s)
-	var mi := MeshInstance3D.new()
-	mi.name = "Wing"
-	mi.mesh = MeshKit.commit(st)
-	mi.material_override = flock.toon
-	pivot.add_child(mi)
-	return pivot
 
 
 ## Halo suave y estela de chispitas (capa de magia HD; las tapa el cristal).

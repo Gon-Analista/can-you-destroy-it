@@ -1,21 +1,43 @@
 shader_type spatial;
-// Toon de los bichos (como fx/toon.gdshader) con lo que necesitan al reventar: un tinte por
-// instancia (chamuscado, congelado, el color de la baba de cada trozo), un destello blanco y un
-// brillo húmedo de banda dura para la baba.
+// Toon de los bichos y los familiares (como fx/toon.gdshader) con lo que necesitan: un tinte por
+// instancia (chamuscado, congelado, el color de la baba de cada trozo), un destello blanco, brillo
+// húmedo y partes blandas que se mecen. Las mallas de tools/blender/ llevan en UV.x cuánto se mece
+// cada vértice (hojas, pelo, antenas) y en UV.y cuánto brilla (baba, dientes, cuernos).
 render_mode diffuse_lambert;
 
 uniform vec4 albedo : source_color = vec4(1.0);
 uniform bool use_vertex_color = true;
+// false en las mallas con UV de verdad (esferas del motor): ni se mecen ni sacan brillo de ahí.
+uniform bool uv_data = true;
 uniform float bands = 3.0;
 uniform float rim = 0.45;
 uniform vec4 rim_color : source_color = vec4(1.0, 0.96, 0.85, 1.0);
 // Luz propia: los colores saturados se leen también en la sombra.
 uniform float self_light = 0.22;
-// Brillo húmedo (baba): una banda de luz dura donde da el sol.
+// Viveza del color en pintado (1 = tal cual).
+uniform float vivid = 1.4;
+// Brillo húmedo (baba) de toda la malla, además del de UV.y.
 uniform float wet = 0.0;
 // Tinte (rgb) y cuánto se mezcla (a).
 instance uniform vec4 tint : source_color = vec4(1.0, 1.0, 1.0, 0.0);
 instance uniform float flash = 0.0;
+// Hacia dónde se quedan atrás las partes blandas (m, espacio del modelo) y si las mueve el aire.
+instance uniform vec3 drag = vec3(0.0);
+instance uniform float breeze = 1.0;
+
+#include "res://fx/art_style/art_style.gdshaderinc"
+
+varying float v_gloss;
+
+void vertex() {
+	v_gloss = wet;
+	if (uv_data) {
+		v_gloss = max(wet, UV.y);
+		float phase = MODEL_MATRIX[3].x * 1.7 + MODEL_MATRIX[3].z;
+		vec3 air = vec3(sin(TIME * 2.3 + phase), 0.0, cos(TIME * 1.7 + phase)) * 0.022 * breeze;
+		VERTEX += UV.x * (drag + air);
+	}
+}
 
 void fragment() {
 	vec3 c = albedo.rgb;
@@ -24,6 +46,9 @@ void fragment() {
 		vec3 v = COLOR.rgb;
 		c *= mix(pow((v + 0.055) / 1.055, vec3(2.4)), v / 12.92, lessThan(v, vec3(0.04045)));
 	}
+	// El tono AgX del valle apaga los colores vivos: en pintado se compensan aquí.
+	float grey = dot(c, vec3(0.2126, 0.7152, 0.0722));
+	c = mix(c, max(mix(vec3(grey), c, vivid), 0.0) * 0.86, art_style);
 	c = mix(c, tint.rgb, tint.a);
 	ALBEDO = c;
 	EMISSION = c * self_light + vec3(flash);
@@ -32,15 +57,19 @@ void fragment() {
 }
 
 void light() {
-	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION;
+	float ndl_raw = dot(NORMAL, LIGHT);
+	float ndl = clamp(ndl_raw, 0.0, 1.0) * ATTENUATION;
 	float q = floor(ndl * bands + 0.35) / bands;
+	// Pintado: degradado suave en vez de bandas.
+	q = mix(q, art_soft_diffuse(ndl_raw) * ATTENUATION, art_style);
 	DIFFUSE_LIGHT += q * LIGHT_COLOR / PI;
-	if (rim > 0.0) {
-		float r = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-		DIFFUSE_LIGHT += step(0.72, r) * step(0.2, ndl) * rim * rim_color.rgb * LIGHT_COLOR / PI;
-	}
-	if (wet > 0.0) {
-		vec3 h = normalize(LIGHT + VIEW);
-		SPECULAR_LIGHT += step(0.9, dot(NORMAL, h)) * step(0.2, ndl) * wet * LIGHT_COLOR;
+	float r = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+	float edge = mix(step(0.72, r), smoothstep(0.55, 1.0, r) * 0.6, art_style);
+	DIFFUSE_LIGHT += edge * smoothstep(0.1, 0.3, ndl) * rim * rim_color.rgb * LIGHT_COLOR / PI;
+	if (v_gloss > 0.0) {
+		float nh = clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0);
+		float hard = step(0.9, nh) * wet;
+		float soft = smoothstep(0.975, 0.993, nh) * 0.28 + pow(nh, 20.0) * 0.05;
+		SPECULAR_LIGHT += mix(hard, soft * v_gloss, art_style) * step(0.05, ndl) * LIGHT_COLOR;
 	}
 }
