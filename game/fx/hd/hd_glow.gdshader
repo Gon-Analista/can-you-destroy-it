@@ -6,6 +6,9 @@ shader_type spatial;
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;
 
 #include "res://fx/world_depth/world_occlusion.gdshaderinc"
+// Silueta de las manos (HandsMask): el halo queda casi todo por detrás de ellas.
+global uniform sampler2D hands_mask : filter_nearest;
+global uniform float hands_mask_on;
 
 #include "res://fx/hd/hd_noise.gdshaderinc"
 
@@ -42,4 +45,11 @@ void fragment() {
 	float world_fade = world_soft_fade(SCREEN_UV, VERTEX, INV_PROJECTION_MATRIX, 1.2);
 	ALBEDO *= world_fade;
 	ALPHA *= world_fade;
+	// Por detrás de las manos: un resto de luz las baña, pero el halo no las tapa (el equipo,
+	// 2026-12-22: los brillos de carga fuertes se ponían delante de las manos).
+	if (hands_mask_on > 0.5) {
+		float hand = texture(hands_mask, SCREEN_UV - world_view_shift).a * 0.8;
+		ALBEDO *= 1.0 - hand;
+		ALPHA *= 1.0 - hand;
+	}
 }

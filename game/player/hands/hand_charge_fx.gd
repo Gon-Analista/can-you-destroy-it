@@ -22,6 +22,9 @@ const ARCS_AT := Vector2(0.78, 0.95)
 const MAX_SPARKS: int = 48
 const SPARKS_PER_SEC: float = 34.0
 const RING_STEPS: int = 36
+## Chispas por yema que viajan al orbe (`_draw_threads`) y vueltas por segundo.
+const THREAD_MOTES: int = 4
+const MOTE_SPEED: float = 1.4
 
 ## Formas dibujadas en el último fotograma.
 var shapes: int = 0
@@ -216,7 +219,9 @@ func _draw_flames(tips: PackedVector3Array) -> void:
 		)
 
 
-## Hilos curvos de cada yema al orbe; se paran antes de su centro para no taparlo.
+## Energía de cada yema al orbe: chispas que viajan por una curva y se paran antes de su centro
+## para no taparlo. (Eran cintas finas, «hilos»; con la carga baja se veían como rayas sueltas:
+## el equipo, 2026-12-22, «las chispas como unas líneas se ven muy mal».)
 func _draw_threads(tips: PackedVector3Array, orb: Vector3, feed: float) -> void:
 	var k: float = _amount(THREADS_AT) * feed
 	if k <= 0.0:
@@ -225,11 +230,12 @@ func _draw_threads(tips: PackedVector3Array, orb: Vector3, feed: float) -> void:
 		var from: Vector3 = tips[i]
 		var to: Vector3 = from.lerp(orb, 0.72)
 		var bend := Vector3(0.0, 0.03 * sin(_t * 2.6 + float(i) * 1.3) + 0.012, 0.0)
-		var points := PackedVector3Array()
-		for s: int in 9:
-			var u: float = float(s) / 8.0 * k
-			points.append(from.lerp(to, u) + bend * 4.0 * u * (1.0 - u))
-		_ribbon(points, 0.0075, _seed(i), k)
+		for m: int in THREAD_MOTES:
+			var u: float = fposmod(_t * MOTE_SPEED + float(m) / THREAD_MOTES + _seed(i), 1.0)
+			var at: Vector3 = from.lerp(to, u) + bend * 4.0 * u * (1.0 - u)
+			# Nacen pequeñas en la yema, crecen al acercarse y se funden al llegar.
+			var fade: float = minf(u * 5.0, 1.0) * minf((1.0 - u) * 5.0, 1.0)
+			_billboard(at, lerpf(0.006, 0.011, u), k * fade)
 
 
 ## Rayos quebrados entre yemas vecinas: saltan de sitio veinte veces por segundo.

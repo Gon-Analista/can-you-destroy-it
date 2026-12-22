@@ -24,8 +24,17 @@ float noise(vec2 p) {
 			mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
+// Todo se dibuja un poco por detrás de su sitio, sin cambiar dónde ni de qué tamaño se ve (se
+// empuja a lo largo del rayo de la cámara, que está en el origen): así los dedos y la palma tapan
+// las llamas, chispas y aros que les caen detrás (el equipo, 2026-12-22: los brillos de carga
+// fuertes se ponían delante de las manos y molestaban).
+uniform float behind = 0.06;
+
 void vertex() {
 	v_kind = int(UV2.x + 0.5);
+	vec3 view = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	view *= 1.0 + behind / max(length(view), 0.001);
+	POSITION = PROJECTION_MATRIX * vec4(view, 1.0);
 }
 
 void fragment() {

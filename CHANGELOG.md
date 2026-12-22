@@ -704,6 +704,24 @@ atardecer, antes y después. Sólo cambian píxeles en las siluetas lejanas.
 
 **Captura (antes | ahora)**: `docs/capturas/sierra_antes_ahora.png`.
 
+## 2026-12-22 · Chispas de carga sin rayas y brillos por detrás de las manos
+
+**Qué cambia** (pedido del equipo: "las chispas que salen al lanzar las bolas de fuego de nivel bajo, como unas
+líneas, se ven muy mal; los brillos de nivel alto al cargar hechizos fuertes deberían estar detrás de las manos")
+
+- **Sin rayas**: los "hilos" de energía de cada yema al orbe (`HandChargeFx._draw_threads`) eran cintas finas que,
+  con la carga baja, se veían como rayas sueltas. Ahora son chispas que viajan por la misma curva hacia el orbe:
+  nacen pequeñas en la yema, crecen y se funden al llegar.
+- **Por detrás de las manos**: todos los efectos de carga de las manos 3D (llamas de los dedos, chispas, aros de
+  runas, rayos entre dedos) se dibujan un poco más lejos de la cámara sin cambiar dónde ni de qué tamaño se ven
+  (`hand_charge_fx.gdshader`), así los dedos y la palma tapan lo que les cae detrás. Las cintas orbitales de los
+  orbes (`spell_ribbon.gdshader`) y el halo (`hd_glow.gdshader`, que deja un resto de luz) usan la silueta de las
+  manos (`hands_mask`), como ya hacían los círculos mágicos. El cuerpo de las llamas sigue delante.
+
+**Cómo se probó**: Bola de Fuego de nivel 1 y 9 grabadas antes y después (comparación lado a lado);
+`hand_animator_smoke`, `charge_stages_smoke` y `spell_levels_smoke` en verde. `combine_input_smoke` falla igual sin
+este cambio (pendiente aparte).
+
 ## 2026-12-22 · Botón DEPURACIÓN en la pausa
 
 - En builds de desarrollo, el menú de pausa (Esc) tiene un botón **DEPURACIÓN** que abre el menú de depuración.

@@ -6,6 +6,13 @@ shader_type spatial;
 // órbita rodea el núcleo de verdad (`front`). Píxeles sólidos, sin mezcla aditiva.
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;
 
+// Silueta de las manos (HandsMask) y desplazamiento de la imagen del valle (PixelSnapCamera): las
+// cintas pasan por detrás de las manos (el equipo, 2026-12-22: los brillos de carga se ponían
+// delante de las manos).
+global uniform sampler2D hands_mask : filter_nearest;
+global uniform float hands_mask_on;
+global uniform vec2 world_view_shift;
+
 uniform vec4 color : source_color = vec4(0.78, 0.6, 1.0, 1.0);
 uniform vec4 head_color = vec4(1.6, 1.6, 1.7, 1.0);
 uniform float hdr = 1.0;
@@ -45,6 +52,9 @@ float bayer4(vec2 frag) {
 
 void fragment() {
 	if ((depth_vs_center > 0.0) != front) {
+		discard;
+	}
+	if (hands_mask_on > 0.5 && texture(hands_mask, SCREEN_UV - world_view_shift).a > 0.5) {
 		discard;
 	}
 	float t = floor(TIME * anim_fps) / anim_fps;
