@@ -146,6 +146,11 @@ func _rebuild_main() -> void:
 		and Legacy.echoes_for_run(GameState.progression, GameState.BALANCE)["total"] > 0
 	):
 		_button("RENACER", _open_altar)
+	# El menú de depuración también desde aquí (sólo en builds de desarrollo): Alt+F1 no llega
+	# en todos los PC (la superposición de NVIDIA lo usa para capturas; en portátiles F1 suele
+	# ser una tecla multimedia sin Fn).
+	if DebugMenu.available():
+		_button("DEPURACIÓN", _open_debug)
 	_button("MENÚ PRINCIPAL", _to_title)
 	_button("GUARDAR Y SALIR", _quit)
 	await get_tree().process_frame
@@ -193,6 +198,14 @@ func _open_altar() -> void:
 	mode = Mode.HIDDEN
 	Events.menu_closed.emit()
 	altar.open()
+
+
+## Cierra la pausa y abre el menú de depuración (DebugMenu).
+func _open_debug() -> void:
+	_close()
+	var hud: Hud = get_parent() as Hud
+	if hud and hud.debug_menu:
+		hud.debug_menu.open.call_deferred()
 
 
 ## Guarda y vuelve a la pantalla de título.

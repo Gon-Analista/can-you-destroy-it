@@ -704,6 +704,13 @@ atardecer, antes y después. Sólo cambian píxeles en las siluetas lejanas.
 
 **Captura (antes | ahora)**: `docs/capturas/sierra_antes_ahora.png`.
 
+## 2026-12-22 · Botón DEPURACIÓN en la pausa
+
+- En builds de desarrollo, el menú de pausa (Esc) tiene un botón **DEPURACIÓN** que abre el menú de depuración.
+  Alt+F1 no llega en todos los PC: la superposición de NVIDIA lo usa para capturas y en muchos portátiles F1 es una
+  tecla multimedia sin Fn (un amigo con la misma build de prueba no podía abrirlo).
+- Probado: la pausa muestra el botón y al pulsarlo se cierra la pausa y se abre el menú; sin avisos de GDScript.
+
 ## 2026-12-01 · El Pilón mira al cristal y el juego llena cualquier pantalla
 
 **Qué cambia** (pedido del equipo: "quedó mal el pilón para entregar las gemas, debe quedar cómodo y mirando hacia
