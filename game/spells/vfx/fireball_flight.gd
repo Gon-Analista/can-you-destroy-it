@@ -2,22 +2,23 @@ class_name FireballFlight
 extends Node3D
 ## La Bola de Fuego en vuelo (`SpellVisualDef.fireball_flight`), hija de un `SparkProjectile`:
 ## lo que hace que se lea como una bola de fuego y no como una gota plana.
-## - Cuerpo: esfera que hierve (`hd_fireball.gdshader`, capa 1) con el limbo rojo oscuro, un
-##   núcleo blanco pequeño y lenguas que se escapan hacia atrás de la trayectoria en pantalla.
-## - Corona de detrás (capa 0): más grande, lenta y roja; da profundidad y recorta el contorno.
+## - Cuerpo en 3D (modelado en Blender, ver `SpellModel`): un núcleo que hierve dentro de una piel
+##   de lenguas de fuego que giran y se escapan hacia atrás de la trayectoria.
 ## - Halo que tiñe el fondo (no lo quema a blanco) y luz cálida sobre el cristal (`FireGlow`).
 ## - Cola de cometa: bocanadas de fuego soltadas en el mundo (`hd_fire_puff.gdshader`) que se
 ##   enfrían de amarillo a rojo y acaban en una voluta de humo; las de cerca se ven más grandes.
 ## Con el nivel (0..1) es más grande, más caliente y más rabiosa; el color sale de la rampa del
 ## hechizo (el Eco de Fuego, rosa y violeta). Todo se crea una vez y se reutiliza.
 
-const BALL_SHADER: Shader = preload("res://fx/hd/hd_fireball.gdshader")
 const PUFF_SHADER: Shader = preload("res://fx/hd/hd_fire_puff.gdshader")
-## Tamaño de la corona y del halo respecto al cuerpo.
-const BACK_SIZE: float = 1.6
+## Tamaño del halo respecto al cuerpo.
 const GLOW_SIZE: float = 2.6
-## Radio de la bola en unidades del quad del cuerpo (ver `hd_fireball`).
+## Radio de la bola respecto a medio cuerpo.
 const BODY_RADIUS: float = 0.34
+## Vueltas por segundo sobre la trayectoria.
+const SPIN: float = 0.7
+## Metros en los que la bola se vuelve de "lenguas hacia arriba" (en las manos) a su trayectoria.
+const TURN_IN: float = 5.0
 ## Lo que dura la llegada (se hincha y se deshace antes de que lo tape el estallido).
 const RELEASE_SEC: float = 0.16
 ## Lo que tarda en apagarse la cola tras la llegada (el proyectil espera antes de volver al pool).
@@ -35,10 +36,10 @@ const HAND_MATCH: float = 1.8
 const FAR_SCALE: float = 1.25
 
 var _ball: Node3D
-var _body_mat: ShaderMaterial
-var _back_mat: ShaderMaterial
+## Núcleo y piel, siempre mirando hacia donde va (la bola, sólo su escala).
+var _body: Node3D
 var _glow_mat: ShaderMaterial
-## Cuerpo y corona (se configuran igual).
+## Materiales del núcleo y de la piel (se configuran igual).
 var _mats: Array[ShaderMaterial] = []
 var _puffs: GPUParticles3D
 var _puff_pm: ParticleProcessMaterial
@@ -49,6 +50,7 @@ var _color := Color(1.0, 0.5, 0.2)
 var _glow_on: bool = false
 var _puff_size: float = 0.0
 var _release_t: float = -1.0
+var _spin: float = 0.0
 
 
 func _ready() -> void:
@@ -62,18 +64,15 @@ func _ready() -> void:
 	# Tiñe en vez de sumar: sobre el cielo y el cristal claros, un halo aditivo se lavaba a blanco.
 	_glow_mat.set_shader_parameter("cover", 0.6)
 	_ball.add_child(glow)
-	var back: MeshInstance3D = HdFx.quad(BALL_SHADER, BACK_SIZE, 4)
-	back.name = "Corona"
-	_back_mat = back.material_override
-	_back_mat.set_shader_parameter("layer", 0)
-	_back_mat.set_shader_parameter("radius", BODY_RADIUS / BACK_SIZE)
-	_ball.add_child(back)
-	var body: MeshInstance3D = HdFx.quad(BALL_SHADER, 1.0, 5)
-	body.name = "Body"
-	_body_mat = body.material_override
-	_body_mat.set_shader_parameter("radius", BODY_RADIUS)
-	_ball.add_child(body)
-	_mats = [_body_mat, _back_mat]
+	_body = Node3D.new()
+	_body.name = "Body"
+	_ball.add_child(_body)
+	for part: String in ["Core", "Shell"]:
+		var mi: MeshInstance3D = SpellModel.flame(&"fireball", part, 5 if part == "Core" else 6)
+		mi.name = part
+		mi.scale = Vector3.ONE * BODY_RADIUS * 0.5
+		_body.add_child(mi)
+		_mats.append(mi.material_override as ShaderMaterial)
 	_build_puffs()
 	visible = false
 	set_process(false)
@@ -82,8 +81,8 @@ func _ready() -> void:
 ## Colores del hechizo (la rampa del núcleo) y su luz.
 func setup(def: SpellVisualDef) -> void:
 	var ramp: GradientTexture1D = HdFx.smooth_ramp(def.core_ramp)
-	_body_mat.set_shader_parameter("ramp", ramp)
-	_back_mat.set_shader_parameter("ramp", ramp)
+	for m: ShaderMaterial in _mats:
+		m.set_shader_parameter("ramp", ramp)
 	_puff_mat.set_shader_parameter("ramp", ramp)
 	_color = def.light_color
 	_glow_mat.set_shader_parameter("color", def.light_color)
@@ -105,13 +104,13 @@ func launch(size: float, level: float) -> void:
 		m.set_shader_parameter("heat", level)
 		m.set_shader_parameter("speed", lerpf(1.0, 1.6, level))
 		m.set_shader_parameter("burst", 0.0)
-		m.set_shader_parameter("fade", 1.0)
 		m.set_shader_parameter("intensity", lerpf(1.0, 1.1, level))
 	_puff_mat.set_shader_parameter("heat", level)
 	_glow_mat.set_shader_parameter("intensity", lerpf(0.22, 0.36, level))
 	_puffs.amount_ratio = lerpf(0.6, 1.0, level)
 	_puffs.emitting = false
 	_ball.visible = true
+	_body.basis = SpellModel.aim(Vector3.DOWN)
 	_ball.scale = Vector3.ONE * size
 	visible = true
 	# Sólo procesa la llegada (ver `release`).
@@ -135,12 +134,17 @@ func set_view_scale(s: float, final_scale: float) -> void:
 		_puff_pm.scale_max = puff * 0.6
 
 
-## Hacia dónde se escapan las lenguas en pantalla (UV, y hacia abajo) y lo largas que son.
-func set_flow(dir: Vector2, strength: float) -> void:
-	var s: float = strength * lerpf(1.0, 1.3, _level)
+## Vuela hacia `dir` (unitario, en el mundo), a `dist` metros de donde salió: las lenguas quedan
+## detrás y se alargan al coger velocidad.
+func fly(dir: Vector3, dist: float, delta: float) -> void:
+	_spin = wrapf(_spin + TAU * SPIN * delta * (1.0 + _level), 0.0, TAU)
+	var k: float = smoothstep(0.0, TURN_IN, dist)
+	# Una pizca hacia arriba: casi siempre se aleja de frente y así se le ven las lenguas por
+	# debajo, hacia la mano, en vez de quedar todas detrás.
+	var head: Vector3 = Vector3.DOWN.slerp((dir + Vector3.UP * 0.35).normalized(), k)
+	_body.basis = SpellModel.aim(head) * Basis(Vector3.BACK, _spin)
 	for m: ShaderMaterial in _mats:
-		m.set_shader_parameter("flow", dir)
-		m.set_shader_parameter("flow_strength", s)
+		m.set_shader_parameter("stretch", lerpf(0.9, lerpf(1.5, 2.0, _level), k))
 
 
 ## Cola de cometa: bocanadas mientras vuela lejos del origen `from`. Salen hacia atrás y, en el
@@ -198,7 +202,6 @@ func _process(delta: float) -> void:
 	var k: float = clampf(_release_t / RELEASE_SEC, 0.0, 1.0)
 	for m: ShaderMaterial in _mats:
 		m.set_shader_parameter("burst", k)
-		m.set_shader_parameter("fade", 1.0 - k * k)
 	_glow_mat.set_shader_parameter("intensity", lerpf(0.5, 0.0, k) * (1.0 + _level))
 	if k >= 1.0:
 		_ball.visible = false

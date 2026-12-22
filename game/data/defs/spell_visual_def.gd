@@ -84,6 +84,12 @@ extends Resource
 ## 2 = hielo (cristal tallado y copo), 3 = rayo (arcos quebrados), 4 = roca (canto que gira),
 ## 5 = viento (medialunas que giran).
 @export_enum("Fuego", "Arcano", "Hielo", "Rayo", "Roca", "Viento") var style: int = 0
+## Cuerpo en 3D modelado en Blender que sustituye al plano de `style` (ver `SpellModel.Kind`). El
+## `style` sigue decidiendo cómo estalla.
+@export_enum(
+	"Ninguno", "Bola de fuego", "Meteoro", "Peñasco", "Canto", "Cristal", "Lanza", "Estalactita"
+)
+var model: int = 0
 ## Brillo del cuerpo (HDR: > 1 florece con el resplandor).
 @export var body_intensity: float = 2.2
 ## Tamaño del cuerpo respecto a `core_radius`.

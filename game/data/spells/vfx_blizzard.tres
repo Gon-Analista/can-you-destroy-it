@@ -50,6 +50,7 @@ release_time = 0.22
 release_ring_scale = 2.0
 seed = 149
 style = 5
+model = 5
 body_intensity = 1.05
 body_scale = 1.55
 glow_scale = 2.8

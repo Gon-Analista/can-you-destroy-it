@@ -3,14 +3,15 @@ extends Node3D
 ## Meteoro (`SpellVisualDef.meteor`), hijo de un `SparkProjectile`: lo que hace que la Bola de
 ## Fuego del cielo se lea como un meteorito y no como una bola de fuego.
 ## - Al salir: destello en el cielo donde aparece (con su campanilla) y silbido que se acerca.
-## - En vuelo: roca de basalto que gira, con la cara de delante al rojo y grietas de lava, dentro
-##   del fuego del orbe (que hace de cola de cometa), y un rastro de humo espeso y gotas de lava.
+## - En vuelo: roca de basalto con cráteres (modelada en Blender, ver `SpellModel`) que gira, con
+##   la cara de delante al rojo y grietas de lava, envuelta en lenguas de fuego que se escapan
+##   hacia atrás, y un rastro de humo espeso y gotas de lava.
 ## - Al llegar: destello, dos ondas de choque, polvo que sale en anillo, cascotes al rojo que
 ##   saltan y caen, chispas, cráter encendido que se apaga despacio, luz, sacudida y estruendo
 ##   (el único sonido del impacto: la receta no lleva otro).
 ## Todo se crea una vez (con el proyectil) y se reutiliza.
 
-const ROCK_SHADER: Shader = preload("res://spells/vfx/meteor_rock.gdshader")
+const LOOK: SpellVisualDef = preload("res://data/spells/vfx_meteor.tres")
 const GLINT_SFX: AudioStream = preload("res://audio/sfx/sfx_meteor_glint_01.ogg")
 const WHISTLE_SFX: AudioStream = preload("res://audio/sfx/sfx_meteor_whistle_01.ogg")
 const BOOM_SFX: AudioStream = preload("res://audio/sfx/sfx_meteor_boom_01.ogg")
@@ -18,12 +19,15 @@ const BOOM_SFX: AudioStream = preload("res://audio/sfx/sfx_meteor_boom_01.ogg")
 const ROCK_RADIUS: float = 3.4
 ## Lo que dura el impacto (el proyectil espera a que acabe antes de volver al pool).
 const IMPACT_SEC: float = 3.2
+## Llamas respecto a la roca.
+const FIRE_SIZE: float = 1.12
 const HOT := Color(1.0, 0.45, 0.14)
-
-static var _rock_mesh: ArrayMesh
 
 var _rock: MeshInstance3D
 var _rock_mat: ShaderMaterial
+## Llamas que la envuelven, siempre hacia atrás de la caída.
+var _fire: MeshInstance3D
+var _fire_mat: ShaderMaterial
 var _spin_axis := Vector3.RIGHT
 var _spin_speed: float = 2.0
 var _prev_pos := Vector3.ZERO
@@ -38,8 +42,7 @@ var _flash_mat: ShaderMaterial
 var _rings: Array[MeshInstance3D] = []
 var _ring_mats: Array[ShaderMaterial] = []
 var _crater: MeshInstance3D
-var _blast: MeshInstance3D
-var _blast_mat: ShaderMaterial
+var _blast: SpellModel.Blaze
 var _crater_mat: ShaderMaterial
 var _dust: GPUParticles3D
 var _debris: GPUParticles3D
@@ -67,6 +70,11 @@ func launch(from: Vector3, to: Vector3, size: float, warmup: bool) -> void:
 	visible = true
 	_rock.visible = true
 	_rock.scale = Vector3.ONE * ROCK_RADIUS * size
+	_fire.visible = true
+	_fire.global_basis = SpellModel.aim(to - from).scaled(
+		Vector3.ONE * ROCK_RADIUS * FIRE_SIZE * size
+	)
+	_fire_mat.set_shader_parameter("seed", randf() * 10.0)
 	_spin_axis = Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)).normalized()
 	_spin_speed = randf_range(1.5, 3.0)
 	_rock_mat.set_shader_parameter("travel_dir", (to - from).normalized())
@@ -103,6 +111,7 @@ func _entry_point(from: Vector3, to: Vector3) -> Vector3:
 func impact(pos: Vector3, normal: Vector3, warmup: bool) -> void:
 	_flying = false
 	_rock.visible = false
+	_fire.visible = false
 	_smoke.emitting = false
 	_drips.emitting = false
 	var n: Vector3 = normal if normal.length_squared() > 0.01 else Vector3.UP
@@ -119,7 +128,7 @@ func impact(pos: Vector3, normal: Vector3, warmup: bool) -> void:
 	_flash.scale = Vector3.ONE * 30.0 * s
 	_flash_mat.set_shader_parameter("seed", randf() * 10.0)
 	_crater.scale = Vector3.ONE * 11.0 * s
-	_blast_mat.set_shader_parameter("seed", randf() * 10.0)
+	_blast.ignite(n, HdFx.smooth_ramp(LOOK.core_ramp))
 	HdFx.set_smoke_size(_dust, 7.5 * s)
 	(_dust.process_material as ParticleProcessMaterial).emission_sphere_radius = 2.0 * s
 	_dust.restart()
@@ -192,11 +201,8 @@ func _animate_impact() -> void:
 		_ring_mats[i].set_shader_parameter("progress", k)
 	# Bola de fuego del golpe: se hincha, sube y se deshace en jirones oscuros.
 	var bk: float = clampf(t / 1.3, 0.0, 1.0)
-	_blast.visible = bk < 1.0
-	_blast.scale = Vector3.ONE * _size * lerpf(10.0, 27.0, 1.0 - pow(1.0 - bk, 3.0))
-	_blast.position = Vector3.UP * lerpf(0.5, 5.0, bk) * _size
-	_blast_mat.set_shader_parameter("burst", bk)
-	_blast_mat.set_shader_parameter("fade", 1.0 - bk * bk)
+	_blast.position = Vector3.UP * lerpf(0.5, 4.0, bk) * _size
+	_blast.burn(bk, _size * lerpf(2.5, 5.5, 1.0 - pow(1.0 - bk, 3.0)))
 	# Cráter: brilla al rojo, parpadea y se enfría despacio.
 	var ck: float = clampf(t / IMPACT_SEC, 0.0, 1.0)
 	var flick: float = 0.85 + 0.15 * sin(t * 17.0) * sin(t * 9.0)
@@ -208,103 +214,17 @@ func _animate_impact() -> void:
 
 
 func _build_rock() -> void:
-	_rock = make_rock()
+	_rock = SpellModel.rock(&"meteor")
+	_rock.name = "Rock"
 	_rock_mat = _rock.material_override
 	add_child(_rock)
-
-
-## Una roca fundida lista para la capa de magia (también la que se forma entre las manos al
-## cargar el Meteoro, ver `SpellOrb`). Comparte la malla.
-static func make_rock() -> MeshInstance3D:
-	if _rock_mesh == null:
-		_rock_mesh = _make_rock_mesh()
-	var rock := MeshInstance3D.new()
-	rock.name = "Rock"
-	rock.mesh = _rock_mesh
-	var mat := ShaderMaterial.new()
-	mat.shader = ROCK_SHADER
-	# Por delante del fuego del orbe (5) y de sus cintas: el fuego la envuelve por detrás.
-	mat.render_priority = 7
-	rock.material_override = mat
-	rock.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	rock.layers = MagicLayer.MAGIC_LAYER
-	return rock
-
-
-## Roca baja en polígonos: icosaedro subdividido dos veces, abollado con ruido y caras planas.
-static func _make_rock_mesh() -> ArrayMesh:
-	var t: float = (1.0 + sqrt(5.0)) * 0.5
-	var verts: Array[Vector3] = [
-		Vector3(-1, t, 0),
-		Vector3(1, t, 0),
-		Vector3(-1, -t, 0),
-		Vector3(1, -t, 0),
-		Vector3(0, -1, t),
-		Vector3(0, 1, t),
-		Vector3(0, -1, -t),
-		Vector3(0, 1, -t),
-		Vector3(t, 0, -1),
-		Vector3(t, 0, 1),
-		Vector3(-t, 0, -1),
-		Vector3(-t, 0, 1),
-	]
-	var faces: Array[Vector3i] = [
-		Vector3i(0, 11, 5),
-		Vector3i(0, 5, 1),
-		Vector3i(0, 1, 7),
-		Vector3i(0, 7, 10),
-		Vector3i(0, 10, 11),
-		Vector3i(1, 5, 9),
-		Vector3i(5, 11, 4),
-		Vector3i(11, 10, 2),
-		Vector3i(10, 7, 6),
-		Vector3i(7, 1, 8),
-		Vector3i(3, 9, 4),
-		Vector3i(3, 4, 2),
-		Vector3i(3, 2, 6),
-		Vector3i(3, 6, 8),
-		Vector3i(3, 8, 9),
-		Vector3i(4, 9, 5),
-		Vector3i(2, 4, 11),
-		Vector3i(6, 2, 10),
-		Vector3i(8, 6, 7),
-		Vector3i(9, 8, 1),
-	]
-	for i: int in verts.size():
-		verts[i] = verts[i].normalized()
-	for _level: int in 2:
-		var mids: Dictionary[int, int] = {}
-		var next: Array[Vector3i] = []
-		for f: Vector3i in faces:
-			var a: int = _mid(verts, mids, f.x, f.y)
-			var b: int = _mid(verts, mids, f.y, f.z)
-			var c: int = _mid(verts, mids, f.z, f.x)
-			next.append(Vector3i(f.x, a, c))
-			next.append(Vector3i(f.y, b, a))
-			next.append(Vector3i(f.z, c, b))
-			next.append(Vector3i(a, b, c))
-		faces = next
-	var noise := FastNoiseLite.new()
-	noise.seed = 4217
-	noise.frequency = 0.9
-	for i: int in verts.size():
-		var v: Vector3 = verts[i]
-		# Algo achatada y con bultos: una piedra, no una bola.
-		var r: float = 1.0 + noise.get_noise_3dv(v * 1.7) * 0.32
-		verts[i] = Vector3(v.x * 1.1, v.y * 0.85, v.z) * r
-	var st: SurfaceTool = MeshKit.begin()
-	for f: Vector3i in faces:
-		MeshKit.add_tri(st, verts[f.x], verts[f.y], verts[f.z], Color.WHITE, Vector3.ZERO)
-	return st.commit()
-
-
-static func _mid(verts: Array[Vector3], mids: Dictionary[int, int], a: int, b: int) -> int:
-	var key: int = mini(a, b) * 100000 + maxi(a, b)
-	if mids.has(key):
-		return mids[key]
-	verts.append(((verts[a] + verts[b]) * 0.5).normalized())
-	mids[key] = verts.size() - 1
-	return verts.size() - 1
+	_fire = SpellModel.flame(&"meteor_fire", "Shell", 6)
+	_fire.name = "Fire"
+	_fire_mat = _fire.material_override
+	_fire_mat.set_shader_parameter("ramp", HdFx.smooth_ramp(LOOK.core_ramp))
+	_fire_mat.set_shader_parameter("heat", 1.0)
+	_fire_mat.set_shader_parameter("stretch", 1.7)
+	add_child(_fire)
 
 
 ## Rastro: humo espeso que se queda en el aire (calentado por debajo) y gotas de lava.
@@ -383,24 +303,8 @@ func _build_impact() -> void:
 	# Brasa que tiñe el suelo de naranja (sumada, sobre el cristal claro se quedaba blanca).
 	_crater_mat.set_shader_parameter("cover", 0.6)
 	_impact.add_child(_crater)
-	_blast = HdFx.quad(HdFx.FIRE_SHADER, 1.0, 5)
+	_blast = SpellModel.Blaze.new()
 	_blast.name = "Blast"
-	_blast_mat = _blast.material_override
-	var g0 := Gradient.new()
-	g0.offsets = PackedFloat32Array([0.0, 0.2, 0.45, 0.72, 1.0])
-	g0.colors = PackedColorArray(
-		[
-			Color(2.2, 1.8, 1.1),
-			Color(1.6, 0.8, 0.22),
-			Color(1.05, 0.36, 0.07),
-			Color(0.55, 0.14, 0.05),
-			Color(0.22, 0.07, 0.05)
-		]
-	)
-	_blast_mat.set_shader_parameter("ramp", HdFx.smooth_ramp(g0))
-	_blast_mat.set_shader_parameter("flow_strength", 1.6)
-	_blast_mat.set_shader_parameter("turbulence", 0.5)
-	_blast_mat.set_shader_parameter("charge", 1.0)
 	_impact.add_child(_blast)
 	for i: int in 2:
 		var ring: MeshInstance3D = HdFx.quad(HdFx.RING_SHADER, 1.0, 8)
@@ -460,49 +364,25 @@ func _build_impact() -> void:
 
 ## Cascotes de roca al rojo que saltan del cráter, giran, caen y se enfrían.
 func _make_debris() -> GPUParticles3D:
-	var p := GPUParticles3D.new()
+	var p: GPUParticles3D = SpellModel.bits(
+		&"bits_rock", 44, 1.5, Color(2.0, 0.8, 0.25), Color(0.16, 0.11, 0.1)
+	)
 	p.name = "Debris"
-	p.amount = 36
 	p.lifetime = 1.9
-	p.one_shot = true
-	p.explosiveness = 0.97
-	p.emitting = false
-	p.local_coords = false
-	p.layers = MagicLayer.MAGIC_LAYER
-	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	p.visibility_aabb = AABB(Vector3(-60, -60, -60), Vector3(120, 120, 120))
-	var pm := ParticleProcessMaterial.new()
-	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	var pm: ParticleProcessMaterial = p.process_material
 	pm.emission_sphere_radius = 1.5
-	pm.direction = Vector3.UP
 	pm.spread = 70.0
 	pm.initial_velocity_min = 9.0
 	pm.initial_velocity_max = 24.0
-	pm.gravity = Vector3(0, -22.0, 0)
-	pm.scale_min = 0.25
-	pm.scale_max = 0.85
-	pm.particle_flag_rotate_y = true
-	pm.angle_min = -180.0
-	pm.angle_max = 180.0
-	pm.angular_velocity_min = -360.0
-	pm.angular_velocity_max = 360.0
-	var g := Gradient.new()
-	g.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
-	g.colors = PackedColorArray(
-		[Color(2.0, 0.8, 0.25), Color(0.7, 0.22, 0.08), Color(0.16, 0.11, 0.1)]
+	pm.color_ramp = HdFx.color_ramp(
+		PackedColorArray(
+			[
+				Color(2.0, 0.8, 0.25),
+				Color(0.7, 0.22, 0.08),
+				Color(0.3, 0.2, 0.17),
+				Color(0.2, 0.15, 0.14)
+			]
+		),
+		false
 	)
-	var ramp := GradientTexture1D.new()
-	ramp.gradient = g
-	ramp.use_hdr = true
-	pm.color_ramp = ramp
-	p.process_material = pm
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(0.9, 0.6, 0.75)
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.vertex_color_use_as_albedo = true
-	m.disable_fog = true
-	m.render_priority = 6
-	mesh.material = m
-	p.draw_pass_1 = mesh
 	return p

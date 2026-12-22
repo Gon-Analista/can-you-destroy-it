@@ -39,6 +39,7 @@ const ELEMENT_STYLE: Dictionary[StringName, int] = {
 ##   (`hd_hitspark.gdshader`): puntas, lo finas que son, curva en remolino, quiebro de rayo,
 ##   tamaño y duración.
 ## - trauma / fov: sacudida (x la de siempre) y golpe de campo de visión (grados; > 0 se abre).
+## - solid: sin cuerpo plano; llamarada en 3D (fuego) o púas y trozos (hielo y roca).
 ## - stop: congelado del tiempo en golpes de una mano (s); el de los combinados no cambia.
 const PROFILES: Array[Dictionary] = [
 	{  # FIRE
@@ -76,6 +77,7 @@ const PROFILES: Array[Dictionary] = [
 		"trauma": 1.0,
 		"fov": -0.8,
 		"stop": 0.02,
+		"solid": true,
 	},
 	{  # ARCANE
 		"star_pts": 8.0,
@@ -148,6 +150,7 @@ const PROFILES: Array[Dictionary] = [
 		"trauma": 0.9,
 		"fov": -1.4,
 		"stop": 0.045,
+		"solid": true,
 	},
 	{  # BOLT
 		"star_pts": 5.0,
@@ -220,6 +223,7 @@ const PROFILES: Array[Dictionary] = [
 		"trauma": 1.9,
 		"fov": -0.5,
 		"stop": 0.05,
+		"solid": true,
 	},
 	{  # WIND
 		"star_pts": 3.0,
@@ -296,6 +300,7 @@ class Profile:
 	var trauma: float
 	var fov: float
 	var stop: float
+	var solid: bool = false
 
 
 static var _cache: Array[Profile] = []

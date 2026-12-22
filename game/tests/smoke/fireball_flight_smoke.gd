@@ -64,8 +64,10 @@ func _run() -> void:
 			if VariantCast.to_float(p.get(&"_t")) > 0.75:
 				break
 		_check(tail_seen, "nivel %d: suelta su cola de bocanadas lejos de la mano" % level)
-		var flow: Vector2 = p.get(&"_flow")
-		_check(flow.y > 0.3, "nivel %d: las lenguas van hacia la mano (%s)" % [level, flow])
+		# El modelo mira (-Z) hacia donde va: las lenguas quedan detrás, hacia la mano.
+		var nose: Vector3 = -(ball.get_node(^"Ball/Body") as Node3D).global_basis.z.normalized()
+		var way: Vector3 = (to - from).normalized()
+		_check(nose.dot(way) > 0.8, "nivel %d: las lenguas van hacia la mano (%s)" % [level, nose])
 		scales.append((ball.get_node(^"Ball") as Node3D).scale.x)
 		for i: int in 40:
 			if not p.get(&"active"):
