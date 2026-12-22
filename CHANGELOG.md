@@ -2,6 +2,34 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-22 · Manos del mago en 3D, animadas en Blender (a prueba)
+
+**Qué cambia** (pedido del equipo: "hace nuevas animaciones más geniales y de mejor calidad, hace múltiples que se
+vean cool y sin deformidades"). De serie siguen las manos de siempre; las nuevas se activan en *Opciones → Vídeo →
+Manos* (CLÁSICAS / ANIMADAS) y se cambian al momento.
+
+- **Mano 3D de verdad**, que ya no copia el sprite: malla anatómica con huesos, antebrazo, manga ancha con ribete
+  dorado, brazalete con gemas y anillo. Las poses tienen topes de articulación, así que ningún dedo ni la muñeca
+  se dobla de más. Se dibuja en vivo en su propio visor, encima del valle, y la iluminan la llama y la noche.
+- **15 animaciones a 30 cuadros**: tres lanzamientos que se turnan (empujar, apuntar y barrer), soltar el combinado,
+  chasquido al cambiar de elemento, atrapar en el puño, puño de poder al subir de nivel, juntar las manos, levantar,
+  bajar y sostener, más tres gestos al estar quieto (oleada de dedos, girar la muñeca y mostrar la llama).
+- **Sellos arcanos** en la piel que se encienden de la muñeca a las yemas con la carga. El rango cambia manga,
+  ribete, gema y runas.
+- **Efectos al cargar un hechizo** (pedido: "que mientras cargas un hechizo vayan saliendo más efectos en tus
+  manos"), del color del hechizo y por capas que se suman: chispas en las yemas, hilos de energía hacia el orbe, un
+  aro de runas en la muñeca, llamas en los dedos, un segundo aro que gira al revés y rayos entre dedos. Cada etapa
+  completada suelta un anillo y chispas. Con una mano sola, chispas mientras recarga.
+- Las manos van más separadas, en reposo y al cargar.
+- Código: `HandChargeFx` dibuja los efectos en una sola malla por mano, `HandsView3D` dibuja las manos y `HandAnimator` elige la animación. Modelo en `tools/blender/` y
+  `art_source/blender/wizard_hand.blend`. La malla base de la mano es de WebXR Input Profiles (MIT, `CREDITS.md`).
+- Opciones: las filas van 1 px más juntas para que quepa la nueva.
+- Prueba: `tests/smoke/hand_animator_smoke.gd`. Capturas: `tests/tools/hands_lab.gd` (sólo las manos) y
+  `hands_shots.gd` (en partida).
+- Pendiente: medir el coste en la Steam Deck.
+
+Clásicas / nuevas: [comparación](docs/capturas/manos_blender_comparacion.png).
+
 ## 2026-12-22 · Cristal más grande que se rompe de verdad hasta el Núcleo y poder repartido por toda la partida
 
 **Qué cambia** (pedido del equipo: "solo la 1 y hay que agrandar más el cristal, que tenga más sentido romperlo porque

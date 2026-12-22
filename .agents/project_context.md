@@ -100,6 +100,7 @@ Todos estos números viven en recursos de datos (`.tres`), nunca hardcodeados (v
 | `tools/sfx_synth.py` | Sintetiza todos los SFX del prototipo (`python3 tools/sfx_synth.py`, requiere numpy, scipy y ffmpeg). |
 | `tools/sfx_loop.py` | SFX del bucle: gota de maná, zumbido del Pilón, bolsa llena, compra, Grimorio, interfaz y telequinesis. |
 | `tools/godot/make_spark_element.gd` | Volcado inicial de `data/elements/spark.tres`. |
+| `tools/blender/` | Manos 3D del mago: modelo, huesos, piel, poses y animaciones con Blender (`make_hands.py`). El modelo editable queda en `art_source/blender/wizard_hand.blend`. |
 | `docs/capturas/` | Capturas y GIF del prototipo. |
 | `docs/sprite_ai.md` | Cómo usar Sprite AI, costes y registro de sprites generados. |
 | `tools/sprite_ai/sai.py` | Cliente mínimo del MCP de Sprite AI. |
@@ -361,6 +362,7 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-22 | Cristal Madre a escala 3,3203125 (~210 m, base ~150 m) con celda de 1,25 m (misma rejilla y mismo coste); casucha y estaciones 16 m más al sur, huella 78 m; relieve y bosque se apartan desde la huella. | Pedido del equipo: el cristal, más grande. |
 | 2026-12-22 | **El contador y el cristal dicen lo mismo**: lo que un golpe cuenta y no arranca queda como deuda en `CrystalAftershocks` y se paga con derrumbes de verdad, junto al último golpe y de arriba abajo; `CoreReveal` espera a que terminen (8 s como mucho). Las partidas guardadas se ponen al día con el primer golpe. | Pedido del equipo: al llegar al 99 % desaparecía de golpe lo que quedaba (el cráter tiene tope y el resto sólo se restaba del contador). |
 | 2026-12-22 | **Poder repartido**: niveles 6 a 10 crecen x1,28-1,43 cada uno (antes x1,05-1,09); la Ascensión multiplica x4,5 (antes ~x75) y la Apoteosis x5,5 (antes x3); el premio de carga sube desde el nivel 6 y llega a x4,5 / x10. La Ascensión se abre al 22 % destruido y la Apoteosis al 55 % (`UpgradeNode.apotheosis_destroyed_ratio`); costes nuevos en las ocho Potencias. | Pedido del equipo: sentir el poder durante la partida. Simulador, jugador normal: 1.ª Ascensión en el minuto 59 de 74 (antes, 115 de 118). Todo al máximo sigue pidiendo 4 combinados cargados. |
+| 2026-12-22 | **Manos 3D animadas en Blender, a prueba** (`Settings.hand_style`, de serie las clásicas): malla anatómica con huesos dibujada en vivo en su propio visor, en vez de sprites. | La primera versión copiaba el sprite y salía deforme. En 3D los movimientos son continuos, las articulaciones tienen topes y la luz de la llama es real. La silueta (`HandsMask`) y los rangos siguen valiendo para las dos. |
 
 ## 10. Preguntas abiertas
 
