@@ -47,7 +47,7 @@ func _initialize() -> void:
 	)
 	await _check_table(player)
 	await _check_screen(main)
-	player.global_position = Vector3(0.0, 0.3, 60.0)
+	player.global_position = Vector3(0.0, 0.3, 75.0)
 	player.rotation.y = 0.0
 	(player.get_node(^"Head") as Node3D).rotation.x = deg_to_rad(10.0)
 	_caster.call(&"set_debug_level", 4)

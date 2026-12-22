@@ -154,6 +154,67 @@ func is_solid(p: Vector3) -> bool:
 	return sample(sdf, p, 1.0) < 0.0
 
 
+## Metros que hay que erosionar en el centro de un cráter de `radius` para arrancar `goal` de
+## esencia. Ajuste en seco: la esencia sale de las celdas que dejan de estar llenas, así que hay
+## que probar cuánto quitaría (y apretar más si se queda corto) antes de excavar.
+func amount_for(goal: float, center: Vector3, radius: float, allowed: int) -> float:
+	var amount: float = radius * 0.2
+	var stride: int = 2 if radius > cell * 5.0 else 1
+	for attempt: int in 3:
+		var dry: float = carve(center, radius, amount, allowed, false, stride)["essence"]
+		if dry >= goal * 0.8 and dry <= goal * 1.25:
+			break
+		amount *= clampf(goal / maxf(dry, goal * 0.25), 0.25, 4.0)
+	return amount
+
+
+## El punto con cristal más cercano a `from` cuya capa esté en `allowed`, mirando una de cada 4
+## celdas por eje de toda la rejilla (unos milisegundos); `Vector3.INF` si no queda ninguno.
+func nearest_solid(from: Vector3, allowed: int) -> Vector3:
+	var best: Vector3 = Vector3.INF
+	var best_d: float = INF
+	for z: int in range(2, size.z, 4):
+		for y: int in range(2, size.y, 4):
+			var row: int = size.x * (y + size.y * z)
+			for x: int in range(2, size.x, 4):
+				if sdf[row + x] >= 0.0:
+					continue
+				var p: Vector3 = origin + Vector3(x, y, z) * cell
+				var d: float = p.distance_squared_to(from)
+				if d < best_d and (allowed >> _layer_of(depth[row + x], p)) & 1 == 1:
+					best_d = d
+					best = p
+	return best
+
+
+## Lo más alto que queda de cristal (capas de `allowed`), mirando una de cada 4 celdas por eje
+## desde la altura `from_y` (m) hacia abajo: de ese piso, el punto más cercano a su centro.
+## `Vector3.INF` si no queda ninguno.
+func highest_solid(from_y: float, allowed: int) -> Vector3:
+	var y0: int = clampi(ceili((from_y - origin.y) / cell), 0, size.y - 1)
+	for y: int in range(y0, -1, -4):
+		var found := PackedVector3Array()
+		var sum: Vector3 = Vector3.ZERO
+		for z: int in range(2, size.z, 4):
+			var row: int = size.x * (y + size.y * z)
+			for x: int in range(2, size.x, 4):
+				if sdf[row + x] >= 0.0:
+					continue
+				var p: Vector3 = origin + Vector3(x, y, z) * cell
+				if (allowed >> _layer_of(depth[row + x], p)) & 1 == 1:
+					found.append(p)
+					sum += p
+		if found.is_empty():
+			continue
+		var mid: Vector3 = sum / float(found.size())
+		var best: Vector3 = found[0]
+		for p: Vector3 in found:
+			if p.distance_squared_to(mid) < best.distance_squared_to(mid):
+				best = p
+		return best
+	return Vector3.INF
+
+
 ## Erosiona alrededor de `center`: sube la distancia hasta `amount` metros en el centro, con
 ## caída parabólica hasta `radius`. Las capas con su bit a 0 en `allowed` no se tocan (Núcleo...).
 ## Devuelve {"essence": esencia quitada, "by_layer": PackedFloat32Array, "chunks": índices de

@@ -48,7 +48,7 @@ func _initialize() -> void:
 		VariantCast.to_int(guide.get(&"wanted")) == Guidance.Kind.CRYSTAL,
 		"la guía señala el cristal"
 	)
-	player.global_position = Vector3(0.0, 0.3, 62.0)
+	player.global_position = Vector3(0.0, 0.3, 77.5)
 	player.rotation.y = 0.0
 	(player.get_node(^"Head") as Node3D).rotation.x = deg_to_rad(6.0)
 	await physics_frame

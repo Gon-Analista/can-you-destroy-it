@@ -4,32 +4,16 @@ extends RefCounted
 ## dientes, huesitos y los ojos en X de la almita. Blancas o con su color por vértice; el color de
 ## cada trozo lo pone el tinte por instancia de `critter_toon.gdshader`.
 
+const BITS: PackedScene = preload("res://critters/models/bits.glb")
 
-## Pegote de baba: esfera low-poly abollada (`k` cambia la abolladura).
-static func blob_mesh(k: int) -> ArrayMesh:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 50 + k
-	var st: SurfaceTool = MeshKit.begin()
-	var rings: int = 4
-	var sides: int = 6
-	var pts: Array[PackedVector3Array] = []
-	for r: int in rings + 1:
-		var a: float = PI * float(r) / float(rings)
-		var ring := PackedVector3Array()
-		for i: int in sides:
-			var b: float = TAU * float(i) / float(sides) + float(r) * 0.5
-			var rad: float = sin(a) * rng.randf_range(0.75, 1.15)
-			ring.append(
-				Vector3(cos(b) * rad, -cos(a) * rng.randf_range(0.8, 1.1), sin(b) * rad) * 0.5
-			)
-		pts.append(ring)
-	for r: int in rings:
-		for i: int in sides:
-			var j: int = (i + 1) % sides
-			MeshKit.add_quad(
-				st, pts[r][i], pts[r][j], pts[r + 1][j], pts[r + 1][i], Color.WHITE, Vector3.ZERO
-			)
-	return MeshKit.commit(st)
+
+## Un trozo modelado en Blender (tools/blender/critters.py): "Blob0".."Blob2" (pegotes de baba),
+## "Tooth" o "Bone".
+static func bit(part: String) -> ArrayMesh:
+	var model: Node = BITS.instantiate()
+	var mesh: ArrayMesh = (model.find_child(part, true, false) as MeshInstance3D).mesh as ArrayMesh
+	model.free()
+	return mesh
 
 
 ## Mancha: disco irregular con salpicaduras alrededor, a ras del suelo (radio 1 m).
@@ -71,22 +55,6 @@ static func ice_shard_mesh() -> ArrayMesh:
 	MeshKit.add_prism(
 		st, Vector3(0, -0.4, 0), Vector3.UP, 0.22, 0.5, 0.35, 4, Color.WHITE, Color.WHITE, rng, 0.2
 	)
-	return MeshKit.commit(st)
-
-
-static func tooth() -> ArrayMesh:
-	var st: SurfaceTool = MeshKit.begin()
-	MeshKit.add_box(st, Vector3.ZERO, Vector3(0.07, 0.09, 0.035), CritterRig.C_TOOTH)
-	return MeshKit.commit(st)
-
-
-static func bone() -> ArrayMesh:
-	var st: SurfaceTool = MeshKit.begin()
-	var c: Color = CritterRig.C_BONE
-	MeshKit.add_box(st, Vector3.ZERO, Vector3(0.2, 0.035, 0.035), c)
-	for x: float in [-0.11, 0.11]:
-		for z: float in [-0.025, 0.025]:
-			MeshKit.add_box(st, Vector3(x, 0.0, z), Vector3(0.05, 0.05, 0.045), c)
 	return MeshKit.commit(st)
 
 

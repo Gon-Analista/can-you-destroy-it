@@ -42,6 +42,16 @@ func bind(sprites: Array[Sprite2D], view: Viewport) -> void:
 	RenderingServer.global_shader_parameter_set(&"hands_mask_on", 1.0)
 
 
+## Silueta que ya viene hecha (las manos 3D); null vuelve a los sprites.
+func set_source(silhouette: Texture2D) -> void:
+	render_target_update_mode = (
+		SubViewport.UPDATE_DISABLED if silhouette else SubViewport.UPDATE_ALWAYS
+	)
+	RenderingServer.global_shader_parameter_set(
+		&"hands_mask", silhouette if silhouette else get_texture()
+	)
+
+
 func _exit_tree() -> void:
 	RenderingServer.global_shader_parameter_set(&"hands_mask_on", 0.0)
 

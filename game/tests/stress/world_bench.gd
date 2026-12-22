@@ -8,11 +8,11 @@ extends SceneTree
 ## "gpu" es el tiempo de GPU medido de la vista del valle y de la capa de magia.
 
 const VIEWS: Array[Dictionary] = [
-	{"name": "claro", "pos": Vector3(0.0, 0.2, 73.0), "yaw": 0.0, "pitch": 0.0},
-	{"name": "bosque", "pos": Vector3(40.0, 0.2, 70.0), "yaw": -110.0, "pitch": -3.0},
-	{"name": "castillo", "pos": Vector3(60.0, 0.2, -40.0), "yaw": -8.0, "pitch": 4.0},
-	{"name": "valle", "pos": Vector3(-30.0, 0.2, 40.0), "yaw": 60.0, "pitch": -5.0},
-	{"name": "atras", "pos": Vector3(0.0, 0.2, 90.0), "yaw": 180.0, "pitch": 0.0},
+	{"name": "claro", "pos": Vector3(0.0, 0.2, 89.0), "yaw": 0.0, "pitch": 0.0},
+	{"name": "bosque", "pos": Vector3(50.0, 0.2, 87.5), "yaw": -110.0, "pitch": -3.0},
+	{"name": "castillo", "pos": Vector3(75.0, 0.2, -50.0), "yaw": -8.0, "pitch": 4.0},
+	{"name": "valle", "pos": Vector3(-37.5, 0.2, 50.0), "yaw": 60.0, "pitch": -5.0},
+	{"name": "atras", "pos": Vector3(0.0, 0.2, 106.0), "yaw": 180.0, "pitch": 0.0},
 ]
 const WARM_FRAMES: int = 20
 const MEASURE_FRAMES: int = 60

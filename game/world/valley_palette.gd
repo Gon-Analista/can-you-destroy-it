@@ -204,7 +204,9 @@ const AGX_CONTRAST: float = 0.94
 static func apply_env(id: StringName, env: Environment, base: Dictionary) -> void:
 	var p: Dictionary = PALETTES.get(id, {})
 	env.adjustment_saturation = p.get("sat", base["sat"])
-	env.adjustment_contrast = VariantCast.to_float(p.get("contrast", base["contrast"])) * AGX_CONTRAST
+	env.adjustment_contrast = (
+		VariantCast.to_float(p.get("contrast", base["contrast"])) * AGX_CONTRAST
+	)
 	env.adjustment_brightness = p.get("bright", base["bright"])
 	env.adjustment_color_correction = lut(id) if p.has("grade") else base["lut"]
 	# Niebla lejana: lo de cerca queda nítido y el fondo se funde con el aire.

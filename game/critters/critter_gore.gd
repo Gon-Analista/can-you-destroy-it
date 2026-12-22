@@ -106,11 +106,11 @@ func setup(config: CritterConfig, voices: CritterVoices, herd: CritterHerd) -> v
 	_paper_mat = _toon(0.0, 0.45, false)
 	_bits_mat = herd.body_material
 	for k: int in 3:
-		_blob_meshes.append(CritterGoreMeshes.blob_mesh(k))
+		_blob_meshes.append(CritterGoreMeshes.bit("Blob%d" % k))
 		_splat_meshes.append(CritterGoreMeshes.splat_mesh(k))
 	_ice_mesh = CritterGoreMeshes.ice_shard_mesh()
-	_tooth_mesh = CritterGoreMeshes.tooth()
-	_bone_mesh = CritterGoreMeshes.bone()
+	_tooth_mesh = CritterGoreMeshes.bit("Tooth")
+	_bone_mesh = CritterGoreMeshes.bit("Bone")
 	_paper_mesh = BoxMesh.new()
 	_paper_mesh.size = Vector3(0.13, 0.012, 0.09)
 	_build_pieces(config.max_chunks + config.max_bits)
@@ -479,13 +479,8 @@ func _spawn_eye(at: Vector3, r: float, push: Vector3, def: CritterDef, side: int
 	_e_pp[i] = Vector2.ZERO
 	_e_pv[i] = Vector2(_rng.randf_range(-6, 6), _rng.randf_range(-6, 6))
 	var pr: float = r * def.pupil_ratio
-	_e_pupil[i].transform = Transform3D(
-		Basis.from_scale(Vector3(pr, pr, pr * 0.4)), Vector3(0, 0, -r * 0.9)
-	)
-	_e_glint[i].transform = Transform3D(
-		Basis.from_scale(Vector3.ONE * pr * 0.3),
-		Vector3(-0.32 * pr, 0.38 * pr, -r * 0.9 - pr * 0.42)
-	)
+	_e_pupil[i].mesh = CritterRig.for_def(def).pupil
+	Critter.place_pupil(_e_pupil[i], _e_glint[i], Vector3.FORWARD, r, pr)
 	e.scale = Vector3.ONE
 	e.global_transform = Transform3D(Basis.IDENTITY, at)
 
@@ -547,12 +542,7 @@ func _tick_eye(i: int, delta: float, cam: Vector3) -> void:
 	_e_pp[i] = (_e_pp[i] + _e_pv[i] * delta).limit_length(0.6)
 	var n := Vector3(_e_pp[i].x, _e_pp[i].y, -sqrt(maxf(0.0, 1.0 - _e_pp[i].length_squared())))
 	var pr: float = r * 0.55
-	var b := Basis.looking_at(n, Vector3.UP)
-	_e_pupil[i].transform = Transform3D(Basis(b.x * pr, b.y * pr, b.z * (pr * 0.4)), n * (r * 0.9))
-	_e_glint[i].transform = Transform3D(
-		Basis.from_scale(Vector3.ONE * pr * 0.3),
-		n * (r * 0.9 + pr * 0.42) + (b.y * 0.38 - b.x * 0.32) * pr
-	)
+	Critter.place_pupil(_e_pupil[i], _e_glint[i], n, r, pr)
 	var stare: float = _config.eye_stare_sec
 	var blink: float = 1.0
 	if t > stare - 0.9 and t < stare - 0.75:
@@ -697,8 +687,8 @@ func _build_eyes(n: int, herd: CritterHerd) -> void:
 	var sphere := SphereMesh.new()
 	sphere.radius = 1.0
 	sphere.height = 2.0
-	sphere.radial_segments = 10
-	sphere.rings = 6
+	sphere.radial_segments = 20
+	sphere.rings = 12
 	for i: int in n:
 		var e := Node3D.new()
 		e.name = "Eye%d" % i
@@ -709,7 +699,6 @@ func _build_eyes(n: int, herd: CritterHerd) -> void:
 		sc.material_override = herd.sclera_material
 		e.add_child(sc)
 		var pu := MeshInstance3D.new()
-		pu.mesh = sphere
 		pu.material_override = herd.pupil_material
 		e.add_child(pu)
 		var gl := MeshInstance3D.new()

@@ -39,12 +39,12 @@ extends Resource
 ## soltar con todas las etapas multiplica el daño por esto (en los combinados que se cargan,
 ## `SpellRecipe.charge_payoff` = 1); cada etapa completada se lleva su parte (geométrica: con 5
 ## etapas y x10, cada círculo que encaja multiplica x1,58). Los de toque (`charge_payoff` 0) no lo
-## tienen: salen casi enteros sin cargar. Hasta el nivel 10 es poco (el ritmo de la partida no
-## cambia: lo que premia cargar es `SpellRecipe.min_power`); en la Ascensión (nivel 11) es lo que
-## hace que tres o cuatro combinados cargados deshagan el cristal; en la Apoteosis (12), x14.
+## tienen: salen casi enteros sin cargar. Sube desde el nivel 6, un poco en cada uno, y se dobla en
+## la Ascensión (11) y otra vez en la Apoteosis (12): ahí, con todo al máximo, tres o cuatro
+## combinados cargados deshacen el cristal.
 ## Ver `ChargeStages.bonus`.
 @export var full_charge_bonus_by_level: PackedFloat32Array = PackedFloat32Array(
-	[1.0, 1.0, 1.0, 1.0, 1.0, 1.05, 1.1, 1.15, 1.2, 1.3, 10.0, 14.0]
+	[1.0, 1.0, 1.0, 1.0, 1.0, 1.15, 1.35, 1.6, 1.9, 2.2, 4.5, 10.0]
 )
 ## Duración mínima de cada etapa (s): si las etapas no caben en la carga del hechizo, la carga
 ## se alarga y ese tiempo se descuenta de la recarga (el ciclo y el daño por segundo no cambian).
@@ -116,7 +116,7 @@ extends Resource
 ## (en el Corazón, por `facet_heart_scale`, y sólo con combinados). Tope de su radio (m), su
 ## grosor respecto al radio y el hit-stop del golpe (más que el de un resonante normal, 0,09 s).
 @export var facet_heart_scale: float = 0.4
-@export var facet_max_radius: float = 13.0
+@export var facet_max_radius: float = 16.25
 @export_range(0.05, 1.0) var facet_depth_ratio: float = 0.3
 @export var facet_hit_stop_sec: float = 0.16
 

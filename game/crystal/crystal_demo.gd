@@ -53,7 +53,7 @@ static func tunnel_to_vein(c: MotherCrystal, sector: int) -> Array[Vector3]:
 				break
 			t += 0.4
 	if best.is_empty():
-		return [c.to_global(Vector3(0, 0, 60)), c.to_global(Vector3(0, 2.6, 44)), c.to_global(aim)]
+		return [c.to_global(Vector3(0, 0, 75)), c.to_global(Vector3(0, 2.6, 55)), c.to_global(aim)]
 	var o: Vector3 = best[0]
 	var d: Vector3 = best[1]
 	var t0: float = best[2].x

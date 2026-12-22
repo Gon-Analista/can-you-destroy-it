@@ -2,6 +2,111 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-22 · Cristal, manos y bichos nuevos, juntos en `main`
+
+Se juntan los tres cambios de abajo (PR 30, 31 y 32) y las **manos 3D pasan a ser las de serie**.
+
+- `arcane_smoke` fallaba a ratos: colocaba al jugador dentro del cristal agrandado. Ahora se pone delante de su cara;
+  igual en la herramienta `hands_shots`.
+- **Cómo se probó:** las 35 pruebas de `tests/smoke` con todo junto; sólo falla `grimoire_click_smoke` (3
+  comprobaciones, las mismas que ya fallaban en `main`). Vistas en partida las manos, la carga y el cristal, por CPU.
+- **Pendiente:** medir el rendimiento con una tarjeta gráfica real y en la Steam Deck.
+
+## 2026-12-22 · Manos del mago en 3D, animadas en Blender
+
+**Qué cambia** (pedido del equipo: "hace nuevas animaciones más geniales y de mejor calidad, hace múltiples que se
+vean cool y sin deformidades"). Son las manos de serie; las de siempre quedan en *Opciones → Vídeo → Manos*
+(CLÁSICAS / ANIMADAS) y se cambian al momento.
+
+- **Mano 3D de verdad**, que ya no copia el sprite: malla anatómica con huesos, antebrazo, manga ancha con ribete
+  dorado, brazalete con gemas y anillo. Las poses tienen topes de articulación, así que ningún dedo ni la muñeca
+  se dobla de más. Se dibuja en vivo en su propio visor, encima del valle, y la iluminan la llama y la noche.
+- **15 animaciones a 30 cuadros**: tres lanzamientos que se turnan (empujar, apuntar y barrer), soltar el combinado,
+  chasquido al cambiar de elemento, atrapar en el puño, puño de poder al subir de nivel, juntar las manos, levantar,
+  bajar y sostener, más tres gestos al estar quieto (oleada de dedos, girar la muñeca y mostrar la llama).
+- **Sellos arcanos** en la piel que se encienden de la muñeca a las yemas con la carga. El rango cambia manga,
+  ribete, gema y runas.
+- **Efectos al cargar un hechizo** (pedido: "que mientras cargas un hechizo vayan saliendo más efectos en tus
+  manos"), del color del hechizo y por capas que se suman: chispas en las yemas, hilos de energía hacia el orbe, un
+  aro de runas en la muñeca, llamas en los dedos, un segundo aro que gira al revés y rayos entre dedos. Cada etapa
+  completada suelta un anillo y chispas. Con una mano sola, chispas mientras recarga.
+- Las manos van más separadas, en reposo y al cargar.
+- Código: `HandChargeFx` dibuja los efectos en una sola malla por mano, `HandsView3D` dibuja las manos y `HandAnimator` elige la animación. Modelo en `tools/blender/` y
+  `art_source/blender/wizard_hand.blend`. La malla base de la mano es de WebXR Input Profiles (MIT, `CREDITS.md`).
+- Opciones: las filas van 1 px más juntas para que quepa la nueva.
+- Prueba: `tests/smoke/hand_animator_smoke.gd`. Capturas: `tests/tools/hands_lab.gd` (sólo las manos) y
+  `hands_shots.gd` (en partida).
+- Pendiente: medir el coste en la Steam Deck.
+
+Clásicas / nuevas: [comparación](docs/capturas/manos_blender_comparacion.png).
+
+## 2026-12-22 · Cristal más grande que se rompe de verdad hasta el Núcleo y poder repartido por toda la partida
+
+**Qué cambia** (pedido del equipo: "solo la 1 y hay que agrandar más el cristal, que tenga más sentido romperlo porque
+hay un momento en que llegas a los requeridos y lo que queda del cristal desaparece y llegan al núcleo")
+
+- **Cristal un 25 % más grande en todo**: ~210 m de alto (antes ~168 m) y casi el doble de volumen. La rejilla y los
+  trozos de malla son los mismos (celda de 1,25 m), así que cuesta igual. Casucha, Pilón, Santuario, Espejo, Mesa,
+  Vitrina y Jaula se corren 16 m a la vez; el relieve, el bosque y las nubes de la punta se apartan a escala. La
+  levitación sube un 25 % más deprisa. Las partidas guardadas cargan su cristal a escala.
+- **Al Núcleo se llega rompiendo el cristal.** Causa de lo de antes: el cráter de un golpe tiene un tope de tamaño, pero
+  el contador restaba el daño entero; al 99 % aún quedaba mucho cristal y se borraba de golpe. Ahora lo contado y no
+  arrancado queda apuntado (`CrystalAftershocks`) y se paga con derrumbes de verdad: junto al último golpe y,
+  si es enorme, de arriba abajo. El momento del Núcleo espera a que terminen. Las geodas que se quedan sin cristal
+  alrededor estallan y sueltan sus fragmentos. Una partida guardada con esa diferencia se pone al día al primer golpe.
+- **Poder repartido.** Los niveles 6 a 10 pegan un 28-43 % más cada uno (antes un 5-9 %) y la carga completa premia
+  cada vez más desde el 6. El salto enorme del final se reparte en dos: la **Ascensión** (nivel 11) se abre con el 22 %
+  del cristal destruido y la **Apoteosis** (12) con el 55 % (antes, las dos al 80 %). Costes nuevos en las ocho Potencias.
+  Con todo al máximo, el cristal entero sigue pidiendo 4 combinados cargados.
+
+| Simulador (jugador normal) | Antes | Ahora |
+|---|---|---|
+| Primera Ascensión | min 115 de 118 | min 59 de 74 |
+| Primera Apoteosis | no llegaba | min 67 |
+| Cristal que queda al minuto 60 | 84 % | 71 % |
+| Hueco máximo entre compras, 1.ª hora | 79 s | 109 s |
+
+La partida es más corta (74 min frente a 118; el jugador eficiente, 52 frente a 89), porque la potencia llega antes.
+
+Capturas: [el contador y el cristal, antes y ahora](docs/capturas/cristal_se_rompe_antes_ahora.png) (mismos golpes en
+las dos versiones) y [desde la casucha y desde arriba](docs/capturas/cristal_210m_claro.png).
+
+**Cómo se probó:** `tests/smoke/crystal_ledger_smoke.gd` (nuevo): golpes de 40 a 250.000 de daño por todo el cristal; lo
+que queda no se separa ni un 1 % del contador y, cuando el Núcleo se abre, queda menos de un 0,1 % de cristal. Resto de la
+batería de `tests/smoke` y `tools/balance_sim.py`. `ending_smoke` fallaba en `main` por mirar un punto que cae dentro del
+Núcleo desde que creció: corregido. `grimoire_click_smoke` sigue fallando igual que en `main` (3 comprobaciones).
+Salir del juego justo cuando se abre el Núcleo ya no lo cierra con un error.
+
+## 2026-12-22 · Bichos y buhitos modelados en Blender
+
+**Qué cambia** (pedido del equipo: "usa blender para hacer lo más feo del juego, como criaturas, etc."). Los cinco
+bichos del valle y los dos familiares eran prismas y cajas hechos por código y desentonaban con el estilo Pintado.
+Ahora son modelos de Blender:
+
+- **Gelatín** se derrite en una falda de gotas y le tiembla el rizo; **Dientón** es una zanahoria con surcos, brazos
+  de raíz y hojas de verdad; **Pelusín** tiene el pelo peinado y orejas; **Babosín** es una babosa con falda ondulada
+  y lunares en relieve; el **Cíclope** tiene ceja, cuernos con anillos, garras, cola y colmillos.
+- **Caras**: párpados que parpadean y siguen a la pupila (antes el ojo se aplastaba), iris de color por especie, y
+  bocas que se abren de verdad (forma «Open») en bostezos, gestos y sustos.
+- **Lo blando se queda atrás** al correr y saltar (hojas, pelo, rizo) y rebota al parar.
+- **Buhitos** con plumas en capas, disco facial, garras y alas de tres filas; el recolector lleva alforja y el
+  hechicero, sombrero de mago. En estilo Pintado aletean sin saltar de pose en pose.
+- **Al reventar**: ojos con su iris, y baba, dientes, huesos y esqueleto nuevos.
+- `critters/critter_toon.gdshader` sigue ahora el estilo gráfico (degradado en PINTADO, bandas en PIXEL).
+- El comportamiento, las recompensas y las zonas de golpe no cambian.
+
+**Cómo se rehacen**: `pip install bpy` y `python tools/blender/critters.py` / `owls.py` (`--preview CARPETA` los
+dibuja sin abrir el juego; `--blend CARPETA` guarda el `.blend`). Capturas: `tests/tools/creature_shots.gd`.
+
+**Rendimiento** (`world_bench`, vistas claro y bosque): tiempo de frame igual dentro del ruido; triángulos 244 k -> 244 k
+y 81 k -> 86 k, con LOD automático. Falta medirlo en una Steam Deck.
+
+[Bichos antes / ahora](docs/capturas/bichos_antes_ahora.png) ·
+[en movimiento](docs/capturas/bichos_en_movimiento.gif) ·
+[buhitos antes / ahora](docs/capturas/buhitos_antes_ahora.png)
+
+**Problemas conocidos**: `ending_smoke` ya fallaba en `main` antes de este cambio.
+
 ## 2026-12-13 · Estilo gráfico "Pintado" (3D pintado, inspirado en SCRAPSCRAP)
 
 **Qué cambia** (pedido del equipo: "quiero un estilo gráfico como el de SCRAPSCRAP", manteniendo sus colores e

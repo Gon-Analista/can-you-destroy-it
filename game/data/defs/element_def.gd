@@ -7,7 +7,7 @@ extends Resource
 const MAX_LEVEL: int = 12
 ## Nivel de la Ascensión: el que convierte al mago en un cataclismo.
 const APEX_LEVEL: int = 11
-## Nivel de la Apoteosis: el último, por encima de la Ascensión. Se abre a la vez que ella pero
+## Nivel de la Apoteosis: el último, por encima de la Ascensión. Se abre más tarde que ella y
 ## cuesta mucho más; pega más y, sobre todo, se ve distinto (luz prismática, ráfaga de tinta).
 const APOTHEOSIS_LEVEL: int = 12
 ## Desde este nivel empiezan los efectos de nivel alto (círculos mágicos...).

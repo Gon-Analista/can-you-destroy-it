@@ -46,6 +46,7 @@ Tecnologías ya previstas (validar la versión al integrarlas):
 | Steam (logros, nube) | GodotSteam (GDExtension) | Sólo a partir de M4. |
 | Arte pixel | Aseprite (fuentes `.aseprite`) + exportación PNG | Importar con filtro nearest. |
 | Mallas del prototipo | `core/mesh_kit.gd` (prismas, conos, cajas con normales planas y color por vértice) | Corrige el orden de vértices solo. |
+| Bichos y familiares | **Blender** por código (`pip install bpy`): `tools/blender/{kit,critters,owls}.py` -> `critters/models/*.glb`, `familiars/models/*.glb` | Colores, tamaño y ojos salen de los `.tres`: si cambian, volver a ejecutarlo. UV.x = vaivén, UV.y = brillo (`critter_toon.gdshader`). |
 | Contorno pixel art | `fx/outline.gdshader`: post-proceso de profundidad + normales | Técnica estándar de "3D pixel art" en Godot 4. |
 | SFX del prototipo | `tools/sfx_synth.py` y `tools/sfx_loop.py` (numpy + scipy + ffmpeg) | Reproducible con semillas fijas; afinado en La mayor. |
 | Elementos y combinaciones | `tools/gen_spells.py` -> `game/data/elements/{bolt,earth,arcane}.tres`, `game/data/spells/{vfx_*,recipe_*}.tres` | Números, textos, colores y sonidos de Rayo, Tierra, Arcano y sus combinaciones; Chispa, Escarcha, Bola de Fuego y Choque Térmico siguen a mano. |
@@ -70,6 +71,7 @@ Tecnologías ya previstas (validar la versión al integrarlas):
 | Estelas de hechizos | `spells/vfx/spell_trail.gd` (`ImmediateMesh` orientada a cámara + `spell_trail.gdshader`) | Píxeles sólidos con bandas; se estrecha cerca de la cámara. |
 | Fuentes | Fusion Pixel (Ark Pixel) 10 px normal y negrita y 12 px negrita, OFL, por `ui/ui_fonts.gd` (`UiFonts.BODY/BOLD/TITLE`); Pixelify Sans sólo en el logotipo | Importadas sin antialiasing, hinting ni subpíxel; 1 píxel de fuente = 1 píxel del juego. `tools/make_ui_fonts.py` las prepara. |
 | Sprites pixel art (manos, efectos) | **Sprite AI** (MCP `sprite-ai` en `.mcp.json`, o `tools/sprite_ai/sai.py`) | No hay artista: es la fuente de arte 2D. Ver sección 15 y `docs/sprite_ai.md`. |
+| Manos animadas | `tools/blender/make_hands.py` (Blender 5.2 como módulo `bpy`, Python 3.13) -> `player/hands/wizard_hand.glb` y `wizard_hand_skin.png` | Poses en `hand_poses.py`, animaciones en `hand_clips.py`, piel y sellos en `hand_skin.py`. Para verlas: `tests/tools/hands_lab.gd` (`--clip= --rank= --night`). |
 | VFX de hechizos | `spells/vfx/spell_orb.gd` + un `SpellVisualDef` (`.tres`) | Núcleo, cintas, destellos y luz; píxeles sólidos y animación a `anim_fps`. Probar en `tests/vfx_gallery/`. |
 
 ## 3. Proyecto Godot
@@ -352,6 +354,7 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   `tests/smoke/arcane_smoke.gd`, el Arcano, sus ecos, la Gravedad y la Resonancia Arcana;
   `tests/smoke/familiars_smoke.gd`, los familiares recolectores y hechiceros, la tolva y la palanca;
   `tests/smoke/veins_pylon_smoke.gd`, las venas, la Pureza, los hitos y el rayo del Pilón;
+  `tests/smoke/hand_animator_smoke.gd`, las animaciones y los cambios de estado de las manos 3D;
   `tests/smoke/charge_stages_smoke.gd`, los escalones de carga por nivel, que cada uno suena una vez y que el
   daño no baja al subir de escalón;
   `tests/smoke/meteor_smoke.gd`, la caída del meteorito (a plomo desde lo alto, aterriza en lo primero que toca);
@@ -367,6 +370,8 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   `tests/smoke/debug_menu_smoke.gd`, que "comprar todo" del menú de depuración lo deja todo al máximo;
   `tests/smoke/settings_smoke.gd`, que las opciones nuevas (FOV, VSync, FPS, invertir Y...) se guardan y se
   aplican, también en pausa;
+  `tests/smoke/crystal_ledger_smoke.gd`, que el cristal que queda es el que dice el contador y que el Núcleo se
+  abre con el cristal ya roto (no toca la partida guardada);
   `tests/smoke/crystal_volume_smoke.gd`, que el volumen del cristal reparte el 1.000.000, se excava, respeta el
   Núcleo, se malla y se guarda;
   `tests/smoke/runes_smoke.gd`, la Mesa de Runas (sellada, ranuras, inscribir y borrar) y el efecto real de cada runa;

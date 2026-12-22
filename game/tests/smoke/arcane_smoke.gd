@@ -78,7 +78,8 @@ func _scene_checks(gs: Node) -> void:
 	var levels: Dictionary = prog.get(&"upgrade_levels")
 	for id: String in ["awaken_frost", "awaken_bolt", "awaken_earth", "awaken_arcane"]:
 		levels[StringName(id)] = 1
-	player.global_position = Vector3(0.0, 0.3, 60.0)
+	# Delante de la cara del cristal (llega hasta z = 89): más cerca, el jugador queda dentro.
+	player.global_position = Vector3(0.0, 0.3, 93.8)
 	player.rotation.y = 0.0
 	(player.get_node(^"Head") as Node3D).rotation.x = deg_to_rad(8.0)
 	var events: Node = root.get_node(^"Events")

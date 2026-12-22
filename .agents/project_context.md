@@ -100,6 +100,7 @@ Todos estos números viven en recursos de datos (`.tres`), nunca hardcodeados (v
 | `tools/sfx_synth.py` | Sintetiza todos los SFX del prototipo (`python3 tools/sfx_synth.py`, requiere numpy, scipy y ffmpeg). |
 | `tools/sfx_loop.py` | SFX del bucle: gota de maná, zumbido del Pilón, bolsa llena, compra, Grimorio, interfaz y telequinesis. |
 | `tools/godot/make_spark_element.gd` | Volcado inicial de `data/elements/spark.tres`. |
+| `tools/blender/` | Manos 3D del mago: modelo, huesos, piel, poses y animaciones con Blender (`make_hands.py`). El modelo editable queda en `art_source/blender/wizard_hand.blend`. |
 | `docs/capturas/` | Capturas y GIF del prototipo. |
 | `docs/sprite_ai.md` | Cómo usar Sprite AI, costes y registro de sprites generados. |
 | `tools/sprite_ai/sai.py` | Cliente mínimo del MCP de Sprite AI. |
@@ -128,7 +129,7 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
   golpe es el volumen que arranca por la densidad de su capa (las densidades reparten el 1.000.000 como el GDD 6).
   Shader con paleta y dibujo por capa, placas y estrías por fuera, interior que centellea, corazón
   violeta, grietas persistentes (voronoi 3D) y destellos/ondas de impacto. La excavación se guarda aparte
-  (`user://crystal_volume.bin`). Tamaño actual: ~168 m de alto, base de ~120 m (escala 2,65625 en el script, celda de 1,0 m).
+  (`user://crystal_volume.bin`). Tamaño actual: ~210 m de alto, base de ~150 m (escala 3,3203125 en el script, celda de 1,25 m).
 - **Casucha del aprendiz** (`world/apprentice_hut.gd`): se empieza dentro y el cristal no se ve hasta abrir la
   puerta (F); el HUD esconde la esencia y el Pilón hasta entonces.
   `ShardPool` con 64 fragmentos físicos reciclados en 3 tamaños según el daño (astilla, fragmento, fragmento
@@ -200,7 +201,7 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
 
 - **Contenido del GDD ya dentro** (detalle en `CHANGELOG.md`): los seis elementos (Chispa, Escarcha, Rayo,
   Viento, Tierra, Arcano) con sus combinaciones (23 parejas en el Libro, más las triples del báculo), 12 niveles
-  por hechizo (el 11, Ascensión, y el 12, Apoteosis, se abren con el cristal al 80 %), familiares recolectores y
+  por hechizo (el 11, Ascensión, y el 12, Apoteosis, se abren con el cristal al 22 % y al 55 %), familiares recolectores y
   hechiceros, venas, Pureza, hitos del Pilón, simulador de balance (`tools/balance_sim.py`), carga por
   escalones, menú de depuración y opciones, guía de objetivos, **bichos del valle** (`critters/`), **Lágrimas del
   Núcleo** y la página Núcleo del Grimorio, **Báculo** con triples (`StaffCombos`, `SpellDelivery`; apagado por ahora, `StaffCombos.ENABLED`), **rangos de
@@ -358,6 +359,11 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-11 | **Nivel 12, Apoteosis**, por encima de la Ascensión en las ocho Potencias con nivel 11: se abre a la vez (cristal al 80 %) pero cuesta 250 k de maná (150 k la Bola de Fuego y el Choque Térmico). Daño x3 sobre el 11 (`ElementDef.apotheosis_damage_mult`), 6 etapas de carga y 6 círculos, premio de carga x14, un eco más en el Arcano, luz blanca de sol y un nombre propio por elemento. En pantalla (`SpellHit.apotheosis`): la carga apaga casi todo el valle con rayos de arco iris y el golpe da seis fotogramas de tinta (uno del color del hechizo) y congela 0,22 s. | Pedido del equipo: "a los hechizos de nivel máximo añádeles un nivel más, aún más espectacular, que se llame Mastery o algún nombre épico". "Apoteosis" sigue a "Ascensión" y se entiende igual en español e inglés. Con el simulador de balance la partida no cambia: es un capricho de final de partida. |
 | 2026-12-11 | **Círculos detrás de las manos** (`HandsMask`): silueta de los sprites de las manos en una SubViewport de 640x360 al parámetro global `hands_mask`; los círculos mágicos se recortan ahí. **Cielo**: gran sello sobre el portal y satélites en órbita alrededor (todo en lo alto: alrededor del blanco se hundía en el cristal). | Pedido del equipo: "los círculos atraviesan los sprites de las manos" y "haz los círculos que caen del cielo más espectaculares". |
 | 2026-12-13 | **Estilo gráfico "Pintado" de serie** (parámetro global `art_style`, `Settings.art_style`): 3D pintado con sombreado en degradado, manchas de pintura y aristas gastadas, con la paleta, el cielo, la niebla y la luz de siempre; el pixel art queda como opción (Opciones → Vídeo → Estilo gráfico). Manos, interfaz y magia HD no cambian. | Pedido del equipo: un aspecto como el de SCRAPSCRAP (sólo el aire general, sin assets suyos) manteniendo sus colores e iluminación. |
+| 2026-12-22 | Cristal Madre a escala 3,3203125 (~210 m, base ~150 m) con celda de 1,25 m (misma rejilla y mismo coste); casucha y estaciones 16 m más al sur, huella 78 m; relieve y bosque se apartan desde la huella. | Pedido del equipo: el cristal, más grande. |
+| 2026-12-22 | **El contador y el cristal dicen lo mismo**: lo que un golpe cuenta y no arranca queda como deuda en `CrystalAftershocks` y se paga con derrumbes de verdad, junto al último golpe y de arriba abajo; `CoreReveal` espera a que terminen (8 s como mucho). Las partidas guardadas se ponen al día con el primer golpe. | Pedido del equipo: al llegar al 99 % desaparecía de golpe lo que quedaba (el cráter tiene tope y el resto sólo se restaba del contador). |
+| 2026-12-22 | **Poder repartido**: niveles 6 a 10 crecen x1,28-1,43 cada uno (antes x1,05-1,09); la Ascensión multiplica x4,5 (antes ~x75) y la Apoteosis x5,5 (antes x3); el premio de carga sube desde el nivel 6 y llega a x4,5 / x10. La Ascensión se abre al 22 % destruido y la Apoteosis al 55 % (`UpgradeNode.apotheosis_destroyed_ratio`); costes nuevos en las ocho Potencias. | Pedido del equipo: sentir el poder durante la partida. Simulador, jugador normal: 1.ª Ascensión en el minuto 59 de 74 (antes, 115 de 118). Todo al máximo sigue pidiendo 4 combinados cargados. |
+| 2026-12-22 | **Manos 3D animadas en Blender, de serie** (`Settings.hand_style`; las clásicas quedan como opción): malla anatómica con huesos dibujada en vivo en su propio visor, en vez de sprites. | La primera versión copiaba el sprite y salía deforme. En 3D los movimientos son continuos, las articulaciones tienen topes y la luz de la llama es real. La silueta (`HandsMask`) y los rangos siguen valiendo para las dos. |
+| 2026-12-22 | Bichos y buhitos modelados en Blender con scripts reproducibles (`tools/blender/`) e importados como GLB, en vez de mallas por código en el juego. La animación sigue siendo por código (muelles, párpados, boca con forma «Open»). | Pedido del equipo: rehacer en Blender lo más feo del juego. |
 
 ## 10. Preguntas abiertas
 

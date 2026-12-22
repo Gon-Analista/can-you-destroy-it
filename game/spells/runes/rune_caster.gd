@@ -26,7 +26,7 @@ const PIERCE_STEP: float = 0.9
 ## Las chispas de las runas nunca bajan de este tamaño (por debajo de 0,6 un golpe es "flojo" y
 ## suelta una astilla).
 const MIN_SIZE: float = 0.65
-const RAY_LENGTH: float = 250.0
+const RAY_LENGTH: float = 320.0
 ## Tinte de lo que sale de cada runa (las chispas de más y los rebotes) y cuánto.
 const TINT_MIX: float = 0.5
 

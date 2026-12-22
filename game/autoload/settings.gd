@@ -22,6 +22,9 @@ const REDUCED_FLASH: float = 0.35
 ## Estilos gráficos (ver `art_style`).
 const ART_PIXEL: int = 0
 const ART_PAINTED: int = 1
+## Manos del mago (ver `hand_style`).
+const HANDS_CLASSIC: int = 0
+const HANDS_BLENDER: int = 1
 
 ## Archivo de opciones (los tests lo cambian para no tocar el del jugador).
 var path: String = PATH
@@ -59,6 +62,9 @@ var world_detail: int = default_world_detail()
 ## ART_PAINTED (3D pintado: luz suave, manchas y suciedad, aristas gastadas y calima). Llega a
 ## los shaders por el parámetro global `art_style` (fx/art_style/art_style.gdshaderinc).
 var art_style: int = ART_PAINTED
+## Manos del mago: HANDS_BLENDER (en 3D, hechas en Blender, de serie) o HANDS_CLASSIC
+## (7 poses de Sprite AI). Las aplica `WizardHands`.
+var hand_style: int = HANDS_BLENDER
 ## Ya se abrió alguna vez el menú con Esc (deja de enseñarse la ayuda "ESC: MENÚ").
 var menu_hint_seen: bool = false
 ## Código del idioma elegido ("" = el del sistema si lo tenemos, si no inglés).
@@ -178,6 +184,7 @@ func restore_defaults() -> void:
 	fog_quality = default_fog_quality()
 	world_detail = default_world_detail()
 	art_style = ART_PAINTED
+	hand_style = HANDS_BLENDER
 	bus_volumes = {"Master": 1.0, "Music": 0.8, "SFX": 1.0, "UI": 1.0, "Ambience": 0.8}
 	apply_all()
 
@@ -250,6 +257,7 @@ func save_settings() -> void:
 	cfg.set_value("video", "fog_quality", fog_quality)
 	cfg.set_value("video", "world_detail", world_detail)
 	cfg.set_value("video", "art_style", art_style)
+	cfg.set_value("video", "hand_style", hand_style)
 	cfg.set_value("general", "locale", locale)
 	cfg.set_value("general", "menu_hint_seen", menu_hint_seen)
 	for bus_name: String in bus_volumes:
@@ -291,6 +299,11 @@ func load_settings() -> void:
 	)
 	art_style = clampi(
 		VariantCast.to_int(cfg.get_value("video", "art_style", art_style)), ART_PIXEL, ART_PAINTED
+	)
+	hand_style = clampi(
+		VariantCast.to_int(cfg.get_value("video", "hand_style", hand_style)),
+		HANDS_CLASSIC,
+		HANDS_BLENDER
 	)
 	locale = str(cfg.get_value("general", "locale", locale))
 	menu_hint_seen = VariantCast.to_bool(cfg.get_value("general", "menu_hint_seen", menu_hint_seen))

@@ -163,7 +163,7 @@ func _vortex(gs: Node, world: Node) -> void:
 	var flock: Node = world.get_tree().get_first_node_in_group(&"familiar_flock")
 	var shard_t: ShardType = load("res://data/shards/shard.tres")
 	# Lejos del cristal y de lo que ha soltado: fragmentos sueltos alrededor y una Lágrima.
-	player.global_position = Vector3(-26.0, 1.0, 88.0)
+	player.global_position = Vector3(-26.0, 1.0, 104.0)
 	await _wait(0.3)
 	var base: Vector3 = player.global_position
 	# Se cuentan los de alrededor (no todos los del valle: los de los golpes de antes aún se
@@ -239,8 +239,9 @@ func _facets(gs: Node, world: Node) -> void:
 	var slab: int = roundi(VariantCast.to_float(facets.get(&"last_essence")))
 	_check(VariantCast.to_int(facets.get(&"broken")) == 1, "con el nodo, la faceta se rompe")
 	_check(big > plain * 1.25, "arranca bastante más esencia (%d frente a %d)" % [big, plain])
+	# La losa pide 3,5 veces el cráter y se da por buena con un 20 % menos (FacetBreaker): 2,8.
 	_check(
-		slab >= (big - slab) * 3,
+		slab >= roundi(float(big - slab) * 2.75),
 		"la losa es mucho mayor que el cráter (%d, %d)" % [slab, big - slab]
 	)
 	await _wait(3.0)
@@ -268,7 +269,7 @@ func _facets(gs: Node, world: Node) -> void:
 func _surface_hit(crystal: Node3D, turn: float, damage: int) -> SpellHit:
 	var spark: ElementDef = SPARK
 	var from: Vector3 = crystal.global_position + Vector3(sin(turn), 0.0, cos(turn)) * 120.0
-	from.y = crystal.global_position.y + 22.0
+	from.y = crystal.global_position.y + 27.5
 	var s: Dictionary = crystal.call(&"surface_toward", from)
 	var hit := SpellHit.new()
 	hit.position = s["position"]

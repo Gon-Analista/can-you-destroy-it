@@ -6,11 +6,11 @@ extends SceneTree
 ##   [--style=pixel|pintado] (estilo gráfico, Settings.art_style; por defecto el guardado)
 
 const VIEWS: Dictionary = {
-	"claro": {"pos": Vector3(-6.0, 0.2, 76.0), "yaw": -20.0, "pitch": 1.0},
-	"valle": {"pos": Vector3(-30.0, 0.2, 40.0), "yaw": 60.0, "pitch": -5.0},
-	"castillo": {"pos": Vector3(60.0, 0.2, -40.0), "yaw": -8.0, "pitch": 4.0},
-	"bosque": {"pos": Vector3(40.0, 0.2, 70.0), "yaw": -110.0, "pitch": -3.0},
-	"cristal": {"pos": Vector3(14.0, 0.2, 112.0), "yaw": 8.0, "pitch": 9.0},
+	"claro": {"pos": Vector3(-6.0, 0.2, 92.0), "yaw": -20.0, "pitch": 1.0},
+	"valle": {"pos": Vector3(-37.5, 0.2, 50.0), "yaw": 60.0, "pitch": -5.0},
+	"castillo": {"pos": Vector3(75.0, 0.2, -50.0), "yaw": -8.0, "pitch": 4.0},
+	"bosque": {"pos": Vector3(50.0, 0.2, 87.5), "yaw": -110.0, "pitch": -3.0},
+	"cristal": {"pos": Vector3(14.0, 0.2, 128.0), "yaw": 8.0, "pitch": 9.0},
 }
 
 

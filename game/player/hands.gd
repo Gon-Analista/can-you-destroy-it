@@ -15,6 +15,8 @@ extends CanvasLayer
 ##                     llama (u orbe) estalla
 ##   cambiar/subir  -> los dedos se juntan en punta reuniendo poder (CAST_WIND)
 ##   recoger        -> una mano se cierra en puño atrapando el fragmento (GRAB)
+## Con `Settings.HANDS_BLENDER` no son sprites sino un modelo 3D hecho en Blender (`HandsView3D`),
+## con los mismos estados y gestos y una animación para cada uno (`HandAnimator`).
 ## Cada pose tiene su normal map (`STRIP_NORMAL`): las llamas y el orbe iluminan las manos desde
 ## donde están (`_update_lights`, la luz la calcula `hand_rank.gdshader`).
 
@@ -48,6 +50,18 @@ const COMBO_LIGHT_ENERGY: float = 1.0
 ## Alcance de esas luces en píxeles de 640x360.
 const FLAME_LIGHT_RANGE: float = 130.0
 const COMBO_LIGHT_RANGE: float = 190.0
+## Animación de cada `Act` en las manos 3D.
+const ACT_CLIPS: Dictionary[int, StringName] = {
+	Act.CAST: &"cast", Act.WIND: &"snap", Act.GRAB: &"grab"
+}
+## Muñeca de las manos 3D dentro del cuadro de los sprites, separadas y al juntarse.
+const WRIST_3D := Vector2(36, 104)
+const WRIST_3D_JOINED := Vector2(56, 116)
+## Hasta dónde llegan los efectos de carga (0..1) en una mano que recarga su hechizo suelto.
+const RECHARGE_FX: float = 0.11
+## Energía y alcance (m) de la luz de las llamas y del combinado sobre las manos 3D.
+const LAMP_FLAME := Vector2(0.13, 0.3)
+const LAMP_COMBO := Vector2(0.19, 0.42)
 const FRAME_SIZE := Vector2(192, 192)
 ## Esquina superior izquierda de la mano izquierda (pantalla de 640x360): abajo tras lanzar,
 ## en alto con la llama lista y juntas sosteniendo el hechizo combinado.
@@ -149,6 +163,8 @@ var _grab_side: int = 1
 var _style: HandRankStyle
 ## Pose actual de cada mano y punto de su sprite donde flota la llama (sigue a la palma).
 var _pose: Array[int] = [Pose.HOLD, Pose.HOLD]
+## Las manos 3D; null con las clásicas.
+var _view: HandsView3D
 var _flame_anchor: Array[Vector2] = [FLAME_IN_POSE[Pose.HOLD], FLAME_IN_POSE[Pose.HOLD]]
 
 
@@ -190,6 +206,26 @@ func _ready() -> void:
 	_mask.name = "HandsMask"
 	add_child(_mask)
 	_mask.bind(_sprites, get_viewport())
+	_apply_hand_style()
+	Settings.changed.connect(_apply_hand_style)
+
+
+## Pone las manos clásicas o las 3D, según Opciones.
+func _apply_hand_style() -> void:
+	var animated: bool = Settings.hand_style == Settings.HANDS_BLENDER
+	if animated == (_view != null):
+		return
+	if animated:
+		_view = HandsView3D.new()
+		add_child(_view)
+		_view.set_night(_night)
+	else:
+		_view.queue_free()
+		_view = null
+	for s: Sprite2D in _sprites:
+		s.visible = not animated
+	_style.view = _view
+	_mask.set_source(_view.view_texture() if animated else null)
 
 
 ## Ancla los hechizos a la cámara: `hand_visual` es la llama de cada palma y `combo_visual`
@@ -280,6 +316,8 @@ func play_charge_stage(stage: int, total: int) -> void:
 	_stage_glow = 1.0 if full else 0.55 + 0.3 * f
 	if full:
 		_ready_pop = 1.0
+	if _view:
+		_view.burst(1.0 if full else f * 0.6)
 	if _combo_orb and _combining:
 		_combo_orb.flare(0.55 if full else 0.2 + 0.15 * f)
 
@@ -350,12 +388,16 @@ func _play_level_up() -> void:
 		_flames[side].flare()
 		_kick_vel[side] = -14.0
 		_act(side, Act.WIND, WIND_POSE_TIME * 1.5)
+		if _view:
+			_view.animators[side].gesture(&"power")
 	_ready_pop = 1.0
 	AudioDirector.play_sfx(LEVEL_UP_SFX, -2.0)
 
 
 func set_night(k: float) -> void:
 	_night = k
+	if _view:
+		_view.set_night(k)
 
 
 ## Pantalla de carga: enciende un momento cada aspecto posible de las llamas (con su destello
@@ -438,6 +480,9 @@ func _process(delta: float) -> void:
 	for side: int in 2:
 		var sprite: Sprite2D = _sprites[side]
 		_act_left[side] = maxf(0.0, _act_left[side] - delta)
+		if _view:
+			_update_view(side, delta, join_eased)
+			continue
 		_pose[side] = _pick_pose(side, join_eased)
 		sprite.frame = _pose[side]
 		var anchor_k: float = 1.0 - exp(-FLAME_FOLLOW * delta)
@@ -474,11 +519,52 @@ func _process(delta: float) -> void:
 		_mask.sync(get_viewport())
 
 
+## Mano 3D: su animación, dónde va y cuánto brilla su sello.
+func _update_view(side: int, delta: float, join_eased: float) -> void:
+	_view.animators[side].advance(delta, charges[side] >= HOLD_AT, _combining)
+	var corner: Vector2 = _hand_pos(side)
+	var wrist: Vector2 = corner + WRIST_3D.lerp(WRIST_3D_JOINED, join_eased)
+	if _combining:
+		wrist += Vector2(randf_range(-1.0, 1.0), randf_range(-0.6, 0.6)) * combine_charge * 1.4
+	wrist += Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * tremble[side] * 1.4
+	var screen_w: float = get_viewport().get_visible_rect().size.x
+	if side == 1:
+		wrist.x = screen_w - wrist.x
+	_view.place(side, wrist, delta)
+	var flame: Vector2 = _view.flame_position(side)
+	if side == 1:
+		flame.x = screen_w - flame.x
+	_flame_anchor[side] = flame - corner
+	if _flames.is_empty():
+		return
+	# El sello se enciende de la muñeca a las yemas con la carga y brilla de más al lanzar.
+	var color: Color = _flames[side].def.light_color
+	var level: float = _ease(charges[side]) * 0.9
+	if _combining:
+		color = color.lerp(_combo_orb.def.light_color, join_eased)
+		level = lerpf(level, 0.55 + 0.75 * combine_charge, join_eased)
+	var fired: float = 0.0
+	if _act_kind[side] == Act.CAST and _act_left[side] > 0.0:
+		fired = _act_left[side] / _act_len[side]
+	var power: float = maxf(level, fired * 1.6) + tremble[side] * 0.4
+	var reach: float = maxf(lerpf(0.15, 1.05, charges[side]), 1.1 * ceilf(fired))
+	_view.set_glow(side, color, power, reach, minf(_stage_glow, 1.0) * 0.35 + fired * 0.12)
+	# Con el combinado los efectos crecen con su carga; una mano sola suelta chispas al recargar.
+	var fx: float = tremble[side] * 0.3
+	if _combining:
+		fx = maxf(combine_charge, 0.02) * join_eased
+	elif charges[side] < 1.0:
+		fx = maxf(fx, charges[side] * RECHARGE_FX)
+	_view.set_charge(side, fx, color, _combo_screen_position(), join_eased, delta)
+
+
 ## Empieza el gesto `kind` en la mano `side` durante `length` segundos.
 func _act(side: int, kind: int, length: float) -> void:
 	_act_kind[side] = kind
 	_act_left[side] = length
 	_act_len[side] = length
+	if _view:
+		_view.animators[side].gesture(ACT_CLIPS[kind])
 
 
 ## Pose de la mano según su estado: un gesto breve (lanzar, reunir poder, recoger) manda; si no,
@@ -651,5 +737,10 @@ func _update_lights() -> void:
 	var cp: Vector2 = _combo_screen_position()
 	pos.append(Vector3(cp.x, cp.y, COMBO_LIGHT_RANGE))
 	col.append(combo_c)
+	if _view:
+		for i: int in 3:
+			var lamp: Vector2 = LAMP_COMBO if i == 2 else LAMP_FLAME
+			_view.set_lamp(i, Vector2(pos[i].x, pos[i].y), col[i], col[i].a * lamp.x, lamp.y)
+		return
 	_style.set_param(&"light_pos", pos)
 	_style.set_param(&"light_color", col)
