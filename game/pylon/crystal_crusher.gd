@@ -16,6 +16,7 @@ signal crushed(type: ShardType)
 const TOON_SHADER: Shader = preload("res://fx/toon.gdshader")
 const SHARD_SHADER: Shader = preload("res://crystal/shard.gdshader")
 const SHELL_SHADER: Shader = preload("res://pylon/pylon_glass_shell.gdshader")
+const MODEL: PackedScene = preload("res://pylon/models/pylon.glb")
 const CLINK_SFX: Array[AudioStream] = [
 	preload("res://audio/sfx/sfx_hopper_clink_01.ogg"),
 	preload("res://audio/sfx/sfx_hopper_clink_02.ogg"),
@@ -35,13 +36,6 @@ const LOOP_SFX: AudioStream = preload("res://audio/sfx/amb_crusher_loop.ogg")
 const STEAM_SFX: AudioStream = preload("res://audio/sfx/sfx_steam_release_01.ogg")
 ## Escala pentatónica (semitonos) de los tintineos seguidos en la tolva.
 const CLINK_LADDER: PackedInt32Array = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
-const C_STONE := Color("#d9d0d4")
-const C_IRON := Color("#5d6380")
-const C_IRON_DARK := Color("#3b3f57")
-const C_GOLD := Color("#d8a23a")
-const C_GOLD_DARK := Color("#9c6b25")
-const C_WOOD := Color("#7a4e33")
-const C_RED := Color("#c8423a")
 const PILE_MAX: int = 36
 ## Pulsación más corta que esto = tocar (palanca); más larga = mantener (echar cristales).
 const TAP_SEC: float = 0.3
@@ -123,6 +117,7 @@ func _ready() -> void:
 	_toon = ShaderMaterial.new()
 	_toon.shader = TOON_SHADER
 	_toon.set_shader_parameter("rim", 0.3)
+	_toon.set_shader_parameter("gloss_map", 1.0)
 	_body = Node3D.new()
 	_body.name = "Body"
 	add_child(_body)
@@ -520,36 +515,8 @@ func _layout_pile() -> void:
 	mm.visible_instance_count = 0
 
 
-func _mesh(node_name: String, st: SurfaceTool, parent: Node3D) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.name = node_name
-	mi.mesh = MeshKit.commit(st)
-	mi.material_override = _toon
-	parent.add_child(mi)
-	return mi
-
-
 func _build_frame() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 3
-	var st: SurfaceTool = MeshKit.begin()
-	# Peana de piedra, cuerpo de hierro con bandas de bronce y ventana de los rodillos.
-	MeshKit.add_box(st, Vector3(0, 0.15, 0), Vector3(2.0, 0.3, 1.8), C_STONE)
-	MeshKit.add_box(st, Vector3(0, 0.85, 0), Vector3(1.5, 1.1, 1.35), C_IRON, C_IRON_DARK)
-	MeshKit.add_box(st, Vector3(0, 0.38, 0), Vector3(1.6, 0.1, 1.45), C_GOLD_DARK, C_GOLD)
-	MeshKit.add_box(st, Vector3(0, 1.36, 0), Vector3(1.6, 0.1, 1.45), C_GOLD_DARK, C_GOLD)
-	MeshKit.add_box(st, Vector3(0.76, 0.95, 0), Vector3(0.04, 0.62, 1.0), C_IRON_DARK)
-	# Remaches.
-	for z: float in [-0.6, -0.2, 0.2, 0.6]:
-		MeshKit.add_box(st, Vector3(0.77, 1.36, z), Vector3(0.06, 0.06, 0.06), C_GOLD)
-	# Chimenea de vapor.
-	MeshKit.add_prism(
-		st, Vector3(-0.5, 1.4, -0.42), Vector3.UP, 0.13, 1.25, 0.0, 8, C_IRON_DARK, C_IRON, rng
-	)
-	MeshKit.add_prism(
-		st, Vector3(-0.5, 2.62, -0.42), Vector3.UP, 0.19, 0.12, 0.0, 8, C_GOLD_DARK, C_GOLD, rng
-	)
-	_mesh("Frame", st, _body)
+	ModelKit.add(_body, MODEL, &"CrusherFrame", _toon)
 	_window_light = OmniLight3D.new()
 	_window_light.light_color = Color("#c79bff")
 	_window_light.omni_range = 2.5
@@ -558,94 +525,26 @@ func _build_frame() -> void:
 	_body.add_child(_window_light)
 
 
-## Gear: disco con dientes alrededor (eje Z local).
-func _gear_mesh(radius: float, teeth: int, thick: float, col: Color, col2: Color) -> SurfaceTool:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = teeth
-	var st: SurfaceTool = MeshKit.begin()
-	MeshKit.add_prism(
-		st, Vector3(0, 0, -thick * 0.5), Vector3.BACK, radius, thick, 0.0, 16, col, col2, rng
-	)
-	for k: int in teeth:
-		var a: float = TAU * float(k) / float(teeth)
-		var p := Vector3(cos(a), sin(a), 0.0) * (radius + 0.04)
-		MeshKit.add_box(st, p, Vector3(0.08, 0.08, thick * 0.9), col)
-	MeshKit.add_prism(
-		st,
-		Vector3(0, 0, -thick * 0.7),
-		Vector3.BACK,
-		radius * 0.25,
-		thick * 1.4,
-		0.0,
-		8,
-		C_IRON_DARK,
-		C_GOLD,
-		rng
-	)
-	return st
+## Pieza que gira: su nodo lleva el origen en el eje.
+func _spinner(part: StringName, at: Vector3, list: Array[Node3D]) -> void:
+	list.append(ModelKit.add(_body, MODEL, part, _toon, at))
 
 
 func _build_rollers_and_gears() -> void:
 	# Rodillos dentados en la ventana delantera (eje X: se ven de frente, girando opuestos).
 	for i: int in 2:
-		var holder := Node3D.new()
-		holder.name = "Roller%d" % i
-		holder.position = Vector3(0.82, 0.95, -0.26 + i * 0.52)
-		_body.add_child(holder)
-		var st: SurfaceTool = _gear_mesh(0.22, 10, 0.18, Color("#8a90b0"), Color("#b6bbd6"))
-		var mi: MeshInstance3D = _mesh("Mesh", st, holder)
-		mi.rotation.y = PI * 0.5
-		_rollers.append(holder)
+		_spinner(&"Roller", Vector3(0.82, 0.95, -0.26 + i * 0.52), _rollers)
 	# Engranajes en el costado.
-	for g: Array in [[Vector3(-0.1, 0.95, 0.72), 0.42, 14], [Vector3(0.42, 1.28, 0.72), 0.24, 9]]:
-		var holder := Node3D.new()
-		holder.name = "Gear"
-		holder.position = g[0]
-		_body.add_child(holder)
-		var gear_radius: float = g[1]
-		var teeth: int = g[2]
-		_mesh("Mesh", _gear_mesh(gear_radius, teeth, 0.1, C_GOLD_DARK, C_GOLD), holder)
-		_gears.append(holder)
+	_spinner(&"GearBig", Vector3(-0.1, 0.95, 0.74), _gears)
+	_spinner(&"GearSmall", Vector3(0.42, 1.28, 0.74), _gears)
 
 
 func _build_hopper() -> void:
-	# Tolva: pirámide invertida de bronce con la cara delantera de cristal (se ve el montón).
-	var st: SurfaceTool = MeshKit.begin()
-	var top: float = 0.7
-	var bot: float = 0.28
-	var yt: float = HOPPER_TOP
-	var yb: float = HOPPER_BOTTOM
-	var c := Vector3(0, (yt + yb) * 0.5, 0)
-	var t0 := Vector3(-top, yt, -top)
-	var t1 := Vector3(top, yt, -top)
-	var t2 := Vector3(top, yt, top)
-	var t3 := Vector3(-top, yt, top)
-	var b0 := Vector3(-bot, yb, -bot)
-	var b1 := Vector3(bot, yb, -bot)
-	var b2 := Vector3(bot, yb, bot)
-	var b3 := Vector3(-bot, yb, bot)
-	MeshKit.add_quad(st, b0, b1, t1, t0, C_GOLD_DARK, c + Vector3(0, 0, 0.5))
-	MeshKit.add_quad(st, b3, b0, t0, t3, C_GOLD_DARK, c + Vector3(0.5, 0, 0))
-	MeshKit.add_quad(st, b2, b3, t3, t2, C_GOLD, c - Vector3(0, 0, 0.5))
-	# Borde superior.
-	MeshKit.add_box(st, Vector3(0, yt, -top), Vector3(top * 2.0 + 0.1, 0.08, 0.08), C_GOLD)
-	MeshKit.add_box(st, Vector3(0, yt, top), Vector3(top * 2.0 + 0.1, 0.08, 0.08), C_GOLD)
-	MeshKit.add_box(st, Vector3(-top, yt, 0), Vector3(0.08, 0.08, top * 2.0), C_GOLD)
-	MeshKit.add_box(st, Vector3(top, yt, 0), Vector3(0.08, 0.08, top * 2.0), C_GOLD)
-	var walls: MeshInstance3D = _mesh("Hopper", st, _body)
-	walls.material_override = _toon.duplicate()
-	(walls.material_override as ShaderMaterial).render_priority = 0
-	# Cara delantera de cristal (transparente: no la perfila el contorno).
-	var gst: SurfaceTool = MeshKit.begin()
-	MeshKit.add_quad(gst, b1, b2, t2, t1, Color.WHITE, c - Vector3(0.5, 0, 0))
-	MeshKit.add_quad(gst, b1, b2, t2, t1, Color.WHITE, c + Vector3(2.0, 0, 0))
-	var glass := MeshInstance3D.new()
-	glass.name = "HopperGlass"
-	glass.mesh = MeshKit.commit(gst)
+	# Tolva de bronce con la cara delantera de cristal (se ve el montón).
+	ModelKit.add(_body, MODEL, &"Hopper", _toon)
 	var gm := ShaderMaterial.new()
 	gm.shader = SHELL_SHADER
-	glass.material_override = gm
-	_body.add_child(glass)
+	ModelKit.add(_body, MODEL, &"HopperGlass", gm)
 	# El montón de cristales (un MultiMesh con piezas ya colocadas; se ven las primeras N).
 	_pile = MultiMeshInstance3D.new()
 	_pile.name = "Pile"
@@ -663,19 +562,12 @@ func _build_hopper() -> void:
 
 
 func _build_lever() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 9
-	var st: SurfaceTool = MeshKit.begin()
-	MeshKit.add_box(st, Vector3(0.45, 0.95, -0.78), Vector3(0.3, 0.3, 0.12), C_IRON_DARK, C_GOLD)
-	_mesh("LeverBase", st, _body)
+	ModelKit.add(_body, MODEL, &"LeverBase", _toon)
 	_lever = Node3D.new()
 	_lever.name = "Lever"
 	_lever.position = Vector3(0.45, 0.95, -0.86)
 	_body.add_child(_lever)
-	var lst: SurfaceTool = MeshKit.begin()
-	MeshKit.add_prism(lst, Vector3.ZERO, Vector3.UP, 0.04, 0.75, 0.0, 6, C_WOOD, C_WOOD, rng)
-	MeshKit.add_prism(lst, Vector3.UP * 0.72, Vector3.UP, 0.12, 0.15, 0.1, 8, C_RED, C_RED, rng)
-	_lever_arm = _mesh("Arm", lst, _lever)
+	_lever_arm = ModelKit.add(_lever, MODEL, &"LeverArm", _toon)
 	# Resalte al mirarla: un velo dorado sólido por encima del toon.
 	_lever_glow = StandardMaterial3D.new()
 	_lever_glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -686,28 +578,13 @@ func _build_lever() -> void:
 
 
 func _build_pipe() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 11
-	var st: SurfaceTool = MeshKit.begin()
-	# Tubería de bronce de la máquina a la base del Pilón, con abrazaderas.
-	MeshKit.add_prism(
-		st, Vector3(-0.74, 0.62, 0), Vector3.LEFT, 0.12, 1.2, 0.0, 8, C_GOLD_DARK, C_GOLD, rng
-	)
-	for x: float in [-0.95, -1.4, -1.8]:
-		MeshKit.add_prism(
-			st, Vector3(x, 0.62, 0), Vector3.LEFT, 0.15, 0.06, 0.0, 8, C_GOLD, C_GOLD, rng
-		)
-	_mesh("Pipe", st, self)
-	# Veta brillante de la tubería (late al pasar el maná) y gotas de maná que la recorren.
-	var gst: SurfaceTool = MeshKit.begin()
-	MeshKit.add_box(gst, Vector3(-1.32, 0.75, 0), Vector3(1.15, 0.03, 0.06), Color.WHITE)
-	var glow := MeshInstance3D.new()
-	glow.mesh = MeshKit.commit(gst)
+	# Tubería de bronce de la máquina a la base del Pilón, su veta brillante (late al pasar el
+	# maná) y las gotas de maná que la recorren.
+	ModelKit.add(self, MODEL, &"Pipe", _toon)
 	_pipe_glow = StandardMaterial3D.new()
 	_pipe_glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_pipe_glow.albedo_color = Color(0.8, 0.5, 1.2)
-	glow.material_override = _pipe_glow
-	add_child(glow)
+	ModelKit.add(self, MODEL, &"PipeGlow", _pipe_glow)
 	var bead_mat := StandardMaterial3D.new()
 	bead_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	bead_mat.albedo_color = Color(1.6, 1.0, 2.2)

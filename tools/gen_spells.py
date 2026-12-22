@@ -37,6 +37,8 @@ def colors(seq):
 
 # ---------------------------------------------------------------- aspectos
 
+# `model`: cuerpo 3D (`SpellVisualDef.model`): 1 bola de fuego, 2 meteoro, 3 peñasco, 4 canto,
+# 5 cristal, 6 lanza, 7 estalactita.
 def clone_visual(base, name, core, sparkle, ribbons, overrides):
     """Copia data/spells/<base>.tres con otra rampa del núcleo, destellos y cintas."""
     text = (SPELLS / f"{base}.tres").read_text(encoding="utf-8")
@@ -57,6 +59,8 @@ def clone_visual(base, name, core, sparkle, ribbons, overrides):
             ln = "offsets = PackedFloat32Array(0, 0.3, 0.6, 0.85)"
         elif ln.startswith("ribbon_colors = "):
             ln = "ribbon_colors = " + colors(ribbons)
+        elif ln.startswith("model = ") and "model" not in overrides:
+            continue  # el cuerpo 3D no se hereda de la plantilla
         else:
             key = ln.split(" = ")[0]
             if key in overrides:
@@ -65,7 +69,8 @@ def clone_visual(base, name, core, sparkle, ribbons, overrides):
     # Propiedades que la plantilla no tiene (p. ej. `meteor`): al final del [resource].
     while out and out[-1] == "":
         out.pop()
-    out += [f"{key} = {val}" for key, val in overrides.items() if key not in present] + [""]
+    extra = [f"{key} = {val}" for key, val in overrides.items() if key not in present]
+    out += extra + [""]
     (SPELLS / f"{name}.tres").write_text("\n".join(out), encoding="utf-8")
 
 
@@ -84,13 +89,13 @@ VISUALS = {
                   [(0.85, 0.75, 0.6), (0.62, 0.52, 0.4), (0.45, 0.38, 0.3), (1.4, 1.1, 0.5)],
                   [(0.7, 0.6, 0.45), (0.55, 0.45, 0.33), (1.2, 0.95, 0.45), (0.45, 0.38, 0.3)],
                   {"flare_color": c(1.5, 1.2, 0.6, 1), "light_color": c(0.95, 0.75, 0.45, 1), "core_spin": "0.25",
-                   "core_swirl": "0.08", "ribbon_speed": "0.35", "seed": "61", "style": "4", "ribbon_count": "2",
+                   "core_swirl": "0.08", "ribbon_speed": "0.35", "model": "4", "seed": "61", "style": "4", "ribbon_count": "2",
                    "sparkle_rise": "-0.35", "glow_intensity": "0.35", "glow_rays": "0.0", "body_intensity": "1.0",
                    "flare_length": "0.0"}),
     "vfx_ice_lance": ("vfx_frost_3", [(2.0, 2.3, 2.6), (0.7, 1.5, 2.1), (0.3, 0.85, 1.6), (0.14, 0.4, 1.0), (0.06, 0.15, 0.5)],
                       [(2.0, 2.2, 2.4), (0.9, 1.2, 1.4), (0.6, 0.95, 1.3), (0.5, 0.8, 1.2)],
                       [(0.8, 1, 1), (0.5, 0.85, 1), (1, 1, 1), (0.6, 0.75, 1)],
-                      {"core_spin": "1.4", "seed": "71", "style": "2"}),
+                      {"core_spin": "1.4", "model": "6", "seed": "71", "style": "2"}),
     "vfx_thunder": ("vfx_frost_3", [(2.6, 2.6, 2.8), (2.0, 1.9, 0.9), (1.2, 1.0, 0.4), (0.6, 0.4, 1.2), (0.2, 0.1, 0.5)],
                     [(2.4, 2.4, 2.6), (1.6, 1.5, 0.6), (1.0, 0.8, 1.6), (0.8, 0.6, 1.6)],
                     [(1, 1, 0.7), (1, 0.9, 0.4), (0.85, 0.7, 1), (1, 1, 1)],
@@ -99,11 +104,11 @@ VISUALS = {
     "vfx_meteor": ("vfx_fireball", [(2.4, 1.8, 1.0), (1.7, 0.8, 0.2), (1.1, 0.38, 0.06), (0.8, 0.2, 0.05), (0.42, 0.1, 0.05)],
                    [(1.3, 0.8, 0.35), (1.1, 0.5, 0.15), (0.8, 0.35, 0.12), (0.5, 0.22, 0.1)],
                    [(1, 0.6, 0.25), (0.8, 0.35, 0.12), (1, 0.85, 0.4), (0.55, 0.28, 0.15)],
-                   {"seed": "79", "meteor": "true", "meteor_scale": "1.6", "fireball_flight": "false"}),
+                   {"model": "2", "seed": "79", "meteor": "true", "meteor_scale": "1.6", "fireball_flight": "false"}),
     "vfx_stalactite": ("vfx_frost_2", [(1.9, 2.1, 2.6), (0.8, 1.2, 2.0), (0.45, 0.6, 1.5), (0.25, 0.3, 1.0), (0.1, 0.1, 0.5)],
                        [(2.0, 2.1, 2.5), (1.0, 1.1, 1.6), (0.8, 0.8, 1.5), (0.6, 0.6, 1.4)],
                        [(0.85, 0.9, 1), (0.6, 0.7, 1), (0.9, 0.8, 1), (1, 1, 1)],
-                       {"seed": "83", "style": "2"}),
+                       {"model": "7", "seed": "83", "style": "2"}),
     "vfx_plasma": ("vfx_magic_flame", [(2.6, 2.0, 2.6), (2.0, 0.8, 1.8), (1.2, 0.35, 1.3), (0.6, 0.18, 0.9), (0.25, 0.06, 0.45)],
                    [(2.4, 2.0, 2.4), (1.6, 0.8, 1.6), (1.2, 0.5, 1.5), (0.9, 0.4, 1.4)],
                    [(1, 0.6, 1), (0.9, 0.4, 1), (1, 0.9, 1), (0.7, 0.4, 1)],
@@ -111,11 +116,11 @@ VISUALS = {
     "vfx_charged_lance": ("vfx_frost_3", [(2.4, 2.6, 2.6), (1.4, 2.0, 1.6), (0.6, 1.3, 1.6), (0.3, 0.6, 1.2), (0.1, 0.2, 0.55)],
                           [(2.2, 2.4, 2.4), (1.4, 1.6, 1.0), (0.9, 1.3, 1.5), (0.7, 1.0, 1.5)],
                           [(0.9, 1, 0.6), (0.6, 0.95, 1), (1, 1, 1), (0.7, 0.85, 1)],
-                          {"core_spin": "1.9", "ribbon_speed": "2.2", "seed": "97", "style": "2"}),
+                          {"core_spin": "1.9", "ribbon_speed": "2.2", "model": "6", "seed": "97", "style": "2"}),
     "vfx_quake": ("vfx_flame", [(2.0, 1.7, 1.0), (1.3, 0.85, 0.35), (0.7, 0.45, 0.18), (0.38, 0.24, 0.1), (0.16, 0.1, 0.05)],
                   [(1.8, 1.5, 0.9), (1.0, 0.75, 0.35), (0.7, 0.5, 0.25), (0.45, 0.32, 0.18)],
                   [(1, 0.8, 0.4), (0.7, 0.5, 0.25), (0.9, 0.7, 0.35), (0.5, 0.36, 0.2)],
-                  {"core_spin": "0.5", "seed": "101", "style": "4", "ribbon_count": "2", "sparkle_rise": "-0.35",
+                  {"core_spin": "0.5", "model": "3", "seed": "101", "style": "4", "ribbon_count": "2", "sparkle_rise": "-0.35",
                    "glow_rays": "0.0", "flare_length": "0.0", "boulder": "true"}),
     "vfx_magnet": ("vfx_arcane_orb", [(2.2, 2.2, 2.6), (1.8, 0.6, 0.6), (0.6, 0.6, 1.8), (0.35, 0.3, 0.9), (0.12, 0.1, 0.35)],
                    [(2.2, 2.2, 2.4), (1.6, 0.6, 0.6), (0.6, 0.7, 1.6), (0.8, 0.8, 1.2)],
@@ -145,12 +150,12 @@ VISUALS = {
     "vfx_firestorm": ("vfx_fireball", [(2.7, 2.3, 1.6), (2.2, 1.2, 0.4), (1.5, 0.55, 0.12), (0.8, 0.22, 0.06), (0.3, 0.08, 0.04)],
                       [(2.5, 2.0, 1.2), (2.0, 1.0, 0.3), (1.6, 0.6, 0.2), (1.0, 0.4, 0.15)],
                       [(1, 0.8, 0.4), (1, 0.55, 0.2), (1, 1, 0.8), (1, 0.4, 0.1)],
-                      {"style": "5", "seed": "139", "core_spin": "3.0", "glow_rays": "0", "ribbon_count": "4",
+                      {"style": "5", "model": "1", "seed": "139", "core_spin": "3.0", "glow_rays": "0", "ribbon_count": "4",
                        "ribbon_speed": "2.6"}),
     "vfx_blizzard": ("vfx_frost_2", [(2.6, 2.8, 3.0), (1.7, 2.2, 2.6), (1.0, 1.6, 2.2), (0.5, 0.9, 1.5), (0.15, 0.3, 0.6)],
                      [(2.4, 2.6, 2.8), (1.8, 2.2, 2.6), (1.2, 1.7, 2.3), (0.9, 1.3, 2.0)],
                      [(0.9, 1, 1), (0.8, 0.95, 1), (1, 1, 1), (0.7, 0.85, 1)],
-                     {"style": "5", "seed": "149", "core_spin": "2.0", "glow_rays": "0", "ribbon_count": "3",
+                     {"style": "5", "model": "5", "seed": "149", "core_spin": "2.0", "glow_rays": "0", "ribbon_count": "3",
                       "light_color": c(0.8, 0.95, 1, 1)}),
     "vfx_tempest": ("vfx_frost_2", [(2.6, 2.9, 2.6), (1.6, 2.4, 1.4), (0.8, 1.6, 1.0), (0.35, 0.8, 0.7), (0.1, 0.3, 0.3)],
                     [(2.4, 2.6, 2.2), (1.8, 2.3, 1.2), (1.2, 1.8, 1.4), (0.9, 1.4, 1.2)],
@@ -171,11 +176,11 @@ VISUALS = {
     "vfx_echo_fire": ("vfx_fireball", [(2.6, 2.0, 2.6), (2.0, 0.75, 1.5), (1.3, 0.3, 1.1), (0.55, 0.12, 0.75), (0.2, 0.05, 0.35)],
                       [(2.4, 1.9, 2.4), (1.8, 0.7, 1.5), (1.3, 0.5, 1.6), (0.9, 0.4, 1.4)],
                       [(1, 0.45, 0.85), (0.85, 0.35, 1), (1, 0.8, 0.95), (0.6, 0.3, 0.9)],
-                      {"light_color": c(1, 0.5, 0.9, 1), "seed": "109"}),
+                      {"light_color": c(1, 0.5, 0.9, 1), "model": "1", "seed": "109"}),
     "vfx_echo_ice": ("vfx_frost_3", [(2.3, 2.2, 2.8), (1.3, 1.1, 2.3), (0.75, 0.55, 1.8), (0.38, 0.25, 1.1), (0.12, 0.08, 0.5)],
                      [(2.2, 2.1, 2.6), (1.2, 1.0, 1.9), (0.9, 0.7, 1.7), (0.7, 0.55, 1.6)],
                      [(0.8, 0.75, 1), (0.6, 0.55, 1), (1, 0.95, 1), (0.85, 0.6, 1)],
-                     {"light_color": c(0.75, 0.7, 1, 1), "core_spin": "1.4", "seed": "113", "style": "2"}),
+                     {"light_color": c(0.75, 0.7, 1, 1), "core_spin": "1.4", "model": "6", "seed": "113", "style": "2"}),
     "vfx_orbital_cannon": ("vfx_frost_3", [(2.8, 2.9, 3.0), (1.6, 2.2, 2.8), (0.8, 1.3, 2.2), (0.4, 0.5, 1.4), (0.12, 0.1, 0.5)],
                          [(2.6, 2.8, 3.0), (1.5, 2.0, 2.6), (1.0, 1.4, 2.2), (0.8, 0.9, 1.9)],
                          [(0.85, 0.95, 1), (0.6, 0.85, 1), (0.9, 0.8, 1), (1, 1, 1)],
@@ -224,7 +229,7 @@ VISUALS = {
     "vfx_eruption": ("vfx_fireball", [(2.6, 1.9, 0.9), (2.0, 0.9, 0.2), (1.3, 0.35, 0.05), (0.55, 0.15, 0.05), (0.2, 0.07, 0.04)],
                      [(1.8, 1.1, 0.4), (1.3, 0.6, 0.15), (0.9, 0.4, 0.15), (0.5, 0.25, 0.12)],
                      [(1, 0.55, 0.15), (0.75, 0.4, 0.2), (1, 0.85, 0.35), (0.5, 0.3, 0.15)],
-                     {"seed": "167", "light_color": c(1, 0.5, 0.2, 1), "fireball_flight": "false", "boulder": "true",
+                     {"model": "3", "seed": "167", "light_color": c(1, 0.5, 0.2, 1), "fireball_flight": "false", "boulder": "true",
                       "boulder_heat": "1.0"}),
 }
 

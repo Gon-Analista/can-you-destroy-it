@@ -100,7 +100,7 @@ Todos estos números viven en recursos de datos (`.tres`), nunca hardcodeados (v
 | `tools/sfx_synth.py` | Sintetiza todos los SFX del prototipo (`python3 tools/sfx_synth.py`, requiere numpy, scipy y ffmpeg). |
 | `tools/sfx_loop.py` | SFX del bucle: gota de maná, zumbido del Pilón, bolsa llena, compra, Grimorio, interfaz y telequinesis. |
 | `tools/godot/make_spark_element.gd` | Volcado inicial de `data/elements/spark.tres`. |
-| `tools/blender/` | Manos 3D del mago: modelo, huesos, piel, poses y animaciones con Blender (`make_hands.py`). El modelo editable queda en `art_source/blender/wizard_hand.blend`. |
+| `tools/blender/` | Manos 3D del mago: modelo, huesos, piel, poses y animaciones con Blender (`make_hands.py`). El modelo editable queda en `art_source/blender/wizard_hand.blend`. También los bichos y todo el mapa (`hut`, `sanctum`, `machines`, `land`, `crystals`). |
 | `docs/capturas/` | Capturas y GIF del prototipo. |
 | `docs/sprite_ai.md` | Cómo usar Sprite AI, costes y registro de sprites generados. |
 | `tools/sprite_ai/sai.py` | Cliente mínimo del MCP de Sprite AI. |
@@ -117,7 +117,7 @@ Todos estos números viven en recursos de datos (`.tres`), nunca hardcodeados (v
 fragmentos con F (la bolsa empieza en 15), los trituras junto al Pilón, ganas maná y compras
 en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
 
-- **Valle** procedural (`world/valley.gd`): suelo ondulado con colisión, ~900 árboles (abetos y de copa redonda) en `MultiMesh`, montañas
+- **Valle** (`world/valley.gd`; suelo por código, lo demás modelos de Blender): suelo ondulado con colisión, ~900 árboles (abetos y de copa redonda) en `MultiMesh`, montañas
   nevadas, colina con castillo de tejados azules y aldea de tejados rojos; cielo pixel art con tramado y nubes
   (`world/sky.gdshader`); niebla de profundidad para la perspectiva atmosférica.
 - **Cristal Madre** (`crystal/`): **destructible de verdad**. Un volumen (rejilla de distancias de 0,7 m,
@@ -364,6 +364,8 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-22 | **Poder repartido**: niveles 6 a 10 crecen x1,28-1,43 cada uno (antes x1,05-1,09); la Ascensión multiplica x4,5 (antes ~x75) y la Apoteosis x5,5 (antes x3); el premio de carga sube desde el nivel 6 y llega a x4,5 / x10. La Ascensión se abre al 22 % destruido y la Apoteosis al 55 % (`UpgradeNode.apotheosis_destroyed_ratio`); costes nuevos en las ocho Potencias. | Pedido del equipo: sentir el poder durante la partida. Simulador, jugador normal: 1.ª Ascensión en el minuto 59 de 74 (antes, 115 de 118). Todo al máximo sigue pidiendo 4 combinados cargados. |
 | 2026-12-22 | **Manos 3D animadas en Blender, de serie** (`Settings.hand_style`; las clásicas quedan como opción): malla anatómica con huesos dibujada en vivo en su propio visor, en vez de sprites. | La primera versión copiaba el sprite y salía deforme. En 3D los movimientos son continuos, las articulaciones tienen topes y la luz de la llama es real. La silueta (`HandsMask`) y los rangos siguen valiendo para las dos. |
 | 2026-12-22 | Bichos y buhitos modelados en Blender con scripts reproducibles (`tools/blender/`) e importados como GLB, en vez de mallas por código en el juego. La animación sigue siendo por código (muelles, párpados, boca con forma «Open»). | Pedido del equipo: rehacer en Blender lo más feo del juego. |
+| 2026-12-22 | Todo el mapa pasa a modelos de Blender por script (`tools/blender/`), cogidos por pieza con `ModelKit`; el código conserva sitios, colliders, luces y animación. El Cristal Madre y la altura del suelo siguen por código. | Pedido del equipo: "todo el mapa a Blender, muebles, casas, todo". El Cristal Madre se excava en vivo: no puede ser una malla fija. |
+| 2026-12-22 | **Los hechizos con materia llevan modelos de Blender** (`SpellModel`, `tools/blender/spells.py`): Meteoro, Bola de Fuego y sus variantes, Terremoto, Erupción, Tierra, Escarcha, Ventisca, lanzas de hielo y Estalactitas, y los impactos de fuego, hielo y roca. Rayo, viento, arcano y plasma siguen siendo sólo luz. | Pedido del equipo: "los hechizos que necesiten 3D también deberías ponerlos con Blender". Lo sólido se veía plano (dibujado en un cuadrado de cara a la cámara); lo que es energía gana con luz y partículas. |
 
 ## 10. Preguntas abiertas
 

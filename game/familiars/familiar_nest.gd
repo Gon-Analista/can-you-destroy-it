@@ -4,27 +4,17 @@ extends Node3D
 ## poste de madera con seis perchas en espiral, un nido con un huevo de cristal arriba y una
 ## cúpula de varillas doradas rematada por un tejadito azul y un cristal que late. Aparece de
 ## golpe (con destello y sonido) al comprar el primer familiar; los familiares descansan en las
-## perchas entre viaje y viaje.
+## perchas entre viaje y viaje. El modelo es de Blender (`tools/blender/machines.py`).
 
 const TOON_SHADER: Shader = preload("res://fx/toon.gdshader")
 const SHARD_SHADER: Shader = preload("res://crystal/shard.gdshader")
-const C_STONE := Color("#d9d0d4")
-const C_STONE_SHADE := Color("#b9aeb8")
-const C_WOOD := Color("#8a5a3b")
-const C_WOOD_DARK := Color("#5e3a26")
-const C_TWIG := Color("#a8774a")
-const C_GOLD := Color("#d8a23a")
-const C_GOLD_LIGHT := Color("#ffd27a")
-const C_ROOF := Color("#2a43a7")
-const C_ROOF_LIGHT := Color("#3d5fd0")
-const C_VIOLET := Color("#654fae")
+const MODEL: PackedScene = preload("res://familiars/models/nest.glb")
 const PERCHES: int = 6
 const BASE_R: float = 1.5
 const DOME_TOP: float = 3.6
 const POP_SEC: float = 0.7
 
 var _toon: ShaderMaterial
-var _rng := RandomNumberGenerator.new()
 var _perch_points: PackedVector3Array = PackedVector3Array()
 var _gem: MeshInstance3D
 var _light: OmniLight3D
@@ -38,12 +28,13 @@ var _night: float = 0.0
 
 func _ready() -> void:
 	add_to_group(&"night_listeners")
-	_rng.seed = 61
 	_toon = ShaderMaterial.new()
 	_toon.shader = TOON_SHADER
 	_toon.set_shader_parameter("rim", 0.3)
-	_build_base_and_post()
-	_build_dome()
+	_toon.set_shader_parameter("gloss_map", 1.0)
+	ModelKit.add(self, MODEL, &"NestBase", _toon)
+	ModelKit.add(self, MODEL, &"NestDome", _toon)
+	_place_perches()
 	_build_gem()
 	_build_fx()
 	_build_collision()
@@ -122,131 +113,19 @@ func _process(delta: float) -> void:
 	_gem.rotation.y = step * 0.9
 
 
-func _mesh(node_name: String, st: SurfaceTool) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.name = node_name
-	mi.mesh = MeshKit.commit(st)
-	mi.material_override = _toon
-	add_child(mi)
-	return mi
-
-
-func _build_base_and_post() -> void:
-	var st: SurfaceTool = MeshKit.begin()
-	MeshKit.add_prism(
-		st, Vector3.ZERO, Vector3.UP, BASE_R + 0.15, 0.18, 0.0, 10, C_STONE_SHADE, C_STONE, _rng
-	)
-	MeshKit.add_prism(
-		st, Vector3.UP * 0.18, Vector3.UP, BASE_R - 0.1, 0.14, 0.0, 10, C_STONE, C_STONE, _rng
-	)
-	# Poste central y nido arriba (cono invertido de ramitas con un borde más claro).
-	MeshKit.add_prism(
-		st, Vector3.UP * 0.3, Vector3.UP, 0.13, 2.5, 0.0, 6, C_WOOD, C_WOOD_DARK, _rng
-	)
-	MeshKit.add_prism(
-		st, Vector3.UP * 2.95, Vector3.DOWN, 0.42, 0.001, 0.3, 8, C_TWIG, C_TWIG, _rng, 0.15
-	)
-	MeshKit.add_prism(
-		st, Vector3.UP * 2.88, Vector3.UP, 0.46, 0.1, 0.0, 9, C_WOOD_DARK, C_TWIG, _rng, 0.12
-	)
-	# Perchas en espiral: un brazo de madera con un tope dorado; el familiar se posa al final.
+## Dónde se posa cada familiar: las seis perchas en espiral (las mismas cuentas en el modelo).
+func _place_perches() -> void:
 	for i: int in PERCHES:
 		var a: float = TAU * float(i) / float(PERCHES) + 0.4
-		var h: float = 1.05 + 0.3 * float(i)
 		var dir := Vector3(cos(a), 0.0, sin(a))
-		var tip: Vector3 = dir * (BASE_R - 0.35) + Vector3.UP * h
-		MeshKit.add_prism(
-			st, Vector3.UP * h, dir, 0.045, BASE_R - 0.35, 0.0, 5, C_WOOD, C_WOOD, _rng
-		)
-		MeshKit.add_prism(st, tip - dir * 0.05, dir, 0.07, 0.1, 0.0, 6, C_GOLD, C_GOLD, _rng)
-		_perch_points.append(tip - dir * 0.2 + Vector3.UP * 0.4)
-	# Comedero de cristalitos al pie.
-	for k: int in 5:
-		var a: float = TAU * float(k) / 5.0
-		var p := Vector3(cos(a), 0.0, sin(a)) * 0.35 + Vector3.UP * 0.32
-		MeshKit.add_prism(
-			st,
-			p,
-			Vector3(cos(a) * 0.4, 1.0, sin(a) * 0.4),
-			0.06,
-			0.12,
-			0.1,
-			5,
-			C_VIOLET,
-			C_ROOF_LIGHT,
-			_rng
-		)
-	_mesh("BaseAndPost", st)
-
-
-## Cúpula de varillas doradas, abierta abajo por el lado del camino, con tejadito y remate.
-func _build_dome() -> void:
-	var st: SurfaceTool = MeshKit.begin()
-	var bars: int = 10
-	var ring_h: float = 0.32
-	for i: int in bars:
-		var a: float = TAU * float(i) / float(bars)
-		var segs: int = 5
-		var prev := Vector3(cos(a), 0.0, sin(a)) * (BASE_R - 0.08) + Vector3.UP * ring_h
-		for s: int in range(1, segs + 1):
-			var f: float = float(s) / float(segs)
-			# Arco de cúpula: radio que se cierra y altura que sube (cuarto de elipse).
-			var r: float = (BASE_R - 0.08) * cos(f * PI * 0.5) + 0.32 * f
-			var y: float = ring_h + (DOME_TOP - 0.25 - ring_h) * sin(f * PI * 0.5)
-			var p := Vector3(cos(a) * r, y, sin(a) * r)
-			MeshKit.add_prism(
-				st, prev, p - prev, 0.05, prev.distance_to(p), 0.0, 4, C_GOLD_LIGHT, C_GOLD, _rng
-			)
-			prev = p
-	# Aros horizontales: abajo, a media altura y arriba.
-	for ring: Array in [[ring_h, BASE_R - 0.08], [1.95, (BASE_R - 0.08) * 0.82 + 0.1]]:
-		var y: float = ring[0]
-		var r: float = ring[1]
-		var n: int = 16
-		for i: int in n:
-			var a0: float = TAU * float(i) / float(n)
-			var a1: float = TAU * float(i + 1) / float(n)
-			var p0 := Vector3(cos(a0) * r, y, sin(a0) * r)
-			var p1 := Vector3(cos(a1) * r, y, sin(a1) * r)
-			MeshKit.add_prism(
-				st, p0, p1 - p0, 0.03, p0.distance_to(p1), 0.0, 4, C_GOLD_LIGHT, C_GOLD, _rng
-			)
-	# Tejadito cónico azul cobalto, como el Santuario, y un aro de madera debajo.
-	MeshKit.add_prism(
-		st, Vector3.UP * (DOME_TOP - 0.3), Vector3.UP, 0.42, 0.12, 0.0, 8, C_WOOD_DARK, C_WOOD, _rng
-	)
-	MeshKit.add_prism(
-		st,
-		Vector3.UP * (DOME_TOP - 0.18),
-		Vector3.UP,
-		0.62,
-		0.06,
-		0.62,
-		8,
-		C_ROOF,
-		C_ROOF_LIGHT,
-		_rng
-	)
-	_mesh("Dome", st)
+		_perch_points.append(dir * (BASE_R - 0.55) + Vector3.UP * (1.45 + 0.3 * float(i)))
 
 
 ## Remate: un cristal violeta que gira despacio y alumbra la jaula.
 func _build_gem() -> void:
-	var st: SurfaceTool = MeshKit.begin()
-	MeshKit.add_prism(
-		st, Vector3.ZERO, Vector3.UP, 0.12, 0.16, 0.16, 6, Color.WHITE, Color.WHITE, _rng
-	)
-	MeshKit.add_prism(
-		st, Vector3.ZERO, Vector3.DOWN, 0.12, 0.001, 0.12, 6, Color.WHITE, Color.WHITE, _rng
-	)
-	_gem = MeshInstance3D.new()
-	_gem.name = "Gem"
-	_gem.mesh = MeshKit.commit(st)
 	var mat := ShaderMaterial.new()
 	mat.shader = SHARD_SHADER
-	_gem.material_override = mat
-	_gem.position = Vector3.UP * (DOME_TOP + 0.62)
-	add_child(_gem)
+	_gem = ModelKit.add(self, MODEL, &"NestGem", mat, Vector3.UP * (DOME_TOP + 0.75))
 	_light = OmniLight3D.new()
 	_light.name = "Light"
 	_light.light_color = Color("#c79bff")

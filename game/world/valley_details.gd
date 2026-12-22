@@ -1,11 +1,15 @@
 class_name ValleyDetails
 extends Node3D
-## Detalle cercano del claro, todo por código y barato de dibujar (cada capa es una sola malla
-## o un `MultiMesh`): caminos de tierra con losas entre el cristal, el Pilón y el Santuario;
+## Detalle cercano del claro, barato de dibujar (cada cosa es un modelo de Blender repetido con
+## `ChunkedMultiMesh`; ver `tools/blender/land.py` y `crystals.py`): caminos de tierra con losas
+## entre el cristal, el Pilón y el Santuario;
 ## hierba y flores; rocas; cristales que brotan del suelo alrededor del Cristal Madre; setas,
 ## tocones y faroles en los caminos; y motas mágicas flotando alrededor del cristal.
 
 const TOON_SHADER: Shader = preload("res://fx/toon.gdshader")
+const NATURE: PackedScene = preload("res://world/models/nature.glb")
+const PLANTS: PackedScene = preload("res://world/models/plants.glb")
+const CRYSTALS: PackedScene = preload("res://crystal/models/crystals.glb")
 const TERRAIN_SHADER: Shader = preload("res://world/terrain.gdshader")
 const SHARD_SHADER: Shader = preload("res://crystal/shard.gdshader")
 ## A partir de ~40% de esta distancia (m) la hierba y las flores se encogen; a ella ya no están.
@@ -13,21 +17,14 @@ const PLANT_FADE_M: float = 40.0
 ## Lado de los trozos de hierba y flores (ver ChunkedMultiMesh).
 const PLANT_CELL_M: float = 24.0
 const C_DIRT := Color("#b98d5a")
-const C_STONE := Color("#bdb3bf")
-const C_STONE_DARK := Color("#968aa3")
-const C_ROCK := Color("#8b92c9")
-const C_ROCK_DARK := Color("#6a6fae")
-const C_GRASS_DARK := Color("#2f8a3e")
-const C_GRASS := Color("#47a84a")
-const C_GRASS_LIGHT := Color("#7ccf55")
-const C_WOOD := Color("#8a5a3b")
-const C_WOOD_DARK := Color("#5e3a26")
-const C_MUSH_CAP := Color("#c8423a")
-const C_MUSH_STEM := Color("#f1e8d8")
-const C_LANTERN := Color("#ffd27a")
-const FLOWER_COLORS: Array[Color] = [
-	Color("#ff7ad9"), Color("#ffd27a"), Color("#f2f6ff"), Color("#c79bff"), Color("#7fe3ff")
-]
+## Modelos distintos de cada cosa en los .glb.
+const ROCKS: int = 3
+const PATH_STONES: int = 3
+const OUTCROPS: int = 4
+const GRASSES: int = 3
+const FLOWERS: int = 5
+## Lado de los trozos de lo que hay poco (rocas, setas, faroles).
+const PROP_CELL_M: float = 48.0
 
 @export var seed_value: int = 17
 @export var grass_count: int = 5200
@@ -51,10 +48,15 @@ func _ready() -> void:
 	_toon = ShaderMaterial.new()
 	_toon.shader = TOON_SHADER
 	_toon.set_shader_parameter("rim", 0.2)
+	_toon.set_shader_parameter("gloss_map", 1.0)
 	_plant = _toon.duplicate() as ShaderMaterial
 	_plant.set_shader_parameter("shrink_far", PLANT_FADE_M)
 	# La hierba y las flores se aplastan al paso de las ondas de choque (`WorldReactions`).
 	_plant.set_shader_parameter("bend", 2.6)
+	# Sus normales miran al cielo: el borde iluminado y el brillo las blanqueaban enteras.
+	_plant.set_shader_parameter("rim", 0.0)
+	_plant.set_shader_parameter("gloss_map", 0.0)
+	_plant.set_shader_parameter("sheen", 0.0)
 	_terrain = ShaderMaterial.new()
 	_terrain.shader = TERRAIN_SHADER
 	_terrain.set_shader_parameter("rim", 0.2)
@@ -81,7 +83,7 @@ func _hub() -> Vector3:
 
 
 func _ground(x: float, z: float) -> float:
-	return Valley.ground_height(x, z)
+	return Valley.surface_height(x, z)
 
 
 func _near_path(x: float, z: float, margin: float) -> bool:
@@ -138,7 +140,7 @@ func _build_paths() -> void:
 		WorldLayout.SANCTUM + (hub - WorldLayout.SANCTUM).normalized() * 4.2,
 	]
 	var dirt: SurfaceTool = MeshKit.begin()
-	var stones: SurfaceTool = MeshKit.begin()
+	var stones: Array[Array] = [[], [], []]
 	for e: Vector3 in ends:
 		_paths.append(PackedVector2Array([Vector2(hub.x, hub.z), Vector2(e.x, e.z)]))
 		_add_path(dirt, stones, hub, e)
@@ -151,15 +153,12 @@ func _build_paths() -> void:
 	d.material_override = _terrain
 	d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(d)
-	var s := MeshInstance3D.new()
-	s.name = "Stones"
-	s.mesh = MeshKit.commit(stones)
-	s.material_override = _terrain
-	add_child(s)
+	for k: int in PATH_STONES:
+		_scatter("Stones%d" % k, NATURE, StringName("PathStone%d" % k), stones[k], _terrain)
 
 
 ## Camino de tierra con bordes irregulares y losas planas de piedra salteadas.
-func _add_path(dirt: SurfaceTool, stones: SurfaceTool, a: Vector3, b: Vector3) -> void:
+func _add_path(dirt: SurfaceTool, stones: Array[Array], a: Vector3, b: Vector3) -> void:
 	var flat: Vector3 = Vector3(b.x - a.x, 0.0, b.z - a.z)
 	var length: float = flat.length()
 	var dir: Vector3 = flat / length
@@ -185,29 +184,20 @@ func _add_path(dirt: SurfaceTool, stones: SurfaceTool, a: Vector3, b: Vector3) -
 			var off: Vector3 = side * _rng.randf_range(-0.5, 0.5)
 			var p: Vector3 = c + off
 			p.y = _ground(p.x, p.z) + 0.02
-			MeshKit.add_prism(
-				stones,
-				p,
-				Vector3.UP,
-				_rng.randf_range(0.2, 0.32),
-				0.06,
-				0.0,
-				10,
-				C_STONE_DARK,
-				MeshKit.tag(C_STONE, MeshKit.PAT_ROCK),
-				_rng,
-				0.12
-			)
+			var size: float = _rng.randf_range(0.24, 0.4)
+			var list: Array = stones[_rng.randi_range(0, PATH_STONES - 1)]
+			list.append(_planted(p, Vector3(size, 1.0, size)))
 
 
 func _add_patch(dirt: SurfaceTool, center: Vector3, radius: float) -> void:
-	var sides: int = 12
+	var sides: int = 32
+	var phase: float = _rng.randf() * TAU
 	var ring: PackedVector3Array = []
 	for i: int in sides:
 		var a: float = TAU * float(i) / float(sides)
-		var p: Vector3 = (
-			center + Vector3(cos(a), 0.0, sin(a)) * radius * _rng.randf_range(0.85, 1.15)
-		)
+		# Borde ondulado, sin picos.
+		var wob: float = 1.0 + 0.09 * sin(a * 3.0 + phase) + 0.05 * sin(a * 7.0 - phase)
+		var p: Vector3 = center + Vector3(cos(a), 0.0, sin(a)) * radius * wob
 		p.y = _ground(p.x, p.z) + 0.035
 		ring.append(p)
 	var c: Vector3 = center
@@ -223,9 +213,39 @@ func _add_patch(dirt: SurfaceTool, center: Vector3, radius: float) -> void:
 		)
 
 
+## Una pieza de `scene` repetida en `xforms`.
+func _scatter(
+	node_name: String,
+	scene: PackedScene,
+	part: StringName,
+	xforms: Array,
+	material: Material,
+	shadow: bool = true
+) -> void:
+	ChunkedMultiMesh.build(
+		self,
+		node_name,
+		ModelKit.mesh(scene, part),
+		xforms,
+		[],
+		material,
+		PROP_CELL_M,
+		(
+			GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			if shadow
+			else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		)
+	)
+
+
+## De pie en `p`, girado al azar y con esa escala.
+func _planted(p: Vector3, size: Vector3) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, _rng.randf() * TAU) * Basis.from_scale(size), p)
+
+
 func _build_rocks_and_props() -> void:
-	var st: SurfaceTool = MeshKit.begin()
 	# Rocas: grupos en el borde del claro y alguna suelta.
+	var rocks: Array[Array] = [[], [], []]
 	for g: int in 16:
 		var ang: float = _rng.randf() * TAU
 		var r: float = WorldLayout.CRYSTAL_FOOTPRINT + _rng.randf_range(4.0, 26.0)
@@ -236,31 +256,18 @@ func _build_rocks_and_props() -> void:
 			)
 			if not _free(p.x, p.z, 1.0):
 				continue
-			p.y = _ground(p.x, p.z) - 0.2
 			var size: float = _rng.randf_range(0.4, 1.4) * (1.5 if k == 0 else 1.0)
-			# Canto rodado: bola aplastada y abollada, con estratos y grietas del shader.
-			var rock: Color = MeshKit.tag(C_ROCK, MeshKit.PAT_ROCK)
-			var rock_dark: Color = MeshKit.tag(C_ROCK_DARK, MeshKit.PAT_ROCK)
-			MeshKit.add_blob(
-				st,
-				p + Vector3.UP * size * 0.25,
-				size,
-				Vector3(
-					_rng.randf_range(0.9, 1.25),
-					_rng.randf_range(0.55, 0.8),
-					_rng.randf_range(0.8, 1.1)
-				),
-				6,
-				10,
-				[rock, rock, rock_dark],
-				_rng,
-				0.16
-			)
+			p.y = _ground(p.x, p.z) + size * 0.12
+			var list: Array = rocks[_rng.randi_range(0, ROCKS - 1)]
+			list.append(_planted(p, Vector3(size, size * _rng.randf_range(0.8, 1.1), size)))
+	for k: int in ROCKS:
+		_scatter("Rocks%d" % k, NATURE, StringName("Rock%d" % k), rocks[k], _terrain)
 	# Setas rojas en corros cerca del bosque.
+	var mushrooms: Array[Transform3D] = []
 	for g: int in 12:
 		var ang: float = _rng.randf() * TAU
 		var r: float = WorldLayout.CRYSTAL_FOOTPRINT + _rng.randf_range(8.0, 30.0)
-		for k: int in _rng.randi_range(2, 5):
+		for k: int in _rng.randi_range(1, 3):
 			var p := (
 				Vector3(cos(ang) * r, 0, sin(ang) * r)
 				+ Vector3(_rng.randf_range(-1.0, 1.0), 0, _rng.randf_range(-1.0, 1.0))
@@ -268,21 +275,11 @@ func _build_rocks_and_props() -> void:
 			if not _free(p.x, p.z, 0.3):
 				continue
 			p.y = _ground(p.x, p.z)
-			var h: float = _rng.randf_range(0.15, 0.35)
-			MeshKit.add_prism(st, p, Vector3.UP, 0.05, h, 0.0, 6, C_MUSH_STEM, C_MUSH_STEM, _rng)
-			# Sombrero en cúpula (antes era un cono de punta).
-			MeshKit.add_blob(
-				st,
-				p + Vector3.UP * h * 0.95,
-				h * 0.55,
-				Vector3(1.0, 0.7, 1.0),
-				5,
-				9,
-				[C_MUSH_CAP, C_MUSH_CAP, C_MUSH_CAP, C_MUSH_STEM],
-				_rng,
-				0.05
-			)
+			mushrooms.append(_planted(p, Vector3.ONE * _rng.randf_range(0.7, 1.35)))
+	_scatter("Mushrooms", NATURE, &"Mushrooms", mushrooms, _toon)
 	# Tocones y troncos caídos en el linde del bosque.
+	var stumps: Array[Transform3D] = []
+	var logs: Array[Transform3D] = []
 	for g: int in 7:
 		var ang: float = _rng.randf() * TAU
 		var r: float = WorldLayout.CRYSTAL_FOOTPRINT + _rng.randf_range(14.0, 30.0)
@@ -291,43 +288,23 @@ func _build_rocks_and_props() -> void:
 			continue
 		p.y = _ground(p.x, p.z) - 0.05
 		if g % 2 == 0:
-			MeshKit.add_prism(
-				st,
-				p,
-				Vector3.UP,
-				0.45,
-				0.5,
-				0.0,
-				10,
-				MeshKit.tag(C_WOOD_DARK, MeshKit.PAT_BARK),
-				C_WOOD,
-				_rng,
-				0.06
-			)
+			stumps.append(_planted(p, Vector3.ONE * _rng.randf_range(0.9, 1.25)))
 		else:
-			var axis := Vector3(cos(ang + 1.3), 0.0, sin(ang + 1.3))
-			MeshKit.add_prism(
-				st,
-				p + Vector3.UP * 0.3 - axis * 1.6,
-				axis,
-				0.32,
-				3.2,
-				0.0,
-				10,
-				MeshKit.tag(C_WOOD_DARK, MeshKit.PAT_BARK),
-				C_WOOD,
-				_rng,
-				0.05
-			)
+			logs.append(_planted(p, Vector3.ONE * _rng.randf_range(0.9, 1.2)))
+	_scatter("Stumps", NATURE, &"Stump", stumps, _terrain)
+	_scatter("Logs", NATURE, &"Log", logs, _terrain)
+	_build_lamps()
+
+
+func _build_lamps() -> void:
 	# Faroles a lo largo de los caminos (de piedra, con la luz pintada: sin coste de luces).
 	var lamp_mat := StandardMaterial3D.new()
 	_lamp_mat = lamp_mat
 	lamp_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	lamp_mat.vertex_color_use_as_albedo = true
+	lamp_mat.vertex_color_is_srgb = true
 	lamp_mat.albedo_color = Color(1.5, 1.3, 0.9)
-	var glow: SurfaceTool = MeshKit.begin()
-	# Los postes van aparte y sin sombra: con el sol bajo dejaban rayas larguísimas por el valle.
-	var posts: SurfaceTool = MeshKit.begin()
+	var posts: Array[Transform3D] = []
 	for seg: PackedVector2Array in _paths:
 		var a := Vector3(seg[0].x, 0, seg[0].y)
 		var b := Vector3(seg[1].x, 0, seg[1].y)
@@ -343,20 +320,7 @@ func _build_rocks_and_props() -> void:
 				d += 6.5
 				k += 1
 				continue
-			MeshKit.add_prism(posts, p, Vector3.UP, 0.12, 1.5, 0.0, 4, C_STONE_DARK, C_STONE, _rng)
-			MeshKit.add_prism(
-				posts,
-				p + Vector3.UP * 1.95,
-				Vector3.UP,
-				0.22,
-				0.06,
-				0.2,
-				4,
-				C_WOOD_DARK,
-				C_WOOD_DARK,
-				_rng
-			)
-			MeshKit.add_box(glow, p + Vector3.UP * 1.72, Vector3(0.24, 0.42, 0.24), C_LANTERN)
+			posts.append(_planted(p, Vector3.ONE))
 			# Luz cálida que sólo se enciende de noche (ver set_night).
 			var l := OmniLight3D.new()
 			l.light_color = Color("#ffc46b")
@@ -369,63 +333,40 @@ func _build_rocks_and_props() -> void:
 			_lamp_lights.append(l)
 			d += 6.5
 			k += 1
-	var props := MeshInstance3D.new()
-	props.name = "Props"
-	props.mesh = MeshKit.commit(st)
-	props.material_override = _terrain
-	add_child(props)
-	var lamp_posts := MeshInstance3D.new()
-	lamp_posts.name = "LampPosts"
-	lamp_posts.mesh = MeshKit.commit(posts)
-	lamp_posts.material_override = _toon
-	lamp_posts.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(lamp_posts)
-	var lamps := MeshInstance3D.new()
-	lamps.name = "LanternGlow"
-	lamps.mesh = MeshKit.commit(glow)
-	lamps.material_override = lamp_mat
-	lamps.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(lamps)
+	# Sin sombra: con el sol bajo dejaban rayas larguísimas por el valle.
+	_scatter("LampPosts", NATURE, &"LampPost", posts, _toon, false)
+	_scatter("LanternGlow", NATURE, &"LampGlow", posts, lamp_mat, false)
 
 
 ## Cristales que brotan del suelo alrededor del Cristal Madre (como raíces que asoman).
 func _build_crystal_outcrops() -> void:
-	var st: SurfaceTool = MeshKit.begin()
+	var groups: Array[Array] = [[], [], [], []]
 	for g: int in 22:
 		var ang: float = _rng.randf() * TAU
 		var r: float = _rng.randf_range(
 			WorldLayout.CRYSTAL_FOOTPRINT + 2.0, WorldLayout.CRYSTAL_FOOTPRINT + 14.0
 		)
-		var center := Vector3(cos(ang) * r, 0.0, sin(ang) * r)
-		if not _free(center.x, center.z, 1.0):
+		var p := Vector3(cos(ang) * r, 0.0, sin(ang) * r)
+		if not _free(p.x, p.z, 1.0):
 			continue
-		var out := Vector3(cos(ang), 0.0, sin(ang))
-		for k: int in _rng.randi_range(1, 4):
-			var p: Vector3 = (
-				center + Vector3(_rng.randf_range(-0.8, 0.8), 0, _rng.randf_range(-0.8, 0.8))
-			)
-			p.y = _ground(p.x, p.z) - 0.3
-			var axis: Vector3 = (Vector3.UP + out * _rng.randf_range(0.1, 0.7)).normalized()
-			var h: float = _rng.randf_range(0.5, 1.8) * (1.6 if k == 0 else 1.0)
-			MeshKit.add_prism(
-				st, p, axis, h * 0.28, h, h * 0.45, 6, Color.WHITE, Color.WHITE, _rng, 0.1, 0.85
-			)
-	var mi := MeshInstance3D.new()
-	mi.name = "CrystalOutcrops"
-	mi.mesh = MeshKit.commit(st)
+		p.y = _ground(p.x, p.z)
+		# El racimo se vence hacia fuera (+X del modelo), como si el Cristal Madre lo empujara.
+		var turn := Basis(Vector3.UP, -ang + _rng.randf_range(-0.4, 0.4))
+		var size: float = _rng.randf_range(0.6, 1.4)
+		var list: Array = groups[g % OUTCROPS]
+		list.append(Transform3D(turn * Basis.from_scale(Vector3.ONE * size), p))
 	var m := ShaderMaterial.new()
 	m.shader = SHARD_SHADER
-	mi.material_override = m
-	add_child(mi)
+	for k: int in OUTCROPS:
+		_scatter("CrystalOutcrops%d" % k, CRYSTALS, StringName("Outcrop%d" % k), groups[k], m)
 
 
 func _build_grass() -> void:
-	var colors: Array[Color] = [C_GRASS_DARK, C_GRASS, C_GRASS_LIGHT]
-	for c: int in colors.size():
-		var mesh: ArrayMesh = _tuft_mesh(colors[c], colors[mini(c + 1, colors.size() - 1)])
+	for c: int in GRASSES:
+		var mesh: ArrayMesh = ModelKit.mesh(PLANTS, StringName("Grass%d" % c))
 		var xforms: Array[Transform3D] = []
 		@warning_ignore("integer_division")
-		var target: int = grass_count / colors.size()
+		var target: int = grass_count / GRASSES
 		var attempts: int = 0
 		while xforms.size() < target and attempts < target * 6:
 			attempts += 1
@@ -453,39 +394,12 @@ func _build_grass() -> void:
 		)
 
 
-## Mata de hierba: seis hojas anchas, cortas y de punta roma que se abren hacia fuera, con
-## las dos caras (se ve desde cualquier lado). Antes eran espadas finas y se veían pinchos.
-func _tuft_mesh(col: Color, tip_col: Color) -> ArrayMesh:
-	var st: SurfaceTool = MeshKit.begin()
-	for k: int in 6:
-		var a: float = TAU * float(k) / 6.0 + _rng.randf_range(-0.3, 0.3)
-		var d := Vector3(cos(a), 0.0, sin(a))
-		var side := Vector3(-d.z, 0.0, d.x)
-		var h: float = _rng.randf_range(0.2, 0.34)
-		var base: Vector3 = d * 0.05
-		var mid: Vector3 = d * 0.11 + Vector3.UP * h * 0.6
-		var tip: Vector3 = d * 0.19 + Vector3.UP * h
-		var c: Color = col if k % 2 else tip_col
-		var pts: Array[Vector3] = [
-			base - side * 0.06,
-			base + side * 0.06,
-			mid + side * 0.055,
-			tip + side * 0.025,
-			tip - side * 0.025,
-			mid - side * 0.055,
-		]
-		for inside: Vector3 in [base - d, base + d]:
-			MeshKit.add_quad(st, pts[0], pts[1], pts[2], pts[5], c, inside)
-			MeshKit.add_quad(st, pts[5], pts[2], pts[3], pts[4], c, inside)
-	return MeshKit.commit(st)
-
-
 func _build_flowers() -> void:
-	for c: int in FLOWER_COLORS.size():
-		var mesh: ArrayMesh = _flower_mesh(FLOWER_COLORS[c])
+	for c: int in FLOWERS:
+		var mesh: ArrayMesh = ModelKit.mesh(PLANTS, StringName("Flower%d" % c))
 		var xforms: Array[Transform3D] = []
 		@warning_ignore("integer_division")
-		var target: int = flower_count / FLOWER_COLORS.size()
+		var target: int = flower_count / FLOWERS
 		var attempts: int = 0
 		while xforms.size() < target and attempts < target * 8:
 			attempts += 1
@@ -514,25 +428,6 @@ func _build_flowers() -> void:
 			GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 			PLANT_FADE_M
 		)
-
-
-## Flor: tallo y corola de cinco pétalos con el centro dorado.
-func _flower_mesh(col: Color) -> ArrayMesh:
-	var st: SurfaceTool = MeshKit.begin()
-	var h: float = 0.32
-	MeshKit.add_prism(st, Vector3.ZERO, Vector3.UP, 0.015, h, 0.0, 3, C_GRASS_DARK, C_GRASS, _rng)
-	var top := Vector3.UP * h
-	for k: int in 5:
-		var a0: float = TAU * float(k) / 5.0
-		var a1: float = a0 + TAU / 10.0
-		var p0: Vector3 = top + Vector3(cos(a0), 0.15, sin(a0)) * 0.11
-		var p1: Vector3 = top + Vector3(cos(a1), 0.0, sin(a1)) * 0.07
-		MeshKit.add_tri(st, top, p0, p1, col, top + Vector3.DOWN)
-		var a2: float = a0 - TAU / 10.0
-		var p2: Vector3 = top + Vector3(cos(a2), 0.0, sin(a2)) * 0.07
-		MeshKit.add_tri(st, top, p2, p0, col, top + Vector3.DOWN)
-	MeshKit.add_prism(st, top, Vector3.UP, 0.03, 0.03, 0.0, 4, C_LANTERN, C_LANTERN, _rng)
-	return MeshKit.commit(st)
 
 
 ## Motas de maná que flotan y suben despacio alrededor del cristal (y alguna luciérnaga).

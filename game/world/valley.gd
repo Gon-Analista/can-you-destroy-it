@@ -1,31 +1,20 @@
 @tool
 class_name Valley
 extends Node3D
-## El Valle del Cristal, construido por código: suelo ondulado, bosque de pinos (MultiMesh),
-## montañas con nieve, colina con castillo y aldea de tejados rojos. Todo low-poly con colores
-## de la paleta del GDD; el render a 640x360 y el contorno lo convierten en pixel art.
+## El Valle del Cristal. El suelo ondulado sale de una cuenta (`ground_height`, la misma que usan
+## los caminos y todo lo que se planta); la sierra nevada, el peñón con su castillo, las casas de
+## la aldea y los árboles son modelos de Blender (`tools/blender/land.py`) que aquí se colocan.
 
-const C_GRASS_A := Color("#4fae3f")
-const C_GRASS_B := Color("#3f9a3c")
-const C_GRASS_C := Color("#5cbf48")
+const NATURE: PackedScene = preload("res://world/models/nature.glb")
+const REALM: PackedScene = preload("res://world/models/realm.glb")
+const C_GRASS := Color("#3f9a3c")
 const C_DIRT := Color("#b98d5a")
-const C_PINE_DARK := Color("#24663a")
-const C_PINE_MID := Color("#2f8a3e")
-const C_PINE_LIGHT := Color("#47a84a")
-const C_TRUNK := Color("#6b4430")
-const C_LEAF_DARK := Color("#2f7d3a")
-const C_LEAF_MID := Color("#46a046")
-const C_LEAF_LIGHT := Color("#6cc152")
-const C_ROCK := Color("#7d86c9")
-const C_ROCK_DARK := Color("#5d63a8")
-const C_SNOW := Color("#f2f6ff")
-const C_STONE := Color("#e6dddb")
-const C_STONE_SHADE := Color("#c9bfc4")
-const C_ROOF_BLUE := Color("#2a43a7")
-const C_ROOF_BLUE_LIGHT := Color("#3d5fd0")
-const C_ROOF_RED := Color("#c8423a")
-const C_WALL := Color("#f1e8d8")
-const C_BANNER := Color("#c8423a")
+## Barrios de la aldea (los mismos centros que en ValleyMilestones, que les pone faroles).
+const VILLAGE: Array[Vector3] = [Vector3(-85, 0, -105), Vector3(-130, 0, -30), Vector3(75, 0, -135)]
+const HOUSES_PER_BARRIO: int = 6
+## Suelo: lado (m) y celdas por lado.
+const GROUND_SIZE_M: float = 480.0
+const GROUND_CELLS: int = 96
 
 ## Lado de los trozos del bosque (ver ChunkedMultiMesh).
 const FOREST_CELL_M: float = 48.0
@@ -53,6 +42,23 @@ static func ground_height(x: float, z: float) -> float:
 	return rise + waves * smoothstep(28.0, 68.0, edge)
 
 
+## Altura del suelo tal como se ve y se pisa: la de los triángulos de la malla, que entre vértice
+## y vértice se aparta hasta 15 cm de `ground_height` (bastante para enterrar una mata de hierba).
+static func surface_height(x: float, z: float) -> float:
+	var cell: float = GROUND_SIZE_M / GROUND_CELLS
+	var x0: float = floorf(x / cell) * cell
+	var z0: float = floorf(z / cell) * cell
+	var u: float = (x - x0) / cell
+	var v: float = (z - z0) / cell
+	var a: float = ground_height(x0, z0)
+	var c: float = ground_height(x0 + cell, z0 + cell)
+	if u > v:
+		var b: float = ground_height(x0 + cell, z0)
+		return a + (b - a) * u + (c - b) * v
+	var d: float = ground_height(x0, z0 + cell)
+	return a + (c - d) * u + (d - a) * v
+
+
 func _build() -> void:
 	for child: Node in get_children():
 		child.queue_free()
@@ -71,9 +77,10 @@ func _build() -> void:
 	ground_col.shape = ground.mesh.create_trimesh_shape()
 	ground_body.add_child(ground_col)
 	add_child(ground_body)
-	_add_mesh("Mountains", _build_mountains(rng))
-	_add_mesh("CastleHill", _build_castle(rng))
-	_add_mesh("Village", _build_village(rng))
+	ModelKit.add(self, REALM, &"Mountains", _toon)
+	ModelKit.add(self, REALM, &"CastleHill", _toon)
+	ModelKit.add(self, REALM, &"Castle", _toon)
+	_add_village(rng)
 	_add_forest(rng)
 
 
@@ -88,10 +95,10 @@ func _add_mesh(node_name: String, mesh: ArrayMesh) -> MeshInstance3D:
 
 func _build_ground(rng: RandomNumberGenerator) -> ArrayMesh:
 	var st: SurfaceTool = MeshKit.begin()
-	var size: float = 480.0
-	var cells: int = 96
+	var size: float = GROUND_SIZE_M
+	var cells: int = GROUND_CELLS
 	var step_size: float = size / cells
-	var grass: Color = MeshKit.tag(C_GRASS_B, MeshKit.PAT_GRASS)
+	var grass: Color = MeshKit.tag(C_GRASS, MeshKit.PAT_GRASS)
 	var dirt: Color = MeshKit.tag(C_DIRT, MeshKit.PAT_DIRT)
 	for iz: int in cells:
 		for ix: int in cells:
@@ -134,289 +141,52 @@ static func ground_normal(x: float, z: float) -> Vector3:
 	return Vector3(-dx, 2.0 * e, -dz).normalized()
 
 
-func _build_mountains(rng: RandomNumberGenerator) -> ArrayMesh:
-	var st: SurfaceTool = MeshKit.begin()
-	var count: int = 22
-	for i: int in count:
-		var ang: float = TAU * float(i) / count + rng.randf_range(-0.08, 0.08)
-		var dist: float = rng.randf_range(330.0, 430.0)
-		var base := Vector3(cos(ang) * dist, -10.0, sin(ang) * dist)
-		var height: float = rng.randf_range(110.0, 190.0)
-		var radius: float = rng.randf_range(90.0, 140.0)
-		_add_mountain(st, base, radius, height, rng)
-	return MeshKit.commit(st)
+## Cada barrio: un campanario y seis casas en corro, con la puerta hacia él.
+func _add_village(rng: RandomNumberGenerator) -> void:
+	var houses: Array[Array] = [[], [], []]
+	var belfries: Array[Transform3D] = []
+	for c: Vector3 in VILLAGE:
+		belfries.append(Transform3D(Basis.IDENTITY, Vector3(c.x, ground_height(c.x, c.z), c.z)))
+		for i: int in HOUSES_PER_BARRIO:
+			var a: float = TAU * (float(i) + rng.randf_range(-0.2, 0.2)) / float(HOUSES_PER_BARRIO)
+			var p: Vector3 = c + Vector3(cos(a), 0.0, sin(a)) * rng.randf_range(10.5, 14.5)
+			p.y = ground_height(p.x, p.z)
+			var yaw: float = -a - PI * 0.5 + rng.randf_range(-0.35, 0.35)
+			var s: float = rng.randf_range(0.95, 1.2)
+			var list: Array = houses[i % houses.size()]
+			list.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), p))
+	for k: int in houses.size():
+		_scatter("Houses%d" % k, StringName("House%d" % k), houses[k])
+	_scatter("Belfries", &"Belfry", belfries)
 
 
-## Montaña de laderas suaves y cima redondeada (rejilla radial con normales suaves). La nieve
-## la pinta el shader por encima de su `snow_line`, con el borde tramado.
-func _add_mountain(
-	st: SurfaceTool, base: Vector3, radius: float, height: float, rng: RandomNumberGenerator
-) -> void:
-	var rings: int = 8
-	var segs: int = 16
-	var noise := FastNoiseLite.new()
-	noise.seed = rng.randi()
-	noise.frequency = 0.9
-	var apex_off := Vector3(rng.randf_range(-15, 15), 0.0, rng.randf_range(-15, 15))
-	var rows: Array[PackedVector3Array] = []
-	for k: int in rings + 1:
-		var t: float = float(k) / float(rings)
-		# Cima redonda (pendiente cero arriba) y pie que se abre, como una montaña gastada.
-		var prof: float = lerpf(pow(cos(t * PI * 0.5), 1.7), pow(1.0 - t, 1.3), 0.6)
-		var row := PackedVector3Array()
-		for j: int in segs:
-			var a: float = TAU * float(j) / float(segs)
-			var dir := Vector3(cos(a), 0.0, sin(a))
-			var wob: float = noise.get_noise_2d(cos(a) * 2.0, sin(a) * 2.0)
-			var r: float = radius * t * (1.0 + wob * 0.35)
-			var ridge: float = noise.get_noise_3d(dir.x * 3.0, t * 4.0, dir.z * 3.0)
-			var y: float = height * prof + ridge * height * 0.12 * sin(t * PI)
-			row.append(base + apex_off * (1.0 - t) + dir * r + Vector3(0.0, y, 0.0))
-		rows.append(row)
-	var rock: Color = MeshKit.tag(C_ROCK, MeshKit.PAT_SNOWY_ROCK)
-	var rock_dark: Color = MeshKit.tag(C_ROCK_DARK, MeshKit.PAT_SNOWY_ROCK)
-	var cols: Array[Color] = [rock, rock, rock, rock, rock, rock, rock_dark, rock_dark]
-	var snow_y: float = base.y + height * rng.randf_range(0.6, 0.72)
-	MeshKit.add_grid(
-		st, rows, cols, base + Vector3(0.0, height * 0.2, 0.0), true, Vector2(snow_y, 0.0)
+## Varias copias de una pieza de la aldea.
+func _scatter(node_name: String, part: StringName, xforms: Array) -> void:
+	ChunkedMultiMesh.build(
+		self,
+		node_name,
+		ModelKit.mesh(REALM, part),
+		xforms,
+		[],
+		_toon,
+		FOREST_CELL_M,
+		GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	)
 
 
-func _build_castle(rng: RandomNumberGenerator) -> ArrayMesh:
-	var st: SurfaceTool = MeshKit.begin()
-	var hill_base := Vector3(85.0, -5.0, -215.0)
-	var hill_h: float = 62.0
-	# Colina redondeada: meseta llana para el castillo y laderas de hierba que el shader vuelve
-	# roca donde la cuesta es fuerte.
-	var top_center: Vector3 = hill_base + Vector3(0, hill_h, 0)
-	var radii: Array[float] = [0.0, 12.0, 22.0, 27.0, 36.0, 46.0, 58.0, 70.0, 82.0, 92.0]
-	var heights: Array[float] = [1.0, 1.0, 1.0, 0.97, 0.84, 0.64, 0.42, 0.22, 0.07, 0.0]
-	var noise := FastNoiseLite.new()
-	noise.seed = rng.randi()
-	noise.frequency = 0.8
-	var segs: int = 18
-	var rows: Array[PackedVector3Array] = []
-	for k: int in radii.size():
-		var row := PackedVector3Array()
-		for j: int in segs:
-			var a: float = TAU * float(j) / float(segs)
-			var wob: float = 1.0 + noise.get_noise_2d(cos(a) * 2.0, sin(a) * 2.0) * 0.18
-			var r: float = radii[k] * (wob if k > 2 else 1.0)
-			row.append(hill_base + Vector3(cos(a) * r, hill_h * heights[k], sin(a) * r))
-		rows.append(row)
-	var hill_col: Array[Color] = [MeshKit.tag(C_GRASS_B, MeshKit.PAT_GRASS)]
-	MeshKit.add_grid(st, rows, hill_col, hill_base + Vector3(0, hill_h * 0.3, 0))
-	# Castillo: murallas, torres con tejados azules y torre del homenaje.
-	var c: Vector3 = top_center
-	MeshKit.add_box(st, c + Vector3(0, 4, 0), Vector3(30, 8, 22), C_STONE, C_STONE_SHADE)
-	var towers: Array[Vector4] = [
-		Vector4(-15, 0, -11, 14),
-		Vector4(15, 0, -11, 16),
-		Vector4(-15, 0, 11, 13),
-		Vector4(15, 0, 11, 15),
-		Vector4(-6, 0, -4, 26),
-		Vector4(6, 0, 3, 22),
-		Vector4(0, 0, -2, 38),
-	]
-	for t: Vector4 in towers:
-		var base: Vector3 = c + Vector3(t.x, 0, t.z)
-		var r: float = 3.2 if t.w < 30 else 4.0
-		MeshKit.add_prism(st, base, Vector3.UP, r, t.w, 0.0, 8, C_STONE, C_STONE_SHADE, rng)
-		var roof_col: Color = C_ROOF_BLUE if int(t.w) % 2 == 0 else C_ROOF_BLUE_LIGHT
-		MeshKit.add_prism(
-			st,
-			base + Vector3(0, t.w, 0),
-			Vector3.UP,
-			r * 1.25,
-			0.01,
-			r * 2.6,
-			8,
-			roof_col,
-			roof_col,
-			rng
-		)
-		MeshKit.add_box(
-			st, base + Vector3(0, t.w * 0.6, r + 0.05), Vector3(1.6, 4.0, 0.2), C_BANNER
-		)
-	return MeshKit.commit(st)
-
-
-func _build_village(rng: RandomNumberGenerator) -> ArrayMesh:
-	var st: SurfaceTool = MeshKit.begin()
-	var clusters: Array[Vector3] = [
-		Vector3(-85, 0, -105), Vector3(-130, 0, -30), Vector3(75, 0, -135)
-	]
-	for cl: Vector3 in clusters:
-		for i: int in 6:
-			var p: Vector3 = cl + Vector3(rng.randf_range(-16, 16), 0, rng.randf_range(-12, 12))
-			p.y = ground_height(p.x, p.z)
-			var size := Vector3(
-				rng.randf_range(4, 7), rng.randf_range(3, 4.5), rng.randf_range(4, 6)
-			)
-			MeshKit.add_box(st, p + Vector3(0, size.y * 0.5, 0), size, C_WALL)
-			MeshKit.add_gable_roof(
-				st,
-				p + Vector3(0, size.y, 0),
-				size * Vector3(1.15, 1, 1.15),
-				size.x * 0.45,
-				C_ROOF_RED
-			)
-		# Campanario de la aldea.
-		var bell_pos: Vector3 = cl + Vector3(0, ground_height(cl.x, cl.z), 0)
-		MeshKit.add_box(st, bell_pos + Vector3(0, 5, 0), Vector3(3, 10, 3), C_WALL)
-		MeshKit.add_prism(
-			st,
-			bell_pos + Vector3(0, 10, 0),
-			Vector3.UP,
-			2.4,
-			0.01,
-			4.5,
-			4,
-			C_ROOF_RED,
-			C_ROOF_RED,
-			rng
-		)
-	return MeshKit.commit(st)
-
-
-## Abeto de copa blanda: pisos redondeados con el borde ondulado (no conos de punta), punta roma
-## y normales suaves para que la luz en bandas lo modele. Hojas y corteza con textura del shader.
-func _build_pine_mesh(variant: int) -> ArrayMesh:
-	var st: SurfaceTool = MeshKit.begin()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 3 + variant * 17
-	_add_trunk(st, 0.24, 0.17, 1.6, rng)
-	var greens: Array[Color] = [C_PINE_DARK, C_PINE_MID, C_PINE_MID, C_PINE_LIGHT]
-	# (base, alto, radio) de cada piso, de abajo a arriba.
-	var tiers: Array[Vector3] = [
-		Vector3(0.9, 2.2, 1.95),
-		Vector3(2.0, 2.0, 1.55),
-		Vector3(3.0, 1.8, 1.15),
-		Vector3(3.9, 1.7, 0.75)
-	]
-	if variant == 1:
-		tiers = [
-			Vector3(0.8, 2.0, 1.7),
-			Vector3(1.8, 2.0, 1.4),
-			Vector3(2.9, 1.9, 1.0),
-			Vector3(3.8, 1.5, 0.6)
-		]
-	for i: int in tiers.size():
-		var t: Vector3 = tiers[i]
-		_add_fir_tier(st, t.x, t.y, t.z, i == tiers.size() - 1, greens[i], rng)
-	return ChunkedMultiMesh.with_lods(st)
-
-
-func _add_trunk(
-	st: SurfaceTool, r0: float, r1: float, h: float, rng: RandomNumberGenerator
-) -> void:
-	var rows: Array[PackedVector3Array] = []
-	for k: int in 3:
-		var t: float = float(k) / 2.0
-		var row := PackedVector3Array()
-		for j: int in 7:
-			var a: float = TAU * float(j) / 7.0
-			var r: float = lerpf(r0, r1, t) * (1.0 + rng.randf_range(-0.08, 0.08))
-			row.append(Vector3(cos(a) * r, -0.3 + h * t, sin(a) * r))
-		rows.append(row)
-	var bark: Array[Color] = [MeshKit.tag(C_TRUNK, MeshKit.PAT_BARK)]
-	MeshKit.add_grid(st, rows, bark, Vector3(0.0, h * 0.5, 0.0))
-
-
-## Un piso del abeto: falda redondeada (perfil curvo) con el borde en ondas suaves y el bajo
-## cerrado y oscuro. El de arriba acaba en una punta roma.
-func _add_fir_tier(
-	st: SurfaceTool,
-	y0: float,
-	h: float,
-	radius: float,
-	top: bool,
-	col: Color,
-	rng: RandomNumberGenerator
-) -> void:
-	var segs: int = 14
-	var phase: float = rng.randf() * TAU
-	var waves: float = 4.0 if radius > 1.0 else 3.0
-	var rows: Array[PackedVector3Array] = []
-	# Perfil: (fracción del radio, fracción de la altura) de arriba a abajo.
-	var prof: Array[Vector2] = [
-		Vector2(0.0, 1.0),
-		Vector2(0.3, 0.93),
-		Vector2(0.55, 0.72),
-		Vector2(0.8, 0.4),
-		Vector2(1.0, 0.0)
-	]
-	if top:
-		prof = [
-			Vector2(0.0, 1.0),
-			Vector2(0.38, 0.9),
-			Vector2(0.62, 0.68),
-			Vector2(0.84, 0.36),
-			Vector2(1.0, 0.0)
-		]
-	var hem := PackedVector3Array()
-	for pk: int in prof.size():
-		var row := PackedVector3Array()
-		for j: int in segs:
-			var a: float = phase + TAU * float(j) / float(segs)
-			var wave: float = cos(a * waves) * prof[pk].x
-			var r: float = radius * prof[pk].x * (1.0 + wave * 0.09)
-			var y: float = y0 + h * prof[pk].y - (0.12 + wave * 0.1) * prof[pk].x * h * 0.5
-			row.append(Vector3(cos(a) * r, y, sin(a) * r))
-		rows.append(row)
-		if pk == prof.size() - 1:
-			hem = row
-	var leaf: Color = MeshKit.tag(col, MeshKit.PAT_LEAVES)
-	MeshKit.add_grid(st, rows, [leaf], Vector3(0.0, y0 + h * 0.2, 0.0))
-	# Bajo del piso: del borde hacia el tronco, un poco hacia arriba (sombra bajo las ramas).
-	var under := PackedVector3Array()
-	for j: int in segs:
-		var a: float = phase + TAU * float(j) / float(segs)
-		under.append(Vector3(cos(a) * radius * 0.25, y0 + h * 0.18, sin(a) * radius * 0.25))
-	var under_rows: Array[PackedVector3Array] = [hem, under]
-	var shade: Color = MeshKit.tag(col.darkened(0.35), MeshKit.PAT_LEAVES)
-	MeshKit.add_grid(st, under_rows, [shade], Vector3(0.0, y0 + h * 0.8, 0.0))
-
-
-## Árbol de hoja ancha: tronco corto y copa de varias bolas blandas (más clara arriba).
-func _build_broadleaf_mesh(variant: int) -> ArrayMesh:
-	var st: SurfaceTool = MeshKit.begin()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 41 + variant * 23
-	_add_trunk(st, 0.3, 0.2, 2.9, rng)
-	var dark: Color = MeshKit.tag(C_LEAF_DARK if variant == 0 else C_PINE_MID, MeshKit.PAT_LEAVES)
-	var mid: Color = MeshKit.tag(C_LEAF_MID if variant == 0 else C_GRASS_B, MeshKit.PAT_LEAVES)
-	var light: Color = MeshKit.tag(C_LEAF_LIGHT if variant == 0 else C_GRASS_C, MeshKit.PAT_LEAVES)
-	# (x, y, z, radio) de cada bola de la copa.
-	var blobs: Array[Vector4] = [
-		Vector4(0.0, 3.5, 0.0, 1.75),
-		Vector4(1.05, 3.0, 0.45, 1.15),
-		Vector4(-0.95, 3.1, -0.4, 1.2),
-		Vector4(0.15, 3.0, -1.0, 1.05),
-		Vector4(-0.2, 4.5, 0.25, 1.2),
-	]
-	if variant == 1:
-		blobs = [
-			Vector4(0.0, 3.8, 0.0, 1.6),
-			Vector4(0.9, 3.2, -0.3, 1.1),
-			Vector4(-0.7, 3.3, 0.7, 1.1),
-			Vector4(0.1, 4.9, 0.0, 1.05),
-		]
-	for b: Vector4 in blobs:
-		var cols: Array[Color] = [light, mid, mid, dark]
-		if b.y < 3.2:
-			cols = [mid, mid, dark, dark]
-		MeshKit.add_blob(
-			st, Vector3(b.x, b.y, b.z), b.w, Vector3(1.0, 0.86, 1.0), 5, 10, cols, rng, 0.1
-		)
-	return ChunkedMultiMesh.with_lods(st)
+## Si (x, z) cae entre las casas de un barrio.
+func _in_village(x: float, z: float) -> bool:
+	for c: Vector3 in VILLAGE:
+		if Vector2(x - c.x, z - c.z).length() < 25.0:
+			return true
+	return false
 
 
 func _add_forest(rng: RandomNumberGenerator) -> void:
 	# Cuatro modelos: dos abetos y dos árboles de copa redonda, cada uno en su MultiMesh.
-	var meshes: Array[ArrayMesh] = [
-		_build_pine_mesh(0), _build_pine_mesh(1), _build_broadleaf_mesh(0), _build_broadleaf_mesh(1)
-	]
+	var meshes: Array[ArrayMesh] = []
+	for part: StringName in [&"FirA", &"FirB", &"OakA", &"OakB"]:
+		meshes.append(ModelKit.mesh(NATURE, part))
 	var xforms: Array[Array] = [[], [], [], []]
 	var tints: Array[Array] = [[], [], [], []]
 	var noise := FastNoiseLite.new()
@@ -441,6 +211,8 @@ func _add_forest(rng: RandomNumberGenerator) -> void:
 			or Vector2(x - WorldLayout.SANCTUM.x, z - WorldLayout.SANCTUM.z).length() < 10.0
 		):
 			continue
+		if _in_village(x, z):
+			continue
 		# Copas redondas sobre todo en el linde del claro; abetos más adentro y monte arriba.
 		var broad_chance: float = lerpf(0.6, 0.15, smoothstep(122.0, 196.0, r))
 		var kind: int = (2 if rng.randf() < broad_chance else 0) + rng.randi_range(0, 1)
@@ -459,7 +231,7 @@ func _add_forest(rng: RandomNumberGenerator) -> void:
 	forest_mat.set_shader_parameter("bend", 0.025)
 	# Por trozos de 48 m: la cámara y las sombras descartan los que no ven.
 	for k: int in meshes.size():
-		ChunkedMultiMesh.build(
+		var chunks: Array[MultiMeshInstance3D] = ChunkedMultiMesh.build(
 			self,
 			"Forest%d" % k,
 			meshes[k],
@@ -469,3 +241,6 @@ func _add_forest(rng: RandomNumberGenerator) -> void:
 			FOREST_CELL_M,
 			GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		)
+		# Cambian antes al modelo sencillo: son cientos y se dibujan también en cada sombra.
+		for chunk: MultiMeshInstance3D in chunks:
+			chunk.lod_bias = 0.6

@@ -4,15 +4,24 @@ extends Node3D
 ## destello con rayos, cuerpo del hechizo que se hincha y se deshace, onda de choque, chispas con
 ## estela, motas y humo. Colores de la estela del hechizo; tamaño según el radio de grieta del
 ## nivel (un golpe resonante o una Bola de Fuego, mucho más). Cada elemento estalla a su manera
-## (`ImpactStyle`): forma del cuerpo, chispas, humo o polvo, ondas y destello.
+## (`ImpactStyle`): forma del cuerpo, chispas, humo o polvo, ondas y destello. El hielo y la roca no
+## tienen cuerpo plano: brota una corona de púas en 3D (`SpellModel`) y saltan trozos.
 
 ## Capa grave de cada estilo, en el orden de `ImpactStyle` (`tools/sfx_impacts.py`).
 const BODY_SFX: Array[String] = ["fire", "arcane", "ice", "bolt", "rock", "wind"]
 
 const STAR_SHADER: Shader = preload("res://fx/hd/hd_hitspark.gdshader")
 
+## Estilos con corona de púas y trozos, en el orden de `_bloom`.
+const SOLID_STYLES: Array[int] = [ImpactStyle.ICE, ImpactStyle.ROCK]
+
 ## Vida máxima de un impacto (s): lo que tarda en apagarse lo más lento (nieve, motas arcanas).
 const LIFETIME: float = 2.2
+
+## Lo que dura la corona de púas: brota, aguanta y se deshace (s).
+const BLOOM_SEC: float = 0.75
+## Tamaño de la corona respecto al golpe (hielo, roca): el hielo, sobre el cristal claro, se pierde.
+const BLOOM_SIZE: Array[float] = [0.9, 0.62]
 
 @export var pool_size: int = 8
 
@@ -29,6 +38,12 @@ var _ring2_mi: Array[MeshInstance3D] = []
 ## Chispa de golpe: estrella de puntas con contorno oscuro (`hd_hitspark.gdshader`).
 var _star: Array[ShaderMaterial] = []
 var _star_mi: Array[MeshInstance3D] = []
+## Llamarada en 3D de los golpes de fuego (núcleo y lenguas que salen de la superficie).
+var _blaze: Array[SpellModel.Blaze] = []
+## Corona de púas y trozos: el primero de cada par, de hielo; el segundo, de roca.
+var _bloom: Array[MeshInstance3D] = []
+var _bits: Array[GPUParticles3D] = []
+var _bloom_basis: Array[Basis] = []
 var _sparks: Array[GPUParticles3D] = []
 var _embers: Array[GPUParticles3D] = []
 var _smoke: Array[GPUParticles3D] = []
@@ -68,6 +83,7 @@ func _ready() -> void:
 		var star: MeshInstance3D = HdFx.quad(STAR_SHADER, 1.0, 9)
 		star.visible = false
 		slot.add_child(star)
+		_build_solids(slot)
 		var sparks: GPUParticles3D = HdFx.sparks(
 			60, 9.0, 0.05, PackedColorArray([Color(2, 1.8, 1.2), Color(1, 0.5, 0.2)])
 		)
@@ -190,6 +206,7 @@ func play(
 	_flash[i].set_shader_parameter("cover", 0.8)
 	_flash[i].set_shader_parameter("seed", randf() * 10.0)
 	_set_star(_star[i], pf, glow, tier.color_core)
+	_play_solids(i, style, pos, normal, size, ramp)
 	for rm: ShaderMaterial in [_ring[i], _ring2[i]]:
 		rm.set_shader_parameter("color", glow)
 		rm.set_shader_parameter("seed", randf() * 10.0)
@@ -201,6 +218,83 @@ func play(
 	_age[i] = 0.0
 	_animate(i)
 	set_process(true)
+
+
+## Corona y trozos de un impacto, de hielo y de roca (`SOLID_STYLES`).
+func _build_solids(slot: Node3D) -> void:
+	var blaze := SpellModel.Blaze.new()
+	blaze.visible = false
+	slot.add_child(blaze)
+	_blaze.append(blaze)
+	for k: int in 2:
+		var bloom: MeshInstance3D = SpellModel.ice(&"ice_bloom" if k == 0 else &"rock_bloom")
+		(bloom.material_override as ShaderMaterial).set_shader_parameter("stone", k == 1)
+		bloom.visible = false
+		slot.add_child(bloom)
+		_bloom.append(bloom)
+		_bloom_basis.append(Basis.IDENTITY)
+		var bits: GPUParticles3D = SpellModel.bits(
+			&"bits_ice" if k == 0 else &"bits_rock", 22, 1.0, Color.WHITE, Color.WHITE
+		)
+		bits.lifetime = 1.3
+		slot.add_child(bits)
+		_bits.append(bits)
+
+
+func _play_solids(
+	i: int, style: int, pos: Vector3, normal: Vector3, size: float, ramp: Gradient
+) -> void:
+	_blaze[i].visible = style == ImpactStyle.FIRE
+	if _blaze[i].visible:
+		_blaze[i].ignite(normal, HdFx.smooth_ramp(ramp))
+	for k: int in 2:
+		var on: bool = style == SOLID_STYLES[k]
+		var bloom: MeshInstance3D = _bloom[2 * i + k]
+		var bits: GPUParticles3D = _bits[2 * i + k]
+		bloom.visible = on
+		if not on:
+			bits.emitting = false
+			continue
+		var n: Vector3 = normal.normalized() if normal.length_squared() > 0.01 else Vector3.UP
+		# La corona nace en la superficie, a lo largo de la normal y girada al azar.
+		bloom.global_basis = SpellModel.aim(n) * Basis(Vector3.RIGHT, -PI * 0.5)
+		bloom.rotate_object_local(Vector3.UP, randf() * TAU)
+		_bloom_basis[2 * i + k] = bloom.global_basis.orthonormalized()
+		bloom.global_position = pos - n * 0.1
+		var m: ShaderMaterial = bloom.material_override
+		m.set_shader_parameter("ramp", HdFx.smooth_ramp(ramp))
+		m.set_shader_parameter("seed", randf() * 10.0)
+		var pm: ParticleProcessMaterial = bits.process_material
+		var light: Color = ramp.sample(0.2 if k == 0 else 0.7)
+		var top: float = maxf(1.0, maxf(light.r, maxf(light.g, light.b)))
+		light = Color(light.r / top, light.g / top, light.b / top) * (1.6 if k == 0 else 1.0)
+		pm.color_ramp = HdFx.color_ramp(PackedColorArray([light, light * 0.75]), false)
+		pm.direction = (n + Vector3.UP * 0.4).normalized()
+		pm.emission_sphere_radius = size * 0.2
+		pm.scale_min = size * 0.05
+		pm.scale_max = size * 0.17
+		pm.initial_velocity_min = 3.0 + size * 0.6
+		pm.initial_velocity_max = 7.0 + size * 1.6
+		bits.amount_ratio = clampf(size / 6.0, 0.35, 1.0)
+		bits.restart()
+
+
+## La corona brota de golpe (se pasa un poco y vuelve), aguanta y se deshace desde las puntas.
+func _animate_solids(i: int, t: float, size: float) -> void:
+	for k: int in 2:
+		var bloom: MeshInstance3D = _bloom[2 * i + k]
+		if not bloom.visible:
+			continue
+		if t >= BLOOM_SEC:
+			bloom.visible = false
+			continue
+		var up: float = clampf(t / 0.11, 0.0, 1.0)
+		var grow: float = (1.0 - pow(1.0 - up, 3.0)) * (1.0 + 0.18 * sin(minf(t / 0.24, 1.0) * PI))
+		var gone: float = smoothstep(0.34, BLOOM_SEC, t)
+		bloom.global_basis = _bloom_basis[2 * i + k].scaled(
+			Vector3.ONE * maxf(size * BLOOM_SIZE[k] * grow, 0.01)
+		)
+		(bloom.material_override as ShaderMaterial).set_shader_parameter("dissolve", gone)
 
 
 func _play_sparks(
@@ -287,7 +381,10 @@ func _animate(i: int) -> void:
 	var k: float = clampf(t / pf.dur, 0.0, 1.0)
 	var e: float = 1.0 - pow(1.0 - k, pf.snap)
 	var s: float = _size[i]
-	_fire_mi[i].visible = k < 1.0
+	_fire_mi[i].visible = k < 1.0 and not pf.solid
+	if _blaze[i].visible:
+		_blaze[i].burn(k, s * _fire_k[i] * lerpf(0.09, 0.24, e))
+	_animate_solids(i, t, s)
 	_fire_mi[i].scale = Vector3.ONE * s * _fire_k[i] * lerpf(0.45, 1.25, e)
 	_fire[i].set_shader_parameter("burst", k)
 	_fire[i].set_shader_parameter("fade", 1.0 - k * k)

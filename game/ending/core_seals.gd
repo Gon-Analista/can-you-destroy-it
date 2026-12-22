@@ -34,6 +34,8 @@ const COLORS: PackedColorArray = [
 ]
 ## Separación del sello respecto a la superficie del Núcleo (m) y su tamaño.
 const ORBIT_GAP: float = 4.0
+const MODEL: PackedScene = preload("res://crystal/models/crystals.glb")
+## Tamaño (m) del sello; el modelo ya viene con él (`seals()` en tools/blender/crystals.py).
 const SEAL_SIZE: float = 2.4
 ## Velocidad de giro (rad/s) con los cinco en pie; sube un 30 % por cada sello roto.
 const SPIN: float = 0.32
@@ -64,7 +66,7 @@ func _ready() -> void:
 	add_to_group(&"core_seals")
 	top_level = true
 	_rng.randomize()
-	var gem_mesh: ArrayMesh = _gem_mesh()
+	var gem_mesh: ArrayMesh = ModelKit.mesh(MODEL, &"SealGem")
 	for i: int in COUNT:
 		var root := Node3D.new()
 		root.name = "Seal%d" % i
@@ -83,12 +85,7 @@ func _ready() -> void:
 		root.add_child(gem)
 		_gems.append(gem)
 		var ring := MeshInstance3D.new()
-		var torus := TorusMesh.new()
-		torus.inner_radius = SEAL_SIZE * 0.78
-		torus.outer_radius = SEAL_SIZE * 0.92
-		torus.rings = 24
-		torus.ring_segments = 4
-		ring.mesh = torus
+		ring.mesh = ModelKit.mesh(MODEL, &"SealRing")
 		var rm := StandardMaterial3D.new()
 		rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		rm.albedo_color = COLORS[i]
@@ -323,19 +320,3 @@ func _trauma(amount: float) -> void:
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam is CameraRig:
 		(cam as CameraRig).add_trauma(amount)
-
-
-## Octaedro alargado de cristal (dos pirámides), con color por vértice.
-func _gem_mesh() -> ArrayMesh:
-	var st: SurfaceTool = MeshKit.begin()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 77
-	var light := Color(0.95, 0.9, 1.0)
-	var dark := Color(0.45, 0.3, 0.75)
-	MeshKit.add_prism(
-		st, Vector3.ZERO, Vector3.UP, SEAL_SIZE * 0.42, 0.05, SEAL_SIZE * 0.75, 4, dark, light, rng
-	)
-	MeshKit.add_prism(
-		st, Vector3.ZERO, Vector3.DOWN, SEAL_SIZE * 0.42, 0.05, SEAL_SIZE * 0.6, 4, dark, light, rng
-	)
-	return MeshKit.commit(st)

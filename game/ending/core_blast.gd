@@ -4,6 +4,7 @@ extends Node3D
 ## de choque, una luz que baña todo el valle y lo que quedaba del cristal deshecho en una lluvia de
 ## fragmentos brillantes (pixel art en el mundo y chispas HD por encima). Todo se crea una vez.
 
+const MODEL: PackedScene = preload("res://crystal/models/crystals.glb")
 const GLOW_SHADER: Shader = preload("res://fx/hd/hd_glow.gdshader")
 const RING_SHADER: Shader = preload("res://fx/hd/hd_ring.gdshader")
 const TOON_SHADER: Shader = preload("res://fx/toon.gdshader")
@@ -84,28 +85,12 @@ func _ready() -> void:
 
 ## Fragmentos de cristal que salen disparados y llueven sobre el claro, brillando.
 func _build_rain() -> void:
-	var st: SurfaceTool = MeshKit.begin()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	MeshKit.add_prism(
-		st,
-		Vector3(0, -0.4, 0),
-		Vector3.UP,
-		0.22,
-		0.55,
-		0.3,
-		5,
-		Color("#8fd8ff"),
-		Color("#f2d6ff"),
-		rng,
-		0.3
-	)
 	var mat := ShaderMaterial.new()
 	mat.shader = TOON_SHADER
 	mat.set_shader_parameter("self_light", 1.4)
 	mat.set_shader_parameter("rim", 0.5)
 	mat.set_shader_parameter("rim_color", Color(1.0, 0.85, 1.0))
-	var mesh: ArrayMesh = MeshKit.commit(st)
+	var mesh: ArrayMesh = ModelKit.mesh(MODEL, &"RainShard")
 	mesh.surface_set_material(0, mat)
 	_rain = GPUParticles3D.new()
 	_rain.name = "ShardRain"

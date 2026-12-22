@@ -76,6 +76,7 @@ class Geo:
         self.sway = np.zeros(len(self.v))
         self.gloss = np.zeros(len(self.v))
         self.n = None  # normales a medida (el pelo las toma del cuerpo)
+        self.pat = np.zeros(len(self.v))  # dibujo de world/terrain.gdshader (va en el alfa)
 
     def paint(self, color, gloss=0.0, sway=0.0):
         n = len(self.v)
@@ -93,6 +94,7 @@ class Geo:
         g = Geo(self.v.copy(), self.f)
         g.c, g.sway, g.gloss = self.c.copy(), self.sway.copy(), self.gloss.copy()
         g.n = None if self.n is None else self.n.copy()
+        g.pat = self.pat.copy()
         return g
 
     def mirrored(self):
@@ -114,6 +116,7 @@ def join(parts) -> Geo:
     g.c = np.vstack([p.c for p in parts])
     g.sway = np.concatenate([p.sway for p in parts])
     g.gloss = np.concatenate([p.gloss for p in parts])
+    g.pat = np.concatenate([p.pat for p in parts])
     if any(p.n is not None for p in parts):
         g.n = np.vstack([p.n if p.n is not None else normals(p) for p in parts])
     return g

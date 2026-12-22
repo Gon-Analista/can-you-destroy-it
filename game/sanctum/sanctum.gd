@@ -5,22 +5,14 @@ extends Node3D
 ## con cada nivel comprado: aparece un objeto nuevo con un destello (velas, estantería, bola de
 ## cristal, pociones, estandarte, runas que orbitan, telescopio, mapa estelar...).
 ## Con F cerca del atril se abre el Grimorio para comprar.
+## Los modelos son de Blender (`tools/blender/sanctum.py`); aquí, dónde va cada uno y cómo se mueve.
 
 const TOON_SHADER: Shader = preload("res://fx/toon.gdshader")
 const SHARD_SHADER: Shader = preload("res://crystal/shard.gdshader")
 const BOOK_ORB: SpellVisualDef = preload("res://data/spells/vfx_arcane_orb.tres")
-const C_STONE := Color("#e6dddb")
-const C_STONE_SHADE := Color("#b9aeb8")
-const C_WOOD := Color("#8a5a3b")
-const C_WOOD_DARK := Color("#5e3a26")
-const C_ROOF := Color("#2a43a7")
-const C_ROOF_LIGHT := Color("#3d5fd0")
-const C_GOLD := Color("#d8a23a")
-const C_PAGE := Color("#f1e8d8")
-const C_VIOLET := Color("#654fae")
-const C_PINK := Color("#ff7ad9")
+const MODEL: PackedScene = preload("res://sanctum/models/sanctum.glb")
 const C_CYAN := Color("#a5dae5")
-const C_RED := Color("#c8423a")
+const C_CANDLE := Color("#ffd27a")
 const PILLARS: int = 6
 const RADIUS: float = 3.0
 ## Altura del suelo del templete (los dos escalones) y hasta dónde llega la rampa invisible.
@@ -55,7 +47,6 @@ var _runes: Node3D
 var _poof: GPUParticles3D
 var _t: float = 0.0
 var _night: float = 0.0
-var _rng := RandomNumberGenerator.new()
 var _mirror: ArchmageMirror
 var _rune_table: RuneTable
 var _vitrine: StaffVitrine
@@ -64,10 +55,10 @@ var _vitrine: StaffVitrine
 func _ready() -> void:
 	add_to_group(&"sanctum")
 	add_to_group(&"night_listeners")
-	_rng.seed = 33
 	_toon = ShaderMaterial.new()
 	_toon.shader = TOON_SHADER
 	_toon.set_shader_parameter("rim", 0.3)
+	_toon.set_shader_parameter("gloss_map", 1.0)
 	_build_temple()
 	_build_lectern()
 	_build_props()
@@ -178,41 +169,8 @@ func _build_mirror() -> void:
 	_vitrine.rotation.y = deg_to_rad(WorldLayout.STAFF_VITRINE_YAW_DEG)
 
 
-func _mesh(node_name: String, st: SurfaceTool, at: Vector3 = Vector3.ZERO) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.name = node_name
-	mi.mesh = MeshKit.commit(st)
-	mi.material_override = _toon
-	mi.position = at
-	return mi
-
-
 func _build_temple() -> void:
-	var st: SurfaceTool = MeshKit.begin()
-	# Suelo: dos escalones de piedra.
-	MeshKit.add_prism(
-		st, Vector3.ZERO, Vector3.UP, RADIUS + 0.6, 0.25, 0.0, 8, C_STONE_SHADE, C_STONE, _rng
-	)
-	MeshKit.add_prism(
-		st, Vector3.UP * 0.25, Vector3.UP, RADIUS + 0.2, 0.2, 0.0, 8, C_STONE, C_STONE, _rng
-	)
-	# Columnas de madera con capitel dorado, dejando abierto el lado que mira al cristal.
-	for i: int in PILLARS:
-		var a: float = TAU * (float(i) + 0.5) / float(PILLARS)
-		var p := Vector3(cos(a), 0.0, sin(a)) * RADIUS + Vector3.UP * 0.45
-		MeshKit.add_prism(st, p, Vector3.UP, 0.2, 3.2, 0.0, 6, C_WOOD, C_WOOD_DARK, _rng)
-		MeshKit.add_prism(
-			st, p + Vector3.UP * 3.2, Vector3.UP, 0.3, 0.18, 0.0, 6, C_GOLD, C_GOLD, _rng
-		)
-	# Anillo bajo el tejado y tejado cónico azul cobalto con remate de oro.
-	MeshKit.add_prism(
-		st, Vector3.UP * 3.8, Vector3.UP, RADIUS + 0.35, 0.3, 0.0, 12, C_WOOD_DARK, C_WOOD, _rng
-	)
-	MeshKit.add_prism(
-		st, Vector3.UP * 4.1, Vector3.UP, RADIUS + 0.9, 0.12, 2.6, 12, C_ROOF, C_ROOF_LIGHT, _rng
-	)
-	MeshKit.add_prism(st, Vector3.UP * 6.75, Vector3.UP, 0.14, 0.5, 0.35, 6, C_GOLD, C_GOLD, _rng)
-	add_child(_mesh("Temple", st))
+	ModelKit.add(self, MODEL, &"Temple", _toon)
 	# Colisión: el suelo de dos escalones, el atril y las columnas (el jugador entra en el templete).
 	var sb := StaticBody3D.new()
 	sb.name = "Collision"
@@ -260,29 +218,14 @@ func _floor_collision() -> CollisionShape3D:
 
 
 func _build_lectern() -> void:
-	var st: SurfaceTool = MeshKit.begin()
-	MeshKit.add_box(st, Vector3(0, 0.55, 0), Vector3(0.6, 0.15, 0.6), C_WOOD_DARK)
-	MeshKit.add_box(st, Vector3(0, 0.95, 0), Vector3(0.22, 0.8, 0.22), C_WOOD)
-	MeshKit.add_box(st, Vector3(0, 1.38, 0), Vector3(0.75, 0.08, 0.5), C_WOOD_DARK, C_WOOD)
-	add_child(_mesh("Lectern", st))
+	ModelKit.add(self, MODEL, &"Lectern", _toon)
 	# El Grimorio: dos páginas abiertas que flotan sobre el atril, con un orbe arcano encima.
 	_book = Node3D.new()
 	_book.name = "Grimoire"
 	add_child(_book)
-	var bst: SurfaceTool = MeshKit.begin()
-	MeshKit.add_box(bst, Vector3(0, 0, 0), Vector3(0.72, 0.06, 0.5), C_VIOLET)
-	var page_l := Vector3(-0.17, 0.05, 0)
-	var page_r := Vector3(0.17, 0.05, 0)
-	MeshKit.add_box(bst, page_l, Vector3(0.32, 0.04, 0.44), C_PAGE)
-	MeshKit.add_box(bst, page_r, Vector3(0.32, 0.04, 0.44), C_PAGE)
-	var book_mesh: MeshInstance3D = _mesh("Book", bst)
-	var book_mat := StandardMaterial3D.new()
-	book_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	book_mat.vertex_color_use_as_albedo = true
-	book_mat.albedo_color = Color(1.25, 1.2, 1.3)
-	book_mesh.material_override = book_mat
-	book_mesh.rotation.x = -0.35
-	_book.add_child(book_mesh)
+	var book_mat: ShaderMaterial = _toon.duplicate()
+	book_mat.set_shader_parameter("self_light", 0.5)
+	ModelKit.add(_book, MODEL, &"Book", book_mat).rotation.x = -0.35
 	_book_orb = SpellOrb.new()
 	_book_orb.name = "BookOrb"
 	_book_orb.def = BOOK_ORB
@@ -302,132 +245,58 @@ func _build_props() -> void:
 		var id: StringName = PROPS[i]
 		var holder := Node3D.new()
 		holder.name = String(id)
-		# Repartidos por dentro del templete, detrás del atril (el lado del cristal queda libre).
+		# Repartidos por dentro del templete, detrás del atril (el lado del cristal queda libre)
+		# y mirando hacia él.
 		var a: float = PI * 0.15 + TAU * 0.7 * float(i) / float(PROPS.size())
 		holder.position = Vector3(cos(a), 0.0, sin(a)) * (RADIUS - 0.75) + Vector3.UP * 0.45
-		holder.rotation.y = -a + PI * 0.5
+		holder.rotation.y = -a - PI * 0.5
 		add_child(holder)
 		_build_prop(id, holder)
 		_props[id] = holder
 
 
 func _build_prop(id: StringName, holder: Node3D) -> void:
-	var st: SurfaceTool = MeshKit.begin()
 	match id:
 		&"candles", &"candles_2":
-			for k: int in 3:
-				var p := Vector3((k - 1) * 0.18, 0.0, (k % 2) * 0.12)
-				var h: float = 0.35 + k * 0.12
-				MeshKit.add_prism(st, p, Vector3.UP, 0.05, h, 0.0, 5, C_PAGE, C_PAGE, _rng)
-				MeshKit.add_prism(
-					st, p + Vector3.UP * h, Vector3.UP, 0.03, 0.01, 0.1, 4, C_GOLD, C_GOLD, _rng
-				)
-			_add_light(holder, Color("#ffd27a"), 0.6, Vector3.UP * 0.6)
-		&"bookshelf", &"bookshelf_2":
-			MeshKit.add_box(st, Vector3(0, 0.8, 0), Vector3(1.0, 1.6, 0.35), C_WOOD_DARK, C_WOOD)
-			var cols: Array[Color] = [C_RED, C_VIOLET, C_ROOF, C_GOLD, Color("#3f9a3c")]
-			for row: int in 3:
-				for k: int in 5:
-					var c: Color = cols[(k + row * 2) % cols.size()]
-					MeshKit.add_box(
-						st,
-						Vector3(-0.36 + k * 0.18, 0.32 + row * 0.48, 0.12),
-						Vector3(0.12, 0.3 + float((k + row) % 3) * 0.05, 0.14),
-						c
-					)
+			ModelKit.add(holder, MODEL, &"Candles", _toon)
+			_add_glow(holder, &"CandlesGlow", C_CANDLE)
+			_add_light(holder, C_CANDLE, 0.6, Vector3(0.0, 1.25, 0.25))
+		&"bookshelf":
+			ModelKit.add(holder, MODEL, &"Bookshelf", _toon)
+		&"bookshelf_2":
+			ModelKit.add(holder, MODEL, &"Bookshelf2", _toon)
 		&"crystal_ball":
-			MeshKit.add_prism(st, Vector3.ZERO, Vector3.UP, 0.12, 0.8, 0.0, 6, C_GOLD, C_GOLD, _rng)
-			var ball: SurfaceTool = MeshKit.begin()
-			MeshKit.add_prism(
-				ball,
-				Vector3.UP * 0.95,
-				Vector3.UP,
-				0.22,
-				0.12,
-				0.2,
-				8,
-				Color.WHITE,
-				Color.WHITE,
-				_rng
-			)
-			MeshKit.add_prism(
-				ball,
-				Vector3.UP * 0.95,
-				Vector3.DOWN,
-				0.22,
-				0.01,
-				0.2,
-				8,
-				Color.WHITE,
-				Color.WHITE,
-				_rng
-			)
-			var bm: MeshInstance3D = _mesh("Ball", ball)
+			ModelKit.add(holder, MODEL, &"BallStand", _toon)
 			var sm := ShaderMaterial.new()
 			sm.shader = SHARD_SHADER
-			bm.material_override = sm
-			holder.add_child(bm)
-			_add_light(holder, C_CYAN, 0.5, Vector3.UP * 1.0)
+			ModelKit.add(holder, MODEL, &"Ball", sm)
+			_add_light(holder, C_CYAN, 0.5, Vector3(0.0, 1.1, 0.4))
 		&"potions":
-			MeshKit.add_box(st, Vector3(0, 0.45, 0), Vector3(0.9, 0.08, 0.5), C_WOOD)
-			for k: int in 4:
-				var x: float = -0.3 + k * 0.2
-				MeshKit.add_box(st, Vector3(x, 0.2, 0), Vector3(0.06, 0.4, 0.06), C_WOOD_DARK)
-			var pc: Array[Color] = [C_PINK, C_CYAN, Color("#ffd27a")]
-			for k: int in 3:
-				var p := Vector3(-0.25 + k * 0.25, 0.49, 0.0)
-				MeshKit.add_prism(st, p, Vector3.UP, 0.08, 0.14, 0.12, 6, pc[k], pc[k], _rng)
+			ModelKit.add(holder, MODEL, &"Potions", _toon)
 		&"banner":
-			MeshKit.add_prism(
-				st, Vector3.ZERO, Vector3.UP, 0.05, 2.4, 0.08, 5, C_WOOD_DARK, C_GOLD, _rng
-			)
-			MeshKit.add_box(st, Vector3(0.0, 1.75, 0.08), Vector3(0.6, 0.9, 0.04), C_VIOLET)
-			MeshKit.add_box(st, Vector3(0.0, 1.3, 0.09), Vector3(0.6, 0.08, 0.05), C_GOLD)
-			MeshKit.add_box(st, Vector3(0.0, 1.85, 0.11), Vector3(0.16, 0.16, 0.03), C_PINK)
+			ModelKit.add(holder, MODEL, &"Banner", _toon)
 		&"runes":
 			_runes = holder
 			holder.position = Vector3(0.0, 1.2, 0.0)
-			for k: int in 4:
-				var a: float = TAU * float(k) / 4.0
-				MeshKit.add_box(
-					st,
-					Vector3(cos(a), 0.15 * float(k % 2), sin(a)) * 1.0,
-					Vector3(0.16, 0.24, 0.06),
-					C_CYAN
-				)
+			ModelKit.add(holder, MODEL, &"Runes", _toon)
+			_add_glow(holder, &"RunesGlow", C_CYAN)
 		&"telescope":
-			MeshKit.add_prism(
-				st, Vector3.ZERO, Vector3.UP, 0.06, 0.9, 0.0, 4, C_WOOD_DARK, C_WOOD, _rng
-			)
-			MeshKit.add_prism(
-				st,
-				Vector3(0, 0.9, 0),
-				Vector3(0.3, 1.0, 0.0),
-				0.1,
-				0.9,
-				0.0,
-				6,
-				C_GOLD,
-				C_GOLD,
-				_rng
-			)
+			ModelKit.add(holder, MODEL, &"Telescope", _toon)
 		&"star_map":
-			MeshKit.add_box(st, Vector3(0, 1.0, 0), Vector3(0.9, 1.1, 0.06), C_ROOF)
-			for k: int in 7:
-				var p := Vector3(_rng.randf_range(-0.35, 0.35), _rng.randf_range(0.6, 1.4), 0.04)
-				MeshKit.add_box(st, p, Vector3(0.05, 0.05, 0.02), Color("#ffd27a"))
-			MeshKit.add_prism(
-				st, Vector3.ZERO, Vector3.UP, 0.05, 0.5, 0.0, 4, C_WOOD_DARK, C_WOOD, _rng
-			)
+			ModelKit.add(holder, MODEL, &"StarMap", _toon)
 		&"lanterns":
-			for k: int in 2:
-				var p := Vector3((k * 2 - 1) * 0.3, 0.0, 0.0)
-				MeshKit.add_prism(st, p, Vector3.UP, 0.04, 1.4, 0.0, 4, C_WOOD_DARK, C_WOOD, _rng)
-				MeshKit.add_box(
-					st, p + Vector3.UP * 1.5, Vector3(0.18, 0.24, 0.18), Color("#ffd27a")
-				)
-			_add_light(holder, Color("#ffd27a"), 0.7, Vector3.UP * 1.5)
-	holder.add_child(_mesh("Mesh", st))
+			ModelKit.add(holder, MODEL, &"Lanterns", _toon)
+			_add_glow(holder, &"LanternsGlow", C_CANDLE)
+			_add_light(holder, C_CANDLE, 0.7, Vector3(0.0, 1.4, 0.3))
+
+
+## Llamas, vidrios encendidos y signos: color liso que no apaga la noche.
+func _add_glow(holder: Node3D, part: StringName, color: Color) -> void:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = color
+	var mi: MeshInstance3D = ModelKit.add(holder, MODEL, part, m)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _add_light(holder: Node3D, color: Color, energy: float, at: Vector3) -> void:

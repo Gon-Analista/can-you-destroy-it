@@ -19,8 +19,7 @@ const BEAT_SFX: Array[AudioStream] = [
 	preload("res://audio/sfx/sfx_tear_beat_02.ogg"),
 ]
 const MAX_TEARS: int = 8
-## Tamaño de la gota (1 = 0,64 m de alto): grande para leerse a pocos metros en pixel art.
-const TEAR_SCALE: float = 1.3
+const MODEL: PackedScene = preload("res://crystal/models/crystals.glb")
 const BURSTS: int = 3
 ## Latido: periodo y separación del segundo golpe ("lub-dub").
 const BEAT_SEC: float = 1.15
@@ -75,7 +74,7 @@ func _ready() -> void:
 	add_to_group(&"core_tears")
 	_rng.randomize()
 	_drops = TearDrops.new(GameState.BALANCE)
-	var mesh: ArrayMesh = _tear_mesh()
+	var mesh: ArrayMesh = ModelKit.mesh(MODEL, &"Tear")
 	var mat := ShaderMaterial.new()
 	mat.shader = TEAR_SHADER
 	_beat_random = AudioStreamRandomizer.new()
@@ -601,46 +600,3 @@ func _burst(at: Vector3, size: float) -> void:
 	_flash_t[k] = 1.0
 	_flashes[k].visible = true
 	set_process(true)
-
-
-## Malla de la lágrima: perfil de gota girado en 8 lados, caras planas (punta arriba).
-static func _tear_mesh() -> ArrayMesh:
-	var profile: Array[Vector2] = [
-		Vector2(-0.24, 0.0),
-		Vector2(-0.21, 0.1),
-		Vector2(-0.14, 0.17),
-		Vector2(-0.04, 0.19),
-		Vector2(0.07, 0.16),
-		Vector2(0.18, 0.1),
-		Vector2(0.29, 0.045),
-		Vector2(0.4, 0.0),
-	]
-	var sides: int = 8
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for s: int in sides:
-		var a0: float = TAU * float(s) / float(sides)
-		var a1: float = TAU * float(s + 1) / float(sides)
-		for k: int in profile.size() - 1:
-			var p0: Vector2 = profile[k] * TEAR_SCALE
-			var p1: Vector2 = profile[k + 1] * TEAR_SCALE
-			var v00 := Vector3(cos(a0) * p0.y, p0.x, sin(a0) * p0.y)
-			var v01 := Vector3(cos(a1) * p0.y, p0.x, sin(a1) * p0.y)
-			var v10 := Vector3(cos(a0) * p1.y, p1.x, sin(a0) * p1.y)
-			var v11 := Vector3(cos(a1) * p1.y, p1.x, sin(a1) * p1.y)
-			if p0.y > 0.0:
-				_tri(st, v00, v10, v01)
-			if p1.y > 0.0:
-				_tri(st, v01, v10, v11)
-	return st.commit()
-
-
-## Un triángulo con la normal hacia fuera del eje (el shader no descarta caras: da igual el giro).
-static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
-	var n: Vector3 = (b - a).cross(c - a).normalized()
-	var mid: Vector3 = (a + b + c) / 3.0
-	if n.dot(Vector3(mid.x, 0.0, mid.z)) < 0.0:
-		n = -n
-	for v: Vector3 in [a, b, c]:
-		st.set_normal(n)
-		st.add_vertex(v)

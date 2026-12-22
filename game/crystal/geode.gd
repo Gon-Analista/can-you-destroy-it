@@ -5,6 +5,8 @@ extends Node3D
 ## de golpe muchos fragmentos grandes. Se reutiliza: `place()` la pone en otro sitio.
 
 const SHARD_SHADER: Shader = preload("res://crystal/shard.gdshader")
+const TOON_SHADER: Shader = preload("res://fx/toon.gdshader")
+const MODEL: PackedScene = preload("res://crystal/models/crystals.glb")
 
 var active: bool = false
 
@@ -18,32 +20,6 @@ var _pop: float = 0.0
 
 
 func _ready() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 77
-	var st: SurfaceTool = MeshKit.begin()
-	for k: int in 7:
-		var a: float = TAU * float(k) / 7.0 + rng.randf_range(-0.3, 0.3)
-		var axis := (Vector3(cos(a) * 0.6, 1.0, sin(a) * 0.6)).normalized()
-		if k == 0:
-			axis = Vector3.UP
-		var h: float = rng.randf_range(0.35, 0.7) * (1.4 if k == 0 else 1.0)
-		MeshKit.add_prism(
-			st,
-			Vector3(cos(a), 0.0, sin(a)) * 0.15 * float(k > 0),
-			axis,
-			h * 0.28,
-			h,
-			h * 0.45,
-			6,
-			Color.WHITE,
-			Color.WHITE,
-			rng,
-			0.08,
-			0.85
-		)
-	_cluster = MeshInstance3D.new()
-	_cluster.name = "Cluster"
-	_cluster.mesh = MeshKit.commit(st)
 	var m := ShaderMaterial.new()
 	m.shader = SHARD_SHADER
 	# Paleta violeta y rosa de geoda (el resto del cristal es azul).
@@ -51,9 +27,14 @@ func _ready() -> void:
 	m.set_shader_parameter("col_light", Color(0.86, 0.55, 1.0))
 	m.set_shader_parameter("col_mid", Color(0.6, 0.32, 0.9))
 	m.set_shader_parameter("col_dark", Color(0.35, 0.15, 0.6))
-	_cluster.material_override = m
+	_cluster = ModelKit.add(self, MODEL, &"GeodeCrystals", m)
 	_cluster.set_instance_shader_parameter("glint_seed", 0.3)
-	add_child(_cluster)
+	# La corteza rota de la que asoman (late con ellos).
+	var crust := ShaderMaterial.new()
+	crust.shader = TOON_SHADER
+	crust.set_shader_parameter("rim", 0.3)
+	crust.set_shader_parameter("self_light", 0.25)
+	ModelKit.add(_cluster, MODEL, &"GeodeCrust", crust)
 	_glow = HdFx.quad(HdFx.GLOW_SHADER, 3.0, 2)
 	_glow.name = "Glow"
 	_glow_mat = _glow.material_override

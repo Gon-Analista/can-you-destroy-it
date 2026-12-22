@@ -2,6 +2,77 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-22 · Mapa y hechizos de Blender, juntos en `main`
+
+Se juntan los dos cambios de abajo (PR 34 y 35). No tocaban los mismos archivos del juego: sólo chocaban las notas y se
+conservan todas las entradas.
+
+- **Cómo se probó:** las 35 pruebas de `tests/smoke` con todo junto; sólo falla `grimoire_click_smoke` (3
+  comprobaciones, las mismas que ya fallaban en `main`).
+- **Pendiente:** medir el rendimiento con una tarjeta gráfica real y en la Steam Deck. Las Estalactitas aún se ven
+  pequeñas al caer.
+
+## 2026-12-22 · Todo el mapa, modelado en Blender
+
+**Qué cambia** (pedido del equipo: "quiero que pases todo el mapa a Blender, muebles, casas, todo"). Los objetos del
+mapa ya no se construyen con prismas por código: son modelos hechos con scripts de Blender (`tools/blender/`).
+
+- **Casucha** con entramado, tejas y chimenea; dentro, cama con colcha, alfombra tejida, estantes con pociones, libros,
+  hierbas colgadas, caldero y chimenea de piedra.
+- **Santuario** con columnas talladas, suelo de losas con estrella y sus muebles: librerías, mapa estelar, telescopio,
+  candelabros, atril, Mesa de Runas, Espejo del Archimago y trofeos. Los muebles miran ahora hacia dentro.
+- **Pilón, Trituradora y nido** de los familiares.
+- **Castillo** con almenas, matacanes y ventanas, sobre un peñón de roca; **aldea** con tres tipos de casa en corro
+  alrededor de su campanario; **sierra** continua con crestas en vez de conos sueltos. Los árboles ya no crecen encima
+  de las casas.
+- **Bosque** (dos abetos y dos árboles de copa), rocas con musgo, setas, tocones, troncos, losas, farolas y cinco
+  flores. La **hierba** son matas de briznas en vez de tacos oscuros.
+- **Cristales:** fragmentos sueltos (tres formas por tipo), brotes del valle, geodas, Lágrimas, sellos y Núcleo. El
+  Cristal Madre **no se toca**: sigue siendo el volumen que se excava.
+- Siguen por código, a propósito: la altura del suelo, las cintas de los caminos, los colliders, las luces y las
+  animaciones. No cambian medidas ni sitios de las estaciones; el bosque y la aldea sí se han vuelto a repartir.
+- Arreglo: hierba, piedras y farolas se apoyan en la malla del suelo (`Valley.surface_height`); antes podían quedar
+  hasta 15 cm hundidas o en el aire.
+- Capturas: `docs/capturas/mapa_blender_*.jpg`. Herramientas: `tests/tools/map_shots.gd` (el mapa en partida) y
+  `model_gallery.gd` (un modelo suelto).
+- **Cómo se probó:** las 35 pruebas de `tests/smoke`; sólo falla `grimoire_click_smoke` (3 comprobaciones, igual que en
+  `main`). Después del último retoque (sombras y formato) se repitieron seis: arranque, final, estaciones, hitos,
+  efectos del valle y tutorial. Ningún aviso de GDScript nuevo. Visto en PINTADO, en PIXEL y de noche.
+- **Rendimiento** (`world_bench`, dibujando por CPU, versión corta de 8 fotogramas por vista): 446 -> 511 ms de media;
+  según la vista, entre 2 y 4,4 veces más triángulos, y sus sombras entre 1,5 y 3,2 veces más.
+- **Pendiente:** medirlo con una tarjeta gráfica real y en la Steam Deck.
+
+## 2026-12-22 · Hechizos con cuerpo, modelados en Blender
+
+**Qué cambia** (pedido del equipo: "los hechizos que necesiten 3D también deberías ponerlos con Blender, como por
+ejemplo el meteorito", "bola de fuego, etc."). Lo que tiene materia ya no es un dibujo plano de cara a la cámara:
+
+- **Meteoro**: roca con cráteres y grietas hondas por las que corre la lava, envuelta en lenguas de fuego que se
+  escapan hacia arriba al caer.
+- **Bola de Fuego** (y Eco de Fuego y Torbellino): un núcleo que hierve dentro de una piel de llamas que ondean, se
+  alargan con la velocidad y se abren en jirones.
+- **Tierra, Terremoto y Erupción**: canto y peñasco tallados, en estratos y con vetas encendidas.
+- **Escarcha, Ventisca, Lanza de Hielo, Lanza Cargada, Eco de Hielo y Estalactitas**: cristales facetados con vetas por
+  dentro; las lanzas apuntan hacia donde vuelan y crecen al alejarse de la mano.
+- **Impactos**: el fuego levanta una llamarada con volumen; el hielo y la roca hacen brotar una corona de púas que se
+  deshace, y saltan trozos de verdad (antes, cajas).
+- La Chispa de la mano, el rayo, el viento, el arcano y el plasma siguen siendo luz: no tienen cuerpo que modelar.
+- El daño, los tiempos y los sonidos no cambian.
+
+**Cómo se rehacen**: `pip install bpy` y `python tools/blender/spells.py [nombre]` (`--preview CARPETA` los dibuja sin
+abrir el juego). El modelo de cada hechizo se elige en `SpellVisualDef.model`. Para verlos:
+`tests/vfx_gallery/models_lab.tscn` y, en partida, `tests/tools/spell_shots.gd`.
+
+[Antes / ahora](docs/capturas/hechizos_3d_antes_ahora.png) ·
+[Meteoro](docs/capturas/hechizos_3d_meteoro.gif) · [Bola de Fuego](docs/capturas/hechizos_3d_bola_de_fuego.gif) ·
+[Terremoto](docs/capturas/hechizos_3d_terremoto.gif)
+
+**Cómo se probó:** las 35 pruebas de `tests/smoke`: pasan 34 y `grimoire_click_smoke` falla en las mismas 3
+comprobaciones que ya fallaban en `main`. Tras el último retoque (corona de hielo más grande) se repitieron
+`meteor_smoke`, `combos_smoke` y `fireball_flight_smoke`. Los scripts tocados no dan avisos y cinco hechizos se
+compararon en partida, antes y ahora. **Sin medir**: el rendimiento en una gráfica real o en Steam Deck (aquí se dibuja
+por CPU).
+
 ## 2026-12-22 · Cristal, manos y bichos nuevos, juntos en `main`
 
 Se juntan los tres cambios de abajo (PR 30, 31 y 32) y las **manos 3D pasan a ser las de serie**.

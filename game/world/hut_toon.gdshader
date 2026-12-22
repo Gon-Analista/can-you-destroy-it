@@ -17,6 +17,7 @@ uniform vec3 interior_max = vec3(2.35, 2.75, 2.15);
 // Luz del momento del día (DayNight).
 global uniform vec4 world_tint;
 #include "res://fx/art_style/art_style.gdshaderinc"
+#include "res://fx/gloss.gdshaderinc"
 
 varying vec3 local_pos;
 varying vec3 local_nrm;
@@ -38,6 +39,8 @@ void fragment() {
 		c *= mix(pow((v + 0.055) / 1.055, vec3(2.4)), v / 12.92, lessThan(v, vec3(0.04045)));
 	}
 	c = art_paint(c, v_wpos, normalize(v_wnrm), art_style);
+	c = gloss_tint(c, NORMAL, VIEW, INV_VIEW_MATRIX, UV.y);
+	v_gloss = UV.y * gloss_map;
 	ALBEDO = c;
 	// Cara de dentro: dentro de la caja y mirando hacia dentro (las de fuera de las paredes miran fuera).
 	vec3 q = local_pos + local_nrm * 0.05;
@@ -54,6 +57,7 @@ void light() {
 	float q = floor(ndl * bands + 0.35) / bands;
 	q = mix(q, art_soft_diffuse(ndl_raw) * ATTENUATION, art_style);
 	DIFFUSE_LIGHT += q * LIGHT_COLOR / PI;
+	SPECULAR_LIGHT += gloss_light(NORMAL, LIGHT, VIEW, v_gloss) * ATTENUATION * LIGHT_COLOR;
 	if (rim > 0.0) {
 		float r = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 		DIFFUSE_LIGHT += step(0.72, r) * step(0.2, ndl) * rim * rim_color.rgb * LIGHT_COLOR / PI;
