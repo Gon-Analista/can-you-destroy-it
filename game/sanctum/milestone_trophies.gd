@@ -3,7 +3,7 @@ extends Node3D
 ## Trofeos de los nodos hito en el Santuario (GDD 4.3: "crece físicamente con cada compra"):
 ## cada hito inscrito pone su pedestal junto al templete, del lado del cristal, con su objeto
 ## animado.
-## - Lanzamiento continuo: un aro de oro con una chispa que nunca se apaga y crepita.
+## - Lanzamiento continuo: una esfera de aros de oro con una chispa que nunca se apaga y crepita.
 ## - Vórtice: un frasco de cristal con un remolino de maná dentro.
 ## - Rompefacetas: una losa de cristal tallada que gira despacio sobre su pedestal.
 ## Aparecen con un destello al inscribirlos (y ya puestos al cargar la partida). Lo crea el
@@ -11,6 +11,7 @@ extends Node3D
 
 const TOON_SHADER: Shader = preload("res://fx/toon.gdshader")
 const SHARD_SHADER: Shader = preload("res://crystal/shard.gdshader")
+const MODEL: PackedScene = preload("res://sanctum/models/sanctum.glb")
 const VORTEX_SHADER: Shader = preload("res://fx/hd/hd_vortex.gdshader")
 const SPARK_VISUAL: SpellVisualDef = preload("res://data/spells/vfx_arcane_orb.tres")
 const IDS: Array[StringName] = [&"autocast", &"vortex", &"facet_break"]
@@ -18,13 +19,9 @@ const IDS: Array[StringName] = [&"autocast", &"vortex", &"facet_break"]
 ## entrada mirando desde el cristal (la entrada y el Espejo quedan libres).
 const ANGLES: PackedFloat32Array = [-2.4, -2.85, -3.3]
 const RING: float = 4.5
-const C_STONE := Color("#e6dddb")
-const C_STONE_SHADE := Color("#b9aeb8")
-const C_GOLD := Color("#d8a23a")
 const C_GOLD_LIGHT := Color("#ffd27a")
 
 var _toon: ShaderMaterial
-var _rng := RandomNumberGenerator.new()
 var _holders: Dictionary[StringName, Node3D] = {}
 var _orb: SpellOrb
 var _slab: MeshInstance3D
@@ -34,16 +31,16 @@ var _t: float = 0.0
 
 
 func _ready() -> void:
-	_rng.seed = 71
 	_toon = ShaderMaterial.new()
 	_toon.shader = TOON_SHADER
 	_toon.set_shader_parameter("rim", 0.3)
+	_toon.set_shader_parameter("gloss_map", 1.0)
 	for i: int in IDS.size():
 		var holder := Node3D.new()
 		holder.name = String(IDS[i]).to_pascal_case()
 		holder.position = Vector3(cos(ANGLES[i]), 0.0, sin(ANGLES[i])) * RING
 		add_child(holder)
-		_build_pedestal(holder)
+		ModelKit.add(holder, MODEL, &"Pedestal", _toon)
 		_holders[IDS[i]] = holder
 		holder.visible = GameState.has_upgrade(IDS[i])
 	_build_autocast(_holders[&"autocast"])
@@ -87,35 +84,9 @@ func _on_upgrade_bought(_id: StringName, _level: int) -> void:
 		_poof.restart()
 
 
-func _mesh(node_name: String, st: SurfaceTool, mat: Material) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.name = node_name
-	mi.mesh = MeshKit.commit(st)
-	mi.material_override = mat
-	return mi
-
-
-func _build_pedestal(holder: Node3D) -> void:
-	var st: SurfaceTool = MeshKit.begin()
-	MeshKit.add_prism(
-		st, Vector3.ZERO, Vector3.UP, 0.42, 0.18, 0.0, 6, C_STONE_SHADE, C_STONE, _rng
-	)
-	MeshKit.add_prism(
-		st, Vector3.UP * 0.18, Vector3.UP, 0.26, 0.9, 0.0, 6, C_STONE, C_STONE_SHADE, _rng
-	)
-	MeshKit.add_prism(st, Vector3.UP * 1.08, Vector3.UP, 0.36, 0.1, 0.0, 6, C_GOLD, C_GOLD, _rng)
-	holder.add_child(_mesh("Pedestal", st, _toon))
-
-
-## Aro de oro con una chispa perpetua que crepita (el Arcano: magia que no se acaba).
+## Esfera de aros de oro con una chispa perpetua que crepita (el Arcano: magia que no se acaba).
 func _build_autocast(holder: Node3D) -> void:
-	var st: SurfaceTool = MeshKit.begin()
-	for k: int in 8:
-		var a: float = TAU * float(k) / 8.0
-		var p := Vector3(cos(a) * 0.26, 1.42, sin(a) * 0.26)
-		MeshKit.add_box(st, p, Vector3(0.09, 0.05, 0.09), C_GOLD_LIGHT if k % 2 == 0 else C_GOLD)
-	MeshKit.add_prism(st, Vector3.UP * 1.18, Vector3.UP, 0.05, 0.24, 0.0, 4, C_GOLD, C_GOLD, _rng)
-	holder.add_child(_mesh("Ring", st, _toon))
+	ModelKit.add(holder, MODEL, &"ArmillarySphere", _toon)
 	_orb = SpellOrb.new()
 	_orb.name = "Spark"
 	_orb.def = SPARK_VISUAL
@@ -140,16 +111,8 @@ func _build_autocast(holder: Node3D) -> void:
 func _build_vortex(holder: Node3D) -> void:
 	var glass := ShaderMaterial.new()
 	glass.shader = SHARD_SHADER
-	var st: SurfaceTool = MeshKit.begin()
-	MeshKit.add_prism(
-		st, Vector3.UP * 1.18, Vector3.UP, 0.22, 0.55, 0.0, 8, Color.WHITE, Color.WHITE, _rng
-	)
-	var jar: MeshInstance3D = _mesh("Jar", st, glass)
-	jar.transparency = 0.55
-	holder.add_child(jar)
-	var cork: SurfaceTool = MeshKit.begin()
-	MeshKit.add_prism(cork, Vector3.UP * 1.73, Vector3.UP, 0.12, 0.1, 0.0, 6, C_GOLD, C_GOLD, _rng)
-	holder.add_child(_mesh("Cork", cork, _toon))
+	ModelKit.add(holder, MODEL, &"Jar", glass).transparency = 0.55
+	ModelKit.add(holder, MODEL, &"Cork", _toon)
 	for k: int in 3:
 		var disc: MeshInstance3D = HdFx.quad(VORTEX_SHADER, 0.42 - k * 0.08, 2)
 		disc.name = "Swirl%d" % k
@@ -172,24 +135,8 @@ func _build_facet(holder: Node3D) -> void:
 	var layer: CrystalLayerDef = GameState.LAYERS[2]
 	for key: String in ["col_highlight", "col_light", "col_mid", "col_dark", "col_core"]:
 		mat.set_shader_parameter(key, layer.get(key))
-	var st: SurfaceTool = MeshKit.begin()
-	MeshKit.add_prism(
-		st,
-		Vector3(0, -0.07, 0),
-		Vector3.BACK,
-		0.42,
-		0.14,
-		0.0,
-		6,
-		Color.WHITE,
-		Color.WHITE,
-		_rng,
-		0.2
-	)
-	_slab = _mesh("Slab", st, mat)
-	_slab.position = Vector3.UP * 1.75
+	_slab = ModelKit.add(holder, MODEL, &"Slab", mat, Vector3.UP * 1.75)
 	_slab.rotation.z = 0.25
-	holder.add_child(_slab)
 	var halo: MeshInstance3D = HdFx.quad(HdFx.GLOW_SHADER, 1.6, 1)
 	halo.name = "Glow"
 	halo.position = Vector3.UP * 1.75

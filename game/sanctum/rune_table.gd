@@ -8,17 +8,11 @@ extends Node3D
 ## inscritas bajan a su ranura y giran sobre ella. Con F cerca se abre su pantalla (RuneScreen).
 
 const TOON_SHADER: Shader = preload("res://fx/toon.gdshader")
+const MODEL: PackedScene = preload("res://sanctum/models/sanctum.glb")
 const HUM: AudioStream = preload("res://audio/sfx/amb_rune_table_hum_loop.ogg")
 const UNSEAL_SFX: AudioStream = preload("res://audio/sfx/sfx_rune_unseal_01.ogg")
 const SEALED_SFX: AudioStream = preload("res://audio/sfx/sfx_spark_fizzle_01.ogg")
 const GUIDE: GuidanceDef = preload("res://data/ui/guidance.tres")
-const C_STONE := Color("#e6dddb")
-const C_STONE_SHADE := Color("#b9aeb8")
-const C_SLAB := Color("#5b4d8a")
-const C_SLAB_TOP := Color("#7d6db8")
-const C_SOCKET := Color("#241c40")
-const C_GOLD := Color("#d8a23a")
-const C_CHAIN := Color("#4a4652")
 const C_DIM := Color("#8a8496")
 const C_LIGHT := Color("#c79bff")
 ## Altura de la losa, de las ranuras (x local) y del arco de las piedras.
@@ -44,12 +38,10 @@ var _awake: float = 0.0
 var _flash: float = 0.0
 var _t: float = 0.0
 var _check: float = 0.0
-var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
 	add_to_group(&"rune_table")
-	_rng.seed = 91
 	_build_table()
 	_build_stones()
 	_build_fx()
@@ -206,16 +198,8 @@ func _toon(rim: float, glow: float) -> ShaderMaterial:
 	m.shader = TOON_SHADER
 	m.set_shader_parameter("rim", rim)
 	m.set_shader_parameter("self_light", glow)
+	m.set_shader_parameter("gloss_map", 1.0)
 	return m
-
-
-func _mesh(parent: Node3D, node_name: String, st: SurfaceTool, mat: Material) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.name = node_name
-	mi.mesh = MeshKit.commit(st)
-	mi.material_override = mat
-	parent.add_child(mi)
-	return mi
 
 
 func _sprite(parent: Node3D, pixel: float) -> Sprite3D:
@@ -230,42 +214,9 @@ func _sprite(parent: Node3D, pixel: float) -> Sprite3D:
 	return s
 
 
-## Zócalo, pie, losa con ribete de oro, las tres ranuras y las cadenas del sello.
+## La mesa y las cadenas del sello (modelos de Blender), los candados y la colisión.
 func _build_table() -> void:
-	var st: SurfaceTool = MeshKit.begin()
-	MeshKit.add_box(st, Vector3(0, 0.08, 0), Vector3(1.7, 0.16, 1.0), C_STONE_SHADE, C_STONE)
-	MeshKit.add_box(st, Vector3(0, 0.5, 0), Vector3(0.9, 0.7, 0.55), C_STONE_SHADE, C_STONE)
-	MeshKit.add_box(st, Vector3(0, 0.88, 0), Vector3(1.3, 0.08, 0.8), C_STONE_SHADE, C_STONE)
-	MeshKit.add_box(st, Vector3(0, SLAB_Y - 0.03, 0), Vector3(2.0, 0.1, 1.1), C_GOLD, C_GOLD)
-	MeshKit.add_box(st, Vector3(0, SLAB_Y + 0.03, 0), Vector3(1.86, 0.06, 0.98), C_SLAB, C_SLAB_TOP)
-	for x: float in SOCKETS:
-		MeshKit.add_prism(
-			st,
-			Vector3(x, SLAB_Y + 0.055, 0.12),
-			Vector3.UP,
-			0.17,
-			0.02,
-			0.0,
-			8,
-			C_GOLD,
-			C_SOCKET,
-			_rng
-		)
-	# Postes del arco de las piedras, detrás de la losa.
-	for side: float in [-1.0, 1.0]:
-		MeshKit.add_prism(
-			st,
-			Vector3(side * 1.05, 0.0, -0.42),
-			Vector3.UP,
-			0.08,
-			1.55,
-			0.14,
-			6,
-			C_STONE,
-			C_GOLD,
-			_rng
-		)
-	_mesh(self, "Table", st, _toon(0.35, 0.12))
+	ModelKit.add(self, MODEL, &"RuneTable", _toon(0.35, 0.12))
 	# Candado sobre cada ranura que aún no se tiene.
 	for x: float in SOCKETS:
 		var lock: Sprite3D = _sprite(self, 0.022)
@@ -276,17 +227,7 @@ func _build_table() -> void:
 	_chains = Node3D.new()
 	_chains.name = "Chains"
 	add_child(_chains)
-	var cs: SurfaceTool = MeshKit.begin()
-	for k: int in 9:
-		for d: float in [-1.0, 1.0]:
-			var x: float = -0.95 + 0.24 * k
-			MeshKit.add_box(
-				cs,
-				Vector3(x, SLAB_Y + 0.12 + 0.02 * float(k % 2), d * (0.25 + x * 0.12)),
-				Vector3(0.16, 0.05, 0.07),
-				C_CHAIN
-			)
-	_mesh(_chains, "ChainLinks", cs, _toon(0.2, 0.0))
+	ModelKit.add(_chains, MODEL, &"Chains", _toon(0.2, 0.0))
 	_seal = _sprite(self, 0.05)
 	_seal.texture = RuneGlyphs.texture(RuneGlyphs.SEAL, Color("#9a90b0"))
 	_seal.position = Vector3(0.0, SLAB_Y + 0.6, 0.0)
@@ -310,10 +251,7 @@ func _build_stones() -> void:
 		var stone := Node3D.new()
 		stone.name = "Stone%d" % i
 		add_child(stone)
-		var st: SurfaceTool = MeshKit.begin()
-		MeshKit.add_box(st, Vector3.ZERO, Vector3(0.3, 0.36, 0.07), C_SLAB, C_SLAB_TOP)
-		MeshKit.add_box(st, Vector3(0, -0.2, 0), Vector3(0.34, 0.04, 0.09), C_GOLD)
-		_mesh(stone, "Slab", st, _toon(0.4, 0.15))
+		ModelKit.add(stone, MODEL, &"RuneStone", _toon(0.4, 0.15))
 		var g: Sprite3D = _sprite(stone, 0.026)
 		g.position = Vector3(0.0, 0.0, 0.045)
 		_glyphs.append(g)

@@ -10,6 +10,8 @@ uniform float rim = 0.0;
 uniform vec4 rim_color : source_color = vec4(1.0, 0.96, 0.85, 1.0);
 // Luz propia (0 = nada): las criaturas mágicas (familiares) conservan su color en la sombra.
 uniform float self_light = 0.0;
+// Brillo mate de pintura gastada del estilo pintado (0 = nada: plantas, con la normal al cielo).
+uniform float sheen = 1.0;
 // Plantas (hierba, flores): de lejos se encogen hasta desaparecer (0 = nunca). A esa distancia
 // una mata ocupa uno o dos píxeles y el contorno la convertía en un palito negro.
 uniform float shrink_far = 0.0;
@@ -18,6 +20,7 @@ uniform float bend = 0.0;
 
 #include "res://fx/world_shock.gdshaderinc"
 #include "res://fx/art_style/art_style.gdshaderinc"
+#include "res://fx/gloss.gdshaderinc"
 
 varying vec3 v_wpos;
 varying vec3 v_wnrm;
@@ -45,6 +48,8 @@ void fragment() {
 	}
 	// Pintado: manchas, polvo y suciedad (lo que tiene luz propia, menos).
 	c = art_paint(c, v_wpos, normalize(v_wnrm), art_style * (1.0 - 0.6 * step(0.01, self_light)));
+	c = gloss_tint(c, NORMAL, VIEW, INV_VIEW_MATRIX, UV.y);
+	v_gloss = UV.y * gloss_map;
 	ALBEDO = c;
 	EMISSION = c * self_light;
 	ROUGHNESS = 1.0;
@@ -61,9 +66,10 @@ void light() {
 	DIFFUSE_LIGHT += q * LIGHT_COLOR / PI;
 	if (art_style > 0.0) {
 		vec3 hv = normalize(LIGHT + VIEW);
-		float sp = pow(clamp(dot(NORMAL, hv), 0.0, 1.0), 18.0) * 0.12 * ATTENUATION;
+		float sp = pow(clamp(dot(NORMAL, hv), 0.0, 1.0), 18.0) * 0.12 * sheen * ATTENUATION;
 		SPECULAR_LIGHT += sp * art_style * LIGHT_COLOR;
 	}
+	SPECULAR_LIGHT += gloss_light(NORMAL, LIGHT, VIEW, v_gloss) * ATTENUATION * LIGHT_COLOR;
 	if (rim > 0.0) {
 		float r = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 		DIFFUSE_LIGHT += step(0.72, r) * step(0.2, ndl) * rim * rim_color.rgb * LIGHT_COLOR / PI;

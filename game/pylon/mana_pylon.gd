@@ -12,6 +12,8 @@ const GLASS_SHADER: Shader = preload("res://pylon/pylon_glass.gdshader")
 const SHELL_SHADER: Shader = preload("res://pylon/pylon_glass_shell.gdshader")
 const TOON_SHADER: Shader = preload("res://fx/toon.gdshader")
 const SHARD_SHADER: Shader = preload("res://crystal/shard.gdshader")
+## Modelos de Blender del Pilón y la trituradora (`tools/blender/machines.py`).
+const MODEL: PackedScene = preload("res://pylon/models/pylon.glb")
 const DROP_SFX: Array[AudioStream] = [
 	preload("res://audio/sfx/sfx_mana_drop_01.ogg"),
 	preload("res://audio/sfx/sfx_mana_drop_02.ogg"),
@@ -22,10 +24,6 @@ const MILESTONE_SFX: AudioStream = preload("res://audio/sfx/sfx_pylon_milestone_
 const MARKS: PackedFloat32Array = [0.1, 0.25, 0.5, 0.75, 1.0]
 ## Pentatónica de La en semitonos: cada gota seguida sube una nota (como la racha del cristal).
 const DROP_LADDER: PackedInt32Array = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
-const C_STONE := Color("#e6dddb")
-const C_STONE_SHADE := Color("#b9aeb8")
-const C_GOLD := Color("#d8a23a")
-const C_GOLD_DARK := Color("#9c6b25")
 const GLASS_RADIUS: float = 1.0
 const GLASS_HEIGHT: float = 5.0
 const GLASS_BASE: float = 0.85
@@ -333,44 +331,14 @@ func _toon() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = TOON_SHADER
 	m.set_shader_parameter("rim", 0.3)
+	m.set_shader_parameter("gloss_map", 1.0)
 	return m
 
 
 func _build_body() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 5
-	var st: SurfaceTool = MeshKit.begin()
-	# Peana de piedra en dos escalones y anillo de bronce donde apoya el vidrio.
-	MeshKit.add_prism(st, Vector3.ZERO, Vector3.UP, 1.75, 0.35, 0.0, 8, C_STONE_SHADE, C_STONE, rng)
-	MeshKit.add_prism(st, Vector3.UP * 0.35, Vector3.UP, 1.45, 0.3, 0.0, 8, C_STONE, C_STONE, rng)
-	MeshKit.add_prism(
-		st, Vector3.UP * 0.65, Vector3.UP, 1.18, 0.22, 0.0, 12, C_GOLD_DARK, C_GOLD, rng
-	)
-	# Cuatro costillas de bronce que abrazan el vidrio.
-	for i: int in 4:
-		var a: float = TAU * (float(i) + 0.5) / 4.0
-		var p := Vector3(cos(a), 0.0, sin(a)) * (GLASS_RADIUS + 0.06)
-		MeshKit.add_box(
-			st,
-			p + Vector3.UP * (GLASS_BASE + GLASS_HEIGHT * 0.5),
-			Vector3(0.14, GLASS_HEIGHT, 0.14),
-			C_GOLD_DARK,
-			C_GOLD
-		)
-	# Corona: anillo superior y cuatro puntas.
+	# Peana, costillas de bronce que abrazan el vidrio y corona con garras.
+	ModelKit.add(self, MODEL, &"PylonBody", _toon())
 	var top: float = GLASS_BASE + GLASS_HEIGHT
-	MeshKit.add_prism(
-		st, Vector3.UP * top, Vector3.UP, 1.2, 0.25, 0.0, 12, C_GOLD_DARK, C_GOLD, rng
-	)
-	for i: int in 4:
-		var a: float = TAU * (float(i) + 0.5) / 4.0
-		var p := Vector3(cos(a), 0.0, sin(a)) * 1.0 + Vector3.UP * (top + 0.25)
-		MeshKit.add_prism(st, p, Vector3.UP, 0.12, 0.35, 0.45, 4, C_GOLD, C_GOLD, rng)
-	var body := MeshInstance3D.new()
-	body.name = "Body"
-	body.mesh = MeshKit.commit(st)
-	body.material_override = _toon()
-	add_child(body)
 	# Colisión: el jugador no atraviesa el Pilón.
 	var sb := StaticBody3D.new()
 	sb.name = "Collision"
@@ -390,24 +358,8 @@ func _build_body() -> void:
 	_mark_lit_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_mark_lit_mat.albedo_color = Color(1.6, 1.3, 0.6)
 	for m: float in MARKS:
-		var rst: SurfaceTool = MeshKit.begin()
 		var y: float = GLASS_BASE + GLASS_HEIGHT * display_fill(m)
-		MeshKit.add_prism(
-			rst,
-			Vector3.UP * (y - 0.04),
-			Vector3.UP,
-			GLASS_RADIUS + 0.09,
-			0.08,
-			0.0,
-			12,
-			C_GOLD_DARK,
-			C_GOLD,
-			rng
-		)
-		var ring := MeshInstance3D.new()
-		ring.mesh = MeshKit.commit(rst)
-		ring.material_override = mark_mat
-		add_child(ring)
+		var ring: MeshInstance3D = ModelKit.add(self, MODEL, &"PylonMark", mark_mat, Vector3.UP * y)
 		_mark_rings.append(ring)
 
 
@@ -446,23 +398,11 @@ func _build_glass() -> void:
 
 
 func _build_crown() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 21
-	var st: SurfaceTool = MeshKit.begin()
-	MeshKit.add_prism(
-		st, Vector3.DOWN * 0.45, Vector3.UP, 0.32, 0.6, 0.5, 6, Color.WHITE, Color.WHITE, rng
-	)
-	MeshKit.add_prism(
-		st, Vector3.DOWN * 0.45, Vector3.DOWN, 0.32, 0.01, 0.45, 6, Color.WHITE, Color.WHITE, rng
-	)
-	_crown_crystal = MeshInstance3D.new()
-	_crown_crystal.name = "CrownCrystal"
-	_crown_crystal.mesh = MeshKit.commit(st)
 	_crown_mat = ShaderMaterial.new()
 	_crown_mat.shader = SHARD_SHADER
-	_crown_crystal.material_override = _crown_mat
+	_crown_crystal = ModelKit.add(self, MODEL, &"PylonCrown", _crown_mat)
+	_crown_crystal.name = "CrownCrystal"
 	_crown_crystal.set_instance_shader_parameter("spawn_flash", 0.0)
-	add_child(_crown_crystal)
 	_light = OmniLight3D.new()
 	_light.name = "Light"
 	_light.light_color = Color("#c79bff")

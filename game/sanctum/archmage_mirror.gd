@@ -8,14 +8,9 @@ extends Node3D
 
 const TOON_SHADER: Shader = preload("res://fx/toon.gdshader")
 const GLASS_SHADER: Shader = preload("res://sanctum/mirror_glass.gdshader")
+const MODEL: PackedScene = preload("res://sanctum/models/sanctum.glb")
 const HUM: AudioStream = preload("res://audio/sfx/amb_mirror_hum_loop.ogg")
 const GUIDE: GuidanceDef = preload("res://data/ui/guidance.tres")
-const C_STONE := Color("#e6dddb")
-const C_STONE_SHADE := Color("#b9aeb8")
-const C_GOLD := Color("#d8a23a")
-const C_GOLD_LIGHT := Color("#ffd27a")
-const C_GOLD_DARK := Color("#7a4f17")
-const C_BACK := Color("#2a1d4a")
 const C_NIGHT := Color("#0c1238")
 const C_WARM_LIGHT := Color("#fff1cf")
 ## Luz propia del marco: el oro sigue siendo oro a contraluz y de noche.
@@ -25,7 +20,6 @@ const GLASS_W: float = 1.32
 const GLASS_H: float = 2.74
 const GLASS_BASE: float = 0.45
 const ARCH_Y: float = 2.45
-const ARCH_R: float = 0.74
 const CREST_Y: float = 3.62
 ## Distancia (m) para abrirlo con F y para que despierte.
 const INTERACT_RADIUS: float = 2.6
@@ -39,12 +33,10 @@ var _hum: AudioStreamPlayer3D
 var _motes: GPUParticles3D
 var _awake: float = 0.0
 var _flash: float = 0.0
-var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
 	add_to_group(&"archmage_mirror")
-	_rng.seed = 71
 	_build_frame()
 	_build_glass()
 	_build_crest()
@@ -133,64 +125,14 @@ func show_rank(rank: int) -> void:
 	pm.color = def.color_light
 
 
-func _mesh(node_name: String, st: SurfaceTool) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.name = node_name
-	mi.mesh = MeshKit.commit(st)
+## Zócalo de piedra, marco de oro en arco, trasera y remate (modelo de Blender) y su colisión.
+func _build_frame() -> void:
 	var m := ShaderMaterial.new()
 	m.shader = TOON_SHADER
 	m.set_shader_parameter("rim", 0.35)
-	mi.material_override = m
-	add_child(mi)
-	return mi
-
-
-## Zócalo de piedra, postes y arco de oro (con su filo oscuro por dentro), trasera y remate.
-func _build_frame() -> void:
-	var st: SurfaceTool = MeshKit.begin()
-	MeshKit.add_box(st, Vector3(0, 0.15, 0), Vector3(1.9, 0.3, 0.9), C_STONE_SHADE, C_STONE)
-	MeshKit.add_box(st, Vector3(0, 0.375, 0), Vector3(1.6, 0.15, 0.7), C_STONE, C_STONE)
-	var half: float = GLASS_W * 0.5 + 0.08
-	for side: float in [-1.0, 1.0]:
-		MeshKit.add_box(
-			st,
-			Vector3(side * half, (GLASS_BASE + ARCH_Y) * 0.5, 0.0),
-			Vector3(0.16, ARCH_Y - GLASS_BASE, 0.2),
-			C_GOLD_LIGHT
-		)
-		MeshKit.add_box(
-			st,
-			Vector3(side * (half - 0.09), (GLASS_BASE + ARCH_Y) * 0.5, 0.05),
-			Vector3(0.04, ARCH_Y - GLASS_BASE, 0.12),
-			C_GOLD_DARK
-		)
-		# Volutas a media altura.
-		MeshKit.add_box(st, Vector3(side * (half + 0.1), 1.3, 0.0), Vector3(0.1, 0.3, 0.14), C_GOLD)
-	MeshKit.add_box(st, Vector3(0, GLASS_BASE + 0.03, 0.0), Vector3(half * 2.0, 0.1, 0.22), C_GOLD)
-	# Arco: prismas de cuatro lados a lo largo de un semicírculo.
-	var segs: int = 10
-	for i: int in segs:
-		var a0: float = PI * float(i) / float(segs)
-		var a1: float = PI * float(i + 1) / float(segs)
-		var p0 := Vector3(cos(a0) * half, ARCH_Y + sin(a0) * half, 0.0)
-		var p1 := Vector3(cos(a1) * half, ARCH_Y + sin(a1) * half, 0.0)
-		MeshKit.add_prism(
-			st, p0, p1 - p0, 0.1, p0.distance_to(p1), 0.0, 4, C_GOLD_LIGHT, C_GOLD_LIGHT, _rng
-		)
-	# Trasera (oscura) para que el espejo no se vea hueco por detrás.
-	MeshKit.add_box(
-		st, Vector3(0, (GLASS_BASE + ARCH_Y) * 0.5, -0.07), Vector3(half * 2.0, 2.0, 0.06), C_BACK
-	)
-	MeshKit.add_prism(
-		st, Vector3(0, ARCH_Y, -0.07), Vector3.BACK, half, 0.06, 0.0, 12, C_BACK, C_BACK, _rng
-	)
-	# Remate: peana dorada para el escudo.
-	var top_y: float = ARCH_Y + half
-	MeshKit.add_prism(
-		st, Vector3(0, top_y, 0), Vector3.UP, 0.14, 0.14, 0.12, 6, C_GOLD, C_GOLD_LIGHT, _rng
-	)
-	var frame: MeshInstance3D = _mesh("Frame", st)
-	(frame.material_override as ShaderMaterial).set_shader_parameter("self_light", FRAME_GLOW)
+	m.set_shader_parameter("gloss_map", 1.0)
+	m.set_shader_parameter("self_light", FRAME_GLOW)
+	ModelKit.add(self, MODEL, &"Mirror", m)
 	# Colisión: el zócalo y el espejo (no se atraviesa).
 	var sb := StaticBody3D.new()
 	sb.name = "Collision"

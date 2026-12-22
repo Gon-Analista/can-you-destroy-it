@@ -2,6 +2,36 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-22 · Todo el mapa, modelado en Blender
+
+**Qué cambia** (pedido del equipo: "quiero que pases todo el mapa a Blender, muebles, casas, todo"). Los objetos del
+mapa ya no se construyen con prismas por código: son modelos hechos con scripts de Blender (`tools/blender/`).
+
+- **Casucha** con entramado, tejas y chimenea; dentro, cama con colcha, alfombra tejida, estantes con pociones, libros,
+  hierbas colgadas, caldero y chimenea de piedra.
+- **Santuario** con columnas talladas, suelo de losas con estrella y sus muebles: librerías, mapa estelar, telescopio,
+  candelabros, atril, Mesa de Runas, Espejo del Archimago y trofeos. Los muebles miran ahora hacia dentro.
+- **Pilón, Trituradora y nido** de los familiares.
+- **Castillo** con almenas, matacanes y ventanas, sobre un peñón de roca; **aldea** con tres tipos de casa en corro
+  alrededor de su campanario; **sierra** continua con crestas en vez de conos sueltos. Los árboles ya no crecen encima
+  de las casas.
+- **Bosque** (dos abetos y dos árboles de copa), rocas con musgo, setas, tocones, troncos, losas, farolas y cinco
+  flores. La **hierba** son matas de briznas en vez de tacos oscuros.
+- **Cristales:** fragmentos sueltos (tres formas por tipo), brotes del valle, geodas, Lágrimas, sellos y Núcleo. El
+  Cristal Madre **no se toca**: sigue siendo el volumen que se excava.
+- Siguen por código, a propósito: la altura del suelo, las cintas de los caminos, los colliders, las luces y las
+  animaciones. No cambian medidas ni sitios de las estaciones; el bosque y la aldea sí se han vuelto a repartir.
+- Arreglo: hierba, piedras y farolas se apoyan en la malla del suelo (`Valley.surface_height`); antes podían quedar
+  hasta 15 cm hundidas o en el aire.
+- Capturas: `docs/capturas/mapa_blender_*.jpg`. Herramientas: `tests/tools/map_shots.gd` (el mapa en partida) y
+  `model_gallery.gd` (un modelo suelto).
+- **Cómo se probó:** las 35 pruebas de `tests/smoke`; sólo falla `grimoire_click_smoke` (3 comprobaciones, igual que en
+  `main`). Después del último retoque (sombras y formato) se repitieron seis: arranque, final, estaciones, hitos,
+  efectos del valle y tutorial. Ningún aviso de GDScript nuevo. Visto en PINTADO, en PIXEL y de noche.
+- **Rendimiento** (`world_bench`, dibujando por CPU, versión corta de 8 fotogramas por vista): 446 -> 511 ms de media;
+  según la vista, entre 2 y 4,4 veces más triángulos, y sus sombras entre 1,5 y 3,2 veces más.
+- **Pendiente:** medirlo con una tarjeta gráfica real y en la Steam Deck.
+
 ## 2026-12-22 · Cristal, manos y bichos nuevos, juntos en `main`
 
 Se juntan los tres cambios de abajo (PR 30, 31 y 32) y las **manos 3D pasan a ser las de serie**.

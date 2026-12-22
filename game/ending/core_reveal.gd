@@ -17,6 +17,7 @@ extends Node3D
 enum State { HIDDEN, CRACKING, EXPOSED, GONE }
 
 const ORB_SHADER: Shader = preload("res://ending/core_orb.gdshader")
+const MODEL: PackedScene = preload("res://crystal/models/crystals.glb")
 const GLOW_SHADER: Shader = preload("res://fx/hd/hd_glow.gdshader")
 const TOON_SHADER: Shader = preload("res://fx/toon.gdshader")
 const TENSION_MUSIC: AudioStream = preload("res://audio/music/mus_core_tension_loop.ogg")
@@ -261,19 +262,13 @@ func _hide_crystal() -> void:
 
 func _build_orb() -> void:
 	var r: float = core_radius()
-	var sphere := SphereMesh.new()
-	sphere.radius = r
-	sphere.height = r * 2.0
-	sphere.radial_segments = 48
-	sphere.rings = 24
-	_orb = MeshInstance3D.new()
-	_orb.name = "CoreOrb"
-	_orb.mesh = sphere
 	_orb_mat = ShaderMaterial.new()
 	_orb_mat.shader = ORB_SHADER
-	_orb.material_override = _orb_mat
+	# Bola facetada con espinas de cristal (modelo de radio 1).
+	_orb = ModelKit.add(self, MODEL, &"Core", _orb_mat)
+	_orb.name = "CoreOrb"
+	_orb.scale = Vector3.ONE * r
 	_orb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_orb)
 	_orb.position = _volume.core_center if _volume else Vector3.ZERO
 	_halo = HdFx.quad(GLOW_SHADER, r * 5.0, 1)
 	_halo.name = "CoreHalo"
@@ -329,44 +324,23 @@ func _build_orb() -> void:
 		_sparks.append(sp)
 
 
-## Trozos que se desprenden: prismas de cristal (mallas de MeshKit) en un pool.
+## Trozos que se desprenden (modelos de Blender) en un pool, con los colores de las dos últimas
+## capas.
 func _build_debris() -> void:
-	var mat := ShaderMaterial.new()
-	mat.shader = TOON_SHADER
-	mat.set_shader_parameter("rim", 0.45)
-	mat.set_shader_parameter("rim_color", Color(0.85, 0.7, 1.0))
-	mat.set_shader_parameter("self_light", 0.35)
-	var meshes: Array[ArrayMesh] = []
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 91
-	var layers: Array[CrystalLayerDef] = GameState.LAYERS
-	for k: int in 4:
-		var st: SurfaceTool = MeshKit.begin()
-		var light: Color = layers[3 - k % 2].col_light
-		var dark: Color = layers[2 + k % 2].col_mid
-		for j: int in 2 + k % 2:
-			var axis := (
-				Vector3(rng.randf_range(-0.6, 0.6), 1.0, rng.randf_range(-0.6, 0.6)).normalized()
-			)
-			MeshKit.add_prism(
-				st,
-				Vector3(rng.randf_range(-0.3, 0.3), -0.5, rng.randf_range(-0.3, 0.3)),
-				axis,
-				rng.randf_range(0.35, 0.55),
-				rng.randf_range(0.6, 1.1),
-				rng.randf_range(0.2, 0.5),
-				5 + j % 2,
-				dark,
-				light,
-				rng,
-				0.25
-			)
-		meshes.append(MeshKit.commit(st))
+	var mats: Array[ShaderMaterial] = []
+	for k: int in 2:
+		var mat := ShaderMaterial.new()
+		mat.shader = TOON_SHADER
+		mat.set_shader_parameter("rim", 0.45)
+		mat.set_shader_parameter("rim_color", Color(0.85, 0.7, 1.0))
+		mat.set_shader_parameter("self_light", 0.35)
+		mat.set_shader_parameter("albedo", GameState.LAYERS[3 - k].col_light)
+		mats.append(mat)
 	for i: int in DEBRIS:
 		var mi := MeshInstance3D.new()
 		mi.name = "Debris%d" % i
-		mi.mesh = meshes[i % meshes.size()]
-		mi.material_override = mat
+		mi.mesh = ModelKit.mesh(MODEL, StringName("CoreDebris%d" % (i % 4)))
+		mi.material_override = mats[i % mats.size()]
 		mi.top_level = true
 		mi.visible = false
 		add_child(mi)
@@ -745,7 +719,8 @@ func _update_orb(delta: float) -> void:
 		_volume.core_center
 		+ Vector3(_rng.randf_range(-shake, shake), _rng.randf_range(-shake, shake), 0.0)
 	)
-	_orb.scale = Vector3.ONE * lerpf(0.85, 1.0, _appear) * (1.0 + 0.015 * _pulse + 0.06 * charge)
+	var swell: float = 1.0 + 0.015 * _pulse + 0.06 * charge
+	_orb.scale = Vector3.ONE * core_radius() * lerpf(0.85, 1.0, _appear) * swell
 	_halo_mat.set_shader_parameter(
 		"intensity", _appear * (0.55 + 0.35 * _pulse + 0.5 * charge + _flash * 0.6)
 	)
