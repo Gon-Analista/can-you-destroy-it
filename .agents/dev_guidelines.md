@@ -70,7 +70,7 @@ Tecnologías ya previstas (validar la versión al integrarlas):
 | Estelas de hechizos | `spells/vfx/spell_trail.gd` (`ImmediateMesh` orientada a cámara + `spell_trail.gdshader`) | Píxeles sólidos con bandas; se estrecha cerca de la cámara. |
 | Fuentes | Fusion Pixel (Ark Pixel) 10 px normal y negrita y 12 px negrita, OFL, por `ui/ui_fonts.gd` (`UiFonts.BODY/BOLD/TITLE`); Pixelify Sans sólo en el logotipo | Importadas sin antialiasing, hinting ni subpíxel; 1 píxel de fuente = 1 píxel del juego. `tools/make_ui_fonts.py` las prepara. |
 | Sprites pixel art (manos, efectos) | **Sprite AI** (MCP `sprite-ai` en `.mcp.json`, o `tools/sprite_ai/sai.py`) | No hay artista: es la fuente de arte 2D. Ver sección 15 y `docs/sprite_ai.md`. |
-| Manos animadas | `tools/blender/make_hands.py` (Blender 5.2 como módulo `bpy`, Python 3.13) -> `player/hands/hand_l_blender*` | Poses en `hand_poses.py`, clips en `hand_clips.py`; `--poses P.png` enseña sólo las poses clave. |
+| Manos animadas | `tools/blender/make_hands.py` (Blender 5.2 como módulo `bpy`, Python 3.13) -> `player/hands/wizard_hand.glb` y `wizard_hand_skin.png` | Poses en `hand_poses.py`, animaciones en `hand_clips.py`, piel y sellos en `hand_skin.py`. Para verlas: `tests/tools/hands_lab.gd` (`--clip= --rank= --night`). |
 | VFX de hechizos | `spells/vfx/spell_orb.gd` + un `SpellVisualDef` (`.tres`) | Núcleo, cintas, destellos y luz; píxeles sólidos y animación a `anim_fps`. Probar en `tests/vfx_gallery/`. |
 
 ## 3. Proyecto Godot
@@ -353,7 +353,7 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   `tests/smoke/arcane_smoke.gd`, el Arcano, sus ecos, la Gravedad y la Resonancia Arcana;
   `tests/smoke/familiars_smoke.gd`, los familiares recolectores y hechiceros, la tolva y la palanca;
   `tests/smoke/veins_pylon_smoke.gd`, las venas, la Pureza, los hitos y el rayo del Pilón;
-  `tests/smoke/hand_animator_smoke.gd`, los clips de las manos animadas en Blender;
+  `tests/smoke/hand_animator_smoke.gd`, las animaciones y los cambios de estado de las manos 3D;
   `tests/smoke/charge_stages_smoke.gd`, los escalones de carga por nivel, que cada uno suena una vez y que el
   daño no baja al subir de escalón;
   `tests/smoke/meteor_smoke.gd`, la caída del meteorito (a plomo desde lo alto, aterriza en lo primero que toca);

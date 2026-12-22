@@ -2,22 +2,28 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
-## 2026-12-22 · Manos del mago animadas en Blender (a prueba)
+## 2026-12-22 · Manos del mago en 3D, animadas en Blender (a prueba)
 
-**Qué cambia** (pedido del equipo: "prueba hacer las manos y sus animaciones en Blender"). De serie siguen las
-manos de siempre; las nuevas se activan en *Opciones → Vídeo → Manos* (CLÁSICAS / ANIMADAS) y se cambian al momento.
+**Qué cambia** (pedido del equipo: "hace nuevas animaciones más geniales y de mejor calidad, hace múltiples que se
+vean cool y sin deformidades"). De serie siguen las manos de siempre; las nuevas se activan en *Opciones → Vídeo →
+Manos* (CLÁSICAS / ANIMADAS) y se cambian al momento.
 
-- **Modelo propio** (`tools/blender/`, editable en `art_source/blender/wizard_hand.blend`): mano con 17 huesos,
-  brazalete con gemas y manga. Se dibuja a sprites de 192 px con la paleta de las manos actuales y su normal map.
-- **100 cuadros en 11 clips** en vez de 7 poses sueltas: la muñeca gira y los dedos se abren y se cierran uno tras
-  otro al sujetar la llama, juntar las manos, cargar, lanzar, soltar el combinado, cambiar de elemento y recoger.
-  También se mueven en reposo.
-- `HandAnimator` elige el clip y `HandAnimSet` guarda los cuadros y el punto de la llama en cada uno. Los colores de
-  rango, la luz de los hechizos y la silueta para los círculos mágicos funcionan igual con las dos.
+- **Mano 3D de verdad**, que ya no copia el sprite: malla anatómica con huesos, antebrazo, manga ancha con ribete
+  dorado, brazalete con gemas y anillo. Las poses tienen topes de articulación, así que ningún dedo ni la muñeca
+  se dobla de más. Se dibuja en vivo en su propio visor, encima del valle, y la iluminan la llama y la noche.
+- **15 animaciones a 30 cuadros**: tres lanzamientos que se turnan (empujar, apuntar y barrer), soltar el combinado,
+  chasquido al cambiar de elemento, atrapar en el puño, puño de poder al subir de nivel, juntar las manos, levantar,
+  bajar y sostener, más tres gestos al estar quieto (oleada de dedos, girar la muñeca y mostrar la llama).
+- **Sellos arcanos** en la piel que se encienden de la muñeca a las yemas con la carga. El rango cambia manga,
+  ribete, gema y runas.
+- Código: `HandsView3D` dibuja las manos y `HandAnimator` elige la animación. Modelo en `tools/blender/` y
+  `art_source/blender/wizard_hand.blend`. La malla base de la mano es de WebXR Input Profiles (MIT, `CREDITS.md`).
 - Opciones: las filas van 1 px más juntas para que quepa la nueva.
-- Prueba: `tests/smoke/hand_animator_smoke.gd`. Capturas: `tests/tools/hands_shots.gd`.
+- Prueba: `tests/smoke/hand_animator_smoke.gd`. Capturas: `tests/tools/hands_lab.gd` (sólo las manos) y
+  `hands_shots.gd` (en partida).
+- Pendiente: medir el coste en la Steam Deck.
 
-Actuales / Blender: [comparación](docs/capturas/manos_blender_comparacion.png).
+Clásicas / nuevas: [comparación](docs/capturas/manos_blender_comparacion.png).
 
 ## 2026-12-13 · Estilo gráfico "Pintado" (3D pintado, inspirado en SCRAPSCRAP)
 

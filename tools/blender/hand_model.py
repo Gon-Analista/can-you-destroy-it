@@ -1,335 +1,341 @@
-"""Modelo de la mano izquierda del mago en Blender: malla, huesos, pesos y materiales.
+"""Modelo 3D de la mano izquierda del mago: malla, huesos, brazalete, manga y UV.
 
-La malla sale de un campo de distancias (cápsulas y elipsoides fundidos) y se ata a un esqueleto
-de 17 huesos. Medidas en milímetros: muñeca en el origen, dedos hacia +Z, palma hacia -Y (la
-cámara) y pulgar hacia -X. Lo usa `make_hands.py`.
+La mano parte de `generic-hand/left.glb` de WebXR Input Profiles (MIT, ver
+`art_source/blender/generic_hand/`), con proporciones y pesos reales. Aquí se orienta, se suaviza,
+se le cambia el esqueleto por uno con ejes limpios y se viste.
+Metros. Muñeca en el origen, dedos hacia +Z, palma hacia -Y (el jugador) y pulgar hacia -X.
 """
 
 import math
+from pathlib import Path
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
-from skimage import measure
 
+SOURCE = Path(__file__).resolve().parents[2] / "art_source/blender/generic_hand/left.glb"
 FINGERS = ("index", "middle", "ring", "pinky")
-# Nudillo, dirección (grados hacia +X), largos y radios de cada dedo.
-FINGER_SHAPE = {
-    "index": ((-30, 1, 80), -11.0, (43, 25, 20), (10.4, 10.3, 9.3, 7.2)),
-    "middle": ((-10, 2, 84), -3.0, (48, 28, 21), (10.6, 10.5, 9.5, 7.4)),
-    "ring": ((10, 1, 81), 6.0, (44, 26, 20), (10.2, 10.0, 9.0, 7.0)),
-    "pinky": ((29, -2, 72), 16.0, (34, 19, 17), (9.2, 8.9, 8.0, 6.3)),
-}
-THUMB = (np.array((-20.0, -8, 14)), np.array((-49.0, -19, 48)), np.array((-65.0, -23, 79)),
-         np.array((-71.0, -24, 102)))
-THUMB_R = (14.5, 12.6, 11.2, 8.4)
-STEP = 1.3
-PARTS = 8.0
+# Zona de la textura (metros en X y Z) y su tamaño: palma a la izquierda, dorso a la derecha.
+TEX_X = (-0.092, 0.068)
+TEX_Z = (-0.04, 0.2)
+# Dónde acaba la malla de la mano y sigue el antebrazo (lo tapa el brazalete).
+CUFF = -0.021
 
 
-def unit(v):
-    v = np.asarray(v, float)
-    return v / np.linalg.norm(v)
+def canonical(v):
+    """De los ejes del GLB (en Blender) a los nuestros, con la muñeca en el origen."""
+    d = Vector(v) - Vector((-0.037, -0.008, 0.056))
+    return Vector((-d.y, -d.x, -d.z))
 
 
-def chains():
-    """Puntos de las articulaciones de cada dedo (4 por dedo)."""
-    out = {"thumb": [np.array(p, float) for p in THUMB]}
-    for name, (base, ang, lens, _r) in FINGER_SHAPE.items():
-        d = np.array((math.sin(math.radians(ang)), 0, math.cos(math.radians(ang))))
-        pts = [np.array(base, float)]
-        for length in lens:
-            pts.append(pts[-1] + d * length)
-        out[name] = pts
+def joints(arm):
+    """Articulaciones: 4 puntos por dedo (nudillo, media, punta, extremo) y la base del metacarpo."""
+    head = {b.name: canonical(arm.matrix_world @ b.head_local) for b in arm.data.bones}
+    out = {}
+    for f in FINGERS:
+        k = f"{f}-finger"
+        out[f] = [head[f"{k}-metacarpal"], head[f"{k}-phalanx-proximal"],
+                  head[f"{k}-phalanx-intermediate"], head[f"{k}-phalanx-distal"], head[f"{k}-tip"]]
+    out["thumb"] = [head["thumb-metacarpal"], head["thumb-phalanx-proximal"],
+                    head["thumb-phalanx-distal"], head["thumb-tip"]]
+    for pts in out.values():
+        pts[-1] = pts[-1] + (pts[-1] - pts[-2]).normalized() * 0.011
     return out
 
 
-def capsule(p, a, b, ra, rb):
-    ab = b - a
-    t = np.clip(((p - a) @ ab) / (ab @ ab), 0, 1)
-    return np.linalg.norm(p - a - t[:, None] * ab, axis=1) - (ra + (rb - ra) * t)
-
-
-def ellipsoid(p, c, r):
-    q = (p - np.array(c, float)) / np.array(r, float)
-    k = np.linalg.norm(q, axis=1)
-    return (k - 1.0) * min(r)
-
-
-def smin(a, b, k):
-    h = np.clip(0.5 + 0.5 * (b - a) / k, 0, 1)
-    return b * (1 - h) + a * h - k * h * (1 - h)
-
-
-def finger_sdf(p, pts, radii):
-    d = None
-    for i in range(3):
-        seg = capsule(p, pts[i], pts[i + 1] if i < 2 else pts[3] - unit(pts[3] - pts[2]) * radii[3],
-                      radii[i], radii[i + 1])
-        d = seg if d is None else smin(d, seg, 2.5)
-    # Nudillos un poco más anchos y yema carnosa.
-    for i in (1, 2):
-        d = smin(d, np.linalg.norm(p - pts[i], axis=1) - radii[i] * 1.06, 3.0)
-    pad = pts[2] * 0.45 + pts[3] * 0.55 + np.array((0, -1.6, 0))
-    return smin(d, np.linalg.norm(p - pad, axis=1) - radii[3] * 1.12, 4.0)
-
-
-def hand_sdf(p):
-    ch = chains()
-    palm = capsule(p, np.array((0.0, 0, -50)), np.array((0.0, 0, 4)), 23, 22)
-    # La muñeca es más ancha que gruesa.
-    flat = p * np.array((1.0, 1.35, 1.0))
-    palm = capsule(flat, np.array((0.0, 0, -50)), np.array((0.0, 0, 6)), 25, 24)
-    carp = {"index": -13, "middle": -4, "ring": 6, "pinky": 14}
-    for f in FINGERS:
-        palm = smin(palm, capsule(p, np.array((carp[f], 0.0, 12)), ch[f][0], 14.5, 11.5), 9.0)
-    palm = smin(palm, ellipsoid(p, (-25, -11, 36), (17, 13, 28)), 9.0)  # eminencia tenar
-    palm = smin(palm, ellipsoid(p, (20, -8, 32), (13, 12, 30)), 9.0)  # hipotenar
-    # Hueco de la palma y almohadillas bajo los dedos.
-    palm = -smin(-palm, ellipsoid(p, (2, -27, 47), (17, 13, 26)), 9.0)
-    for f in FINGERS:
-        b = ch[f][0]
-        palm = smin(palm, ellipsoid(p, (b[0], b[1] - 6, b[2] - 3), (9, 8, 9)), 6.0)
-        palm = smin(palm, ellipsoid(p, (b[0], b[1] + 6, b[2]), (6.5, 7, 7)), 6.0)
-    d = palm
-    per = {}
-    for f in FINGERS:
-        per[f] = finger_sdf(p, ch[f], FINGER_SHAPE[f][3])
-        d = np.where(per[f] < d + 40, smin(d, per[f], 4.5), d)
-    per["thumb"] = finger_sdf(p, ch["thumb"], THUMB_R)
-    d = smin(d, per["thumb"], 11.0)
-    return d, palm, per
-
-
-def polyline_dist(p, pts):
-    d = np.full(len(p), 1e9)
-    for a, b in zip(pts[:-1], pts[1:]):
-        d = np.minimum(d, capsule(p, np.array(a, float), np.array(b, float), 0, 0))
-    return d
-
-
-def lines_and_nails(v, n, ch):
-    """Rayas de la palma, pliegues de los dedos y uñas, pintados por vértice."""
-    crease = np.zeros(len(v))
-    nail = np.zeros(len(v))
-    flat = v * np.array((1, 0, 1))
-    palm_side = n[:, 1] < -0.15
-    folds = [
-        [(-33, 0, 62), (-20, 0, 64), (-8, 0, 57), (-1, 0, 42), (0, 0, 26), (-3, 0, 12)],  # de la vida
-        [(-31, 0, 66), (-14, 0, 66), (4, 0, 57), (20, 0, 44)],  # de la cabeza
-        [(-14, 0, 82), (-4, 0, 75), (12, 0, 70), (34, 0, 66)],  # del corazón
-    ]
-    for line in folds:
-        d = polyline_dist(flat, line)
-        crease = np.maximum(crease, np.where(palm_side, np.clip(1.7 - d, 0, 1), 0))
-    # Tendones del dorso: apenas un tono más oscuro.
-    for name in FINGERS[:3]:
-        b = ch[name][0]
-        d = polyline_dist(flat, [(b[0] * 0.92, 0, b[2] - 9), (b[0] * 0.62, 0, b[2] - 36)])
-        crease = np.maximum(crease, np.where(n[:, 1] > 0.5, 0.38 * np.clip(2.2 - d, 0, 1), 0))
-    for name, pts in ch.items():
-        radii = THUMB_R if name == "thumb" else FINGER_SHAPE[name][3]
-        back = np.array((-0.80, 0.56, -0.2)) if name == "thumb" else np.array((0.0, 1, 0))
-        for i in (1, 2):
-            axis = unit(pts[i + 1] - pts[i - 1])
-            along = (v - pts[i]) @ axis
-            near = np.linalg.norm(v - pts[i], axis=1) < radii[i] * 1.6
-            facing = n @ unit(back - axis * (back @ axis))
-            inner = near & (facing < -0.25)
-            crease = np.maximum(crease, np.where(inner, np.clip(1.5 - np.abs(along), 0, 1), 0))
-            outer = near & (facing > 0.75)
-            for off in (-2.6, 2.6):
-                crease = np.maximum(
-                    crease, np.where(outer, 0.62 * np.clip(1.4 - np.abs(along - off), 0, 1), 0))
-        axis = unit(pts[3] - pts[2])
-        up = unit(back - axis * (back @ axis))
-        side = np.cross(axis, up)
-        r = radii[3]
-        c = pts[3] - axis * r * 1.15
-        q = np.stack([((v - c) @ side) / (r * 0.86), ((v - c) @ axis) / (r * 1.15)], 1)
-        inside = (np.abs(q) ** 3).sum(1) ** (1 / 3)
-        nail = np.maximum(nail, np.where((n @ up) > 0.3, np.clip((1.12 - inside) * 5, 0, 1), 0))
-    return crease, nail
-
-
-def bone_table(ch):
+def bone_table(j):
     """Nombre -> (cabeza, cola, padre)."""
-    t = {"arm": ((0, 0, 0), (0, 0, -70), None), "hand": ((0, 0, 0), (0, 0, 70), "arm")}
-    for name, pts in ch.items():
-        for i in range(3):
-            parent = "hand" if i == 0 else f"{name}_{i}"
-            t[f"{name}_{i + 1}"] = (tuple(pts[i]), tuple(pts[i + 1]), parent)
+    t = {"root": (Vector((0, 0, -0.3)), Vector((0, 0, -0.2)), None),
+         "arm": (Vector((0, 0, 0)), Vector((0, 0, -0.08)), "root"),
+         "sleeve": (Vector((0, 0, -0.09)), Vector((0, 0, -0.17)), "arm"),
+         "hand": (Vector((0, 0, 0)), Vector((0, 0, 0.06)), "arm")}
+    for f in FINGERS:
+        t[f"{f}_0"] = (j[f][0], j[f][1], "hand")
+        for i in (1, 2, 3):
+            t[f"{f}_{i}"] = (j[f][i], j[f][i + 1], f"{f}_{i - 1}")
+    for i in (1, 2, 3):
+        t[f"thumb_{i}"] = (j["thumb"][i - 1], j["thumb"][i], "hand" if i == 1 else f"thumb_{i - 1}")
     return t
 
 
-def weights(v, palm, per, ch):
-    """Peso de cada vértice en cada hueso, con mezcla corta alrededor de cada articulación."""
-    names = list(bone_table(ch))
-    w = {k: np.zeros(len(v)) for k in names}
-    fingers = list(ch)
-    d = np.stack([per[f] for f in fingers], 1)
-    which = d.argmin(1)
-    for i, f in enumerate(fingers):
-        pts = ch[f]
-        sel = which == i
-        radii = THUMB_R if f == "thumb" else FINGER_SHAPE[f][3]
-        soft0 = 13.0 if f == "thumb" else 8.0
-        ts = []
-        for j in range(3):
-            prev = pts[j - 1] if j else (np.array((-6.0, -4, 0)) if f == "thumb" else pts[0] - unit(pts[1] - pts[0]) * 30)
-            bis = unit(unit(pts[j + 1] - pts[j]) + unit(pts[j] - prev))
-            s = soft0 if j == 0 else radii[j] * 0.75
-            x = np.clip(((v - pts[j]) @ bis) / (2 * s) + 0.5, 0, 1)
-            ts.append(x * x * (3 - 2 * x))
-        # La base del dedo sólo manda donde la malla es ya dedo y no palma.
-        own = np.clip((palm - per[f] + 9.0) / 12.0, 0, 1)
-        a = ts[0] * own
-        w[f"{f}_1"][sel] = (a * (1 - ts[1]))[sel]
-        w[f"{f}_2"][sel] = (a * ts[1] * (1 - ts[2]))[sel]
-        w[f"{f}_3"][sel] = (a * ts[1] * ts[2])[sel]
+def source_group(name):
+    """Hueso nuevo que se queda con los pesos de cada hueso del GLB."""
+    if name == "wrist":
+        return "hand"
+    part = {"metacarpal": 0, "proximal": 1, "intermediate": 2, "distal": 3, "tip": 3}
+    finger, last = name.split("-")[0], name.split("-")[-1]
+    if finger == "thumb":
+        return f"thumb_{ {'metacarpal': 1, 'proximal': 2, 'distal': 3, 'tip': 3}[last]}"
+    return f"{finger}_{part[last]}"
+
+
+def smooth01(x):
+    x = np.clip(x, 0, 1)
+    return x * x * (3 - 2 * x)
+
+
+def load_hand():
+    """(vértices, caras, {hueso: pesos}, articulaciones) ya orientados y soldados."""
+    bpy.ops.import_scene.gltf(filepath=str(SOURCE))
+    arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+    ob = next(o for o in bpy.data.objects if o.name.startswith("l_hand"))
+    j = joints(arm)
+    for v in ob.data.vertices:
+        v.co = canonical(ob.matrix_world @ v.co)
+    ob.parent = None
+    ob.matrix_world = Matrix.Identity(4)
+    ob.modifiers.clear()
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    # El GLB repite vértices en las costuras de UV y trae una tapa plana en la muñeca.
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-5)
+    lid = [f for f in bm.faces if f.normal.z < -0.9 and f.calc_center_median().z < CUFF + 0.004]
+    bmesh.ops.delete(bm, geom=lid, context="FACES")
+    bmesh.ops.join_triangles(bm, faces=bm.faces, angle_face_threshold=0.7, angle_shape_threshold=0.9)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(ob.data)
+    bm.free()
+    bpy.context.view_layer.objects.active = ob
+    ob.select_set(True)
+    sub = ob.modifiers.new("s", "SUBSURF")
+    sub.levels = 1
+    bpy.ops.object.modifier_apply(modifier="s")
+    me = ob.data
+    names = {g.index: source_group(g.name) for g in ob.vertex_groups}
+    n = len(me.vertices)
+    w = {}
+    for v in me.vertices:
+        for g in v.groups:
+            w.setdefault(names[g.group], np.zeros(n))[v.index] += g.weight
+    co = np.array([v.co for v in me.vertices])
+    # Por debajo de la muñeca manda el antebrazo.
+    up = smooth01((co[:, 2] + 0.016) / 0.03)
+    w["arm"] = w["hand"] * (1 - up)
+    w["hand"] = w["hand"] * up
     total = sum(w.values())
-    # Muñeca: por debajo manda el antebrazo.
-    x = np.clip((v[:, 2] + 9) / 18, 0, 1)
-    w["hand"] = (1 - total) * x
-    w["arm"] = (1 - total) * (1 - x)
-    return w
+    w = {k: a / total for k, a in w.items()}
+    # Dedos un poco más carnosos: a tamaño de juego se leen mejor.
+    digits = sum(a for k, a in w.items() if k[-1] in "123")
+    co += np.array([v.normal for v in me.vertices]) * (0.0011 * digits)[:, None]
+    faces = [tuple(p.vertices) for p in me.polygons]
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o)
+    return co, faces, w, j
 
 
-def aov_material(name, code, use_paint):
-    """Material blanco difuso; por AOV salen el código del material y lo pintado por vértice."""
-    m = bpy.data.materials.new(name)
-    m.use_nodes = True
-    nt = m.node_tree
-    nt.nodes.clear()
-    out = nt.nodes.new("ShaderNodeOutputMaterial")
-    dif = nt.nodes.new("ShaderNodeBsdfDiffuse")
-    dif.inputs["Color"].default_value = (1, 1, 1, 1)
-    nt.links.new(dif.outputs[0], out.inputs["Surface"])
-    ids = nt.nodes.new("ShaderNodeOutputAOV")
-    ids.aov_name = "ids"
-    val = nt.nodes.new("ShaderNodeCombineColor")
-    val.inputs[0].default_value = code
-    nt.links.new(val.outputs[0], ids.inputs["Color"])
-    paint = nt.nodes.new("ShaderNodeOutputAOV")
-    paint.aov_name = "paint"
-    if use_paint:
-        attr = nt.nodes.new("ShaderNodeAttribute")
-        attr.attribute_name = "paint"
-        nt.links.new(attr.outputs["Color"], paint.inputs["Color"])
-    return m
+def tex_uv(x, z, back):
+    """Punto de la textura para una posición (metros) de la palma o del dorso."""
+    u = (x - TEX_X[0]) / (TEX_X[1] - TEX_X[0])
+    v = (z - TEX_Z[0]) / (TEX_Z[1] - TEX_Z[0])
+    return (min(max(u, 0.0), 1.0) + (1.0 if back else 0.0)) * 0.5, min(max(v, 0.0), 1.0)
 
 
-def new_object(name, verts, faces, material, paint=None, smooth=True):
+def make_object(name, verts, faces, mat, groups=None, uv=None):
     me = bpy.data.meshes.new(name)
-    me.from_pydata([tuple(map(float, q)) for q in verts], [], [tuple(map(int, f)) for f in faces])
+    me.from_pydata([tuple(map(float, v)) for v in verts], [], [tuple(map(int, f)) for f in faces])
     me.update()
-    me.polygons.foreach_set("use_smooth", [smooth] * len(me.polygons))
-    if paint is not None:
-        a = me.attributes.new("paint", "FLOAT_COLOR", "POINT")
-        a.data.foreach_set("color", np.c_[paint, np.ones(len(paint))].astype(np.float32).ravel())
-    me.materials.append(material)
+    me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+    me.materials.append(mat)
+    layer = me.uv_layers.new(name="UVMap")
+    if uv is not None:
+        for p in me.polygons:
+            for li in p.loop_indices:
+                layer.data[li].uv = uv(me.vertices[me.loops[li].vertex_index].co, p.normal)
     ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
+    for bone, val in (groups or {}).items():
+        vg = ob.vertex_groups.new(name=bone)
+        if np.isscalar(val):
+            vg.add(list(range(len(verts))), float(val), "REPLACE")
+        else:
+            for i in np.nonzero(val > 0.003)[0]:
+                vg.add([int(i)], float(val[i]), "REPLACE")
     return ob
 
 
-def lathe(rings, n=96):
-    """Superficie de revolución elíptica: `rings` = (z, rx, ry[, función(theta) de radio extra])."""
+def lathe(rings, n=64, fold=None):
+    """Superficie de revolución elíptica: anillos (z, rx, ry). `fold(th, i)` da un radio extra."""
     th = np.linspace(0, 2 * np.pi, n, endpoint=False)
     v, f = [], []
-    for z, rx, ry, *bump in rings:
-        e = bump[0](th) if bump else 0.0
-        v.append(np.stack([(rx + e) * np.cos(th), (ry + e) * np.sin(th), np.full(n, float(z))], 1))
+    for i, (z, rx, ry) in enumerate(rings):
+        e = fold(th, i) if fold else 0.0
+        v.append(np.stack([(rx + e) * np.cos(th), (ry + e) * np.sin(th), np.full(n, z)], 1))
     for i in range(len(rings) - 1):
-        for j in range(n):
-            k = (j + 1) % n
-            f.append((i * n + j, i * n + k, (i + 1) * n + k, (i + 1) * n + j))
-    return np.concatenate(v), f, np.tile(th, len(rings))
+        for k in range(n):
+            m = (k + 1) % n
+            f.append((i * n + k, (i + 1) * n + k, (i + 1) * n + m, i * n + m))
+    return np.concatenate(v), f
 
 
-def build_hand(mat):
-    ax = [np.arange(a, b, STEP) for a, b in ((-92, 60), (-40, 32), (-46, 196))]
-    g = np.stack(np.meshgrid(*ax, indexing="ij"), -1).reshape(-1, 3)
-    d = hand_sdf(g)[0].reshape([len(a) for a in ax])
-    v, f, n, _ = measure.marching_cubes(d, 0.0, spacing=(STEP,) * 3)
-    v += np.array([a[0] for a in ax])
-    n = -n if (n * (v - v.mean(0))).sum() < 0 else n
-    ch = chains()
-    _, palm, per = hand_sdf(v)
-    w = weights(v, palm, per, ch)
-    crease, nail = lines_and_nails(v, n, ch)
-    names = list(ch)
-    part = np.zeros(len(v))
-    for i, name in enumerate(names):
-        on = sum(w[f"{name}_{j}"] for j in (1, 2, 3)) > 0.5
-        part[on] = (i + 1) / PARTS
-    ob = new_object("Mano", v, f[:, ::-1], mat, np.stack([part, crease, nail], 1))
-    for name, val in w.items():
-        vg = ob.vertex_groups.new(name=name)
-        for i in np.nonzero(val > 0.004)[0]:
-            vg.add([int(i)], float(val[i]), "REPLACE")
-    return ob, ch
+def ball(center, normal, radii, seg=16, rings=9):
+    """Elipsoide apoyado en `center` con el eje corto en `normal`."""
+    normal = Vector(normal).normalized()
+    rot = normal.to_track_quat("Z", "Y").to_matrix()
+    v, f = [], []
+    for i in range(rings + 1):
+        a = math.pi * i / rings
+        for k in range(seg):
+            b = 2 * math.pi * k / seg
+            p = Vector((radii[0] * math.sin(a) * math.cos(b), radii[1] * math.sin(a) * math.sin(b),
+                        radii[2] * math.cos(a)))
+            v.append(Vector(center) + rot @ p)
+    for i in range(rings):
+        for k in range(seg):
+            m = (k + 1) % seg
+            f.append((i * seg + k, (i + 1) * seg + k, (i + 1) * seg + m, i * seg + m))
+    return v, f
 
 
-def build_bracelet(gold, gem):
-    prof = [(-37, 27, 23), (-38, 35, 31), (-37, 40, 36), (-34, 40.5, 36.5), (-31, 38, 34), (-29, 37.5, 33.5),
-            (-9, 36, 32), (-7, 36.5, 32.5), (-5, 38.5, 34.5), (-2, 38, 34), (-1, 35, 31), (-2, 26, 22)]
-    v, f, _ = lathe(prof)
-    obs = [new_object("Brazalete", v, f, gold)]
-    for i in range(8):
-        a = math.pi / 2 + i * math.pi / 4
-        big = i % 2 == 0
-        c = Vector((36.8 * math.cos(a), 32.8 * math.sin(a), -19.5))
-        r = 10.5 if big else 5.6
-        for kind, rad, mat in (("Engaste", r + 2.2, gold), ("Gema", r, gem)):
-            bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=1)
-            ob = bpy.context.object
-            ob.name = f"{kind}{i}"
-            deep = rad * (0.42 if kind == "Engaste" else 0.72)
-            normal = Vector((math.cos(a) / 36.8, math.sin(a) / 32.8, 0)).normalized()
-            rot = normal.to_track_quat("Z", "Y").to_matrix().to_4x4()
-            ob.matrix_world = Matrix.Translation(c) @ rot @ Matrix.Diagonal((rad, rad, deep, 1))
-            bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-            ob.data.polygons.foreach_set("use_smooth", [True] * len(ob.data.polygons))
-            ob.data.materials.append(mat)
-            obs.append(ob)
+def build_skin(mat):
+    co, faces, w, j = load_hand()
+
+    def uv(p, n):
+        return tex_uv(p.x, p.z, n.y > 0)
+
+    hand = make_object("Mano", co, faces, mat, w, uv)
+    # Antebrazo: sigue el borde de la mano por debajo del brazalete.
+    rim = co[co[:, 2] < CUFF + 0.012]
+    cx, cy = (rim[:, 0].max() + rim[:, 0].min()) / 2, (rim[:, 1].max() + rim[:, 1].min()) / 2
+    rx, ry = np.ptp(rim[:, 0]) / 2, np.ptp(rim[:, 1]) / 2
+    rings = [(CUFF + 0.004 - t * 0.2, rx * (0.97 + 0.35 * t), ry * (0.97 + 0.35 * t))
+             for t in np.linspace(0, 1, 8)]
+    v, f = lathe(rings, 40)
+    v[:, 0] += cx
+    v[:, 1] += cy
+    fore = make_object("Antebrazo", v, f, mat, {"arm": 1.0}, lambda p, n: tex_uv(p.x, -0.035, n.y > 0))
+    return hand, fore, j, (cx, cy, rx, ry)
+
+
+def build_gold(mat, gem, wrist):
+    """Brazalete con una gema grande en el dorso, otra en la palma y remaches."""
+    cx, cy, rx, ry = wrist
+    prof = [(-0.0135, -0.003), (-0.013, 0.0035), (-0.016, 0.0062), (-0.022, 0.0062), (-0.0245, 0.0036),
+            (-0.042, 0.0044), (-0.0445, 0.007), (-0.0485, 0.007), (-0.0505, 0.004), (-0.0505, -0.002)]
+    v, f = lathe([(z, rx + e, ry + e) for z, e in prof], 64)
+    v[:, 0] += cx
+    v[:, 1] += cy
+    obs = [make_object("Brazalete", v, f, mat, {"arm": 1.0})]
+    z = -0.0335
+    for i in range(10):
+        a = math.pi / 2 + i * math.pi / 5
+        big = i in (0, 5)
+        p = Vector((cx + (rx + 0.004) * math.cos(a), cy + (ry + 0.004) * math.sin(a), z))
+        n = Vector((math.cos(a) / rx, math.sin(a) / ry, 0))
+        if big:
+            v, f = ball(p, n, (0.0125, 0.0125, 0.004))
+            obs.append(make_object(f"Engaste{i}", v, f, mat, {"arm": 1.0}))
+            v, f = ball(p, n, (0.0098, 0.0098, 0.0082))
+            obs.append(make_object(f"Gema{i}", v, f, gem, {"arm": 1.0}))
+        else:
+            v, f = ball(p, n, (0.0036, 0.0036, 0.003), 10, 6)
+            obs.append(make_object(f"Gema{i}", v, f, gem, {"arm": 1.0}))
     return obs
 
 
-def build_sleeve(mat):
-    """Manga con vuelo; los pliegues que cuelgan van pintados (raya negra que se afina)."""
-    zs = np.linspace(-33, -330, 190)
-    rings = []
-    for z in zs:
-        t = (-33 - z) / 200.0
-        r = 35 + 15 * min(t, 1.0) ** 0.8 + 6 * t
-        rings.append((z, r, r * 0.9, lambda th, t=t: 1.8 * min(t * 4, 1) * np.sin(5 * th + 5 * t)))
-    v, f, th = lathe(rings, 160)
-    t = np.repeat((-33 - zs), 160)
-    paint = np.zeros((len(v), 3))
-    # Pliegues en arco: cuelgan entre dos puntos y se repiten hacia abajo.
-    rng = np.random.default_rng(7)
-    for k in range(3):
-        c = k * np.pi * 2 / 3 + 0.5
-        for m in range(10):
-            top = 6 + m * 31 + k * 11 + rng.uniform(-6, 6)
-            half = rng.uniform(0.8, 1.35)
-            dth = np.angle(np.exp(1j * (th - c - rng.uniform(-0.45, 0.45))))
-            u = dth / half
-            y = top + 34 * (1 - u ** 2) * min(1.0, 0.4 + m * 0.25) + 9 * u
-            thick = 5.0 * np.clip(1 - np.abs(u + 0.25) ** 1.6, 0, 1) * rng.uniform(0.55, 1.15)
-            on = (np.abs(u) < 1) & (np.abs(t - y) < thick)
-            paint[on, 1] = 1.0
-    return new_object("Manga", v, f, mat, paint)
+def build_ring(j, mat, gem):
+    """Anillo en el dedo corazón, a media falange."""
+    a, b = j["middle"][1], j["middle"][2]
+    axis = (b - a).normalized()
+    c = a.lerp(b, 0.50) + Vector((0, 0.0005, 0))
+    rot = axis.to_track_quat("Z", "Y").to_matrix()
+    v, f = lathe([(-0.0030, 0.0088, 0.0088), (-0.0030, 0.0114, 0.0114), (0, 0.0122, 0.0122),
+                  (0.0030, 0.0114, 0.0114), (0.0030, 0.0088, 0.0088)], 28)
+    v = [c + rot @ Vector(p) for p in v]
+    f = [tuple(reversed(q)) for q in f]
+    ring = make_object("Anillo", v, f, mat, {"middle_1": 1.0})
+    v, f = ball(c + Vector((0, 0.0118, 0)), (0, 1, 0), (0.0042, 0.0050, 0.0034), 12, 7)
+    return [ring, make_object("GemaAnillo", v, f, gem, {"middle_1": 1.0})]
 
 
-def build_rig(ch):
+def build_nails(j, mat, tree):
+    """Uñas: cápsulas finas apoyadas en la piel, sobre cada punta."""
+    obs = []
+    for name, pts in j.items():
+        axis = (pts[-1] - pts[-2]).normalized()
+        back = Vector((-0.62, 0.78, 0.05)) if name == "thumb" else Vector((0, 1, 0))
+        up = (back - axis * back.dot(axis)).normalized()
+        c = pts[-1] - axis * (0.0105 if name != "thumb" else 0.0125)
+        hit = tree.ray_cast(c + up * 0.03, -up)
+        if hit[0] is None:
+            continue
+        side = axis.cross(up).normalized()
+        wide = 0.0050 if name != "thumb" else 0.0064
+        if name == "pinky":
+            wide = 0.0042
+        long = wide * 1.35
+        rot = Matrix((side, axis, up)).transposed()
+        v, f = [], []
+        n = 9
+        for a in range(n):
+            for b in range(n):
+                s, t = a / (n - 1) * 2 - 1, b / (n - 1) * 2 - 1
+                # Cuadrado redondeado y combado.
+                x, y = s * math.sqrt(1 - t * t * 0.42), t * math.sqrt(1 - s * s * 0.42)
+                h = 0.0010 - 0.0030 * x * x - 0.0007 * y * y
+                v.append(hit[0] + rot @ Vector((x * wide, y * long, h)))
+        for a in range(n - 1):
+            for b in range(n - 1):
+                f.append((a * n + b, a * n + n + b, a * n + n + b + 1, a * n + b + 1))
+        obs.append(make_object(f"Una_{name}", v, f, mat, {f"{name}_3": 1.0}))
+    return obs
+
+
+def build_sleeve(cloth, trim, wrist):
+    """Manga acampanada: boca ancha con ribete dorado, pliegues de verdad y forro."""
+    cx, cy, rx, _ry = wrist
+    zs = np.concatenate([np.linspace(-0.066, -0.10, 8), np.linspace(-0.115, -0.46, 22)])
+
+    def radius(z):
+        t = (-0.066 - z) / 0.4
+        return 0.056 - 0.012 * smooth01(t * 7) + 0.046 * max(t - 0.1, 0) ** 0.9
+
+    def fold(th, i, gain=1.0):
+        t = i / 29
+        deep = 0.0050 * (1 - 0.35 * t) * gain
+        return deep * (np.sin(5 * th + 0.6 + 2.0 * t) + 0.55 * np.sin(8 * th - 1.1 - 3.0 * t)
+                       + 0.4 * np.sin(3 * th + 5 * t))
+
+    rings = [(z, radius(z), radius(z) * 0.92) for z in zs]
+    outer, f = lathe(rings, 96, fold)
+    # Pliegues en arco que cuelgan de la boca hacia abajo.
+    ang = np.arctan2(outer[:, 1], outer[:, 0])
+    wave = np.sin((outer[:, 2] + 0.02 * np.cos(2 * ang + 0.7)) * 150.0) * smooth01((-0.095 - outer[:, 2]) / 0.05)
+    outer[:, :2] *= (1 + 0.035 * wave)[:, None]
+    inner, fi = lathe([(z + 0.0006, r * 0.95, r2 * 0.95) for z, r, r2 in rings[:9]], 96, fold)
+    k = len(outer)
+    v = np.concatenate([outer, inner])
+    f = f + [tuple(reversed([q + k for q in face])) for face in fi]
+    f += [(i, k + i, k + (i + 1) % 96, (i + 1) % 96) for i in range(96)]
+    v[:, 0] += cx
+    v[:, 1] += cy
+
+    def sway(co):
+        # La boca se mece con el hueso `sleeve`; hacia el codo, no.
+        return smooth01((np.asarray(co)[:, 2] + 0.17) / 0.09)
+
+    s = sway(v)
+    # UV: v = altura, para que el sombreador dibuje las runas del puño y degrade la tela.
+    ob = make_object("Manga", v, f, cloth, {"sleeve": s, "arm": 1 - s},
+                     lambda p, n: ((math.atan2(p.y - cy, p.x - cx) / math.tau) % 1.0,
+                                   (p.z + 0.46) / 0.394))
+    th_ring = [(-0.0635, 0.0), (-0.0625, 0.0022), (-0.0645, 0.0040), (-0.0735, 0.0036), (-0.0755, 0.0018),
+               (-0.0755, -0.001)]
+    v, f = lathe([(z, radius(max(-0.066, z) if z > -0.066 else z) + e, radius(min(z, -0.066)) * 0.92 + e)
+                  for z, e in th_ring], 96, lambda th, i: fold(th, 1))
+    v[:, 0] += cx
+    v[:, 1] += cy
+    hem = make_object("Ribete", v, f, trim, {"sleeve": 1.0})
+    return [ob, hem]
+
+
+def build_rig(j):
     data = bpy.data.armatures.new("Esqueleto")
     rig = bpy.data.objects.new("Esqueleto", data)
     bpy.context.scene.collection.objects.link(rig)
     bpy.context.view_layer.objects.active = rig
     bpy.ops.object.mode_set(mode="EDIT")
-    for name, (head, tail, parent) in bone_table(ch).items():
+    for name, (head, tail, parent) in bone_table(j).items():
         b = data.edit_bones.new(name)
         b.head, b.tail = head, tail
         if parent:
@@ -340,25 +346,39 @@ def build_rig(ch):
     return rig
 
 
+def material(name, color, rough=0.6, metal=0.0):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (*color, 1)
+    b.inputs["Roughness"].default_value = rough
+    b.inputs["Metallic"].default_value = metal
+    return m
+
+
 def build_scene():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    skin = aov_material("Piel", 0.25, True)
-    gold = aov_material("Oro", 0.5, False)
-    gem = aov_material("Gema", 0.75, False)
-    cloth = aov_material("Tela", 1.0, True)
-    hand, ch = build_hand(skin)
-    worn = build_bracelet(gold, gem) + [build_sleeve(cloth)]
-    rig = build_rig(ch)
-    mod = hand.modifiers.new("Huesos", "ARMATURE")
-    mod.object = rig
-    mod.use_deform_preserve_volume = True
-    smooth = hand.modifiers.new("Suavizar", "CORRECTIVE_SMOOTH")
-    smooth.iterations = 8
-    smooth.use_only_smooth = True
+    skin = material("Piel", (0.86, 0.47, 0.32))
+    gold = material("Oro", (0.85, 0.5, 0.1), 0.35, 0.6)
+    gem = material("Gema", (0.05, 0.35, 0.85), 0.15)
+    nail = material("Una", (0.95, 0.66, 0.55), 0.3)
+    cloth = material("Tela", (0.12, 0.015, 0.1), 0.9)
+    trim = material("Ribete", (0.85, 0.5, 0.1), 0.35, 0.6)
+    hand, fore, j, wrist = build_skin(skin)
+    from mathutils.bvhtree import BVHTree
+
+    tree = BVHTree.FromPolygons([v.co for v in hand.data.vertices],
+                                [tuple(p.vertices) for p in hand.data.polygons])
+    obs = [hand, fore] + build_gold(gold, gem, wrist) + build_ring(j, gold, gem)
+    obs += build_nails(j, nail, tree) + build_sleeve(cloth, trim, wrist)
+    rig = build_rig(j)
+    # Una sola malla: el esqueleto la mueve entera en una pasada.
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in obs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = hand
+    bpy.ops.object.join()
+    hand.name = "Mano"
+    hand.modifiers.new("Huesos", "ARMATURE").object = rig
     hand.parent = rig
-    for ob in worn:
-        vg = ob.vertex_groups.new(name="arm")
-        vg.add(list(range(len(ob.data.vertices))), 1.0, "REPLACE")
-        ob.modifiers.new("Huesos", "ARMATURE").object = rig
-        ob.parent = rig
-    return rig, ch
+    return rig, hand, j

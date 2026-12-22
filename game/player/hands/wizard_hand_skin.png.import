@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ci3dmwl4jfwx8"
-path="res://.godot/imported/hand_l_blender_n.png-4e6a1cb292a26677313b9ae7759e0960.ctex"
+uid="uid://c1ksku7djloei"
+path="res://.godot/imported/wizard_hand_skin.png-4b90b7b6bb44b9aeeb602d729b5dba67.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://player/hands/hand_l_blender_n.png"
-dest_files=["res://.godot/imported/hand_l_blender_n.png-4e6a1cb292a26677313b9ae7759e0960.ctex"]
+source_file="res://player/hands/wizard_hand_skin.png"
+dest_files=["res://.godot/imported/wizard_hand_skin.png-4b90b7b6bb44b9aeeb602d729b5dba67.ctex"]
 
 [params]
 

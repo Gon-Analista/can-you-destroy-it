@@ -27,9 +27,7 @@ const vec3 SLEEVE = vec3(61.0, 2.0, 46.0) / 255.0;
 const float FRAME = 192.0;
 // La manga empieza bajo el brazalete; arriba hay líneas de la mano con el mismo color.
 const float SLEEVE_TOP = 124.0;
-// Dónde empiezan a buscarse la gema y la tela en cada hoja de sprites (ver HandAnimSet).
-uniform float gem_from = 100.0;
-uniform float sleeve_from = 124.0;
+const float GEM_TOP = 100.0;
 
 varying vec4 v_mod;
 varying vec2 v_screen;
@@ -44,7 +42,7 @@ bool is_gold(vec4 c) {
 }
 
 bool is_sleeve(vec4 c, float y) {
-	return c.a > 0.5 && y > sleeve_from && distance(c.rgb, SLEEVE) < 0.08;
+	return c.a > 0.5 && y > SLEEVE_TOP && distance(c.rgb, SLEEVE) < 0.08;
 }
 
 float hash(vec2 p) {
@@ -57,11 +55,11 @@ vec3 hue(float h) {
 
 void fragment() {
 	vec2 texel = floor(UV / TEXTURE_PIXEL_SIZE);
-	vec2 local = mod(texel, FRAME);
+	vec2 local = vec2(mod(texel.x, FRAME), texel.y);
 	float t = floor(TIME * anim_fps) / anim_fps;
 	vec4 c = texture(TEXTURE, UV);
 	vec3 rgb = c.rgb;
-	bool gem = c.a > 0.5 && local.y > gem_from && c.b > c.r + 0.25 && c.b > c.g;
+	bool gem = c.a > 0.5 && local.y > GEM_TOP && c.b > c.r + 0.25 && c.b > c.g;
 	if (gem) {
 		float lum = dot(c.rgb, vec3(0.3, 0.5, 0.2));
 		vec3 tint = gem_color.rgb;

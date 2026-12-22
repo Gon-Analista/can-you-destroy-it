@@ -1,9 +1,9 @@
 extends SceneTree
 ## Graba las manos haciendo de todo (llama, lanzar con cada una, juntar y cargar, soltar, cambiar
-## de elemento, recoger) para comparar las clásicas con las animadas en Blender.
+## de elemento, recoger) para comparar las clásicas con las 3D de Blender.
 ## xvfb-run godot --path game --fixed-fps 24 --script res://tests/tools/hands_shots.gd --
 ##   --autoplay --no-cast --out=/tmp/manos --manos=clasicas|animadas
-##   [--fast] (valle a 640x360 y sin niebla: sin GPU va varias veces más deprisa)
+##   [--fast] (sin niebla: sin GPU va bastante más deprisa)
 
 const LAST: int = 170
 
@@ -26,7 +26,6 @@ func _run() -> void:
 		&"hand_style", 1 if _arg("manos", "animadas") == "animadas" else 0
 	)
 	if OS.get_cmdline_user_args().has("--fast"):
-		root.get_node(^"Settings").set(&"world_detail", 0)
 		root.get_node(^"Settings").set(&"fog_quality", 0)
 	var main: Node = (load("res://main/main.tscn") as PackedScene).instantiate()
 	root.add_child(main)

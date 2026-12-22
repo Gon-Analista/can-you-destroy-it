@@ -62,8 +62,8 @@ var world_detail: int = default_world_detail()
 ## ART_PAINTED (3D pintado: luz suave, manchas y suciedad, aristas gastadas y calima). Llega a
 ## los shaders por el parámetro global `art_style` (fx/art_style/art_style.gdshaderinc).
 var art_style: int = ART_PAINTED
-## Manos del mago: HANDS_CLASSIC (7 poses de Sprite AI) o HANDS_BLENDER (animadas en Blender, a
-## prueba). Las aplica `WizardHands`.
+## Manos del mago: HANDS_CLASSIC (7 poses de Sprite AI) o HANDS_BLENDER (en 3D, hechas
+## en Blender, a prueba). Las aplica `WizardHands`.
 var hand_style: int = HANDS_CLASSIC
 ## Ya se abrió alguna vez el menú con Esc (deja de enseñarse la ayuda "ESC: MENÚ").
 var menu_hint_seen: bool = false

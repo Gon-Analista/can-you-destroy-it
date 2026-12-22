@@ -1,64 +1,73 @@
 extends SceneTree
-## Manos animadas en Blender: la hoja está completa y cada estado lleva al clip que toca, sin
-## salirse de sus cuadros.
+## Manos 3D: el modelo trae todas las animaciones, cada estado lleva a la que toca y el modelo se
+## queda entero (sin huesos perdidos ni la llama fuera de la pantalla).
 ## godot --headless --path game --script res://tests/smoke/hand_animator_smoke.gd
 
 const DT: float = 1.0 / 60.0
 
 var _failures: int = 0
+var _view: Node
 
 
 func _initialize() -> void:
-	var anims: HandAnimSet = load("res://player/hands/hand_l_blender.tres")
-	var total: int = 0
-	for name: StringName in anims.clips:
-		var c: Vector3i = anims.clips[name]
-		_check(c.x == total, "clip %s empieza donde acaba el anterior" % name)
-		total += c.y
-	_check(anims.flame.size() == total, "un punto de llama por cuadro")
-	_check(total <= anims.columns * anims.rows, "los cuadros caben en la hoja")
-	_check(anims.texture.get_width() == anims.columns * 192, "ancho de la hoja")
-	_check(anims.texture.get_height() == anims.rows * 192, "alto de la hoja")
-	_check(anims.normal_map.get_size() == anims.texture.get_size(), "normales del mismo tamaño")
+	_run()
 
-	var a := HandAnimator.new(anims)
-	_run(a, anims, 0.5, true, 0.0)
+
+func _run() -> void:
+	await process_frame
+	# `load` y no la clase: los autoloads no existen al compilar un --script.
+	_view = (load("res://player/hands/hands_view_3d.gd") as GDScript).new()
+	root.add_child(_view)
+	await process_frame
+	var a: HandAnimator = _view.get(&"animators")[0]
+	_go(a, 0.5, true, false)
 	_check(a.clip == &"hold", "con llama, la sujeta")
+	var seen: Array[StringName] = []
+	for i: int in HandAnimator.CASTS.size():
+		a.gesture(&"cast")
+		seen.append(a.clip)
+		a.gesture(&"grab")
+		_check(a.clip == seen[i], "recoger no corta el lanzamiento")
+		_go(a, 1.0, true, false)
+		_check(a.clip == &"hold", "tras lanzar vuelve a la llama")
+	for c: StringName in HandAnimator.CASTS:
+		_check(c in seen, "los lanzamientos se turnan: %s" % c)
 	a.gesture(&"cast")
-	_check(a.clip == &"cast", "lanzar empuja")
-	a.gesture(&"grab")
-	_check(a.clip == &"cast", "recoger no corta el empujón")
-	_run(a, anims, 1.0, false, 0.0)
+	_go(a, 1.5, false, false)
 	_check(a.clip == &"rest", "sin llama, acaba relajada")
-	_run(a, anims, 0.6, true, 0.0)
+	_go(a, 1.0, true, false)
 	_check(a.clip == &"hold", "al recargar vuelve a la llama")
-	_run(a, anims, 0.6, false, 0.0)
+	_go(a, 1.0, false, false)
 	_check(a.clip == &"rest", "si la pierde, baja")
-	_run(a, anims, 0.1, true, 0.5)
-	_check(a.clip == &"join", "juntando las manos")
-	_run(a, anims, 0.5, true, 1.0)
-	_check(a.clip == &"cradle", "juntas, rodean el hechizo")
-	a.gesture(&"wind")
-	_check(a.clip == &"cradle", "juntas no reúnen poder")
+	_go(a, 0.5, true, true)
+	_check(a.clip == &"cradle", "juntas, amasan el hechizo")
+	a.gesture(&"snap")
+	_check(a.clip == &"cradle", "juntas no chasquean")
 	a.gesture(&"cast")
 	_check(a.clip == &"release", "juntas, lanzar suelta el combinado")
-	_run(a, anims, 1.0, true, 0.0)
+	_go(a, 1.5, true, false)
 	_check(a.clip == &"hold", "tras soltar vuelve a la llama")
-	for g: StringName in [&"wind", &"grab"]:
+	for g: StringName in [&"snap", &"grab", &"power"]:
 		a.gesture(g)
 		_check(a.clip == g, "gesto %s" % g)
-		_run(a, anims, 1.0, true, 0.0)
+		_go(a, 2.0, true, false)
 		_check(a.clip == &"hold", "%s vuelve a la llama" % g)
+	var idled: bool = false
+	for i: int in 200:
+		_go(a, 0.1, true, false)
+		idled = idled or a.clip in HandAnimator.IDLES
+	_check(idled, "quieta un rato, hace un gesto suelto")
 	print("hand_animator_smoke: %s" % ("OK" if _failures == 0 else "%d fallos" % _failures))
 	quit(1 if _failures > 0 else 0)
 
 
-func _run(a: HandAnimator, anims: HandAnimSet, secs: float, lifted: bool, join: float) -> void:
+func _go(a: HandAnimator, secs: float, lifted: bool, joining: bool) -> void:
 	for i: int in roundi(secs / DT):
-		a.advance(DT, lifted, join)
-		var c: Vector3i = anims.clips[a.clip]
-		if a.frame() < c.x or a.frame() >= c.x + c.y:
-			_check(false, "cuadro %d fuera del clip %s" % [a.frame(), a.clip])
+		_view.call(&"place", 0, Vector2(180, 300), DT)
+		a.advance(DT, lifted, joining)
+		var at: Vector2 = _view.call(&"flame_position", 0)
+		if not Rect2(0, 0, 640, 420).has_point(at):
+			_check(false, "la llama se va a %s en %s" % [at, a.clip])
 
 
 func _check(ok: bool, what: String) -> void:

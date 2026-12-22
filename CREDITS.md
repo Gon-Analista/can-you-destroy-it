@@ -17,6 +17,14 @@ Las manos del mago (`game/player/hands/`) y el orbe mágico (`game/fx/textures/m
 Sprite AI (https://www.sprite-ai.art) desde la cuenta del equipo. Registro y ids en `docs/sprite_ai.md`.
 Pendiente: confirmar los términos de uso comercial de Sprite AI antes de publicar.
 
+## Modelos 3D de terceros
+
+| Recurso | Archivo | Autor | Licencia |
+|---|---|---|---|
+| Malla base de la mano (`generic-hand`, WebXR Input Profiles 1.0.20) | `art_source/blender/generic_hand/left.glb`, usada en `game/player/hands/wizard_hand.glb` | © 2019 Amazon | MIT (`art_source/blender/generic_hand/LICENSE.md`) |
+
+El antebrazo, la manga, las joyas, la piel, el esqueleto y las animaciones son propios.
+
 ## Arte y sonido propios
 
 El resto del arte y todo el sonido del prototipo son propios, generados por código en este repo

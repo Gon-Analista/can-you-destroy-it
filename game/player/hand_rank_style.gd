@@ -8,6 +8,13 @@ const SHADER: Shader = preload("res://player/hands/hand_rank.gdshader")
 ## Lo que dura la luz de la subida (s).
 const FLASH_SEC: float = 1.6
 
+## Las manos 3D, si están puestas (WizardHands).
+var view: HandsView3D:
+	set(value):
+		view = value
+		if view:
+			view.set_rank(WizardRanks.def_of(GameState.progression.rank))
+
 var _mat: ShaderMaterial
 ## Un material por mano (comparten el aspecto del rango; la luz de los hechizos es de cada una).
 var _mats: Array[ShaderMaterial] = []
@@ -53,6 +60,8 @@ func apply(rank: int) -> void:
 	set_param(&"rune_color", def.hand_runes)
 	set_param(&"sleeve_color", def.hand_sleeve)
 	set_param(&"prismatic", 1.0 if def.hand_prismatic else 0.0)
+	if view:
+		view.set_rank(def)
 
 
 ## Subida de rango: el aspecto nuevo con la luz que recorre la manga (lo llama RankCeremony).
@@ -66,5 +75,7 @@ func _process(delta: float) -> void:
 	_flash = maxf(0.0, _flash - delta / FLASH_SEC)
 	# La luz sube deprisa y se apaga suave.
 	set_param(&"flash", _flash)
+	if view:
+		view.set_flash(_flash)
 	if _flash <= 0.0:
 		set_process(false)
