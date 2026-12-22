@@ -62,9 +62,9 @@ var world_detail: int = default_world_detail()
 ## ART_PAINTED (3D pintado: luz suave, manchas y suciedad, aristas gastadas y calima). Llega a
 ## los shaders por el parámetro global `art_style` (fx/art_style/art_style.gdshaderinc).
 var art_style: int = ART_PAINTED
-## Manos del mago: HANDS_CLASSIC (7 poses de Sprite AI) o HANDS_BLENDER (en 3D, hechas
-## en Blender, a prueba). Las aplica `WizardHands`.
-var hand_style: int = HANDS_CLASSIC
+## Manos del mago: HANDS_BLENDER (en 3D, hechas en Blender, de serie) o HANDS_CLASSIC
+## (7 poses de Sprite AI). Las aplica `WizardHands`.
+var hand_style: int = HANDS_BLENDER
 ## Ya se abrió alguna vez el menú con Esc (deja de enseñarse la ayuda "ESC: MENÚ").
 var menu_hint_seen: bool = false
 ## Código del idioma elegido ("" = el del sistema si lo tenemos, si no inglés).
@@ -184,7 +184,7 @@ func restore_defaults() -> void:
 	fog_quality = default_fog_quality()
 	world_detail = default_world_detail()
 	art_style = ART_PAINTED
-	hand_style = HANDS_CLASSIC
+	hand_style = HANDS_BLENDER
 	bus_volumes = {"Master": 1.0, "Music": 0.8, "SFX": 1.0, "UI": 1.0, "Ambience": 0.8}
 	apply_all()
 

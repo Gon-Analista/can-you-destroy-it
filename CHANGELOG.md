@@ -2,11 +2,21 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
-## 2026-12-22 · Manos del mago en 3D, animadas en Blender (a prueba)
+## 2026-12-22 · Cristal, manos y bichos nuevos, juntos en `main`
+
+Se juntan los tres cambios de abajo (PR 30, 31 y 32) y las **manos 3D pasan a ser las de serie**.
+
+- `arcane_smoke` fallaba a ratos: colocaba al jugador dentro del cristal agrandado. Ahora se pone delante de su cara;
+  igual en la herramienta `hands_shots`.
+- **Cómo se probó:** las 35 pruebas de `tests/smoke` con todo junto; sólo falla `grimoire_click_smoke` (3
+  comprobaciones, las mismas que ya fallaban en `main`). Vistas en partida las manos, la carga y el cristal, por CPU.
+- **Pendiente:** medir el rendimiento con una tarjeta gráfica real y en la Steam Deck.
+
+## 2026-12-22 · Manos del mago en 3D, animadas en Blender
 
 **Qué cambia** (pedido del equipo: "hace nuevas animaciones más geniales y de mejor calidad, hace múltiples que se
-vean cool y sin deformidades"). De serie siguen las manos de siempre; las nuevas se activan en *Opciones → Vídeo →
-Manos* (CLÁSICAS / ANIMADAS) y se cambian al momento.
+vean cool y sin deformidades"). Son las manos de serie; las de siempre quedan en *Opciones → Vídeo → Manos*
+(CLÁSICAS / ANIMADAS) y se cambian al momento.
 
 - **Mano 3D de verdad**, que ya no copia el sprite: malla anatómica con huesos, antebrazo, manga ancha con ribete
   dorado, brazalete con gemas y anillo. Las poses tienen topes de articulación, así que ningún dedo ni la muñeca

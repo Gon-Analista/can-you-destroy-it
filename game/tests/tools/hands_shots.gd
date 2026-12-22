@@ -35,7 +35,7 @@ func _run() -> void:
 	var hud: Control = main.get(&"_hud")
 	hud.visible = false
 	var player: Node3D = main.get_node(^"WorldView/WorldViewport/Player")
-	var p := Vector3(-6.0, 0.0, 76.0)
+	var p := Vector3(-6.0, 0.0, 92.0)
 	p.y = Valley.ground_height(p.x, p.z) + 0.2
 	player.global_position = p
 	player.rotation.y = deg_to_rad(-20.0)
