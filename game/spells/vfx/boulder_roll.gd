@@ -39,13 +39,9 @@ var _warmup: bool = false
 
 
 func _ready() -> void:
-	_rock = MeteorRock.make_rock()
+	_rock = SpellModel.boulder(1.0)
 	_rock.name = "Boulder"
 	_rock_mat = _rock.material_override
-	_rock_mat.set_shader_parameter("rock_color", Color(0.3, 0.22, 0.15))
-	_rock_mat.set_shader_parameter("rock_light", Color(0.7, 0.55, 0.38))
-	_rock_mat.set_shader_parameter("hot_color", Color(0.95, 0.68, 0.28))
-	_rock_mat.set_shader_parameter("crack_color", Color(1.0, 0.86, 0.42))
 	_rock_mat.set_shader_parameter("crack_energy", 2.2)
 	add_child(_rock)
 	_dust_trail = HdFx.smoke(70, 3.0, Color(0.62, 0.5, 0.38))
@@ -177,7 +173,7 @@ func _play_burst(pos: Vector3, normal: Vector3, size: float) -> void:
 	HdFx.set_smoke_size(_burst_dust, 4.5 * size)
 	(_burst_dust.process_material as ParticleProcessMaterial).emission_sphere_radius = 1.2 * size
 	(_burst_debris.process_material as ParticleProcessMaterial).emission_sphere_radius = size
-	(_burst_debris.process_material as ParticleProcessMaterial).scale_max = 0.9 * size
+	(_burst_debris.process_material as ParticleProcessMaterial).scale_max = 1.3 * size
 	_burst_dust.restart()
 	_burst_debris.restart()
 	_impact_t = 0.0
@@ -193,47 +189,6 @@ func _land_shake() -> void:
 		(cam as CameraRig).add_trauma(clampf(6.0 / maxf(d, 1.0), 0.0, 0.18) * _radius / RADIUS)
 
 
-## Gravilla y cascotes de piedra (cajas que giran y caen).
+## Gravilla y cascotes de piedra (trozos modelados que giran y caen).
 func _make_debris(amount: int, size: float, light: Color, dark: Color) -> GPUParticles3D:
-	var p := GPUParticles3D.new()
-	p.amount = amount
-	p.lifetime = 1.6
-	p.one_shot = true
-	p.explosiveness = 0.95
-	p.emitting = false
-	p.local_coords = false
-	p.layers = MagicLayer.MAGIC_LAYER
-	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	p.visibility_aabb = AABB(Vector3(-40, -40, -40), Vector3(80, 80, 80))
-	var pm := ParticleProcessMaterial.new()
-	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	pm.emission_sphere_radius = 1.0
-	pm.direction = Vector3.UP
-	pm.spread = 65.0
-	pm.initial_velocity_min = 4.0
-	pm.initial_velocity_max = 13.0
-	pm.gravity = Vector3(0, -22.0, 0)
-	pm.scale_min = 0.25
-	pm.scale_max = 0.9
-	pm.angle_min = -180.0
-	pm.angle_max = 180.0
-	pm.angular_velocity_min = -360.0
-	pm.angular_velocity_max = 360.0
-	pm.particle_flag_rotate_y = true
-	var g := Gradient.new()
-	g.offsets = PackedFloat32Array([0.0, 1.0])
-	g.colors = PackedColorArray([light, dark])
-	var ramp := GradientTexture1D.new()
-	ramp.gradient = g
-	pm.color_ramp = ramp
-	p.process_material = pm
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(0.9, 0.6, 0.75) * size
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.vertex_color_use_as_albedo = true
-	m.disable_fog = true
-	m.render_priority = 6
-	mesh.material = m
-	p.draw_pass_1 = mesh
-	return p
+	return SpellModel.bits(&"bits_rock", amount, size * 1.5, light, dark)

@@ -4,7 +4,8 @@ extends Node3D
 ## `SpellVisualDef`:
 ## 1. Halo: luz radial aditiva con rayos que florece con el resplandor.
 ## 2. Cuerpo: bola de energía turbulenta (`hd_fire.gdshader`): fuego que lame hacia arriba o
-##    remolino arcano, núcleo blanco ardiente y borde de color.
+##    remolino arcano, núcleo blanco ardiente y borde de color. Lo que tiene materia (bola de
+##    fuego, roca, hielo) lleva en su lugar un modelo 3D (`SpellModel`).
 ## 3. Cintas: órbitas de energía que pasan por delante y por detrás.
 ## 4. Brasas suaves que se desprenden y, mientras carga, partículas que se arremolinan hacia él.
 ## 5. Luz: tiñe lo que hay cerca (las manos, el valle).
@@ -15,9 +16,6 @@ signal released
 
 const RIBBON_SHADER: Shader = preload("res://spells/vfx/spell_ribbon.gdshader")
 const RING_SEGMENTS: int = 72
-## Radio de la roca del Meteoro respecto a `core_radius`.
-const ROCK_SIZE: float = 0.21
-const ROCK_SPIN_AXIS := Vector3(0.6, 0.8, 0.0)
 
 @export var def: SpellVisualDef
 ## 0..1. Con carga baja el orbe es pequeño y tenue; con carga completa, a tope.
@@ -29,12 +27,15 @@ const ROCK_SPIN_AXIS := Vector3(0.6, 0.8, 0.0)
 ## Multiplica el destello de `release()`. Al llegar al blanco el estallido lo pone `HdImpact`:
 ## el del orbe (que en vuelo es enorme) se baja para no tapar el cristal de blanco.
 var release_flash_mul: float = 1.0
-## Meteoro: muestra la roca dentro del fuego (en vuelo no: la lleva `MeteorRock`).
-var rock_enabled: bool = true:
+## Muestra el modelo 3D (en vuelo, el Meteoro no: lleva el suyo `MeteorRock`).
+var model_enabled: bool = true:
 	set(value):
-		rock_enabled = value
-		if _rock:
-			_rock.visible = value and _release_t < 0.0
+		model_enabled = value
+		if _model:
+			_model.visible = value and _release_t < 0.0
+## Hacia dónde vuela (cero en la mano) y cuánto se ha alejado (0..1), para el modelo 3D.
+var travel := Vector3.ZERO
+var away: float = 0.0
 
 var _body: MeshInstance3D
 var _body_mat: ShaderMaterial
@@ -55,9 +56,8 @@ var _release_t: float = -1.0
 var _flare: float = 0.0
 var _precession: float = 0.0
 var _t: float = 0.0
-## Meteoro (`def.meteor`): la roca fundida que se forma dentro del fuego mientras se carga.
-var _rock: MeshInstance3D
-var _rock_mat: ShaderMaterial
+## Cuerpo en 3D (`def.model`): sustituye al plano.
+var _model: SpellModel
 
 
 func _ready() -> void:
@@ -75,6 +75,7 @@ func _ready() -> void:
 	add_child(_glow)
 	_body = HdFx.quad(HdFx.FIRE_SHADER, 1.0, 5)
 	_body.name = "Body"
+	_body.visible = def.model == SpellModel.Kind.NONE
 	_body_mat = _body.material_override
 	_body_mat.set_shader_parameter("ramp", HdFx.smooth_ramp(def.core_ramp))
 	_body_mat.set_shader_parameter("style", def.style)
@@ -88,16 +89,12 @@ func _ready() -> void:
 	_ring_mat.set_shader_parameter("seed", seed_f)
 	_ring.visible = false
 	add_child(_ring)
-	if def.meteor:
-		_rock = MeteorRock.make_rock()
-		_rock_mat = _rock.material_override
-		_rock_mat.set_shader_parameter("travel_dir", Vector3.DOWN)
-		_rock_mat.set_shader_parameter("seed", seed_f)
-		# Pegada a la cámara, grietas que apenas florecen: si no, el resplandor vela el fuego.
-		_rock_mat.set_shader_parameter("crack_energy", 1.1)
-		add_child(_rock)
-		# El fuego envuelve la roca (centrado) y sus lenguas suben.
-		set_center_shift(0.0)
+	if def.model != SpellModel.Kind.NONE:
+		_model = SpellModel.new()
+		_model.name = "Model"
+		add_child(_model)
+		_model.setup(def)
+		_model.visible = model_enabled
 	_build_ribbons()
 	_build_particles()
 	_light = OmniLight3D.new()
@@ -114,12 +111,13 @@ func _ready() -> void:
 func appear() -> void:
 	_release_t = -1.0
 	visible = true
-	_body.visible = true
+	_body.visible = _model == null
 	_glow.visible = true
 	_ribbon_pivot.visible = true
 	_ring.visible = false
-	if _rock:
-		_rock.visible = rock_enabled
+	if _model:
+		_model.visible = model_enabled
+		_model.set_burst(0.0)
 	_embers.emitting = true
 	_body_mat.set_shader_parameter("burst", 0.0)
 	_body_mat.set_shader_parameter("fade", 1.0)
@@ -138,8 +136,6 @@ func release() -> void:
 	_release_t = 0.0
 	_embers.emitting = false
 	_converge.emitting = false
-	if _rock:
-		_rock.visible = false
 	_sparks.amount_ratio = lerpf(0.4, 1.0, charge)
 	_sparks.restart()
 	_ring.visible = def.release_flash * release_flash_mul >= 0.5
@@ -163,12 +159,6 @@ func set_flow(dir: Vector2, strength: float) -> void:
 	_body_mat.set_shader_parameter("flow_strength", strength)
 
 
-## 1: la bola de fuego se aparta hacia atrás para que quepan sus lenguas; 0: centrada (el
-## Meteoro, cuyo fuego envuelve la roca).
-func set_center_shift(value: float) -> void:
-	_body_mat.set_shader_parameter("center_shift", value)
-
-
 func is_releasing() -> bool:
 	return _release_t >= 0.0
 
@@ -178,8 +168,9 @@ func _process(delta: float) -> void:
 	var spin_mul: float = lerpf(1.0, def.charge_spin_boost, charge)
 	_precession = wrapf(_precession + deg_to_rad(def.precession_deg) * spin_mul * delta, 0.0, TAU)
 	_ribbon_pivot.basis = Basis(Vector3.BACK, _precession)
-	if _rock and _rock.visible:
-		_rock.rotate(ROCK_SPIN_AXIS, delta * lerpf(0.8, 2.6, charge))
+	if _model and _model.visible:
+		var world_scale: float = global_basis.get_scale().x
+		_model.pose(def.core_radius * def.body_scale * _scale() * world_scale, travel, away, delta)
 	# Las partículas que se arremolinan sólo mientras se está cargando.
 	_converge.emitting = _release_t < 0.0 and def.converge_amount > 0 and charge < 0.98
 	var flicker: float = 0.9 + 0.1 * sin(_t * 23.0) * sin(_t * 17.0)
@@ -202,6 +193,8 @@ func _process(delta: float) -> void:
 	var k: float = clampf(_release_t / def.release_time, 0.0, 1.0)
 	var ease_out: float = 1.0 - (1.0 - k) * (1.0 - k)
 	_body_mat.set_shader_parameter("burst", k)
+	if _model:
+		_model.set_burst(maxf(k, 0.001))
 	_body_mat.set_shader_parameter("fade", 1.0 - k * k)
 	_ribbon_pivot.scale = Vector3.ONE * lerpf(1.0, def.release_ring_scale, ease_out)
 	for m: ShaderMaterial in _ribbon_mats:
@@ -221,6 +214,8 @@ func _process(delta: float) -> void:
 		_glow.visible = false
 		_ribbon_pivot.visible = false
 		_ring.visible = false
+		if _model:
+			_model.visible = false
 		# Esperamos a que caigan las chispas antes de apagar el nodo.
 		if _release_t >= def.release_time + _sparks.lifetime + _sparks.trail_lifetime:
 			_release_t = -1.0
@@ -252,10 +247,8 @@ func _apply_charge() -> void:
 	_ring.scale = Vector3.ONE * def.core_radius * 2.0 * def.release_ring_scale * 2.0
 	_body_mat.set_shader_parameter("charge", charge)
 	_glow_mat.set_shader_parameter("intensity", _glow_intensity())
-	if _rock:
-		# La roca crece y se pone al rojo con la carga.
-		_rock.scale = Vector3.ONE * def.core_radius * ROCK_SIZE * s
-		_rock_mat.set_shader_parameter("heat", lerpf(0.35, 1.0, charge))
+	if _model:
+		_model.set_charge(charge)
 	var spin_mul: float = lerpf(1.0, def.charge_spin_boost, charge)
 	for i: int in _ribbons.size():
 		var r: MeshInstance3D = _ribbons[i]

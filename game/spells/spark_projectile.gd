@@ -153,8 +153,8 @@ func launch(from: Vector3, to: Vector3, p_hit: SpellHit, collider: Object) -> vo
 		_orb.appear()
 		_orb.charge = orb_charge
 		_orb.set_flow(UP_2D, 1.0)
-		# El fuego del meteoro envuelve la roca (centrado); el resto deja sitio a sus lenguas.
-		_orb.set_center_shift(0.0 if _falls else 1.0)
+		_orb.travel = (to - from).normalized()
+		_orb.away = 1.0 if _comes_from_afar(from) else 0.0
 		_face_camera()
 	_grow = 1.0
 	_trail_width = tier.trail_width * (1.35 if p_hit.resonant else 1.0) * _vis
@@ -184,10 +184,7 @@ func launch(from: Vector3, to: Vector3, p_hit: SpellHit, collider: Object) -> vo
 	_smoke.amount_ratio = clampf(tier.trail_smoke, 0.01, 1.0)
 	_style_flight(ImpactStyle.profile(ImpactStyle.of(p_hit)), tier)
 	_prev_screen = Vector2.ZERO
-	# La Bola de Fuego sale de las manos hacia la mira (hacia arriba): sus lenguas, hacia abajo.
-	_flow = Vector2.DOWN if _ball_on else UP_2D
-	if _ball_on:
-		_fireball.set_flow(_flow, 1.1)
+	_flow = UP_2D
 	if tier.flight_sfx:
 		_roar.stream = tier.flight_sfx
 		_roar.pitch_scale = 0.8
@@ -239,6 +236,7 @@ func _process(delta: float) -> void:
 		* 0.35
 		* fade_w
 	)
+	_steer(pos - global_position, pos, delta)
 	global_position = pos
 	if _hot:
 		ScreenDistortion.heat(pos, 1.4 * _orb_scale * _grow + 0.6, 0.55 + 0.35 * k)
@@ -315,7 +313,7 @@ func _set_orb(def: SpellVisualDef) -> void:
 	_orb.name = "Orb"
 	_orb.def = def
 	_orb.release_flash_mul = 0.2
-	_orb.rock_enabled = false
+	_orb.model_enabled = not def.meteor
 	add_child(_orb)
 
 
@@ -324,7 +322,7 @@ func _set_orb(def: SpellVisualDef) -> void:
 ## bola con lenguas hacia arriba, no una gota que gotea hacia el mago.
 func _update_flow(delta: float) -> void:
 	var cam: Camera3D = get_viewport().get_camera_3d()
-	if cam == null or (_orb == null and not _ball_on) or cam.is_position_behind(global_position):
+	if cam == null or _orb == null or _ball_on or cam.is_position_behind(global_position):
 		return
 	var sp: Vector2 = cam.unproject_position(global_position)
 	if _prev_screen != Vector2.ZERO and delta > 0.0:
@@ -332,27 +330,32 @@ func _update_flow(delta: float) -> void:
 		# Velocidad en pantallas (de alto) por segundo.
 		var speed: float = v.length() / delta / maxf(get_viewport().get_visible_rect().size.y, 1.0)
 		var w: float = smoothstep(0.12, 0.9, speed)
-		if _ball_on:
-			_update_ball_flow(cam.unproject_position(_from) - sp, w, delta)
-		else:
-			var back: Vector2 = (
-				(-v.normalized() + Vector2(0.0, -0.35)).normalized() if w > 0.0 else UP_2D
-			)
-			var target: Vector2 = (back * w + UP_2D * (1.0 - w)).normalized()
-			_flow = _flow.lerp(target, minf(delta * 10.0, 1.0)).normalized()
-			_orb.set_flow(_flow, lerpf(0.7, 2.6, w))
+		var back: Vector2 = (
+			(-v.normalized() + Vector2(0.0, -0.35)).normalized() if w > 0.0 else UP_2D
+		)
+		var target: Vector2 = (back * w + UP_2D * (1.0 - w)).normalized()
+		_flow = _flow.lerp(target, minf(delta * 10.0, 1.0)).normalized()
+		_orb.set_flow(_flow, lerpf(0.7, 2.6, w))
 	_prev_screen = sp
 
 
-## Las lenguas de la Bola de Fuego apuntan en pantalla hacia de donde salió (`to_origin`, hacia
-## la mano), como la cola de cometa: aunque se aleje casi de frente o el arco la haga bajar al
-## final, nunca suben como una vela. Algo de subida del calor; más largas cuanto más deprisa
-## cruza la pantalla.
-func _update_ball_flow(to_origin: Vector2, w: float, delta: float) -> void:
-	if to_origin.length_squared() > 4.0:
-		var back: Vector2 = (to_origin.normalized() + Vector2(0.0, -0.15)).normalized()
-		_flow = _flow.lerp(back, minf(delta * 8.0, 1.0)).normalized()
-	_fireball.set_flow(_flow, lerpf(1.3, 2.8, w))
+## Los modelos 3D miran hacia donde van de verdad (`step`: lo que avanza en este fotograma).
+func _steer(step: Vector3, pos: Vector3, delta: float) -> void:
+	if step.length_squared() < 0.000001:
+		return
+	var dir: Vector3 = step.normalized()
+	if _ball_on:
+		_fireball.fly(dir, _from.distance_to(pos), delta)
+	elif _orb:
+		_orb.travel = dir
+		if not _comes_from_afar(_from):
+			_orb.away = smoothstep(0.5, 9.0, _from.distance_to(pos))
+
+
+## No sale de las manos (cae del cielo, rebota...): su modelo nace ya a tamaño de vuelo.
+func _comes_from_afar(from: Vector3) -> bool:
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	return cam != null and cam.global_position.distance_to(from) > 4.0
 
 
 ## El orbe se diseñó para verse de frente (sus órbitas giran en el plano de la cámara).
