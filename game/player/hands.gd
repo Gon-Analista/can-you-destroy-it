@@ -55,11 +55,13 @@ const ACT_CLIPS: Dictionary[int, StringName] = {
 	Act.CAST: &"cast", Act.WIND: &"snap", Act.GRAB: &"grab"
 }
 ## Muñeca de las manos 3D dentro del cuadro de los sprites, separadas y al juntarse.
-const WRIST_3D := Vector2(92, 104)
-const WRIST_3D_JOINED := Vector2(72, 116)
+const WRIST_3D := Vector2(36, 104)
+const WRIST_3D_JOINED := Vector2(56, 116)
+## Hasta dónde llegan los efectos de carga (0..1) en una mano que recarga su hechizo suelto.
+const RECHARGE_FX: float = 0.11
 ## Energía y alcance (m) de la luz de las llamas y del combinado sobre las manos 3D.
 const LAMP_FLAME := Vector2(0.13, 0.3)
-const LAMP_COMBO := Vector2(0.32, 0.42)
+const LAMP_COMBO := Vector2(0.19, 0.42)
 const FRAME_SIZE := Vector2(192, 192)
 ## Esquina superior izquierda de la mano izquierda (pantalla de 640x360): abajo tras lanzar,
 ## en alto con la llama lista y juntas sosteniendo el hechizo combinado.
@@ -314,6 +316,8 @@ func play_charge_stage(stage: int, total: int) -> void:
 	_stage_glow = 1.0 if full else 0.55 + 0.3 * f
 	if full:
 		_ready_pop = 1.0
+	if _view:
+		_view.burst(1.0 if full else f * 0.6)
 	if _combo_orb and _combining:
 		_combo_orb.flare(0.55 if full else 0.2 + 0.15 * f)
 
@@ -545,6 +549,13 @@ func _update_view(side: int, delta: float, join_eased: float) -> void:
 	var power: float = maxf(level, fired * 1.6) + tremble[side] * 0.4
 	var reach: float = maxf(lerpf(0.15, 1.05, charges[side]), 1.1 * ceilf(fired))
 	_view.set_glow(side, color, power, reach, minf(_stage_glow, 1.0) * 0.35 + fired * 0.12)
+	# Con el combinado los efectos crecen con su carga; una mano sola suelta chispas al recargar.
+	var fx: float = tremble[side] * 0.3
+	if _combining:
+		fx = maxf(combine_charge, 0.02) * join_eased
+	elif charges[side] < 1.0:
+		fx = maxf(fx, charges[side] * RECHARGE_FX)
+	_view.set_charge(side, fx, color, _combo_screen_position(), join_eased, delta)
 
 
 ## Empieza el gesto `kind` en la mano `side` durante `length` segundos.

@@ -44,6 +44,7 @@ var _skeletons: Array[Skeleton3D] = []
 ## Materiales de cada mano: comparten el rango; el brillo del sello es de cada una.
 var _mats: Array[Array] = [[], []]
 var _lamps: Array[OmniLight3D] = []
+var _charge_fx: Array[HandChargeFx] = []
 var _hand_bone: int = -1
 var _sleeve_bone: int = -1
 var _last_wrist: Array[Vector2] = [Vector2.INF, Vector2.INF]
@@ -133,6 +134,9 @@ func _add_hand(side: int) -> void:
 	var player := model.find_children("*", "AnimationPlayer")[0] as AnimationPlayer
 	_free_sleeve(player, skeleton)
 	animators.append(HandAnimator.new(player, side))
+	var fx := HandChargeFx.new(skeleton)
+	_viewport.add_child(fx)
+	_charge_fx.append(fx)
 
 
 ## La manga la mece este script: se quita de las animaciones (que comparten las dos manos).
@@ -217,6 +221,19 @@ func set_glow(side: int, color: Color, power: float, reach: float, flare: float)
 		m.set_shader_parameter(&"sigil_power", power)
 		m.set_shader_parameter(&"sigil_reach", reach)
 		m.set_shader_parameter(&"glow", flare)
+
+
+## Efectos de carga de una mano (ver HandChargeFx); `orb`, en píxeles, es el hechizo que alimenta.
+func set_charge(
+	side: int, level: float, color: Color, orb: Vector2, feed: float, delta: float
+) -> void:
+	_charge_fx[side].update(level, color, _to_world(orb, DEPTH - 0.02), feed, delta)
+
+
+## Se completa una etapa de la carga en las dos manos (`strength` 0..1).
+func burst(strength: float) -> void:
+	for fx: HandChargeFx in _charge_fx:
+		fx.burst(strength)
 
 
 ## Luz de un hechizo (0 y 1, las llamas; 2, el combinado) en `at` (píxeles).

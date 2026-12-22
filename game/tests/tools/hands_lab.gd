@@ -3,7 +3,8 @@ extends SceneTree
 ## (los tres lanzamientos, cargar, soltar, chasquido, recoger, subir de nivel) o un clip suelto.
 ## xvfb-run godot --path game --resolution 1280x720 --fixed-fps 30
 ##   --script res://tests/tools/hands_lab.gd -- --autoplay --out=/tmp/lab [--clip=idle_circle]
-##   [--rank=0..5] [--night] [--back=fondo.png] [--from=0 --to=330] (sólo guarda esos cuadros)
+##   [--spell=blizzard] [--rank=0..5] [--night]
+##   [--back=fondo.png] [--from=0 --to=330] (sólo guarda esos cuadros)
 
 const COOLDOWN: float = 0.75
 const LAST: int = 330
@@ -56,7 +57,7 @@ func _run() -> void:
 	# `load` y no el nombre de la clase: los autoloads no existen al compilar un --script.
 	_hands = (load("res://player/hands.gd") as GDScript).new()
 	world.add_child(_hands)
-	var recipe: SpellRecipe = load("res://data/spells/recipe_fireball.tres")
+	var recipe: SpellRecipe = load("res://data/spells/recipe_%s.tres" % _arg("spell", "fireball"))
 	var spark: ElementDef = load("res://data/elements/spark.tres")
 	_hands.call(&"attach_camera", cam, spark.hand_visual, recipe.visual)
 	if OS.get_cmdline_user_args().has("--night"):
@@ -77,7 +78,10 @@ func _run() -> void:
 		_hands.set(&"charges", PackedFloat32Array(_charge))
 		if _hands.call(&"is_combining"):
 			var c: float = _hands.get(&"combine_charge")
-			_hands.set(&"combine_charge", minf(1.0, c + 1.0 / 45.0))
+			var next: float = minf(1.0, c + 1.0 / 60.0)
+			_hands.set(&"combine_charge", next)
+			if floori(next * 4.0) > floori(c * 4.0):
+				_hands.call(&"play_charge_stage", floori(next * 4.0), 4)
 		await process_frame
 		if k >= from:
 			root.get_texture().get_image().save_jpg("%s/%03d.jpg" % [out, k], 0.93)
@@ -92,7 +96,7 @@ func _step(k: int, recipe: SpellRecipe) -> void:
 			_cast(1)
 		130:
 			_hands.call(&"begin_combine", recipe.visual)
-		195:
+		215:
 			_hands.call(&"release_combine", 1.0)
 			_charge = [0.0, 0.0]
 		245:

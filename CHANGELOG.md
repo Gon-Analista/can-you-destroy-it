@@ -16,7 +16,12 @@ Manos* (CLÁSICAS / ANIMADAS) y se cambian al momento.
   bajar y sostener, más tres gestos al estar quieto (oleada de dedos, girar la muñeca y mostrar la llama).
 - **Sellos arcanos** en la piel que se encienden de la muñeca a las yemas con la carga. El rango cambia manga,
   ribete, gema y runas.
-- Código: `HandsView3D` dibuja las manos y `HandAnimator` elige la animación. Modelo en `tools/blender/` y
+- **Efectos al cargar un hechizo** (pedido: "que mientras cargas un hechizo vayan saliendo más efectos en tus
+  manos"), del color del hechizo y por capas que se suman: chispas en las yemas, hilos de energía hacia el orbe, un
+  aro de runas en la muñeca, llamas en los dedos, un segundo aro que gira al revés y rayos entre dedos. Cada etapa
+  completada suelta un anillo y chispas. Con una mano sola, chispas mientras recarga.
+- Las manos van más separadas, en reposo y al cargar.
+- Código: `HandChargeFx` dibuja los efectos en una sola malla por mano, `HandsView3D` dibuja las manos y `HandAnimator` elige la animación. Modelo en `tools/blender/` y
   `art_source/blender/wizard_hand.blend`. La malla base de la mano es de WebXR Input Profiles (MIT, `CREDITS.md`).
 - Opciones: las filas van 1 px más juntas para que quepa la nueva.
 - Prueba: `tests/smoke/hand_animator_smoke.gd`. Capturas: `tests/tools/hands_lab.gd` (sólo las manos) y

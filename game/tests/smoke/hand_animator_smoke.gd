@@ -57,8 +57,26 @@ func _run() -> void:
 		_go(a, 0.1, true, false)
 		idled = idled or a.clip in HandAnimator.IDLES
 	_check(idled, "quieta un rato, hace un gesto suelto")
+	_check_charge()
 	print("hand_animator_smoke: %s" % ("OK" if _failures == 0 else "%d fallos" % _failures))
 	quit(1 if _failures > 0 else 0)
+
+
+## Los efectos de carga crecen con ella y se apagan al soltar.
+func _check_charge() -> void:
+	var fx: HandChargeFx = _view.get(&"_charge_fx")[0]
+	var sizes: Array[int] = []
+	for level: float in [0.05, 0.4, 0.8]:
+		for i: int in 40:
+			_view.call(&"set_charge", 0, level, Color.ORANGE, Vector2(320, 200), 1.0, DT)
+		sizes.append(fx.shapes)
+	_check(fx.visible, "cargando, hay efectos")
+	for i: int in sizes.size() - 1:
+		_check(sizes[i + 1] > sizes[i], "más carga, más efectos: %s" % [sizes])
+	_view.call(&"burst", 1.0)
+	for i: int in 120:
+		_view.call(&"set_charge", 0, 0.0, Color.ORANGE, Vector2(320, 200), 0.0, DT)
+	_check(not fx.visible, "al soltar se apagan")
 
 
 func _go(a: HandAnimator, secs: float, lifted: bool, joining: bool) -> void:
