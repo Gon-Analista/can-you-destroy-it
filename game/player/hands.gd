@@ -15,6 +15,8 @@ extends CanvasLayer
 ##                     llama (u orbe) estalla
 ##   cambiar/subir  -> los dedos se juntan en punta reuniendo poder (CAST_WIND)
 ##   recoger        -> una mano se cierra en puño atrapando el fragmento (GRAB)
+## Con `Settings.HANDS_BLENDER` las manos son las animadas en Blender (`BLENDER_SET`): mismos
+## estados y gestos, pero cada uno es un clip de varios cuadros (lo lleva `HandAnimator`).
 ## Cada pose tiene su normal map (`STRIP_NORMAL`): las llamas y el orbe iluminan las manos desde
 ## donde están (`_update_lights`, la luz la calcula `hand_rank.gdshader`).
 
@@ -32,6 +34,8 @@ const STRIP: Texture2D = preload("res://player/hands/hand_l_poses.png")
 ## Normal maps de Sprite AI (OpenGL, +Y arriba), mismo orden que `STRIP`.
 const STRIP_NORMAL: Texture2D = preload("res://player/hands/hand_l_poses_n.png")
 const FRAMES: int = 7
+## Manos modeladas y animadas en Blender (`tools/blender/make_hands.py`).
+const BLENDER_SET: HandAnimSet = preload("res://player/hands/hand_l_blender.tres")
 ## Carga a partir de la cual la mano se gira para sujetar la llama (cuando la llama reaparece).
 const HOLD_AT: float = 0.2
 ## A partir de esta mezcla de juntar las manos, éstas acunan el hechizo.
@@ -48,6 +52,13 @@ const COMBO_LIGHT_ENERGY: float = 1.0
 ## Alcance de esas luces en píxeles de 640x360.
 const FLAME_LIGHT_RANGE: float = 130.0
 const COMBO_LIGHT_RANGE: float = 190.0
+## Alturas del cuadro a partir de las que se buscan la gema y la tela en las manos clásicas.
+const GEM_FROM: float = 100.0
+const SLEEVE_FROM: float = 124.0
+## Clip de cada `Act` en las manos animadas.
+const ACT_CLIPS: Dictionary[int, StringName] = {
+	Act.CAST: &"cast", Act.WIND: &"wind", Act.GRAB: &"grab"
+}
 const FRAME_SIZE := Vector2(192, 192)
 ## Esquina superior izquierda de la mano izquierda (pantalla de 640x360): abajo tras lanzar,
 ## en alto con la llama lista y juntas sosteniendo el hechizo combinado.
@@ -149,6 +160,8 @@ var _grab_side: int = 1
 var _style: HandRankStyle
 ## Pose actual de cada mano y punto de su sprite donde flota la llama (sigue a la palma).
 var _pose: Array[int] = [Pose.HOLD, Pose.HOLD]
+## Animación de cada mano; vacío con las manos clásicas.
+var _anims: Array[HandAnimator] = []
 var _flame_anchor: Array[Vector2] = [FLAME_IN_POSE[Pose.HOLD], FLAME_IN_POSE[Pose.HOLD]]
 
 
@@ -172,8 +185,6 @@ func _ready() -> void:
 	for side: int in 2:
 		var s := Sprite2D.new()
 		s.name = "HandL" if side == 0 else "HandR"
-		s.texture = STRIP
-		s.hframes = FRAMES
 		s.centered = false
 		s.flip_h = side == 1
 		add_child(s)
@@ -183,13 +194,33 @@ func _ready() -> void:
 	style.name = "RankStyle"
 	add_child(style)
 	style.bind(_sprites)
-	style.set_param(&"normal_map", STRIP_NORMAL)
 	_style = style
 	# Silueta de las manos para que los círculos mágicos queden por detrás (ver HandsMask).
 	_mask = HandsMask.new()
 	_mask.name = "HandsMask"
 	add_child(_mask)
 	_mask.bind(_sprites, get_viewport())
+	_apply_hand_style()
+	Settings.changed.connect(_apply_hand_style)
+
+
+## Pone las manos clásicas o las animadas, según Opciones.
+func _apply_hand_style() -> void:
+	var animated: bool = Settings.hand_style == Settings.HANDS_BLENDER
+	if _sprites[0].texture != null and animated != _anims.is_empty():
+		return
+	_anims.clear()
+	for s: Sprite2D in _sprites:
+		s.frame = 0
+		s.texture = BLENDER_SET.texture if animated else STRIP
+		s.hframes = BLENDER_SET.columns if animated else FRAMES
+		s.vframes = BLENDER_SET.rows if animated else 1
+		if animated:
+			_anims.append(HandAnimator.new(BLENDER_SET))
+	_style.set_param(&"normal_map", BLENDER_SET.normal_map if animated else STRIP_NORMAL)
+	_style.set_param(&"gem_from", BLENDER_SET.gem_from if animated else GEM_FROM)
+	_style.set_param(&"sleeve_from", BLENDER_SET.sleeve_from if animated else SLEEVE_FROM)
+	_mask.refresh_textures()
 
 
 ## Ancla los hechizos a la cámara: `hand_visual` es la llama de cada palma y `combo_visual`
@@ -438,10 +469,18 @@ func _process(delta: float) -> void:
 	for side: int in 2:
 		var sprite: Sprite2D = _sprites[side]
 		_act_left[side] = maxf(0.0, _act_left[side] - delta)
-		_pose[side] = _pick_pose(side, join_eased)
-		sprite.frame = _pose[side]
+		var palm: Vector2
+		if _anims.is_empty():
+			_pose[side] = _pick_pose(side, join_eased)
+			sprite.frame = _pose[side]
+			palm = FLAME_IN_POSE[_pose[side]]
+		else:
+			var anim: HandAnimator = _anims[side]
+			anim.advance(delta, charges[side] >= HOLD_AT, join_eased)
+			sprite.frame = anim.frame()
+			palm = BLENDER_SET.flame[sprite.frame]
 		var anchor_k: float = 1.0 - exp(-FLAME_FOLLOW * delta)
-		_flame_anchor[side] = _flame_anchor[side].lerp(FLAME_IN_POSE[_pose[side]], anchor_k)
+		_flame_anchor[side] = _flame_anchor[side].lerp(palm, anchor_k)
 		var pos: Vector2 = _hand_pos(side)
 		if side == 1:
 			pos.x = screen_w - FRAME_SIZE.x - pos.x
@@ -479,6 +518,8 @@ func _act(side: int, kind: int, length: float) -> void:
 	_act_kind[side] = kind
 	_act_left[side] = length
 	_act_len[side] = length
+	if not _anims.is_empty():
+		_anims[side].gesture(ACT_CLIPS[kind])
 
 
 ## Pose de la mano según su estado: un gesto breve (lanzar, reunir poder, recoger) manda; si no,

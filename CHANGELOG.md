@@ -2,6 +2,23 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-22 · Manos del mago animadas en Blender (a prueba)
+
+**Qué cambia** (pedido del equipo: "prueba hacer las manos y sus animaciones en Blender"). De serie siguen las
+manos de siempre; las nuevas se activan en *Opciones → Vídeo → Manos* (CLÁSICAS / ANIMADAS) y se cambian al momento.
+
+- **Modelo propio** (`tools/blender/`, editable en `art_source/blender/wizard_hand.blend`): mano con 17 huesos,
+  brazalete con gemas y manga. Se dibuja a sprites de 192 px con la paleta de las manos actuales y su normal map.
+- **100 cuadros en 11 clips** en vez de 7 poses sueltas: la muñeca gira y los dedos se abren y se cierran uno tras
+  otro al sujetar la llama, juntar las manos, cargar, lanzar, soltar el combinado, cambiar de elemento y recoger.
+  También se mueven en reposo.
+- `HandAnimator` elige el clip y `HandAnimSet` guarda los cuadros y el punto de la llama en cada uno. Los colores de
+  rango, la luz de los hechizos y la silueta para los círculos mágicos funcionan igual con las dos.
+- Opciones: las filas van 1 px más juntas para que quepa la nueva.
+- Prueba: `tests/smoke/hand_animator_smoke.gd`. Capturas: `tests/tools/hands_shots.gd`.
+
+Actuales / Blender: [comparación](docs/capturas/manos_blender_comparacion.png).
+
 ## 2026-12-13 · Estilo gráfico "Pintado" (3D pintado, inspirado en SCRAPSCRAP)
 
 **Qué cambia** (pedido del equipo: "quiero un estilo gráfico como el de SCRAPSCRAP", manteniendo sus colores e

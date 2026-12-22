@@ -31,19 +31,26 @@ func bind(sprites: Array[Sprite2D], view: Viewport) -> void:
 	_sources = sprites
 	for s: Sprite2D in sprites:
 		var c := Sprite2D.new()
-		c.texture = s.texture
-		c.hframes = s.hframes
-		c.vframes = s.vframes
 		c.centered = s.centered
 		c.material = mat
 		add_child(c)
 		_copies.append(c)
+	refresh_textures()
 	RenderingServer.global_shader_parameter_set(&"hands_mask", get_texture())
 	RenderingServer.global_shader_parameter_set(&"hands_mask_on", 1.0)
 
 
 func _exit_tree() -> void:
 	RenderingServer.global_shader_parameter_set(&"hands_mask_on", 0.0)
+
+
+## Copia la hoja de sprites de las manos (cambia con `Settings.hand_style`).
+func refresh_textures() -> void:
+	for k: int in _copies.size():
+		_copies[k].frame = 0
+		_copies[k].texture = _sources[k].texture
+		_copies[k].hframes = _sources[k].hframes
+		_copies[k].vframes = _sources[k].vframes
 
 
 ## Lo llama `WizardHands` tras mover sus sprites.
