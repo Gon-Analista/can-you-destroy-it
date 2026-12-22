@@ -6,13 +6,14 @@
 script = ExtResource("1")
 id = &"wind_power"
 display_name = "Potencia"
-description = "Ráfagas más fuertes, más seguidas y que barren más fragmentos. Desde el nivel 6 salen de la mano con círculos de runas; el 11, Ascensión, espera a que el cristal esté casi roto, y el 12, Apoteosis, es aún más espectacular."
+description = "Ráfagas más fuertes, más seguidas y que barren más fragmentos. Desde el nivel 6 salen de la mano con círculos de runas; el 11, Ascensión, espera a que parte del cristal esté rota, y el 12, Apoteosis, es aún más espectacular."
 branch = 0
 element = &"wind"
 star_pos = Vector2i(118, 196)
-costs = PackedInt32Array(450, 700, 1100, 1700, 2700, 4300, 7000, 11000, 18000, 100000, 250000)
+costs = PackedInt32Array(450, 800, 6400, 15000, 27000, 46000, 80000, 90000, 100000, 110000, 200000)
 prerequisites = Array[StringName]([&"awaken_wind"])
-apex_destroyed_ratio = 0.8
+apex_destroyed_ratio = 0.22
+apotheosis_destroyed_ratio = 0.55
 stat = &"wind_tier"
 values = PackedFloat32Array(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)
 value_format = "%s"

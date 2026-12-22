@@ -135,7 +135,7 @@ func _initialize() -> void:
 	# Tormenta Elemental contra el cristal: daña durante varios segundos. Se apunta por encima de
 	# la puntita del pie del cristal (con el cristal más grande llega casi al cruce de caminos y
 	# la nube, encima de ella, mandaba casi todo a la hierba).
-	player.global_position = Vector3(0.0, 0.3, 70.0)
+	player.global_position = Vector3(0.0, 0.3, 87.5)
 	player.rotation.y = 0.0
 	(player.get_node(^"Head") as Node3D).rotation.x = deg_to_rad(18.0)
 	await process_frame

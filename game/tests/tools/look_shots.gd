@@ -6,11 +6,11 @@ extends SceneTree
 ##   --out=/tmp/look --looks=base,tono --times=0.45 --views=claro,cristal [--motion=24]
 
 const VIEWS: Dictionary = {
-	"claro": {"pos": Vector3(-6.0, 0.2, 76.0), "yaw": -20.0, "pitch": 1.0},
-	"valle": {"pos": Vector3(-30.0, 0.2, 40.0), "yaw": 60.0, "pitch": -5.0},
-	"castillo": {"pos": Vector3(60.0, 0.2, -40.0), "yaw": -8.0, "pitch": 4.0},
-	"bosque": {"pos": Vector3(40.0, 0.2, 70.0), "yaw": -110.0, "pitch": -3.0},
-	"cristal": {"pos": Vector3(14.0, 0.2, 112.0), "yaw": 8.0, "pitch": 9.0},
+	"claro": {"pos": Vector3(-6.0, 0.2, 92.0), "yaw": -20.0, "pitch": 1.0},
+	"valle": {"pos": Vector3(-37.5, 0.2, 50.0), "yaw": 60.0, "pitch": -5.0},
+	"castillo": {"pos": Vector3(75.0, 0.2, -50.0), "yaw": -8.0, "pitch": 4.0},
+	"bosque": {"pos": Vector3(50.0, 0.2, 87.5), "yaw": -110.0, "pitch": -3.0},
+	"cristal": {"pos": Vector3(14.0, 0.2, 128.0), "yaw": 8.0, "pitch": 9.0},
 }
 
 
@@ -61,7 +61,9 @@ func _run() -> void:
 		env.adjustment_saturation = base_sat
 		var calm: float = 1.0 if f.has("calma") else (0.5 if f.has("calma50") else 0.0)
 		RenderingServer.global_shader_parameter_set(&"terrain_calm", calm)
-		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if f.has("smaa") else Viewport.SCREEN_SPACE_AA_DISABLED
+		vp.screen_space_aa = (
+			Viewport.SCREEN_SPACE_AA_SMAA if f.has("smaa") else Viewport.SCREEN_SPACE_AA_DISABLED
+		)
 		vp.scaling_3d_scale = 2.0 if f.has("ssaa") else 1.0
 		for t: String in times:
 			dn.set(&"time_of_day", float(t))

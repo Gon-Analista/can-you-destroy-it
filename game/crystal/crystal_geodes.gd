@@ -27,15 +27,22 @@ func setup(crystal: MotherCrystal, arcs: CrystalArcs, shards: ShardPool, hd_fx: 
 			_reveal(i, false)
 
 
-## Una excavación en `p` (local) de radio `radius`: abre las bolsas a las que llega.
+## Una excavación en `p` (local) de radio `radius`: abre las bolsas a las que llega y suelta las
+## abiertas que se quedan sin cristal alrededor (no flotan en el aire).
 func check_pockets(p: Vector3, radius: float) -> void:
 	var geodes: Array = _crystal.volume.geodes
 	for i: int in geodes.size():
-		if GameState.progression.geodes.has(i):
-			continue
 		var g: Dictionary = geodes[i]
 		var center: Vector3 = g["center"]
 		var g_radius: float = g["radius"]
+		if GameState.progression.geodes.has(i):
+			if (
+				_nodes.has(i)
+				and center.distance_to(p) < g_radius * 2.0 + radius
+				and not _held(center, g_radius)
+			):
+				_shatter(i)
+			continue
 		if center.distance_to(p) < g_radius + radius * 0.6:
 			GameState.progression.geodes[i] = 1
 			_reveal(i, true)
@@ -49,6 +56,16 @@ func check_hit(hit: SpellHit) -> void:
 		if g.active and g.global_position.distance_to(hit.position) <= reach + g.scale.x * 0.4:
 			_break(i, hit)
 			return
+
+
+## Queda cristal pegado a la bolsa.
+func _held(center: Vector3, radius: float) -> bool:
+	for dir: Vector3 in [
+		Vector3.DOWN, Vector3.UP, Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK
+	]:
+		if _crystal.volume.is_solid(center + dir * radius * 1.6):
+			return true
+	return false
 
 
 ## El Núcleo queda expuesto (CoreReveal): las geodas abiertas se van con el resto del cristal.
@@ -76,17 +93,25 @@ func _reveal(i: int, announce: bool) -> void:
 	Events.hint.emit(tr("¡UNA GEODA! REVIÉNTALA"), COLOR)
 
 
-func _break(i: int, hit: SpellHit) -> void:
+## La geoda estalla y suelta sus fragmentos.
+func _shatter(i: int) -> void:
 	var g: Geode = _nodes[i]
-	var at: Vector3 = g.global_position
 	var n: Vector3 = g.global_basis.y.normalized()
+	var at: Vector3 = g.global_position + n * 0.5
 	g.break_open()
 	_nodes.erase(i)
 	g.queue_free.call_deferred()
 	GameState.progression.geodes[i] = 2
-	var layer: CrystalLayerDef = GameState.LAYERS[1]
 	# Siempre fragmentos grandes (TYPES ya llega a los Pedruscos: no se usa "el mayor").
-	_shards.spawn(at + n * 0.5, n, ShardPool.CHUNK, layer.geode_shards, 1.5, 1)
+	_shards.spawn(at, n, ShardPool.CHUNK, GameState.LAYERS[1].geode_shards, 1.5, 1)
+
+
+func _break(i: int, hit: SpellHit) -> void:
+	var g: Geode = _nodes[i]
+	var at: Vector3 = g.global_position
+	var n: Vector3 = g.global_basis.y.normalized()
+	_shatter(i)
+	var layer: CrystalLayerDef = GameState.LAYERS[1]
 	_hd_fx.play(at, n, hit.tier, true, true)
 	_arcs.strike(at, n, 1.6, Color(1.6, 0.5, 2.0))
 	_crystal.play_accent(BREAK_SFX, 1.5, -2.0)

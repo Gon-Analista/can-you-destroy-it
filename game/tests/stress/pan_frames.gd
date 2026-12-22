@@ -29,7 +29,7 @@ func _run() -> void:
 	day.set_process(false)
 	day.set(&"time_of_day", 0.42)
 	day.call(&"_apply")
-	var p := Vector3(40.0, 0.0, 70.0)
+	var p := Vector3(50.0, 0.0, 87.5)
 	p.y = Valley.ground_height(p.x, p.z) + 0.2
 	player.global_position = p
 	player.rotation.y = deg_to_rad(-100.0)

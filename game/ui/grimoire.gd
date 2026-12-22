@@ -907,7 +907,7 @@ func _label(
 ## Por qué espera el último tramo de una Potencia: la Ascensión o la Apoteosis, con el cristal
 ## a cierta fracción (lo usa también la ficha, `GrimoireTooltip`).
 static func apex_text(node: UpgradeNode, level: int) -> String:
-	var pct: int = roundi(node.apex_destroyed_ratio * 100.0)
+	var pct: int = roundi(node.needed_ratio(level) * 100.0)
 	if node.is_apotheosis_purchase(level):
 		return node.tr("APOTEOSIS: CON EL CRISTAL AL %d %%") % pct
 	return node.tr("ASCENSIÓN: CON EL CRISTAL AL %d %%") % pct

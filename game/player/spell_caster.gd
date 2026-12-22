@@ -81,7 +81,7 @@ const FORWARD_DELIVERIES: Array[SpellRecipe.Delivery] = [
 const ECHO_PROJECTILE_POOL: int = 10
 const ARCANE_COLOR := Color(1.4, 0.7, 1.9)
 const ARCANE_HOT := Color(2.2, 1.8, 2.4)
-const RAY_LENGTH: float = 250.0
+const RAY_LENGTH: float = 320.0
 const ACTIONS: Array[StringName] = [&"cast_left", &"cast_right"]
 ## Lado que usan las señales y las manos para el hechizo combinado.
 const BOTH_HANDS: int = 2

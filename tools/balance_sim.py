@@ -291,7 +291,10 @@ class Upgrade:
     prereq: list[str]
     currency: int = 0  # UpgradeNode.Currency: 0 maná, 1 Lágrimas del Núcleo
     reveal: float = 0.0  # UpgradeNode.reveal_destroyed_ratio
-    apex: float = 0.0  # UpgradeNode.apex_destroyed_ratio: los dos últimos niveles esperan al cristal así de destruido
+    # UpgradeNode.apex_destroyed_ratio y apotheosis_destroyed_ratio: la Ascensión (penúltimo nivel) y la
+    # Apoteosis (último) esperan al cristal así de destruido.
+    apex: float = 0.0
+    apotheosis: float = 0.0
     # Runas (RuneDef): tipo (-1 = no es runa), daño por nivel y peso en los combinados.
     rune: int = -1
     rune_damage: list = field(default_factory=list)
@@ -404,6 +407,7 @@ def load():
             int(main.get("currency", 0)),
             float(main.get("reveal_destroyed_ratio", 0.0)),
             float(main.get("apex_destroyed_ratio", 0.0)),
+            float(main.get("apotheosis_destroyed_ratio", 0.0)),
         )
     for p in sorted((DATA / "runes").glob("*.tres")) if (DATA / "runes").exists() else []:
         main, _ = parse_tres(p)
@@ -1377,7 +1381,8 @@ class Game:
         if u.reveal > 0 and 1.0 - s.essence / self.total < u.reveal - 1e-9:
             return False
         lv = s.levels.get(u.id, 0)
-        if u.apex > 0 and lv >= len(u.costs) - 2 and 1.0 - s.essence / self.total < u.apex - 1e-9:
+        gate = u.apotheosis if lv == len(u.costs) - 1 else u.apex if lv == len(u.costs) - 2 else 0.0
+        if u.apex > 0 and 1.0 - s.essence / self.total < gate - 1e-9:
             return False  # Progression.purchase_block: &"apex"
         for pr in u.prereq:
             if pr.startswith("pylon:"):

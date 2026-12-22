@@ -1,74 +1,164 @@
 class_name CrystalAftershocks
 extends Node
-## Réplicas de los golpes enormes (combinados cargados a tope de nivel alto). Un cráter de
-## `MotherCrystal._dig` no pasa de `MAX_RADIUS`: si el daño pediría uno mayor, el golpe principal
-## se queda en ese tope y el resto del volumen se lo llevan réplicas alrededor, una por fotograma
-## (excavar cuesta en el hilo principal), cada una con su estallido y su polvo. La esencia ya la
-## descontó el golpe principal: las réplicas no la vuelven a contar.
+## Que el contador y el cristal digan lo mismo. Un golpe descuenta su daño de la esencia, pero no
+## siempre arranca ese volumen: el cráter no pasa de `MAX_RADIUS` y puede caer donde queda poco.
+## Lo contado y no arrancado se apunta aquí como deuda, y las réplicas (derrumbes junto al último
+## golpe y en lo más alto, uno por fotograma como mucho) la pagan con cristal de verdad. Así, al
+## llegar al 99 %, el Núcleo queda expuesto porque lo que lo tapaba se ha roto.
+## Las réplicas no vuelven a contar esencia.
 
-## Radio máximo (m) de un cráter (el de siempre).
-const MAX_RADIUS: float = 14.0
-## Tope de réplicas por golpe y su radio respecto al cráter principal.
-const MAX_SHOCKS: int = 10
-const SHOCK_RADIUS: float = 0.8
-## Segundos entre réplicas (como mucho una por fotograma).
+## Radio máximo (m) de un cráter (el de siempre, en celdas).
+const MAX_RADIUS: float = 17.5
+## Radio mínimo (m) de una réplica.
+const MIN_RADIUS: float = 3.0
+## Deuda (esencia) desde la que hay réplicas; la menor la van compensando los golpes siguientes.
+const THRESHOLD: float = 300.0
+## Cuánto puede subir o bajar un golpe su cráter para compensar la deuda (parte del daño).
+const REPAY_MORE: float = 0.5
+const REPAY_LESS: float = 0.4
+## Segundos entre réplicas.
 const INTERVAL: float = 0.05
+## Las primeras réplicas de un golpe salen a su lado; las demás, de lo más alto que quede: el
+## cristal cae de arriba abajo y no se queda la punta flotando.
+const NEAR_SHOCKS: int = 1
+## Réplicas seguidas con estallido completo; las demás de la tanda sólo sueltan polvo.
+const FULL_FX_SHOCKS: int = 10
+## Búsqueda de cristal cerca del último golpe: pasos (m), alcance (m) y direcciones por paso.
+const SEARCH_STEP: float = 2.5
+const SEARCH_REACH: float = 60.0
+const SEARCH_RAYS: int = 10
+## Diferencia (parte del total) entre lo contado y lo que queda a partir de la que una partida
+## cargada se pone al día (por debajo es el redondeo de mirar una de cada 2 celdas).
+const LOAD_TOLERANCE: float = 0.02
 
 var _crystal: MotherCrystal
-var _queue: Array[Vector4] = []
-var _normals: Array[Vector3] = []
-var _tiers: Array[SpellTier] = []
+## Esencia contada y aún no arrancada (> 0) o arrancada de más (< 0).
+var _debt: float = 0.0
+var _at: Vector3 = Vector3.ZERO  # último golpe (local del cristal)
+var _shocks: int = 0
+var _top: float = INF  # hasta dónde puede quedar cristal (m, local)
 var _wait: float = 0.0
 var _rng := RandomNumberGenerator.new()
+var _load_task: int = -1
+var _load_result: Array[float] = [-1.0]
 
 
 func setup(crystal: MotherCrystal) -> void:
 	_crystal = crystal
 	_rng.randomize()
 	set_process(false)
+	var prog: Progression = GameState.progression
+	if prog.essence < prog.total_essence and not GameState.core_exposed:
+		_measure()
 
 
-## Golpe en `at` (global) con normal `normal` que pediría un cráter de `wanted` m: encola las
-## réplicas que hagan falta para llevarse ese volumen (el volumen crece con el cubo del radio),
-## que estallan con el aspecto `tier`.
-func queue(at: Vector3, normal: Vector3, wanted: float, tier: SpellTier) -> void:
-	if wanted <= MAX_RADIUS:
-		return
-	var r: float = MAX_RADIUS * SHOCK_RADIUS
-	var extra: float = pow(wanted, 3.0) - pow(MAX_RADIUS, 3.0)
-	var n: int = clampi(ceili(extra / pow(r, 3.0)), 1, MAX_SHOCKS)
-	var n_hat: Vector3 = normal.normalized() if normal.length() > 0.1 else Vector3.UP
-	var t1: Vector3 = n_hat.cross(Vector3.UP)
-	if t1.length() < 0.1:
-		t1 = n_hat.cross(Vector3.RIGHT)
-	t1 = t1.normalized()
-	var t2: Vector3 = n_hat.cross(t1).normalized()
-	# Se reparten en espiral alrededor del cráter, cada vez más lejos y algo hacia dentro.
-	var spread: float = minf(wanted, MAX_RADIUS * 2.6)
-	for i: int in n:
-		var a: float = float(i) * 2.39996 + _rng.randf() * 0.4
-		var d: float = spread * sqrt((float(i) + 0.6) / float(n))
-		var p: Vector3 = at + (t1 * cos(a) + t2 * sin(a)) * d - n_hat * r * 0.35
-		_queue.append(Vector4(p.x, p.y, p.z, r * _rng.randf_range(0.85, 1.1)))
-		_normals.append(n_hat)
-		_tiers.append(tier)
-	_wait = 0.12
-	set_process(true)
+func _exit_tree() -> void:
+	if _load_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_load_task)
+		_load_task = -1
 
 
+## Un golpe cae en `at` (local): las réplicas que hagan falta salen de ahí.
+func aim(at: Vector3) -> void:
+	_at = at
+	_shocks = 0
+	_wait = maxf(_wait, 0.12)
+
+
+## Esencia que debería arrancar un golpe de `damage` para ir cuadrando la cuenta.
+func goal(damage: float) -> float:
+	return damage + clampf(_debt, -damage * REPAY_LESS, damage * REPAY_MORE)
+
+
+## Se han contado `counted` de esencia y el volumen ha perdido `carved`.
+func settle(counted: float, carved: float) -> void:
+	_debt += counted - carved
+	if _debt > THRESHOLD:
+		set_process(true)
+
+
+## Quedan derrumbes por salir.
 func is_busy() -> bool:
-	return not _queue.is_empty()
+	return _load_task < 0 and _debt > THRESHOLD
+
+
+## Olvida la cuenta (no queda cristal que arrancar o el Núcleo ya está expuesto).
+func clear() -> void:
+	_debt = 0.0
 
 
 func _process(delta: float) -> void:
+	if _load_task >= 0:
+		_poll_measure()
+		return
 	_wait -= delta
 	if _wait > 0.0:
 		return
-	if _queue.is_empty() or _crystal == null:
+	if not is_busy():
 		set_process(false)
 		return
 	_wait = INTERVAL
-	var q: Vector4 = _queue.pop_front()
-	var n: Vector3 = _normals.pop_front()
-	var tier: SpellTier = _tiers.pop_front()
-	_crystal.aftershock(Vector3(q.x, q.y, q.z), n, q.w, tier)
+	_shock()
+
+
+## Un derrumbe: el hueco que paga la deuda (hasta `MAX_RADIUS`) en el cristal más cercano.
+func _shock() -> void:
+	var vol: CrystalVolume = _crystal.volume
+	var allowed: int = _crystal.allowed_mask(true)
+	var p: Vector3 = Vector3.INF
+	var sink: float = 0.0
+	if _shocks >= NEAR_SHOCKS:
+		sink = 0.6  # la esfera baja desde la punta: así muerde cristal y no aire
+		p = vol.highest_solid(minf(_top, vol.top), allowed)
+		_top = p.y + MAX_RADIUS if p != Vector3.INF else 0.0
+	if p == Vector3.INF:
+		p = _nearest(vol, allowed)
+	if p == Vector3.INF:
+		clear()
+		return
+	# Alrededor de la mitad de la esfera cae en cristal (se abre desde una cara).
+	var density: float = vol.layer_density[vol.layer_at(p)]
+	var radius: float = clampf(
+		pow(_debt / density / (TAU / 3.0), 1.0 / 3.0), MIN_RADIUS, MAX_RADIUS
+	)
+	_shocks += 1
+	_crystal.aftershock(p + Vector3.DOWN * radius * sink, radius, _shocks <= FULL_FX_SHOCKS)
+
+
+## Punto (local) con cristal que ceda más cerca del último golpe: primero alrededor, cada vez
+## más lejos; si no, por toda la rejilla. `Vector3.INF` si no queda.
+func _nearest(vol: CrystalVolume, allowed: int) -> Vector3:
+	var d: float = 0.0
+	while d <= SEARCH_REACH:
+		for i: int in SEARCH_RAYS:
+			var dir := Vector3(_rng.randfn(), _rng.randfn(), _rng.randfn()).normalized()
+			var p: Vector3 = _at + dir * d
+			if vol.is_solid(p) and (allowed >> vol.layer_at(p)) & 1 == 1:
+				return p
+		d += SEARCH_STEP
+	return vol.nearest_solid(_at, allowed)
+
+
+## Partida cargada: mira en otro hilo cuánto cristal queda de verdad (las partidas de antes
+## contaban esencia que no se había arrancado) y apunta la diferencia. No derrumba nada hasta que
+## el jugador golpee.
+func _measure() -> void:
+	var v: CrystalVolume = _crystal.volume
+	var src: PackedFloat32Array = v.sdf
+	var res: Array[float] = _load_result
+	_load_task = WorkerThreadPool.add_task(
+		func() -> void: res[0] = CoreReveal.reachable_shell(v, src), false, "crystal_measure"
+	)
+	set_process(true)
+
+
+func _poll_measure() -> void:
+	if not WorkerThreadPool.is_task_completed(_load_task):
+		return
+	WorkerThreadPool.wait_for_task_completion(_load_task)
+	_load_task = -1
+	set_process(false)
+	var prog: Progression = GameState.progression
+	var diff: float = _load_result[0] - float(prog.essence - GameState.core_floor)
+	if absf(diff) > float(prog.total_essence) * LOAD_TOLERANCE:
+		_debt += diff

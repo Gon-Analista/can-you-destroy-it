@@ -44,6 +44,8 @@ const BIN_M: float = 7.0
 ## Segundos que tardan en desprenderse todos los trozos.
 const PEEL_SEC: float = 3.0
 const HINT_EVERY_SEC: float = 6.0
+## Lo más que espera a que acaben los derrumbes del último golpe (CrystalAftershocks) (s).
+const CRUMBLE_MAX_SEC: float = 8.0
 
 var state: int = State.HIDDEN
 ## 0..1: la Gran Convergencia cargándose (el Núcleo tiembla y se blanquea).
@@ -73,6 +75,8 @@ var _sites: PackedVector4Array = []
 var _site_next: int = 0
 var _peel_t: float = -1.0
 var _crack_t: float = -1.0
+## Segundos esperando a los derrumbes del golpe que llegó al 99 % (< 0: no espera).
+var _crumble_t: float = -1.0
 var _task: int = -1
 var _scan_task: int = -1
 var _clear_result: Dictionary = {}
@@ -115,6 +119,15 @@ func _ready() -> void:
 	_apply_visibility()
 
 
+## Salir a mitad del momento: los hilos acaban antes de soltar la rejilla.
+func _exit_tree() -> void:
+	for id: int in [_task, _scan_task]:
+		if id >= 0:
+			WorkerThreadPool.wait_for_task_completion(id)
+	_task = -1
+	_scan_task = -1
+
+
 ## Centro del Núcleo (global).
 func core_position() -> Vector3:
 	return _crystal.to_global(_volume.core_center) if _crystal else global_position
@@ -136,10 +149,16 @@ func covers(at: Vector3) -> bool:
 	return at.distance_to(core_position()) < core_radius() + 0.6
 
 
-## El cristal llega al 99 %: empieza el momento (una sola vez).
+## El cristal llega al 99 %: empieza el momento (una sola vez), cuando acabe de caer lo que el
+## último golpe ha roto.
 func begin() -> void:
 	if state != State.HIDDEN:
 		return
+	if _crystal.is_crumbling() and _crumble_t < CRUMBLE_MAX_SEC:
+		_crumble_t = maxf(_crumble_t, 0.0)
+		set_process(true)
+		return
+	_crumble_t = -1.0
 	state = State.CRACKING
 	_crack_t = 0.0
 	_peel_t = -1.0
@@ -538,6 +557,9 @@ static func _chunk_of(v: CrystalVolume, x: int, y: int, z: int) -> int:
 func _process(delta: float) -> void:
 	_now += delta
 	_poll_tasks()
+	if _crumble_t >= 0.0:
+		_crumble_t += delta
+		begin()
 	_update_scan(delta)
 	if state == State.CRACKING:
 		_update_crack(delta)
@@ -575,7 +597,7 @@ func _poll_tasks() -> void:
 
 ## Red de seguridad: desde el 95 % mira cada poco lo que queda de verdad a tiro.
 func _update_scan(delta: float) -> void:
-	if state != State.HIDDEN or _scan_task >= 0:
+	if state != State.HIDDEN or _scan_task >= 0 or _crumble_t >= 0.0:
 		return
 	var bal: BalanceConfig = GameState.BALANCE
 	if GameState.destroyed_ratio() < bal.core_reveal_scan_from:

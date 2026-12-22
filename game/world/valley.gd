@@ -47,9 +47,10 @@ func _ready() -> void:
 ## Altura del terreno: llano en el claro del cristal, sube hacia los bordes del valle.
 static func ground_height(x: float, z: float) -> float:
 	var r: float = Vector2(x, z).length()
-	var rise: float = smoothstep(100.0, 210.0, r) * 24.0
+	var edge: float = r - WorldLayout.CRYSTAL_FOOTPRINT
+	var rise: float = smoothstep(38.0, 148.0, edge) * 24.0
 	var waves: float = sin(x * 0.045) * cos(z * 0.05) * 2.2 + sin(x * 0.11 + z * 0.07) * 0.8
-	return rise + waves * smoothstep(90.0, 130.0, r)
+	return rise + waves * smoothstep(28.0, 68.0, edge)
 
 
 func _build() -> void:
@@ -426,7 +427,7 @@ func _add_forest(rng: RandomNumberGenerator) -> void:
 	while placed < tree_count and attempts < tree_count * 8:
 		attempts += 1
 		var ang: float = rng.randf() * TAU
-		var r: float = rng.randf_range(98.0, 215.0)
+		var r: float = rng.randf_range(WorldLayout.CRYSTAL_FOOTPRINT + 26.0, 220.0)
 		var x: float = cos(ang) * r
 		var z: float = sin(ang) * r
 		# El bosque se agrupa en manchas y deja libre la vista hacia el castillo y el cristal.
@@ -441,7 +442,7 @@ func _add_forest(rng: RandomNumberGenerator) -> void:
 		):
 			continue
 		# Copas redondas sobre todo en el linde del claro; abetos más adentro y monte arriba.
-		var broad_chance: float = lerpf(0.6, 0.15, smoothstep(110.0, 190.0, r))
+		var broad_chance: float = lerpf(0.6, 0.15, smoothstep(122.0, 196.0, r))
 		var kind: int = (2 if rng.randf() < broad_chance else 0) + rng.randi_range(0, 1)
 		var s: float = rng.randf_range(1.6, 3.0) if kind < 2 else rng.randf_range(1.3, 2.1)
 		var rot := Basis(Vector3.UP, rng.randf() * TAU).scaled(

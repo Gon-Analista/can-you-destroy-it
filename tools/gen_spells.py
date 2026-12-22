@@ -274,7 +274,8 @@ ELEMENT_SPECS = {
         "unlock": "awaken_bolt", "chain": 1, "shard_bonus": 0, "circle": c(1.4, 1.3, 0.5, 1),
         "ramp": [(2.4, 2.4, 2.6), (1.8, 1.6, 0.6), (1.0, 0.8, 0.3), (0.5, 0.35, 1.0), (0.15, 0.1, 0.4)],
         "cast": ["sfx_bolt_cast_01", "sfx_bolt_cast_02"], "impact": ["sfx_bolt_impact_01"], "pitch": 1.0,
-        "extra": {"damage_growth": "1.053", "cooldown_growth": "0.95", "apex_damage_mult": "70.0"},
+        "extra": {"damage_growth": "1.297", "cooldown_growth": "0.95", "apex_damage_mult": "3.47",
+                  "apotheosis_damage_mult": "5.5"},
         "tiers": [
             dict(cooldown_sec=1.35, damage=4, speed=90.0, wobble=0.05, shards_min=1, shards_max=1, impact_particles=26,
                  light_energy=3.0, crack_radius=0.8, shake=0.06, orb_scale=4.0, trail_width=0.1, trail_length=0.06),
@@ -290,7 +291,8 @@ ELEMENT_SPECS = {
         "unlock": "awaken_earth", "chain": 0, "shard_bonus": 1, "circle": c(1.2, 0.8, 0.35, 1),
         "ramp": [(2.0, 1.5, 0.8), (1.2, 0.65, 0.25), (0.6, 0.35, 0.14), (0.3, 0.18, 0.08), (0.12, 0.07, 0.04)],
         "cast": ["sfx_earth_cast_01", "sfx_earth_cast_02"], "impact": ["sfx_earth_impact_01"], "pitch": 0.9,
-        "extra": {"damage_growth": "1.094", "cooldown_growth": "0.97", "apex_damage_mult": "70.0"},
+        "extra": {"damage_growth": "1.279", "cooldown_growth": "0.97", "apex_damage_mult": "3.52",
+                  "apotheosis_damage_mult": "5.5"},
         "tiers": [
             dict(cooldown_sec=2.8, damage=8, speed=15.0, wobble=0.1, shards_min=1, shards_max=2, impact_particles=30,
                  light_energy=2.0, crack_radius=1.2, shake=0.16, orb_scale=6.0, trail_width=0.3, trail_length=0.25,
@@ -311,8 +313,8 @@ ELEMENT_SPECS = {
         "cast": ["sfx_arcane_cast_01", "sfx_arcane_cast_02"], "impact": ["sfx_arcane_impact_01"], "pitch": 1.0,
         # Cada disparo deja `echoes` ecos fantasma que repiten el golpe en el mismo sitio.
         "echo": ["sfx_arcane_echo_01", "sfx_arcane_echo_02"],
-        "extra": {"echo_delay": "0.24", "echo_damage": "0.45", "resonant_bonus": "0.06", "damage_growth": "1.093", "cooldown_growth": "0.97",
-                  "apex_damage_mult": "70.0"},
+        "extra": {"echo_delay": "0.24", "echo_damage": "0.45", "resonant_bonus": "0.06", "damage_growth": "1.279", "cooldown_growth": "0.97",
+                  "apex_damage_mult": "3.52", "apotheosis_damage_mult": "5.5"},
         "tiers": [
             dict(cooldown_sec=2.8, damage=5, speed=34.0, wobble=0.12, shards_min=1, shards_max=1, impact_particles=28,
                  light_energy=3.0, crack_radius=0.9, shake=0.08, orb_scale=4.5, trail_width=0.16, trail_length=0.16,
@@ -335,7 +337,7 @@ ELEMENT_SPECS["wind"] = {
     "ramp": [(2.4, 2.7, 2.6), (1.3, 2.1, 1.8), (0.7, 1.5, 1.3), (0.35, 0.85, 0.8), (0.12, 0.35, 0.35)],
     "cast": ["sfx_wind_cast_01", "sfx_wind_cast_02"], "impact": ["sfx_wind_impact_01"], "pitch": 1.0,
     # Ráfaga: cada golpe barre hacia la mano los fragmentos del suelo cerca del impacto.
-    "extra": {"damage_growth": "1.08", "cooldown_growth": "0.96", "apex_damage_mult": "175.0",
+    "extra": {"damage_growth": "1.428", "cooldown_growth": "0.96", "apex_damage_mult": "3.15", "apotheosis_damage_mult": "5.5",
               "gust_radius": "16.0", "gust_count": "2"},
     "tiers": [
         dict(cooldown_sec=0.9, damage=3, speed=60.0, wobble=0.18, shards_min=1, shards_max=1, impact_particles=22,

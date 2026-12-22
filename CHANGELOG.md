@@ -2,6 +2,43 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-22 · Cristal más grande que se rompe de verdad hasta el Núcleo y poder repartido por toda la partida
+
+**Qué cambia** (pedido del equipo: "solo la 1 y hay que agrandar más el cristal, que tenga más sentido romperlo porque
+hay un momento en que llegas a los requeridos y lo que queda del cristal desaparece y llegan al núcleo")
+
+- **Cristal un 25 % más grande en todo**: ~210 m de alto (antes ~168 m) y casi el doble de volumen. La rejilla y los
+  trozos de malla son los mismos (celda de 1,25 m), así que cuesta igual. Casucha, Pilón, Santuario, Espejo, Mesa,
+  Vitrina y Jaula se corren 16 m a la vez; el relieve, el bosque y las nubes de la punta se apartan a escala. La
+  levitación sube un 25 % más deprisa. Las partidas guardadas cargan su cristal a escala.
+- **Al Núcleo se llega rompiendo el cristal.** Causa de lo de antes: el cráter de un golpe tiene un tope de tamaño, pero
+  el contador restaba el daño entero; al 99 % aún quedaba mucho cristal y se borraba de golpe. Ahora lo contado y no
+  arrancado queda apuntado (`CrystalAftershocks`) y se paga con derrumbes de verdad: junto al último golpe y,
+  si es enorme, de arriba abajo. El momento del Núcleo espera a que terminen. Las geodas que se quedan sin cristal
+  alrededor estallan y sueltan sus fragmentos. Una partida guardada con esa diferencia se pone al día al primer golpe.
+- **Poder repartido.** Los niveles 6 a 10 pegan un 28-43 % más cada uno (antes un 5-9 %) y la carga completa premia
+  cada vez más desde el 6. El salto enorme del final se reparte en dos: la **Ascensión** (nivel 11) se abre con el 22 %
+  del cristal destruido y la **Apoteosis** (12) con el 55 % (antes, las dos al 80 %). Costes nuevos en las ocho Potencias.
+  Con todo al máximo, el cristal entero sigue pidiendo 4 combinados cargados.
+
+| Simulador (jugador normal) | Antes | Ahora |
+|---|---|---|
+| Primera Ascensión | min 115 de 118 | min 59 de 74 |
+| Primera Apoteosis | no llegaba | min 67 |
+| Cristal que queda al minuto 60 | 84 % | 71 % |
+| Hueco máximo entre compras, 1.ª hora | 79 s | 109 s |
+
+La partida es más corta (74 min frente a 118; el jugador eficiente, 52 frente a 89), porque la potencia llega antes.
+
+Capturas: [el contador y el cristal, antes y ahora](docs/capturas/cristal_se_rompe_antes_ahora.png) (mismos golpes en
+las dos versiones) y [desde la casucha y desde arriba](docs/capturas/cristal_210m_claro.png).
+
+**Cómo se probó:** `tests/smoke/crystal_ledger_smoke.gd` (nuevo): golpes de 40 a 250.000 de daño por todo el cristal; lo
+que queda no se separa ni un 1 % del contador y, cuando el Núcleo se abre, queda menos de un 0,1 % de cristal. Resto de la
+batería de `tests/smoke` y `tools/balance_sim.py`. `ending_smoke` fallaba en `main` por mirar un punto que cae dentro del
+Núcleo desde que creció: corregido. `grimoire_click_smoke` sigue fallando igual que en `main` (3 comprobaciones).
+Salir del juego justo cuando se abre el Núcleo ya no lo cierra con un error.
+
 ## 2026-12-13 · Estilo gráfico "Pintado" (3D pintado, inspirado en SCRAPSCRAP)
 
 **Qué cambia** (pedido del equipo: "quiero un estilo gráfico como el de SCRAPSCRAP", manteniendo sus colores e

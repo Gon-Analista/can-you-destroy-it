@@ -107,7 +107,7 @@ func _world(gs: Node, main: Node) -> void:
 	var stray: int = 0
 	for p: Vector3 in [
 		Vector3(0, 60, 0),
-		Vector3(0, 20, 0),
+		core_c + Vector3(0, core_r + 1.5, 0),
 		Vector3(12, 4, 0),
 		Vector3(0, 4, -14),
 		core_c + Vector3(core_r + 1.5, 0, 0),

@@ -31,23 +31,23 @@ from scipy import ndimage
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "game" / "crystal" / "data" / "crystal_volume.bin"
 
-# Tamaño de la celda (m). Crece con el cristal (antes 0,8 a escala 2,125) para que la rejilla y los
+# Tamaño de la celda (m). Crece con el cristal (antes 1,0 a escala 2,65625) para que la rejilla y los
 # trozos de malla sean los mismos: el cristal grande es una copia a escala, igual de barato.
-H = 1.0
+H = 1.25
 CHUNK = 16  # celdas por lado de cada trozo de malla
-# Escala de la forma de abajo (diseñada a 1): con 2,65625 la punta principal mide ~168 m (antes 2,125
-# y ~135 m, y antes 1,7 y ~107 m; pedido del equipo: el cristal más grande, otro 25 % en todo).
-S = 2.65625
+# Escala de la forma de abajo (diseñada a 1): con 3,3203125 la punta principal mide ~210 m (antes
+# 2,65625 y ~168 m, 2,125 y ~135 m, y 1,7 y ~107 m; pedido del equipo: otra vez un 25 % más en todo).
+S = 3.3203125
 # Lo demás que mide en metros (capas, Núcleo, geodas) crece igual, para que nada cambie de proporción.
 K = S / 1.7
 # El cristal se apoya en el suelo: nada por debajo de FLOOR (no se podría excavar).
 FLOOR = -0.4
-LO = np.array([-97.5, FLOOR - 1.2, -97.5])
-HI = np.array([97.5, 175.0, 97.5])
+LO = np.array([-121.875, FLOOR - 1.5, -121.875])
+HI = np.array([121.875, 218.75, 121.875])
 
 # Puntas: base (x, y, z), eje, radio (al vértice del hexágono), largo hasta el hombro, punta, giro.
 SPIRES = [
-    # La punta principal: ~38 veces la altura del mago.
+    # La punta principal: ~120 veces la altura del mago.
     ((0.0, -4.0, 0.0), (0.05, 1.0, 0.03), 13.0, 46.0, 22.0, 0.0),
     ((-14.0, -4.0, 4.0), (-0.5, 1.0, 0.14), 7.5, 25.0, 10.0, 0.4),
     ((-6.0, -4.0, -13.0), (-0.22, 1.0, -0.55), 6.8, 23.0, 9.0, 0.9),

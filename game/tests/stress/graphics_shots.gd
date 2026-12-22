@@ -10,38 +10,38 @@ const SHOTS: Array[Dictionary] = [
 	# Halo de magia detrás de la casucha: antes se veía por encima de la pared.
 	{
 		"name": "magia_tras_casucha",
-		"pos": Vector3(0.0, 0.2, 80.0),
+		"pos": Vector3(0.0, 0.2, 96.0),
 		"yaw": 180.0,
 		"pitch": 2.0,
 		"time": 0.42,
-		"magic": Vector3(0.0, 2.2, 99.0),
+		"magic": Vector3(0.0, 2.2, 115.0),
 	},
 	# Halo que estalla a ras de suelo: el borde inferior se funde con la hierba.
 	{
 		"name": "magia_en_el_suelo",
-		"pos": Vector3(6.0, 0.2, 62.0),
+		"pos": Vector3(6.0, 0.2, 78.0),
 		"yaw": 0.0,
 		"pitch": -8.0,
 		"time": 0.42,
-		"magic": Vector3(6.0, 0.4, 52.0),
+		"magic": Vector3(6.0, 0.4, 68.0),
 	},
 	{
 		"name": "cristal_dia",
-		"pos": Vector3(-8.0, 0.2, 84.0),
+		"pos": Vector3(-8.0, 0.2, 100.0),
 		"yaw": 4.0,
 		"pitch": 16.0,
 		"time": 0.42
 	},
 	{
 		"name": "cristal_cerca",
-		"pos": Vector3(30.0, 0.2, 62.0),
+		"pos": Vector3(37.5, 0.2, 77.5),
 		"yaw": 28.0,
 		"pitch": 12.0,
 		"time": 0.4
 	},
 	{
 		"name": "pie_del_cristal",
-		"pos": Vector3(-58.0, 0.2, 58.0),
+		"pos": Vector3(-72.5, 0.2, 72.5),
 		"yaw": 45.0,
 		"pitch": -10.0,
 		"time": 0.36
@@ -49,19 +49,19 @@ const SHOTS: Array[Dictionary] = [
 	# Con el sol justo detrás del cristal: rayos de luz por sus bordes.
 	{
 		"name": "amanecer",
-		"pos": Vector3(-56.0, 0.2, -58.0),
+		"pos": Vector3(-70.0, 0.2, -72.5),
 		"yaw": -136.0,
 		"pitch": 22.0,
 		"time": 0.27
 	},
 	{
 		"name": "atardecer",
-		"pos": Vector3(66.0, 0.2, 70.0),
+		"pos": Vector3(82.5, 0.2, 87.5),
 		"yaw": 43.0,
 		"pitch": 14.0,
 		"time": 0.735
 	},
-	{"name": "valle", "pos": Vector3(-30.0, 0.2, 40.0), "yaw": 60.0, "pitch": -5.0, "time": 0.42},
+	{"name": "valle", "pos": Vector3(-37.5, 0.2, 50.0), "yaw": 60.0, "pitch": -5.0, "time": 0.42},
 ]
 
 

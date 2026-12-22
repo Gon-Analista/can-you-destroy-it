@@ -549,46 +549,34 @@ func _dig(at: Vector3, normal: Vector3, damage: float, combo: bool, size: float 
 	var layer: int = volume.layer_at(p - n * 0.35)
 	if _reveal.covers(at):
 		layer = CoreReveal.CORE_LAYER  # la esfera del Núcleo expuesto va un poco por fuera
-	var allowed: int = _allowed_mask(combo)
+	var allowed: int = allowed_mask(combo)
 	_hit_layer = layer
 	if (allowed >> layer) & 1 == 0:
 		return -1.0
 	if damage <= 0.0:
 		return 0.0
-	# Volumen que se lleva el daño en esta capa; el cráter, una cazoleta de ese tamaño con el
-	# centro un poco dentro (la malla queda unos centímetros por fuera en lo cóncavo).
-	var vol: float = damage / volume.layer_density[layer]
-	# Los hechizos más grandes (mejora de Tamaño) abren cráteres más anchos.
+	# Volumen que se lleva el daño en esta capa; el cráter, una cazoleta con el centro algo dentro.
+	var goal: float = _aftershocks.goal(damage)
+	var vol: float = goal / volume.layer_density[layer]
+	# Los hechizos más grandes (mejora de Tamaño) abren cráteres más anchos. Lo que el cráter no
+	# llegue a arrancar se lo llevan réplicas (ver CrystalAftershocks).
 	var wanted: float = pow(vol / 0.3, 1.0 / 3.0) * sqrt(size)
-	var radius: float = clampf(wanted, 0.85, CrystalAftershocks.MAX_RADIUS)
-	# Más grande que el tope: el resto se lo llevan réplicas alrededor (ver CrystalAftershocks).
-	_aftershocks.queue(at, normal, wanted, _dig_tier)
+	var radius: float = clampf(wanted, 1.05, CrystalAftershocks.MAX_RADIUS)
+	_aftershocks.aim(p)
 	var center: Vector3 = p - n * radius * 0.25
-	var amount: float = radius * 0.2
-	# Ajuste en seco: la esencia sale de las celdas que dejan de estar llenas, así que hay que
-	# probar cuánto quitaría (y apretar más si se queda corto) antes de excavar.
-	var stride: int = 2 if radius > volume.cell * 5.0 else 1
-	for attempt: int in 4:
-		var dry: float = volume.carve(center, radius, amount, allowed, false, stride)["essence"]
-		if (dry >= damage * 0.8 and dry <= damage * 1.25) or attempt == 3:
-			break
-		amount *= clampf(damage / maxf(dry, damage * 0.25), 0.25, 4.0)
-	return _dig_local(center, radius, amount, allowed, damage)
+	var amount: float = volume.amount_for(goal, center, radius, allowed)
+	return apply_carve(volume.carve(center, radius, amount, allowed), center, radius, damage)
 
 
-## Erosiona de verdad en `p` (local), cuenta la esencia, rehace los trozos y descubre geodas.
-## `credit` >= 0: esencia que se descuenta (el daño del golpe, para que el "-1" de la pantalla y
-## el contador cuadren); si no, la del volumen arrancado (túneles de demo).
-func _dig_local(
-	p: Vector3, radius: float, amount: float, allowed: int, credit: float = -1.0
-) -> float:
-	return apply_carve(volume.carve(p, radius, amount, allowed), p, radius, credit)
-
-
+## Un hueco ya erosionado (`r`, de CrystalVolume) en `p` (local): cuenta la esencia, rehace los
+## trozos y descubre geodas. `credit` >= 0: esencia que se descuenta (el daño del golpe, para que
+## el "-1" de la pantalla y el contador cuadren); si no, la del volumen arrancado (túneles).
 func apply_carve(r: Dictionary, p: Vector3, radius: float, credit: float = -1.0) -> float:
 	var removed: float = r["essence"]
 	if credit >= 0.0 and removed > 0.0:
 		removed = credit
+	if _reveal.state == CoreReveal.State.HIDDEN:
+		_aftershocks.settle(removed, r["essence"])
 	var touched: Array = r["chunks"]
 	_chunks.mark_dirty(touched)
 	_volume_dirty = true
@@ -636,16 +624,24 @@ func resonance_pulse(hit: SpellHit) -> void:
 	_combos.resonance_pulse(hit)
 
 
-## Réplica de un golpe enorme (ver CrystalAftershocks): cráter de `radius` m en `at` (global) sin
-## volver a contar la esencia, con el estallido de `tier`, polvo, un temblor y un crujido.
-func aftershock(at: Vector3, normal: Vector3, radius: float, tier: SpellTier) -> void:
-	_dig_local(to_local(at), radius, radius * 0.22, _allowed_mask(true), 0.0)
-	if tier:
-		_fx.play(at, normal, tier, false, radius * 0.25)
-		_hd_fx.play(at, normal, tier, false, true, radius * 0.18)
+## Réplica (ver CrystalAftershocks): un derrumbe de `radius` m en `p` (local) que no vuelve a
+## contar esencia, con el polvo del último golpe, un temblor y un crujido; `full`: y su estallido.
+func aftershock(p: Vector3, radius: float, full: bool) -> void:
+	var at: Vector3 = to_global(p)
+	var normal: Vector3 = global_basis * volume.normal_at(p)
+	apply_carve(volume.carve_sphere(p, radius, allowed_mask(true)), p, radius, 0.0)
+	if _dig_tier:
+		_fx.play(at, normal, _dig_tier, false, radius * 0.25)
+		if full:
+			_hd_fx.play(at, normal, _dig_tier, false, true, radius * 0.18)
 	_shudder = minf(1.0, _shudder + 0.25)
 	_break_player.global_position = at
 	_break_player.play()
+
+
+## Quedan derrumbes por salir (CoreReveal espera a que terminen).
+func is_crumbling() -> bool:
+	return _aftershocks.is_busy()
 
 
 ## Para CrystalCombos: arranca cristal en `at` como un golpe (ver `_dig`).
@@ -711,7 +707,7 @@ func hot_burn_near(at: Vector3, slack: float, consume: bool) -> Vector4:
 
 
 ## Capas que cede este golpe (bit = índice de capa).
-func _allowed_mask(combo: bool) -> int:
+func allowed_mask(combo: bool) -> int:
 	var mask: int = 0
 	for i: int in GameState.LAYERS.size():
 		var layer: CrystalLayerDef = GameState.LAYERS[i]

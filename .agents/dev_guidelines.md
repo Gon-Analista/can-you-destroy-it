@@ -367,6 +367,8 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   `tests/smoke/debug_menu_smoke.gd`, que "comprar todo" del menú de depuración lo deja todo al máximo;
   `tests/smoke/settings_smoke.gd`, que las opciones nuevas (FOV, VSync, FPS, invertir Y...) se guardan y se
   aplican, también en pausa;
+  `tests/smoke/crystal_ledger_smoke.gd`, que el cristal que queda es el que dice el contador y que el Núcleo se
+  abre con el cristal ya roto (no toca la partida guardada);
   `tests/smoke/crystal_volume_smoke.gd`, que el volumen del cristal reparte el 1.000.000, se excava, respeta el
   Núcleo, se malla y se guarda;
   `tests/smoke/runes_smoke.gd`, la Mesa de Runas (sellada, ranuras, inscribir y borrar) y el efecto real de cada runa;
