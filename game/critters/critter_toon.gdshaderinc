@@ -83,10 +83,12 @@ void fragment() {
 		discard;
 	}
 	float q = mouth_hole(v_pos);
-	if (q < 1.0) {
+	bool under_lip = v_rest.y < lip_top(v_rest.x);
+	// Casi cerrada no pinta labio: si no, asoma una raya rosa por las comisuras.
+	if (q < 1.0 && under_lip) {
 		discard;
 	}
-	float lip = smoothstep(0.075, 0.05, (q - 1.0) * max(mouth_size.x, 0.2)) * step(0.0, 9.0 - q);
+	float lip = under_lip && q < 9.0 ? smoothstep(0.075, 0.05, (q - 1.0) * max(mouth_size.x, 0.2)) * smoothstep(0.15, 0.5, gape) : 0.0;
 #endif
 	vec3 c = albedo.rgb;
 	if (use_vertex_color) {

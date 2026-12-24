@@ -23,14 +23,13 @@ void vertex() {
 	local_pos = VERTEX;
 	// Un pelín más grande que el hueco: que nunca quede una rendija.
 	vec3 p = VERTEX * 1.06 * vec3(mouth_size.x, VERTEX.y > 0.0 ? mouth_size.y : mouth_size.z, mouth_size.w);
-	p.y += lip_wave(p.x) * smoothstep(-0.6, 0.0, VERTEX.y);
 	body_pos = mouth_center + p;
 	VERTEX = body_pos;
 }
 
 void fragment() {
 	vec3 p = body_pos - bend_face(body_pos);
-	if (min(length((p - head_center) / head_radii), length((p - base_center) / base_radii)) > 1.02) {
+	if (min(length((p - head_center) / head_radii), length((p - base_center) / base_radii)) > 0.995) {
 		discard;
 	}
 	vec3 col = mix(c_wall.rgb, c_deep.rgb, smoothstep(-0.2, 0.9, local_pos.z));

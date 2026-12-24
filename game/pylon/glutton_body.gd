@@ -144,7 +144,10 @@ static func open_for(radius: float) -> float:
 ## Adónde van los cristales: los pequeños, al centro de la "o"; los grandes, al de la boca abierta.
 static func way_in(radius: float) -> Vector3:
 	var wide: float = smoothstep(0.32, OPEN_MAX, open_for(radius))
-	return MOUTH_SMALL.lerp(MOUTH_WIDE, wide) + Vector3(0.0, 0.0, lerpf(0.3, 0.95, wide))
+	return (
+		MOUTH_SMALL.lerp(MOUTH_WIDE, wide)
+		+ Vector3(0.0, lerpf(-0.24, 0.0, wide), lerpf(0.3, 0.95, wide))
+	)
 
 
 ## Mastica: cierra la boca un instante y se le hinchan los mofletes. `power` 0..1 según lo grande
@@ -198,9 +201,13 @@ func _tick_mouth(dt: float) -> void:
 	_gape = clampf(_gape + _gape_v * dt, 0.0, OPEN_MAX)
 	var wide: float = _wide()
 	var small: float = _small()
-	# Se abre desde la raya de la sonrisa: casi todo hacia abajo, y hacia arriba sólo a lo grande.
+	# Se abre desde la raya de la sonrisa: hacia arriba la corta la raya negra
+	# (`lip_top`), salvo a lo grande.
 	var size := Vector4(
-		lerpf(0.4, 1.02, wide), lerpf(0.05, 0.78, wide) * small, _gape * 1.15, 0.6 + _gape * 0.5
+		lerpf(lerpf(0.28, 0.42, small), 1.02, wide),
+		lerpf(0.3, 0.78, wide) * small,
+		_gape * 1.15,
+		0.6 + _gape * 0.5
 	)
 	_mouth.visible = size.z > 0.004
 	_smile.visible = wide < 0.08

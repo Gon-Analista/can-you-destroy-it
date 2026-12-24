@@ -22,18 +22,21 @@ vec3 bend_face(vec3 p) {
 	);
 }
 
-// El borde de arriba sigue la "w" de la boca cerrada (la malla Smile).
-float lip_wave(float x) {
-	float k = min(abs(x), 0.42);
-	return (0.055 * cos(k * 15.7) + 0.02) * (1.0 - gape_wide);
+// Altura de la raya negra (malla Smile de tools/blender/glutton.py) cada 0,05 m desde el centro, en la
+// piel sin estirar: la boca nunca se abre por encima de ella, salvo a lo grande.
+const float SMILE_Y[9] = { 2.640, 2.581, 2.539, 2.517, 2.511, 2.515, 2.530, 2.574, 2.640 };
+
+float lip_top(float x) {
+	float k = min(abs(x), 0.399) / 0.05;
+	int i = int(k);
+	return mix(SMILE_Y[i], SMILE_Y[i + 1], fract(k)) + max(gape_wide - 0.08, 0.0) * 8.0;
 }
 
-// Menor que 1 dentro del hueco de la boca.
+// Menor que 1 dentro del óvalo de la boca (por arriba lo corta además `lip_top`).
 float mouth_hole(vec3 p) {
 	if (mouth_size.z < 0.004) {
 		return 10.0;
 	}
 	vec3 d = p - mouth_center;
-	d.y -= lip_wave(d.x) * smoothstep(-0.6, 0.0, d.y / mouth_size.z);
 	return length(d / vec3(mouth_size.x, d.y > 0.0 ? mouth_size.y : mouth_size.z, mouth_size.w));
 }
