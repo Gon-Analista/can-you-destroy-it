@@ -44,6 +44,9 @@ Lee los datos reales del juego (game/data/**.tres) y reproduce las reglas del c�
   una con sus saltos) durante `storm_sec` y, como sólo puede haber una, se juega en rotación: la
   tormenta y, mientras descarga, el mejor otro ataque (como la Resonancia Arcana).
 
+- Artes (`SpellArts`, data/arts/): cada una se usa cada vez que recarga (y `ART_IDLE` segundos más, que
+  no se está pendiente), reparte su daño en `ART_HITS` golpes, gasta Reserva por su nivel y ocupa las
+  manos lo que dura su canalización. Su nivel es el de su elemento.
 - Runas (`RuneBook`, `RuneCaster`, data/runes/): se compran con maná desde el 10 % del Pilón y sólo
   cuentan inscritas (una ranura al abrir la mesa y dos más que se compran desde el 25 %); el jugador
   inscribe en cada momento las que más maná por segundo le dan. Multidisparo (chispas de más, sin
@@ -120,6 +123,8 @@ STAFF_UPGRADE = "staff"  # StaffCombos.UNLOCK_UPGRADE
 # StaffCombos.ENABLED: el báculo (y sus triples y mejoras) puede estar apagado.
 STAFF_ENABLED = "const ENABLED: bool = true" in (ROOT / "spells" / "staff_combos.gd").read_text()
 ZERO = (0.0, 0.0, 0.0, 0.0)
+ART_IDLE, ART_HITS = 15.0, 8  # Artes: segundos de despiste tras recargar y golpes en que se reparten
+ART_GROWTH = 1.1  # spell_arts.gd LEVEL_GROWTH
 # RuneDef.Kind
 MULTISHOT, BOUNCE, PIERCE, ECHO, HARVEST = range(5)
 RUNE_MIN_SIZE = 0.65  # rune_caster.gd MIN_SIZE
@@ -457,6 +462,9 @@ def load():
     balance["_layers"] = [
         parse_tres(DATA / "crystal" / f"layer_{name}.tres")[0]
         for name in ("crust", "geode_mantle", "resonant_veins", "crystal_heart")
+    ]
+    balance["_arts"] = [
+        next(m for m in [parse_tres(p)[0]] if "cooldown_sec" in m) for p in sorted((DATA / "arts").glob("*.tres"))
     ]
     balance["_familiars"] = {}
     for p in sorted((DATA / "familiars").glob("*.tres")) if (DATA / "familiars").exists() else []:
@@ -1366,6 +1374,27 @@ class Game:
         k = 1.0 / (every + float(self.balance.get("pylon_bolt_charge_sec", 0.9)))
         return yadd(ZERO, y, k)
 
+    def art_rates(self, s: State):
+        """Artes aprendidas: (rendimiento/s, Reserva/s, parte del tiempo con las manos ocupadas)."""
+        y, cost, busy = ZERO, 0.0, 0.0
+        cdm = self.stat(s, "cooldown_mult", 1.0)
+        table = self.balance.get("full_charge_bonus_by_level") or [1.0]
+        for a in self.balance["_arts"]:
+            if s.levels.get(a["unlock_upgrade"], 0) <= 0:
+                continue
+            el = self.elements[a["element"]]
+            t, lv = self.tier(s, el), self.level_of(s, el)
+            dmg = max(1, t.damage) * 2.0 * float(a["damage_mult"]) * max(1.0, float(table[lv - 1]))
+            dmg *= ART_GROWTH ** (lv - 1)
+            self._level = lv
+            period = float(a["cooldown_sec"]) * cdm + ART_IDLE
+            hit = self.hit_yield(max(1.0, dmg / ART_HITS), t, 1.0, 1, 0.0, vein=None)
+            y = yadd(y, hit, ART_HITS * P["accuracy"] / period)
+            full = self.stat(s, "reserve_max", float(self.balance.get("reserve_max", 100.0)))
+            cost += min(full, self.mana_cost(float(a["mana_cost"]), lv) / self._refund) / period
+            busy += float(a["channel_sec"]) * 0.8 / period
+        return y, cost, min(busy, 0.8)
+
     def rates(self, s: State) -> list[tuple[float, float, float, str, str]]:
         """(maná/s, esencia/s, Pilón/s, ataque, grupo) de cada ataque, contando la logística."""
         attacks = self.attacks(s)  # también fija el contexto (_begin)
@@ -1400,6 +1429,7 @@ class Game:
             # El Corazón sólo cede ante combinaciones (mother_crystal.gd _allowed_mask): los golpes
             # de los hechiceros y del rayo del Pilón no llevan receta y rebotan.
             passive = ZERO
+        art_y, art_cost, art_busy = self.art_rates(s)
         for name, e, m, n, v, combo, group, cost in attacks:
             if heart and not combo:
                 continue
@@ -1407,7 +1437,10 @@ class Game:
                 continue
             # Los hechiceros y el rayo del Pilón suman lo suyo mientras el mago ataca. La Pureza ya
             # va en el maná de cada fragmento (pv); el Pilón suma el valor sin ella (v).
-            e, m, n, v = yadd((e, m, n, v), passive)
+            e, m, n, v = yadd(yadd(ZERO, (e, m, n, v), 1.0 - art_busy), passive)
+            # Las Artes, aparte de las manos (golpean también el Corazón: llevan receta).
+            e, m, n, v = yadd((e, m, n, v), art_y)
+            cost = cost * (1.0 - art_busy) + art_cost
             # Segundos de logística del mago por cada fragmento que le toca a él.
             if direct:
                 # Vuelan solos a la tolva: recogerlos y, de vez en cuando, ir a la palanca (si no
@@ -1487,6 +1520,9 @@ class Game:
             gain = max(gain, 0.15)
         # Nodos hito (cambian la forma de jugar): también se compran por curiosidad.
         if u.stat in MILESTONE_STATS:
+            gain = max(gain, 0.15)
+        # Un Arte nueva es un hechizo entero por probar.
+        if u.stat.startswith("art_"):
             gain = max(gain, 0.15)
         # Runas nuevas y ranuras: curiosidad por probar la runa (aunque la ranura esté ocupada) y
         # una ranura más en cuanto haya una runa aprendida que no cabe.

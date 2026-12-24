@@ -1,10 +1,10 @@
 class_name ArtSlots
 extends Control
-## HUD de las Artes (`SpellArts`). Abajo a la izquierda, un hueco por Arte aprendida: su icono, su
-## tecla y la recarga que lo va destapando. Mientras se canaliza una, junto a la mira: el tiempo que
-## queda, lo hecho (cortes, estrellas) y, en la Forja Solar, cuánto se ha alimentado (izquierda) y
-## comprimido (derecha) el sol; el Corte Dimensional tiene además su propio cursor. Todo a píxel
-## entero.
+## HUD de las Artes (`SpellArts`). Abajo a la izquierda, un hueco por Arte aprendida: su
+## icono, su tecla y la recarga que lo va destapando. Mientras se canaliza una, junto a la
+## mira: el tiempo que queda, cómo se maneja, lo hecho (cortes, estrellas) y, en la Forja
+## Solar, cuánto se ha alimentado (izquierda) y comprimido (derecha) el sol; el Corte
+## Dimensional tiene además su propio cursor. Todo a píxel entero.
 
 const C_FRAME := Color("#2a43a7")
 const C_BACK := Color("#14183a")
@@ -139,6 +139,7 @@ func _draw_channel(a: SpellArt) -> void:
 	draw_rect(
 		Rect2(bar.position, Vector2(roundf(TIME_W * left), 3.0)), Color.WHITE if low else d.color
 	)
+	_text(tr(d.how), c + Vector2(0.0, 62.0), d.hot)
 	# Cortes o estrellas: una muesca por cada uno.
 	var pips: Vector2i = a.pips()
 	for i: int in pips.y:

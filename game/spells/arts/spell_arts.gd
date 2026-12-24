@@ -15,10 +15,17 @@ const READY_SFX: AudioStream = preload("res://audio/sfx/sfx_art_ready_01.ogg")
 const DENY_SFX: AudioStream = preload("res://audio/sfx/sfx_spark_fizzle_01.ogg")
 const STOP_SFX: AudioStream = preload("res://audio/sfx/sfx_time_stop_01.ogg")
 const RESUME_SFX: AudioStream = preload("res://audio/sfx/sfx_time_resume_01.ogg")
+## Lo que crece un Arte por nivel además de su elemento: lo mismo que ganan las combinaciones con
+## su Potencia, para que siempre valga unas cuantas.
+const LEVEL_GROWTH: float = 1.1
 
 var caster: SpellCaster
-var camera: Camera3D
-var hands: WizardHands
+var camera: Camera3D:
+	get:
+		return caster.camera
+var hands: WizardHands:
+	get:
+		return caster.hands
 ## Depuración (modo dios y capturas): sin recarga ni coste.
 var free_cast: bool = false
 ## El estallido de las bombas (nivel 13 en adelante), de las Artes y de los combinados.
@@ -94,7 +101,13 @@ func cooldown_ratio(i: int) -> float:
 
 ## Lo que gasta de la Reserva: como mucho la barra entera, para que recién aprendida se pueda usar.
 func cost_of(d: ArtDef) -> float:
-	return 0.0 if free_cast else minf(d.mana_cost, GameState.reserve.max_value)
+	return (
+		0.0
+		if free_cast
+		else minf(
+			GameState.BALANCE.mana_cost(d.mana_cost, level_of(d)), GameState.reserve.max_value
+		)
+	)
 
 
 ## Nivel (1..15) de un Arte: el de la Potencia de su elemento.
@@ -148,7 +161,11 @@ func try_begin(i: int, by_input: bool = false) -> bool:
 		_veil.stop_time(d.color, 1.0 if d.world_scale < 0.05 else 0.6)
 		# Los tweens van con el tiempo del juego: el fundido se mide en segundos reales.
 		AudioDirector.muffle_music(true, 0.25 * Engine.time_scale)
-	Events.hint.emit("%s: %s" % [tr(d.display_name).to_upper(), tr(d.how)], d.color)
+	# Las que se canalizan llevan sus instrucciones junto a la mira (ArtSlots).
+	var text: String = tr(d.display_name).to_upper()
+	if d.channel_sec < 1.0:
+		text += ": " + tr(d.how)
+	Events.hint.emit(text, d.color)
 	GameState.progression.spells_cast += 1
 	return true
 
@@ -238,11 +255,14 @@ func cast_ray(from: Vector3, to: Vector3) -> Dictionary:
 
 ## Daño total de un Arte bien hecho a nivel `level` (se reparte entre sus golpes).
 func full_damage(d: ArtDef, level: int) -> float:
-	var tier: SpellTier = caster.tier_of(d.element)
+	var damage: float = 1.0
+	for el: ElementDef in SpellCaster.ELEMENTS:
+		if el.id == d.element:
+			damage = float(el.tiers[clampi(level, 1, el.tiers.size()) - 1].damage)
 	var bonus: float = ChargeStages.full_bonus(
 		level, GameState.BALANCE.full_charge_bonus_by_level, 1.0
 	)
-	return maxf(1.0, float(tier.damage)) * 2.0 * d.damage_mult * bonus
+	return maxf(1.0, damage) * 2.0 * d.damage_mult * bonus * pow(LEVEL_GROWTH, float(level - 1))
 
 
 ## Golpe de un Arte: `share` del daño total. `minor`: sin congelado ni toma de cine.

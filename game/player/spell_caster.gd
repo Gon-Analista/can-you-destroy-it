@@ -88,8 +88,7 @@ const BOTH_HANDS: int = 2
 ## La rueda del ratón (o un panel táctil, que manda muchos pasos seguidos) cambia la gema como
 ## mucho una vez cada tanto (ms).
 const WHEEL_STEP_MS: int = 140
-## Cada cuánto se avisa como mucho de que la Reserva no llega (manteniendo un botón se intenta en
-## cada fotograma).
+## Cada cuánto se avisa como mucho de que la Reserva no llega (se intenta en cada fotograma).
 const STARVED_STEP_MS: int = 700
 
 @export var camera: Camera3D:
@@ -101,13 +100,7 @@ const STARVED_STEP_MS: int = 700
 			_stage_fx.camera = value
 		if _auto:
 			_auto.camera = value
-		if arts:
-			arts.camera = value
-@export var hands: WizardHands:
-	set(value):
-		hands = value
-		if arts:
-			arts.hands = value
+@export var hands: WizardHands
 
 ## Nivel de la Chispa (lo da la Potencia; en debug, las teclas 1-5 lo fuerzan en todos).
 var tier_index: int = 0
@@ -216,8 +209,6 @@ func _ready() -> void:
 	add_child(_burst)
 	arts = SpellArts.new()
 	arts.name = "Arts"
-	arts.camera = camera
-	arts.hands = hands
 	add_child(arts)
 	arts.setup(self)
 	# Menú, Grimorio o libro a media carga la deshacen (el botón se suelta fuera del juego).
@@ -254,19 +245,12 @@ func _element_tier(el: ElementDef) -> SpellTier:
 	return el.tiers[clampi(idx, 0, el.tiers.size() - 1)]
 
 
-## Para las Artes: nivel (1..15) y aspecto de un elemento, lo lleve o no una mano.
+## Para las Artes: nivel (1..15) de un elemento, lo lleve o no una mano.
 func element_level(id: StringName) -> int:
 	for el: ElementDef in ELEMENTS:
 		if el.id == id:
 			return el.tiers.find(_element_tier(el)) + 1
 	return 1
-
-
-func tier_of(id: StringName) -> SpellTier:
-	for el: ElementDef in ELEMENTS:
-		if el.id == id:
-			return _element_tier(el)
-	return tier_for(0)
 
 
 ## Un Arte se queda con las manos: ni carga, ni ráfaga, ni disparo pendiente.
@@ -285,8 +269,7 @@ func circles() -> MagicCircles:
 	return _circles
 
 
-## Demo y menú de depuración: todos los hechizos a nivel `level` (1..15) sin comprar nada;
-## 0 vuelve a los niveles comprados. Con `celebrate`, las manos lo celebran.
+## Demo y depuración: todos los hechizos a nivel `level` (0 = los comprados). `celebrate`: fiesta.
 func set_debug_level(level: int, celebrate: bool = false) -> void:
 	_debug_tier = level - 1
 	debug_recipe_level = level

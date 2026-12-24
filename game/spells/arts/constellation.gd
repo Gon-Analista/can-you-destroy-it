@@ -273,10 +273,10 @@ func _draw_figure() -> void:
 		q.visible = true
 		q.global_position = s.at
 		q.scale = (
-			Vector3.ONE * far * (0.075 + 0.1 * pop) * first * (1.0 + 0.1 * sin(_clock * 7.0 + i))
+			Vector3.ONE * far * (0.115 + 0.12 * pop) * first * (1.0 + 0.1 * sin(_clock * 7.0 + i))
 		)
 		(q.material_override as ShaderMaterial).set_shader_parameter(
-			&"intensity", (1.4 + 2.0 * pop) * burn
+			&"intensity", (2.0 + 2.0 * pop) * burn
 		)
 		var j: int = i + 1
 		var link: bool = j < _stars.size() or (closed and i == _stars.size() - 1)
@@ -298,7 +298,7 @@ func _thread(i: int, from: Vector3, to: Vector3, eye: Vector3, energy: float) ->
 	var pts := PackedVector3Array()
 	for k: int in 9:
 		pts.append(from.lerp(to, float(k) / 8.0))
-	SpellArt.draw_ribbon(t, pts, eye.distance_to(from) * 0.006, eye, false)
+	SpellArt.draw_ribbon(t, pts, eye.distance_to(from) * 0.011, eye, false)
 	var m: ShaderMaterial = SpellArt.mat(t)
 	m.set_shader_parameter(&"clock", _clock)
 	m.set_shader_parameter(&"energy", energy)

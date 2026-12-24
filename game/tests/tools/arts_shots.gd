@@ -29,8 +29,11 @@ func _run() -> void:
 	settings.set(&"world_detail", 0)
 	var main: Node = (load("res://main/main.tscn") as PackedScene).instantiate()
 	root.add_child(main)
-	for i: int in 105:
+	# Sin dibujar mientras se apaga el calentamiento de los hechizos: con lavapipe tarda minutos.
+	for i: int in int(_arg("wait", "260")):
+		RenderingServer.render_loop_enabled = i < 4
 		await process_frame
+	RenderingServer.render_loop_enabled = true
 	print("cargado en %.0f s" % (Time.get_ticks_msec() / 1000.0))
 	(main.get(&"_hud") as Control).visible = OS.get_cmdline_user_args().has("--hud")
 	get_first_node_in_group(&"day_night").set(&"day_length_sec", 1.0e9)
@@ -96,12 +99,12 @@ func _play_frost_dragon(_dragon: Node, head: Node3D) -> void:
 func _play_constellation(stars: Node, head: Node3D) -> void:
 	var home: Vector3 = head.rotation
 	var star: Array[Vector2] = [
-		Vector2(0, 9),
-		Vector2(5, -5),
-		Vector2(-8, 3.5),
-		Vector2(8, 3.5),
-		Vector2(-5, -5),
-		Vector2(0, 9)
+		Vector2(0, 13),
+		Vector2(8, -6),
+		Vector2(-13, 6),
+		Vector2(13, 6),
+		Vector2(-8, -6),
+		Vector2(0, 13)
 	]
 	var from: Vector3 = home
 	for v: Vector2 in star:

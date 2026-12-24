@@ -1,10 +1,10 @@
 class_name FrostDragon
 extends SpellArt
 ## Dragón de Escarcha: sale de un círculo a tu espalda, te pasa por encima y persigue tu
-## mirada durante unos segundos. Atraviesa el cristal a dentelladas (cada una congela la zona)
-## y da la vuelta para volver a entrar donde apuntes; mientras, las manos siguen libres. Al
-## acabarse el tiempo se lanza de cabeza y estalla en púas. Volver a pulsar la tecla lo lanza
-## antes.
+## mirada durante unos segundos. Se zambulle en el cristal a dentelladas (cada una congela la
+## zona), sale por donde entró y vuelve a entrar donde apuntes; mientras, las manos siguen
+## libres. Al acabarse el tiempo se lanza de cabeza y estalla en púas. Volver a pulsar la
+## tecla lo lanza antes.
 
 const ROAR_SFX: AudioStream = preload("res://audio/sfx/sfx_dragon_roar_01.ogg")
 const BITE_SFX: AudioStream = preload("res://audio/sfx/sfx_dragon_bite_01.ogg")
@@ -15,14 +15,19 @@ const MAX_BODY: int = 18
 ## Anillos a nivel 1 y cada cuántos niveles sale otro.
 const BODY_BASE: int = 8
 ## Escala a nivel 1 y a nivel 15, y separación de los anillos (en escalas).
-const SCALE := Vector2(1.7, 3.6)
+const SCALE := Vector2(3.0, 7.0)
 const GAP: float = 1.15
 ## Velocidad (m/s), dentro del cristal, y giro (rad/s) en vuelo.
 const SPEED: float = 46.0
-const DRILL_SPEED: float = 30.0
-const TURN: float = 2.9
+const DRILL_SPEED: float = 18.0
+const TURN: float = 2.4
 ## Un mordisco cada tantos segundos dentro del cristal.
 const BITE_SEC: float = 0.16
+## Dentelladas de cada zambullida y segundos que luego se aleja para tomar carrera: se le ve
+## entrar y salir, en vez de perderse por dentro.
+const DIVE_BITES: int = 3
+const CLIMB_SEC: float = 0.75
+const CLIMB_TURN: float = 2.2
 ## Parte del daño de los mordiscos (repartida como si mordiera la mitad del tiempo) y del final.
 const BITES_SHARE: float = 0.65
 const END_SHARE: float = 0.35
@@ -48,6 +53,9 @@ var _dive: float = -1.0
 var _gone: float = -1.0
 var _inside: bool = false
 var _wave: float = 0.0
+var _bites: int = 0
+var _climb: float = 0.0
+var _side: float = 1.0
 
 
 func _ready() -> void:
@@ -115,11 +123,13 @@ func release() -> void:
 	_dive = -1.0
 	_gone = -1.0
 	_inside = false
+	_bites = 0
+	_climb = 0.0
 	flying = true
 	# Nace detrás y por encima del mago: la primera vez que se ve, le pasa por encima.
 	var back: Vector3 = cam.global_basis.z
-	_pos = cam.global_position + back * 16.0 + Vector3.UP * 11.0
-	_dir = (-back + Vector3.UP * 0.12).normalized()
+	_pos = cam.global_position + back * 20.0 + Vector3.UP * (9.0 + _size * 1.6)
+	_dir = (-back + Vector3.UP * 0.05).normalized()
 	_path.clear()
 	for i: int in 400:
 		_path.append(_pos - _dir * 0.35 * float(i))
@@ -132,7 +142,7 @@ func release() -> void:
 	_loop.play()
 	if arts.circles():
 		var gate: Vector3 = cam.global_position - back * 7.0 + Vector3.UP * 7.5
-		arts.circles().stamp(gate, _dir, _size * 2.6, def.color, def.hot, 1.3, 4.0)
+		arts.circles().stamp(gate, _dir, _size * 1.7, def.color, def.hot, 1.3, 4.0)
 	if arts.hands:
 		arts.hands.play_cast(0)
 		arts.hands.play_cast(1)
@@ -146,8 +156,12 @@ func _goal() -> Vector3:
 	var a: Dictionary = arts.aim()
 	var at: Vector3 = a["position"]
 	var look: Vector3 = (at - arts.camera.global_position).normalized()
+	if _climb > 0.0 and _dive < 0.0:
+		# Sale hacia el mago, por arriba y cada vez por un lado.
+		var side: Vector3 = look.cross(Vector3.UP).normalized() * _side
+		return at - look * 18.0 + Vector3.UP * 12.0 + side * 14.0
 	if SpellArts.on_crystal(a):
-		return at + look * 7.0
+		return at + look * 5.0
 	return at + Vector3.UP * 5.0
 
 
@@ -163,6 +177,13 @@ func _process(delta: float) -> void:
 	if _inside and _bite <= 0.0:
 		_bite = BITE_SEC
 		_do_bite()
+		_bites += 1
+		if _bites >= DIVE_BITES:
+			_bites = 0
+			_climb = CLIMB_SEC
+			_side = -_side
+	if not _inside:
+		_climb = maxf(0.0, _climb - delta)
 	if _dive < 0.0 and _age >= _life:
 		_dive = 0.0
 		AudioDirector.play_sfx(ROAR_SFX, -3.0, 1.3, AudioDirector.VALLEY_BUS)
@@ -184,6 +205,8 @@ func _steer(delta: float) -> void:
 		var turn: float = TURN * (0.45 if to.length() < 14.0 and angle > 1.2 else 1.0)
 		if _dive >= 0.0:
 			turn = TURN * 3.0
+		elif _climb > 0.0:
+			turn = TURN * CLIMB_TURN
 		if angle > 0.001:
 			var axis: Vector3 = _dir.cross(want)
 			if axis.length_squared() < 1e-6:
@@ -220,7 +243,7 @@ func _do_bite() -> void:
 
 
 func _burst() -> void:
-	var a: Dictionary = arts.cast_ray(_pos - _dir * 12.0, _pos + _dir * 12.0)
+	var a: Dictionary = arts.cast_ray(_pos - _dir * 20.0, _pos + _dir * 20.0)
 	var at: Vector3 = a["position"] if not a.is_empty() else _pos
 	var n: Vector3 = a["normal"] if not a.is_empty() else -_dir
 	var hit: SpellHit = arts.make_hit(self, at, n, END_SHARE, false)
