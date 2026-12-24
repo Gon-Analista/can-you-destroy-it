@@ -163,6 +163,11 @@ func _initialize() -> void:
 	var at: Variant = resonance.call(&"fire")
 	_check(at is Vector3, "el rayo encuentra el cristal")
 	_check(_bolts == 1, "aviso del rayo")
+	var balance: Resource = load("res://data/balance/default_balance.tres")
+	_check(
+		VariantCast.to_int(balance.get(&"pylon_bolt_damage_max")) <= 30,
+		"el rayo es muy flojo aun con el Pilón lleno: el cristal lo rompe el mago"
+	)
 	_check(VariantCast.to_int(prog.get(&"essence")) < essence0, "el rayo quita esencia")
 	_check(
 		_last_impact != null and not _last_impact.by_player and _last_impact.streak == 0,

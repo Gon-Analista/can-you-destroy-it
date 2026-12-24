@@ -139,6 +139,12 @@ func _initialize() -> void:
 	)
 	_check(VariantCast.to_int(prog.get(&"essence")) < essence0, "sus chispas quitan esencia")
 	_check(streaks[0] == 0, "y no cuentan para la racha")
+	# El cristal lo rompe el mago: ni con la Chispa al máximo pasa de un arañazo.
+	var caster_def: Resource = caster.get(&"def")
+	var spark: ElementDef = load("res://data/elements/spark.tres")
+	var top: int = spark.tiers[spark.tiers.size() - 1].damage
+	var scratch: float = float(top) * VariantCast.to_float(caster_def.get(&"damage_mult"))
+	_check(scratch <= float(top) * 0.05 + 0.01, "y apenas arañan (%.1f de %d)" % [scratch, top])
 	events.disconnect(&"streak_changed", on_streak)
 	# Al recargar la escena vuelven solos (salen de las mejoras compradas).
 	change_scene_to_file("res://main/main.tscn")

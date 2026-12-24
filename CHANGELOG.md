@@ -2,6 +2,22 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-24 · Sólo el agujero negro absorbe: Magnetismo, Viento y Tornado nuevos
+
+**Qué cambia** (pedido del equipo: "hay varios hechizos que absorben cristales y sólo es útil el que crea un agujero
+negro que absorbe todo, sólo deja ése [...], los otros cámbialos").
+
+- **Gravedad** (Arcano + Tierra) no se toca: es el único hechizo que recoge fragmentos.
+- **Magnetismo** (Tierra + Rayo) ya hace daño: imanta el cristal, le arranca siete losas que flotan girando entre rayos
+  rojos y azules, y se las estampa de vuelta una tras otra; la última es la mayor (`MagnetSlam`). Daño y coste como el
+  Terremoto (gasta 43 en vez de 14, recarga 3,4 s en vez de 6).
+- **Viento:** cada golpe abre un tajo de 5 m que cruza el impacto y arranca un 25 % más (`WindBlades`); ya no barre
+  fragmentos hacia ti.
+- **Tornado** y su Eco: además del túnel, tres tajos de 9 m en estrella alrededor de la boca. Su multiplicador baja
+  (6,2 a 4,5 y 5,0 a 3,6) para que en total peguen casi lo mismo que antes.
+- Las mejoras Telequinesis y Vórtice, que recogen solas, siguen igual: no son hechizos.
+- Grabación: `tests/tools/spell_shots.gd`. Capturas: `docs/capturas/magnetismo_losas.jpg` y `tornado_tajos.jpg`.
+
 ## 2026-12-24 · Artes: hechizos que se hacen con las manos, y niveles hasta el 15
 
 **Qué cambia** (pedido del equipo: "pon 3 niveles más de hechizos para que el nivel máximo sea 15 y sean nukes de
@@ -34,6 +50,18 @@ entrada de abajo (capas duras y Reserva).
 - **Cómo se probó:** las 37 pruebas de `tests/smoke` (nueva: `arts_smoke`); sólo falla `grimoire_click_smoke`, con las
   mismas 3 comprobaciones que en `main`. Cada Arte se midió en el juego a niveles 8, 11, 13 y 15 y se grabó en vídeo.
 - **Pendiente:** jugarlo a mano de principio a fin y medir el rendimiento con una tarjeta gráfica real.
+
+## 2026-12-24 · Lo que pega solo al cristal apenas lo araña
+
+**Qué cambia** (pedido del equipo: "saca esas cosas que le pegan automáticamente al cristal o hacelas muy débiles").
+
+- **Familiar hechicero:** cada chispa hace el 5 % de una Chispa del mago (antes el 220 %): de 1 a 6 de daño según
+  el nivel. Cuesta 350 y 700 (antes 1800 y 3400).
+- **Resonancia del Pilón:** el rayo hace de 2 a 30 de daño (antes de 25 a 600). Cuesta de 1100 a 10000 (antes de 5700
+  a 51000).
+- Las dos siguen por lo que se ve, y sus textos ya dicen que son flojas. Ecos, réplicas y Artes no cambian: salen de
+  un hechizo del mago.
+- Simulador: jugador normal 126 a 128 min, eficiente 93 a 97 min.
 
 ## 2026-12-24 · Cristal por capas de dureza y Reserva de maná
 
