@@ -5,7 +5,8 @@ extends Node3D
 ## 1. Al acercarte abre la boca con un "¡iip, iiip!" y te sigue con los ojos.
 ## 2. Un toque de F en cualquier sitio cerca de él, sin mirarlo, y toda la bolsa sale volando a su
 ##    boca, cada vez más deprisa. Cada cristal conserva su tamaño de verdad de la mano a la panza.
-## 3. Los mastica (un ruido por tamaño: de un "ñic" con la astilla al moflete a reventar con el pedrusco) y
+## 3. Los mastica (un ruido por tamaño: de un "ñic" con la astilla a los mofletes a reventar con el
+##    pedrusco) y
 ##    caen a su panza transparente, donde se amontonan y se deshacen.
 ## 4. Cada uno sale como un bulto de maná por la ventosa de su trasero y el tubo (`ManaHose`) lo
 ##    lleva al Pilón, que lo cobra al llegar (`ManaPylon.receive_mana`).
