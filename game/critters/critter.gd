@@ -780,7 +780,8 @@ static func place_pupil(
 	pupil: MeshInstance3D, glint: MeshInstance3D, n: Vector3, r: float, pr: float
 ) -> void:
 	var b := Basis.looking_at(n, Vector3.UP)
-	var k: float = pr * 1.12
+	# Muy dilatada no puede ser más ancha que el propio ojo.
+	var k: float = minf(pr * 1.12, r * 0.93)
 	# El casquete sigue la curva del ojo sea cual sea su tamaño.
 	var top: float = r * 1.03
 	var edge: float = sqrt(maxf(top * top - k * k, 0.0))

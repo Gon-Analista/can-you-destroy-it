@@ -2,7 +2,9 @@ shader_type spatial;
 // Toon de los bichos y los familiares (como fx/toon.gdshader) con lo que necesitan: un tinte por
 // instancia (chamuscado, congelado, el color de la baba de cada trozo), un destello blanco, brillo
 // húmedo y partes blandas que se mecen. Las mallas de tools/blender/ llevan en UV.x cuánto se mece
-// cada vértice (hojas, pelo, antenas) y en UV.y cuánto brilla (baba, dientes, cuernos).
+// cada vértice (hojas, pelo, antenas) y en UV.y cuánto brilla (cristales, dientes).
+// En pintado llevan la misma mano de pintura que el valle: manchas, polvo arriba, sombra añil abajo
+// y brillo mate, para que no parezcan de plástico.
 render_mode diffuse_lambert;
 
 uniform vec4 albedo : source_color = vec4(1.0);
@@ -15,7 +17,9 @@ uniform vec4 rim_color : source_color = vec4(1.0, 0.96, 0.85, 1.0);
 // Luz propia: los colores saturados se leen también en la sombra.
 uniform float self_light = 0.22;
 // Viveza del color en pintado (1 = tal cual).
-uniform float vivid = 1.4;
+uniform float vivid = 1.25;
+// Manchas de pintura (1 = como el valle; 0 = liso, para los ojos).
+uniform float paint = 1.0;
 // Brillo húmedo (baba) de toda la malla, además del de UV.y.
 uniform float wet = 0.0;
 // Tinte (rgb) y cuánto se mezcla (a).
@@ -28,9 +32,14 @@ instance uniform float breeze = 1.0;
 #include "res://fx/art_style/art_style.gdshaderinc"
 
 varying float v_gloss;
+// Posición y normal del modelo: la pintura va pegada al bicho y no resbala al andar.
+varying vec3 v_pos;
+varying vec3 v_nrm;
 
 void vertex() {
 	v_gloss = wet;
+	v_pos = VERTEX;
+	v_nrm = NORMAL;
 	if (uv_data) {
 		v_gloss = max(wet, UV.y);
 		float phase = MODEL_MATRIX[3].x * 1.7 + MODEL_MATRIX[3].z;
@@ -48,7 +57,12 @@ void fragment() {
 	}
 	// El tono AgX del valle apaga los colores vivos: en pintado se compensan aquí.
 	float grey = dot(c, vec3(0.2126, 0.7152, 0.0722));
-	c = mix(c, max(mix(vec3(grey), c, vivid), 0.0) * 0.86, art_style);
+	c = mix(c, max(mix(vec3(grey), c, vivid), 0.0) * 0.9, art_style);
+	vec3 n = normalize(v_nrm);
+	// Un bicho mide menos de un metro: las manchas del valle, a su tamaño.
+	c = art_paint(c, v_pos * 4.5, n, art_style * paint);
+	float under = smoothstep(0.35, -0.8, n.y) * art_style * paint;
+	c *= mix(vec3(1.0), vec3(0.66, 0.66, 0.88), under);
 	c = mix(c, tint.rgb, tint.a);
 	ALBEDO = c;
 	EMISSION = c * self_light + vec3(flash);
@@ -65,11 +79,12 @@ void light() {
 	DIFFUSE_LIGHT += q * LIGHT_COLOR / PI;
 	float r = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float edge = mix(step(0.72, r), smoothstep(0.55, 1.0, r) * 0.6, art_style);
+	edge *= mix(1.0, 0.45, art_style);
 	DIFFUSE_LIGHT += edge * smoothstep(0.1, 0.3, ndl) * rim * rim_color.rgb * LIGHT_COLOR / PI;
 	if (v_gloss > 0.0) {
 		float nh = clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0);
 		float hard = step(0.9, nh) * wet;
-		float soft = smoothstep(0.975, 0.993, nh) * 0.28 + pow(nh, 20.0) * 0.05;
+		float soft = pow(nh, 26.0) * 0.16;
 		SPECULAR_LIGHT += mix(hard, soft * v_gloss, art_style) * step(0.05, ndl) * LIGHT_COLOR;
 	}
 }

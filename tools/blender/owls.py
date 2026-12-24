@@ -17,7 +17,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kit import (  # noqa: E402
-    ROOT, Geo, bake_object, ball, bvh, dark, export, join, light, mix, new_scene, on_skin, preview,
+    ROOT, Geo, bake_object, ball, bvh, chisel, dark, export, facet, join, light, mix, new_scene, on_skin, preview,
     read_tres, rgb, sculpt, shade, spline, sstep, tube,
 )
 
@@ -32,10 +32,10 @@ def feather(root, axis, up, ln, w, c0, c1, th=0.22, seg=6) -> Geo:
     root, axis = np.asarray(root, float), np.asarray(axis, float)
     axis = axis / np.linalg.norm(axis)
     up = np.asarray(up, float)
-    tip = root + axis * ln - up * ln * 0.08
+    tip = root + axis * ln + up * ln * 0.05
     g = tube([root, root + axis * ln * 0.4, root + axis * ln * 0.78, tip],
-             [w * 0.55, w, w * 0.85, w * 0.2], seg, 6, th, hint=np.cross(axis, up))
-    return g.paint(mix(c0, c1, sstep(0.45, 0.95, g.along)), 0.1)
+             [w * 0.55, w, w * 0.85, w * 0.2], seg, 4, th, hint=up)
+    return facet(g.paint(mix(c0, c1, sstep(0.45, 0.95, g.along)), 0.0))
 
 
 def body(d, caster):
@@ -52,19 +52,19 @@ def body(d, caster):
     col = mix(col, wing, sstep(0.4, 0.5, y))
     front = sstep(0.02, 0.14, -z)
     col = mix(col, belly, (1 - sstep(0.8, 1.05, np.hypot(x / 0.24, (y + 0.17) / 0.24))) * front)
-    g.paint(col, 0.05)
+    g = chisel(g.paint(col, 0.0), 110, 0.7, 0.15)
     tree = bvh(g)
     parts = [g]
     # Disco facial: dos medias lunas de plumas alrededor de los ojos.
     face = light(belly, 0.45)
     for s in (-1, 1):
-        for k in range(15):
-            a = math.tau * k / 15
+        for k in range(11):
+            a = math.tau * k / 11
             q = np.array([0.112 * s + math.cos(a) * 0.09, 0.225 + math.sin(a) * 0.095])
             p, n = on_skin(tree, *q, 0.006)
             ax = np.array([math.cos(a), math.sin(a), 0.32])
             tip = mix(face, wing, 0.5) if math.sin(a) > -0.3 else mix(face, wing, 0.25)
-            parts.append(feather(p, ax, n, 0.085, 0.042, face, tip, 0.3, 4))
+            parts.append(feather(p, ax, n, 0.08, 0.045, face, tip, 0.24, 4))
         p, n = on_skin(tree, 0.112 * s, 0.225)
         parts.append(ball(p, (0.115, 0.03, 0.115), 6, 16, axis=n).paint(face, 0.0))
         # Ceja arqueada: mirada de sabio bonachón.
@@ -81,10 +81,10 @@ def body(d, caster):
             py = -0.02 - row * 0.066
             if math.hypot(px / 0.23, (py + 0.15) / 0.25) > 1:
                 continue
-            p, n = on_skin(tree, px, py, 0.002)
+            p, n = on_skin(tree, px, py, 0.004)
             ax = np.array([px * 0.4, -1.0, 0.0])
-            ax = ax - n * np.dot(ax, n)
-            parts.append(feather(p, ax, n, 0.078, 0.034, belly, mix(belly, c if caster else wing, 0.55), 0.32, 4))
+            ax = ax - n * np.dot(ax, n) + n * 0.2
+            parts.append(feather(p, ax, n, 0.088, 0.05, belly, mix(belly, c if caster else wing, 0.55), 0.24, 4))
     # Lomo: tres filas de plumas grandes en capa.
     for row in range(4):
         for k in range(-3, 4):
@@ -94,9 +94,9 @@ def body(d, caster):
 
             hit, n, _, _ = tree.ray_cast(Vector(o * 2 + (0, 0.1 - row * 0.085, 0)), Vector(-o))
             n = np.array(n)
-            ax = np.array([0, -1.0, 0]) - n * n[1] * -1.0
+            ax = np.array([0, -1.0, 0]) - n * n[1] * -1.0 + n * 0.2
             tip = mix(c, wing, 0.3 + 0.14 * row)
-            parts.append(feather(np.array(hit) + n * 0.004, ax, n, 0.15, 0.062, c, tip, 0.26, 5))
+            parts.append(feather(np.array(hit) + n * 0.004, ax, n, 0.16, 0.088, c, tip, 0.2, 5))
     # Pico ganchudo.
     p, _ = on_skin(tree, 0, 0.185)
     beak = tube([p + (0, 0.03, 0.03), p + (0, 0.01, -0.045), p + (0, -0.045, -0.08), p + (0, -0.09, -0.066)],
@@ -142,7 +142,7 @@ def hat(d):
                 [0.185, 0.155, 0.1, 0.06, 0.012], 14, 16)
     band = tube([(0, 0.445, 0.004), (0, 0.485, 0.012)], [0.187, 0.176], 4, 18)
     out = [brim.paint(cloth, 0.05), band.paint(trim, 0.35),
-           cone.paint(mix(cloth, light(cloth, 0.22), cone.along), 0.05, cone.along**2 * 0.4)]
+           facet(cone.paint(mix(cloth, light(cloth, 0.22), cone.along), 0.0, cone.along**2 * 0.4))]
     star = []
     for k in range(10):
         r = 0.06 if k % 2 == 0 else 0.026
