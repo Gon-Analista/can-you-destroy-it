@@ -20,6 +20,8 @@ const C_PINK := Color("#ff7ad9")
 const C_TEAR := Color("#b98aff")
 const C_RED := Color("#ff8a80")
 const C_GREEN := Color("#9ff0b0")
+# i18n
+const SEALED_TEXT: String = "Late muy dentro del Cristal Madre: excava hasta el Corazón Cristalino."
 const CHECK: PackedStringArray = [
 	"........", ".......#", "......##", "#....##.", "##..##..", ".####...", "..##....", "........"
 ]
@@ -134,12 +136,7 @@ func _fill_root() -> void:
 	_desc = tr(str(StarChart.PAGES[_page][5])) + "."
 	if _sealed:
 		_kicker = tr("CONSTELACIÓN DORMIDA")
-		_desc = tr(
-			(
-				"Late muy dentro del Cristal Madre. Excava hasta el Corazón Cristalino: allí lloran"
-				+ " las Lágrimas del Núcleo que la despiertan."
-			)
-		)
+		_desc = tr(SEALED_TEXT)
 
 
 func _fill(node: UpgradeNode, prog: Progression) -> void:
@@ -188,8 +185,10 @@ func _fill(node: UpgradeNode, prog: Progression) -> void:
 func _milestone(node: UpgradeNode, from: int) -> String:
 	var to: int = from + 2
 	if node.is_nuke_purchase(from):
-		return tr(NUKE_NAMES[to - ElementDef.NUKE_LEVEL]) + ". " + tr(
-			NUKE_TEXTS[to - ElementDef.NUKE_LEVEL]
+		return (
+			tr(NUKE_NAMES[to - ElementDef.NUKE_LEVEL])
+			+ ". "
+			+ tr(NUKE_TEXTS[to - ElementDef.NUKE_LEVEL])
 		)
 	if node.is_apotheosis_purchase(from):
 		return tr("APOTEOSIS. Luz blanca de sol: el triple de daño y un estallido enorme.")
@@ -257,7 +256,9 @@ func _need_text(req: StringName) -> String:
 		if n.id == req:
 			var page: int = StarChart.page_of(n)
 			if page != _page or StarChart.TRUNKS.has(n.id):
-				return "%s (%s)" % [tr(n.display_name).to_upper(), tr(str(StarChart.PAGES[page][1]))]
+				return (
+					"%s (%s)" % [tr(n.display_name).to_upper(), tr(str(StarChart.PAGES[page][1]))]
+				)
 			return tr(n.display_name).to_upper()
 	return r
 
@@ -289,12 +290,16 @@ func _layout(paint: bool) -> float:
 			draw_rect(Rect2(PAD, y, 20, 20), Color(accent, 0.18))
 			draw_rect(Rect2(PAD, y, 20, 20), Color(accent, 0.7), false, 1.0)
 			_icon(GrimoireIcons.icon_for(_star.node), Vector2(PAD + 2, y + 2), 2, accent)
-	y += _text(UiFonts.BOLD, UiFonts.SMALL, _kicker, Vector2(tx, y - 2), W - tx - PAD, accent, paint)
+	y += _text(
+		UiFonts.BOLD, UiFonts.SMALL, _kicker, Vector2(tx, y - 2), W - tx - PAD, accent, paint
+	)
 	y += _text(UiFonts.TITLE, UiFonts.HEAD, _title, Vector2(tx, y - 1), W - tx - PAD, C_TEXT, paint)
 	y = maxf(y, PAD + 22.0) + 5.0
 	y += _text(UiFonts.BODY, UiFonts.SMALL, _desc, Vector2(PAD, y), IW, C_SOFT, paint)
 	if _bonus != "":
-		y += 3.0 + _text(UiFonts.BODY, UiFonts.SMALL, _bonus, Vector2(PAD, y + 3), IW, C_GOLD, paint)
+		y += (
+			3.0 + _text(UiFonts.BODY, UiFonts.SMALL, _bonus, Vector2(PAD, y + 3), IW, C_GOLD, paint)
+		)
 	if not _rows.is_empty():
 		y = _layout_rows(y + 7.0, accent, paint)
 	if not _needs.is_empty():
@@ -307,7 +312,9 @@ func _layout(paint: bool) -> float:
 				else:
 					_icon(GrimoireIcons.LOCK_ICON, Vector2(PAD, y + 2), 1, C_RED)
 			var col: Color = C_GREEN if n.met else C_RED
-			y += _text(UiFonts.BODY, UiFonts.SMALL, n.text, Vector2(PAD + 12, y), IW - 12, col, paint)
+			y += _text(
+				UiFonts.BODY, UiFonts.SMALL, n.text, Vector2(PAD + 12, y), IW - 12, col, paint
+			)
 	if _button != "":
 		y += 8.0
 		if _state != StarChart.State.LIT:

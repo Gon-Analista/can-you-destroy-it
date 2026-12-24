@@ -1,6 +1,6 @@
 extends SceneTree
 ## El bucle completo (GDD 2): la bolsa tiene tope, al acercarte al Pilón se vacía y sube el maná,
-## en el Santuario se compra y la mejora cambia el hechizo.
+## en el Grimorio se compra y la mejora cambia el hechizo.
 ## godot --headless --path game --script res://tests/smoke/loop_smoke.gd
 
 var _failures: int = 0
@@ -99,15 +99,16 @@ func _run() -> void:
 		VariantCast.to_int(caster.get(&"tier_index")) == 1, "la Potencia sube el nivel de la Chispa"
 	)
 
-	# El Grimorio sólo inscribe junto al atril.
+	# El Grimorio inscribe en cualquier sitio; con el ajuste apagado, sólo junto al atril.
 	var grimoire: Node = main.get_node(^"HUDLayer/Hud/Grimoire")
 	events.emit_signal(&"grimoire_requested", false)
-	grimoire.set(&"_selected", 0)
+	grimoire.call(&"select", 0)
+	grimoire.set(&"buy_anywhere", false)
 	grimoire.call(&"try_buy")
-	_check(prog.get_level(&"bag") == 0, "lejos del atril no se inscribe")
-	grimoire.set(&"_at_sanctum", true)
+	_check(prog.get_level(&"bag") == 0, "con la compra atada al atril, lejos no se inscribe")
+	grimoire.set(&"buy_anywhere", true)
 	grimoire.call(&"try_buy")
-	_check(prog.get_level(&"bag") == 1, "junto al atril se inscribe")
+	_check(prog.get_level(&"bag") == 1, "mirando al cielo se inscribe en cualquier sitio")
 	_check(VariantCast.to_bool(gs.call(&"bag_capacity") == 30), "la bolsa sube a 30")
 	var power_cost: int = power.cost_for_level(0)
 	_check(power_cost == 3, "la primera mejora (Potencia) cuesta 3 (GDD 8.1 y tutorial)")

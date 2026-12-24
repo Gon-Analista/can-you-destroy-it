@@ -9,6 +9,18 @@ extends RefCounted
 ## en un anillo. Las posiciones van en el lienzo de la figura (440x300, x derecha, y abajo; ver
 ## `tools/sky_art.py`): las de los medallones en `UpgradeNode.star_pos`, las del tronco en `TRUNKS`.
 
+## Estado de una estrella.
+enum State {
+	## Le falta algo antes (una mejora, el Pilón, una combinación...).
+	ASLEEP,
+	## Ya se puede llegar a ella, pero falta maná (o que el cristal esté más roto).
+	OPEN,
+	## Se puede inscribir ahora mismo.
+	READY,
+	## Tiene todos sus niveles.
+	LIT,
+}
+
 ## Lienzo de cada constelación (px de la interfaz a la distancia normal).
 const CANVAS := Vector2(440, 300)
 ## Última página: los nodos finales, pagados con Lágrimas del Núcleo (GDD 6.1). Duerme hasta
@@ -141,18 +153,6 @@ const PARENTS: Dictionary[StringName, StringName] = {
 	&"heart_fracture": &"",
 	&"core_eye": &"",
 	&"grand_convergence": &"heart_fracture",
-}
-
-## Estado de una estrella.
-enum State {
-	## Le falta algo antes (una mejora, el Pilón, una combinación...).
-	ASLEEP,
-	## Ya se puede llegar a ella, pero falta maná (o que el cristal esté más roto).
-	OPEN,
-	## Se puede inscribir ahora mismo.
-	READY,
-	## Tiene todos sus niveles.
-	LIT,
 }
 
 
@@ -288,11 +288,8 @@ static func state_of(star: Star, prog: Progression) -> State:
 	if star.node == null:
 		return State.LIT
 	var level: int = prog.get_level(star.node.id)
-	if star.is_trunk():
-		if level > star.level:
-			return State.LIT
-		if level < star.level:
-			return State.ASLEEP
+	if star.is_trunk() and level != star.level:
+		return State.LIT if level > star.level else State.ASLEEP
 	match prog.purchase_block(star.node):
 		&"max":
 			return State.LIT

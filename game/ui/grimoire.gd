@@ -39,6 +39,8 @@ const C_ASLEEP := Color("#7f8ac6")
 const C_SHADOW := Color("#070a1e")
 
 var is_open: bool = false
+## Se inscribe lejos del atril (`BalanceConfig.grimoire_buy_anywhere`).
+var buy_anywhere: bool = GameState.BALANCE.grimoire_buy_anywhere
 
 var _at_sanctum: bool = false
 var _page: int = 0
@@ -156,8 +158,14 @@ func close() -> void:
 	AudioDirector.muffle_music(false, CLOSE_SEC)
 
 
+## Pantalla de carga: el cielo dibujado unos fotogramas detrás, para compilar sus sombreadores antes
+## de jugar (la primera vez que se pulsa Tab no da tirón).
+func warm_up() -> void:
+	_sky.warm_up()
+
+
 func can_inscribe() -> bool:
-	return _at_sanctum or GameState.BALANCE.grimoire_buy_anywhere
+	return _at_sanctum or buy_anywhere
 
 
 # --- Entrada --------------------------------------------------------------------------------
@@ -205,7 +213,7 @@ func _click(at: Vector2) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_open:
+	if not is_open or _closing:
 		if event.is_action_pressed(&"open_grimoire"):
 			var sanctum: Sanctum = get_tree().get_first_node_in_group(&"sanctum") as Sanctum
 			GameState.progression.learn(&"sky")
@@ -593,7 +601,11 @@ func _draw_nav() -> void:
 	var help: String = tr("CLIC: INSCRIBIR  ·  TAB: VOLVER")
 	var hw: float = StarCard._width(UiFonts.BODY, help)
 	_print(
-		UiFonts.BODY, SMALL, help, Vector2(CARD_AT.x + (StarCard.W - hw) * 0.5, NAV_Y + 14), Color(C_SOFT, 0.8)
+		UiFonts.BODY,
+		SMALL,
+		help,
+		Vector2(CARD_AT.x + (StarCard.W - hw) * 0.5, NAV_Y + 14),
+		Color(C_SOFT, 0.8)
 	)
 
 

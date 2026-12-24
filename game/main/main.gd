@@ -720,6 +720,7 @@ func _warm_up() -> void:
 	crystal.warm_up(front, Vector3.BACK, tiers[tiers.size() - 1], caster.current_recipe().tier)
 	_critters.warm_up(cam.global_position.lerp(front, 0.2))
 	_ending.warm_up(front + Vector3.BACK * 6.0)
+	(_hud.get_node(^"Grimoire") as Grimoire).warm_up()
 	step.call(0.3)
 	await _frames(24)
 	step.call(0.5)

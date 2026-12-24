@@ -2,7 +2,7 @@ extends SceneTree
 ## Capturas del cielo del Grimorio sin cargar el mundo: lo abre sobre un fondo y guarda PNG.
 ## xvfb-run godot --path game --script res://tests/tools/grimoire_shots.gd -- --out=/tmp/g
 ## [--page=N|all] [--select=id] [--mana=N] [--tears=N] [--levels=id:n,...|all:n] [--broken=0.4]
-## [--buy] [--frames=N] [--open=0.3,0.6] [--size=1280x720] [--lang=en]
+## [--buy] [--frames=N] [--open=0.3,0.6] [--size=1280x720] [--lang en]
 
 var _out: String = "/tmp/grimoire"
 var _book: Control
@@ -16,8 +16,6 @@ func _initialize() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		args[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
 	_out = args.get("out", _out)
-	if args.has("lang"):
-		TranslationServer.set_locale(args["lang"])
 	var prog: RefCounted = gs.get(&"progression")
 	prog.set(&"mana", int(args.get("mana", "0")))
 	prog.set(&"tears", int(args.get("tears", "0")))
@@ -28,6 +26,8 @@ func _initialize() -> void:
 		for u: Resource in ups:
 			if pair.begins_with("all:") or String(u.get(&"id")) == pair.get_slice(":", 0):
 				levels[u.get(&"id")] = mini(n, int(u.call(&"get_max_level")))
+	if args.has("broken"):
+		prog.set(&"essence", int(float(prog.get(&"total_essence")) * (1.0 - float(args["broken"]))))
 	var px: PackedStringArray = args.get("size", "1280x720").split("x")
 	root.size = Vector2i(int(px[0]), int(px[1]))
 	root.content_scale_size = Vector2i(640, 360)

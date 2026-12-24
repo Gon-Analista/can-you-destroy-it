@@ -136,12 +136,12 @@ func _initialize() -> void:
 	_check(VariantCast.to_int(tut.get(&"step")) == 7, "triturado: juntar maná")
 	gs.call(&"deliver", 2)
 	await process_frame
-	_check(VariantCast.to_int(tut.get(&"step")) == 8, "con 3 de maná: al Santuario")
+	_check(VariantCast.to_int(tut.get(&"step")) == 8, "con 3 de maná: a mirar al cielo")
 	_check_no_f(tut, "santuario")
 	await create_timer(0.5).timeout
 	_check(
-		VariantCast.to_int(guide.get(&"wanted")) == Guidance.Kind.SANCTUM,
-		"la guía lleva al Santuario"
+		VariantCast.to_int(guide.get(&"wanted")) == Guidance.Kind.NONE,
+		"se compra con Tab: la guía no lleva a ningún sitio"
 	)
 	var power: Resource = load("res://data/upgrades/spark_power.tres")
 	_check(VariantCast.to_int(power.call(&"cost_for_level", 0)) == 3, "la primera mejora cuesta 3")
@@ -228,8 +228,8 @@ func _check_rules() -> void:
 	s.bag = 1
 	_check(Guidance.pick(s) == Guidance.Kind.CRUSHER, "regla: triturar -> trituradora")
 	s.phase = Guidance.Phase.BUY
-	_check(Guidance.pick(s) == Guidance.Kind.SANCTUM, "regla: comprar -> Santuario")
-	_check(Guidance.is_urgent(Guidance.Kind.SANCTUM, s), "regla: en el tutorial todo es urgente")
+	_check(Guidance.pick(s) == Guidance.Kind.NONE, "regla: comprar -> el cielo, sin marcador")
+	_check(Guidance.is_urgent(Guidance.Kind.CRUSHER, s), "regla: en el tutorial todo es urgente")
 	s.phase = Guidance.Phase.DONE
 	s.bag = 5
 	_check(Guidance.pick(s) == Guidance.Kind.CRUSHER, "regla: bolsa llena -> trituradora")

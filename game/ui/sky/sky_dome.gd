@@ -19,6 +19,7 @@ const FIGURES: Dictionary[StringName, Texture2D] = {
 	&"heart": preload("res://ui/sky/figure_heart.webp"),
 	&"owl": preload("res://ui/sky/figure_owl.webp"),
 }
+const DUST_SHADER: Shader = preload("res://ui/sky/sky_dust.gdshader")
 const RADIUS: float = 20.0
 ## Distancia focal en px de la interfaz: 40° (lo que separa dos constelaciones) son 480 px.
 const FOCAL: float = 572.0
@@ -120,9 +121,24 @@ func _ready() -> void:
 ## Enciende o apaga el dibujo del cielo (cerrado no cuesta nada).
 func set_live(on: bool) -> void:
 	visible = on
+	_star_mat.set_shader_parameter(&"flash_scale", HdFx.flash_scale)
 	_viewport.render_target_update_mode = (
 		SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 	)
+
+
+## Dibuja unos fotogramas sin enseñarse, chispas incluidas (compila los sombreadores al cargar).
+func warm_up() -> void:
+	sync(false)
+	set_open(1.0)
+	tick(0.01)
+	_burst.global_position = current().points[0].global_position
+	_burst.restart()
+	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	for i: int in 6:
+		await get_tree().process_frame
+	if not visible or not is_visible_in_tree():
+		set_live(false)
 
 
 ## 0 = el valle, 1 = el cielo entero. Mueve la entrada: la noche que cae y la cabeza que sube.
@@ -285,9 +301,7 @@ func _paint(c: StarTree, i: int) -> void:
 	var p: MeshInstance3D = c.points[i]
 	p.set_instance_shader_parameter(&"state", float(c.states[i]))
 	if s.node and not s.is_trunk():
-		p.set_instance_shader_parameter(
-			&"level", float(GameState.progression.get_level(s.node.id))
-		)
+		p.set_instance_shader_parameter(&"level", float(GameState.progression.get_level(s.node.id)))
 	if c.links[i]:
 		c.links[i].set_instance_shader_parameter(
 			&"open", 0.0 if c.states[i] == StarChart.State.ASLEEP else 1.0
@@ -362,7 +376,9 @@ func _build_backdrop() -> void:
 	for i: int in STARS:
 		var bright: bool = i < BRIGHT_STARS
 		# Más estrellas cerca del anillo (la Vía Láctea) y algunas por todo el cielo.
-		var y: float = clampf(rng.randfn(0.0, 0.32), -0.95, 0.95) if i % 4 else rng.randf() * 1.9 - 0.95
+		var y: float = (
+			clampf(rng.randfn(0.0, 0.32), -0.95, 0.95) if i % 4 else rng.randf() * 1.9 - 0.95
+		)
 		var a: float = rng.randf() * TAU
 		var flat: float = sqrt(1.0 - y * y)
 		var px: float = rng.randf_range(16.0, 30.0) if bright else 2.6 + pow(rng.randf(), 4.0) * 7.0
@@ -374,7 +390,9 @@ func _build_backdrop() -> void:
 				Vector3(cos(a) * flat, y, sin(a) * flat) * RADIUS * 3.0
 			)
 		)
-		far.set_instance_color(i, _star_color(rng) * (1.0 if bright else rng.randf_range(0.35, 1.0)))
+		far.set_instance_color(
+			i, _star_color(rng) * (1.0 if bright else rng.randf_range(0.35, 1.0))
+		)
 		far.set_instance_custom_data(i, Color(rng.randf(), 1.0 if bright else 0.0, 0.0))
 	# Motas cercanas: con el vaivén de la cámara dan profundidad.
 	var near: MultiMesh = _dust(MOTES)
@@ -419,7 +437,7 @@ func _dust(count: int) -> MultiMesh:
 	mm.mesh = QuadMesh.new()
 	mm.instance_count = count
 	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://ui/sky/sky_dust.gdshader")
+	mat.shader = DUST_SHADER
 	mat.render_priority = -90
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = mm
@@ -487,9 +505,9 @@ func _add_star(
 		var d: Vector3 = at - from
 		link = _add_mesh(c.root, link_quad, link_mat, 1)
 		link.position = (from + at) * 0.5
-		link.basis = Basis(
-			Vector3.BACK, atan2(d.y, d.x)
-		) * Basis.from_scale(Vector3(d.length(), 1.0, 1.0))
+		link.basis = (
+			Basis(Vector3.BACK, atan2(d.y, d.x)) * Basis.from_scale(Vector3(d.length(), 1.0, 1.0))
+		)
 		link.set_instance_shader_parameter(&"tint", tint)
 		link.set_instance_shader_parameter(&"span", d.length() / UNIT)
 		link.set_instance_shader_parameter(&"seed", fposmod(float(i) * 0.37, 1.0))
@@ -578,7 +596,7 @@ func _build_burst() -> void:
 	quad.size = Vector2.ONE * 9.0 * UNIT
 	_burst.draw_pass_1 = quad
 	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://ui/sky/sky_dust.gdshader")
+	mat.shader = DUST_SHADER
 	mat.render_priority = 3
 	_burst.material_override = mat
 	_viewport_root().add_child(_burst)
