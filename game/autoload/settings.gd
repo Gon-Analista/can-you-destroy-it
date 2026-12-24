@@ -25,6 +25,10 @@ const ART_PAINTED: int = 1
 ## Manos del mago (ver `hand_style`).
 const HANDS_CLASSIC: int = 0
 const HANDS_BLENDER: int = 1
+## Versión de los volúmenes de serie, guardada en las opciones (sin ella, es la 1).
+const AUDIO_DEFAULTS_VERSION: int = 2
+## Volúmenes de serie de la versión 1 que cambiaron en la 2.
+const VOLUMES_V1: Dictionary[String, float] = {"SFX": 1.0, "UI": 1.0, "Ambience": 0.8}
 
 ## Archivo de opciones (los tests lo cambian para no tocar el del jugador).
 var path: String = PATH
@@ -69,9 +73,7 @@ var hand_style: int = HANDS_BLENDER
 var menu_hint_seen: bool = false
 ## Código del idioma elegido ("" = el del sistema si lo tenemos, si no inglés).
 var locale: String = ""
-var bus_volumes: Dictionary[String, float] = {
-	"Master": 1.0, "Music": 0.8, "SFX": 1.0, "UI": 1.0, "Ambience": 0.8
-}
+var bus_volumes: Dictionary[String, float] = default_bus_volumes()
 
 
 func _ready() -> void:
@@ -185,7 +187,7 @@ func restore_defaults() -> void:
 	world_detail = default_world_detail()
 	art_style = ART_PAINTED
 	hand_style = HANDS_BLENDER
-	bus_volumes = {"Master": 1.0, "Music": 0.8, "SFX": 1.0, "UI": 1.0, "Ambience": 0.8}
+	bus_volumes = default_bus_volumes()
 	apply_all()
 
 
@@ -193,6 +195,11 @@ func apply_all() -> void:
 	apply_audio()
 	apply_video()
 	changed.emit()
+
+
+## Volúmenes de serie: efectos, interfaz y ambiente a la mitad que al principio (-6 dB).
+static func default_bus_volumes() -> Dictionary[String, float]:
+	return {"Master": 1.0, "Music": 0.8, "SFX": 0.5, "UI": 0.5, "Ambience": 0.4}
 
 
 ## Calidad de la niebla de serie: baja en la Steam Deck (Steam pone `SteamDeck=1`), alta en PC.
@@ -260,6 +267,7 @@ func save_settings() -> void:
 	cfg.set_value("video", "hand_style", hand_style)
 	cfg.set_value("general", "locale", locale)
 	cfg.set_value("general", "menu_hint_seen", menu_hint_seen)
+	cfg.set_value("audio", "defaults_version", AUDIO_DEFAULTS_VERSION)
 	for bus_name: String in bus_volumes:
 		cfg.set_value("audio", bus_name, bus_volumes[bus_name])
 	cfg.save(path)
@@ -307,7 +315,14 @@ func load_settings() -> void:
 	)
 	locale = str(cfg.get_value("general", "locale", locale))
 	menu_hint_seen = VariantCast.to_bool(cfg.get_value("general", "menu_hint_seen", menu_hint_seen))
+	var audio_version: int = VariantCast.to_int(cfg.get_value("audio", "defaults_version", 1))
 	for bus_name: String in bus_volumes:
-		bus_volumes[bus_name] = VariantCast.to_float(
+		var saved: float = VariantCast.to_float(
 			cfg.get_value("audio", bus_name, bus_volumes[bus_name])
 		)
+		# El archivo guarda todos los volúmenes, también los que nadie tocó: uno que siga en el
+		# valor de serie antiguo pasa al nuevo; los elegidos por el jugador se respetan.
+		if audio_version < 2 and VOLUMES_V1.has(bus_name):
+			if is_equal_approx(saved, VOLUMES_V1[bus_name]):
+				continue
+		bus_volumes[bus_name] = saved
