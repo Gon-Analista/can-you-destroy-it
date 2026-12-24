@@ -236,7 +236,7 @@ func _element_tier(el: ElementDef) -> SpellTier:
 	return el.tiers[clampi(idx, 0, el.tiers.size() - 1)]
 
 
-## Demo y menú de depuración: todos los hechizos a nivel `level` (1..12) sin comprar nada;
+## Demo y menú de depuración: todos los hechizos a nivel `level` (1..15) sin comprar nada;
 ## 0 vuelve a los niveles comprados. Con `celebrate`, las manos lo celebran.
 func set_debug_level(level: int, celebrate: bool = false) -> void:
 	_debug_tier = level - 1
@@ -244,12 +244,12 @@ func set_debug_level(level: int, celebrate: bool = false) -> void:
 	_refresh_hands(celebrate)
 
 
-## Nivel (1..12) del hechizo de una mano.
+## Nivel (1..15) del hechizo de una mano.
 func level_of(side: int) -> int:
 	return element_of(side).tiers.find(tier_for(side)) + 1
 
 
-## Nivel (1..12) de un combinado: 1 + niveles comprados de su Potencia.
+## Nivel (1..15) de un combinado: 1 + niveles comprados de su Potencia.
 func recipe_level(recipe: SpellRecipe) -> int:
 	if debug_recipe_level > 0:
 		return debug_recipe_level
@@ -784,7 +784,7 @@ func _launch_combine() -> void:
 	var hit := SpellHit.new()
 	hit.tier = tier
 	hit.recipe = effect
-	hit.level = recipe_level(recipe)
+	hit.level = charge_level(recipe)
 	hit.apotheosis = charge_level(recipe) >= ElementDef.APOTHEOSIS_LEVEL
 	hit.element = effect.elements[0] if not effect.elements.is_empty() else ELEMENT.id
 	hit.resonant = (

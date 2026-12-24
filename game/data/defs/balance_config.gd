@@ -31,20 +31,19 @@ extends Resource
 ## primera Potencia de la Bola de Fuego (minuto 5 a 16 según el simulador), para que se
 ## descubra pronto y como premio visible de esa compra: un círculo que encaja con la carga
 ## completa y avisa de cuándo soltar; luego uno más cada dos niveles, hasta 5 a nivel 10 y 11, y
-## 6 en la Apoteosis (nivel 12).
+## 6 desde la Apoteosis (nivel 12).
 @export var charge_stages_by_level: PackedInt32Array = PackedInt32Array(
-	[0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6]
+	[0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6, 6]
 )
-## Premio de la carga completa según el nivel del combinado (una entrada por nivel, del 1 al 12):
+## Premio de la carga completa según el nivel del combinado (una entrada por nivel, del 1 al 15):
 ## soltar con todas las etapas multiplica el daño por esto (en los combinados que se cargan,
 ## `SpellRecipe.charge_payoff` = 1); cada etapa completada se lleva su parte (geométrica: con 5
 ## etapas y x10, cada círculo que encaja multiplica x1,58). Los de toque (`charge_payoff` 0) no lo
-## tienen: salen casi enteros sin cargar. Sube desde el nivel 6, un poco en cada uno, y se dobla en
-## la Ascensión (11) y otra vez en la Apoteosis (12): ahí, con todo al máximo, tres o cuatro
-## combinados cargados deshacen el cristal.
+## tienen: salen casi enteros sin cargar. Sube desde el nivel 6, un poco en cada uno, y da el
+## salto en las bombas (13 a 15).
 ## Ver `ChargeStages.bonus`.
 @export var full_charge_bonus_by_level: PackedFloat32Array = PackedFloat32Array(
-	[1.0, 1.0, 1.0, 1.0, 1.0, 1.15, 1.35, 1.6, 1.9, 2.2, 4.5, 10.0]
+	[1.0, 1.0, 1.0, 1.0, 1.0, 1.15, 1.35, 1.6, 1.9, 2.2, 2.6, 3.2, 4.5, 6.5, 10.0]
 )
 ## Duración mínima de cada etapa (s): si las etapas no caben en la carga del hechizo, la carga
 ## se alarga y ese tiempo se descuenta de la recarga (el ciclo y el daño por segundo no cambian).

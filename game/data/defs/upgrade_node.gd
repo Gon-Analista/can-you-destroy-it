@@ -27,12 +27,13 @@ enum Currency { MANA, TEARS }
 ## > 0: la estrella no se ve ni se puede comprar hasta que el cristal esté destruido a esa
 ## fracción (la Gran Convergencia, con el Núcleo expuesto al 99 %).
 @export_range(0.0, 1.0) var reveal_destroyed_ratio: float = 0.0
-## > 0: la Ascensión de los hechizos (el penúltimo nivel, el 11) no se puede inscribir hasta que
+## > 0: la Ascensión de los hechizos (el nivel 11) no se puede inscribir hasta que
 ## el cristal esté destruido a esa fracción.
 @export_range(0.0, 1.0) var apex_destroyed_ratio: float = 0.0
-## Lo mismo para la Apoteosis (el último, el 12), que se abre más tarde: con todo al máximo, tres
-## o cuatro combinados cargados deshacen el cristal entero.
+## Lo mismo para la Apoteosis (el 12), que se abre más tarde.
 @export_range(0.0, 1.0) var apotheosis_destroyed_ratio: float = 0.0
+## Y para las bombas (niveles 13, 14 y 15), una fracción cada una.
+@export var nuke_destroyed_ratios: PackedFloat32Array = PackedFloat32Array()
 ## Ids de mejoras que hay que tener, o "recipe:<id>" para una combinación ya descubierta.
 @export var prerequisites: Array[StringName] = []
 ## Estadística que modifica (p. ej. &"bag_capacity").
@@ -51,16 +52,28 @@ func get_max_level() -> int:
 
 
 ## Fracción del cristal que tiene que estar destruida para comprar el nivel siguiente a `level`
-## (0 = ninguna): sólo esperan la Ascensión y la Apoteosis, las dos últimas compras.
+## (0 = ninguna): sólo esperan la Ascensión, la Apoteosis y las bombas de las Potencias. Con
+## `level` compras el hechizo está a nivel `level + 1`; la siguiente lo deja a `level + 2`.
 func needed_ratio(level: int) -> float:
-	if is_apotheosis_purchase(level):
+	if apex_destroyed_ratio <= 0.0:
+		return 0.0
+	var to: int = level + 2
+	if to >= ElementDef.NUKE_LEVEL:
+		var k: int = to - ElementDef.NUKE_LEVEL
+		return nuke_destroyed_ratios[k] if k < nuke_destroyed_ratios.size() else 0.0
+	if to == ElementDef.APOTHEOSIS_LEVEL:
 		return maxf(apex_destroyed_ratio, apotheosis_destroyed_ratio)
-	return apex_destroyed_ratio if level == get_max_level() - 2 else 0.0
+	return apex_destroyed_ratio if to == ElementDef.APEX_LEVEL else 0.0
 
 
 ## True si la compra del nivel `level` (comprados hasta ahora) es la de la Apoteosis.
 func is_apotheosis_purchase(level: int) -> bool:
-	return apex_destroyed_ratio > 0.0 and level == get_max_level() - 1
+	return apex_destroyed_ratio > 0.0 and level + 2 == ElementDef.APOTHEOSIS_LEVEL
+
+
+## True si la siguiente compra da una de las bombas (niveles 13 a 15).
+func is_nuke_purchase(level: int) -> bool:
+	return apex_destroyed_ratio > 0.0 and level + 2 >= ElementDef.NUKE_LEVEL
 
 
 func pays_with_tears() -> bool:

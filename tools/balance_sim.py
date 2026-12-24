@@ -198,7 +198,8 @@ def gd_round(x: float) -> int:
     return int(math.floor(x + 0.5)) if x >= 0 else -int(math.floor(-x + 0.5))
 
 
-MAX_LEVEL, APEX_LEVEL, APOTHEOSIS_LEVEL = 12, 11, 12  # ElementDef.MAX_LEVEL, APEX_LEVEL...
+MAX_LEVEL, APEX_LEVEL, APOTHEOSIS_LEVEL = 15, 11, 12  # ElementDef.MAX_LEVEL, APEX_LEVEL...
+NUKE_LEVEL, NUKE_GROWTH = 13, (2.36, 2.5, 2.62)  # ElementDef.NUKE_LEVEL, NUKE_GROWTH
 
 
 def ensure_levels(
@@ -210,8 +211,9 @@ def ensure_levels(
     apex: float = 1.0,
     apotheosis: float = 3.0,
 ) -> list[Tier]:
-    """Copia de ElementDef.ensure_levels (los niveles que faltan hasta el 12): los niveles 9 y 10
-    crecen además x`late`, el 11 (Ascensión) x`apex` y el 12 (Apoteosis) x`apotheosis` del 11."""
+    """Copia de ElementDef.ensure_levels (los niveles que faltan hasta el 15): los niveles 9 y 10
+    crecen además x`late`, el 11 (Ascensión) x`apex` y el 12 (Apoteosis) x`apotheosis` del 11;
+    del 13 al 15, las bombas, x`NUKE_GROWTH`."""
     while len(tiers) < max_level and tiers:
         prev = tiers[-1]
         n = len(tiers)
@@ -219,14 +221,17 @@ def ensure_levels(
         g = growth * (late if 9 <= level < APEX_LEVEL else apex if level == APEX_LEVEL else 1.0)
         if level == APOTHEOSIS_LEVEL:
             g = apotheosis
-        echoes = prev.echoes + (1 if prev.echoes > 0 and (level in (6, 9) or level >= APEX_LEVEL) else 0)
-        cd = prev.cooldown if level == APOTHEOSIS_LEVEL else max(0.1, prev.cooldown * cd_growth)
+        elif level >= NUKE_LEVEL:
+            g = NUKE_GROWTH[level - NUKE_LEVEL]
+        capped = level >= NUKE_LEVEL
+        echoes = prev.echoes + (1 if prev.echoes > 0 and level in (6, 9, APEX_LEVEL, APOTHEOSIS_LEVEL) else 0)
+        cd = prev.cooldown if level >= APOTHEOSIS_LEVEL else max(0.1, prev.cooldown * cd_growth)
         tiers.append(
             Tier(
                 max(prev.damage + 1, gd_round(prev.damage * g)),
                 cd,
-                prev.shards_min + (1 if n % 2 == 0 else 0),
-                prev.shards_max + 1,
+                prev.shards_min + (1 if n % 2 == 0 and not capped else 0),
+                prev.shards_max + (0 if capped else 1),
                 echoes,
             )
         )
@@ -291,10 +296,11 @@ class Upgrade:
     prereq: list[str]
     currency: int = 0  # UpgradeNode.Currency: 0 maná, 1 Lágrimas del Núcleo
     reveal: float = 0.0  # UpgradeNode.reveal_destroyed_ratio
-    # UpgradeNode.apex_destroyed_ratio y apotheosis_destroyed_ratio: la Ascensión (penúltimo nivel) y la
-    # Apoteosis (último) esperan al cristal así de destruido.
+    # UpgradeNode.apex_destroyed_ratio, apotheosis_destroyed_ratio y nuke_destroyed_ratios: la Ascensión
+    # (nivel 11), la Apoteosis (12) y las bombas (13 a 15) esperan al cristal así de destruido.
     apex: float = 0.0
     apotheosis: float = 0.0
+    nukes: list = field(default_factory=list)
     # Runas (RuneDef): tipo (-1 = no es runa), daño por nivel y peso en los combinados.
     rune: int = -1
     rune_damage: list = field(default_factory=list)
@@ -408,6 +414,7 @@ def load():
             float(main.get("reveal_destroyed_ratio", 0.0)),
             float(main.get("apex_destroyed_ratio", 0.0)),
             float(main.get("apotheosis_destroyed_ratio", 0.0)),
+            main.get("nuke_destroyed_ratios", []),
         )
     for p in sorted((DATA / "runes").glob("*.tres")) if (DATA / "runes").exists() else []:
         main, _ = parse_tres(p)
@@ -1381,7 +1388,10 @@ class Game:
         if u.reveal > 0 and 1.0 - s.essence / self.total < u.reveal - 1e-9:
             return False
         lv = s.levels.get(u.id, 0)
-        gate = u.apotheosis if lv == len(u.costs) - 1 else u.apex if lv == len(u.costs) - 2 else 0.0
+        # UpgradeNode.needed_ratio: con `lv` compras, la siguiente deja el hechizo a nivel lv + 2.
+        gates = {APEX_LEVEL: u.apex, APOTHEOSIS_LEVEL: max(u.apex, u.apotheosis)}
+        gates.update({NUKE_LEVEL + i: g for i, g in enumerate(u.nukes)})
+        gate = gates.get(lv + 2, 0.0)
         if u.apex > 0 and 1.0 - s.essence / self.total < gate - 1e-9:
             return False  # Progression.purchase_block: &"apex"
         for pr in u.prereq:

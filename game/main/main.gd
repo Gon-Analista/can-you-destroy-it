@@ -307,7 +307,7 @@ func _setup_autoplay() -> void:
 				func() -> void: Input.action_release(&"jump")
 			)
 		elif a.begins_with("--spell-level="):
-			# --spell-level=N: todos los hechizos a nivel N (1..12), con sus efectos.
+			# --spell-level=N: todos los hechizos a nivel N (1..15), con sus efectos.
 			_player.get_caster().set_debug_level(int(a.get_slice("=", 1)))
 		elif a.begins_with("--discover="):
 			# --discover=fireball,meteor: combinaciones ya descubiertas (Libro de Combinaciones).

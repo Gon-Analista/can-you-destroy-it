@@ -30,14 +30,14 @@ func _run() -> void:
 
 
 func _check_levels(table: PackedInt32Array) -> void:
-	_check(table.size() == 12, "una entrada por nivel (1..12)")
+	_check(table.size() == 15, "una entrada por nivel (1..15)")
 	_check(ChargeStages.count_for_level(1, table) == 0, "nivel 1: carga continua")
 	_check(ChargeStages.count_for_level(2, table) == 1, "nivel 2 (1.ª Potencia): una etapa")
 	_check(ChargeStages.count_for_level(5, table) == 2, "nivel 5: dos etapas")
 	_check(ChargeStages.count_for_level(10, table) == 5, "nivel 10: cinco etapas")
 	var up: bool = true
 	_check(ChargeStages.count_for_level(12, table) == 6, "nivel 12 (Apoteosis): seis etapas")
-	for lvl: int in range(2, 13):
+	for lvl: int in range(2, 16):
 		up = (
 			up
 			and (

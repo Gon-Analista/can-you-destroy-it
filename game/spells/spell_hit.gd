@@ -40,7 +40,7 @@ var vein_weak: bool = false
 ## False si no lo lanzó el jugador (rayo del Pilón, familiares): no cuenta para la racha ni mueve
 ## la mirilla, la cámara o la levitación, y no da avisos.
 var by_player: bool = true
-## Nivel del hechizo (1..12): en las combinaciones, el de su Potencia. Sólo cambia el aspecto.
+## Nivel del hechizo (1..15): en las combinaciones, el de su Potencia. Sólo cambia el aspecto.
 var level: int = 1
 ## Golpe de un hechizo en la Apoteosis (nivel 12; en las combinaciones, su nivel de carga): la
 ## toma de cine le da la ráfaga larga de tinta y los rayos prismáticos.

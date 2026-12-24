@@ -50,6 +50,9 @@ const PAGE_TITLES: PackedStringArray = [
 	"CONSTELACIÓN DEL ARCANO",
 	"CONSTELACIÓN DEL NÚCLEO",
 ]
+## Los tres últimos niveles de cada Potencia (13, 14 y 15).
+# i18n
+const NUKE_NAMES: PackedStringArray = ["CATACLISMO", "EXTINCIÓN", "FIN DEL MUNDO"]
 const TAB_W: int = 26
 const SMALL: int = UiFonts.SMALL
 const LINE: int = UiFonts.LINE
@@ -740,6 +743,8 @@ func _draw_star(i: int, c: Vector2) -> void:
 		for k: int in max_level:
 			var pip := Rect2(px0 + k * 3, c.y + half + 2, 2, 2)
 			var pip_on: Color = C_GOLD_LIGHT if node.is_apotheosis_purchase(k) else C_PINK
+			if node.is_nuke_purchase(k):
+				pip_on = C_RED
 			draw_rect(pip, pip_on if k < level else C_LOCKED)
 	if node.id == GameState.GRAND_CONVERGENCE and level == 0:
 		# El hito final: cinco rayos de los colores de los elementos que giran y laten.
@@ -904,10 +909,15 @@ func _label(
 	return l
 
 
-## Por qué espera el último tramo de una Potencia: la Ascensión o la Apoteosis, con el cristal
+## Por qué espera el último tramo de una Potencia (Ascensión, Apoteosis o bombas), con el cristal
 ## a cierta fracción (lo usa también la ficha, `GrimoireTooltip`).
 static func apex_text(node: UpgradeNode, level: int) -> String:
 	var pct: int = roundi(node.needed_ratio(level) * 100.0)
+	if node.is_nuke_purchase(level):
+		return (
+			node.tr("%s: CON EL CRISTAL AL %d %%")
+			% [node.tr(NUKE_NAMES[level + 2 - ElementDef.NUKE_LEVEL]), pct]
+		)
 	if node.is_apotheosis_purchase(level):
 		return node.tr("APOTEOSIS: CON EL CRISTAL AL %d %%") % pct
 	return node.tr("ASCENSIÓN: CON EL CRISTAL AL %d %%") % pct

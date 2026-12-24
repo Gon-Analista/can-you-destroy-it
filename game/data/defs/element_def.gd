@@ -2,14 +2,19 @@ class_name ElementDef
 extends Resource
 ## Un elemento base (Chispa, Escarcha, Rayo, Tierra, Arcano).
 
-## Nivel máximo de todos los hechizos (el 11 es la Ascensión y el 12 la Apoteosis: ver
-## `apex_damage_mult` y `apotheosis_damage_mult`).
-const MAX_LEVEL: int = 12
+## Nivel máximo de todos los hechizos (el 11 es la Ascensión, el 12 la Apoteosis y del 13 al 15
+## son las bombas: ver `apex_damage_mult`, `apotheosis_damage_mult` y `NUKE_GROWTH`).
+const MAX_LEVEL: int = 15
 ## Nivel de la Ascensión: el que convierte al mago en un cataclismo.
 const APEX_LEVEL: int = 11
-## Nivel de la Apoteosis: el último, por encima de la Ascensión. Se abre más tarde que ella y
-## cuesta mucho más; pega más y, sobre todo, se ve distinto (luz prismática, ráfaga de tinta).
+## Nivel de la Apoteosis: por encima de la Ascensión. Se abre más tarde que ella y cuesta más;
+## pega más y, sobre todo, se ve distinto (luz prismática, ráfaga de tinta).
 const APOTHEOSIS_LEVEL: int = 12
+## Desde este nivel los combinados son bombas de destrucción masiva (`NukeBlast`): Cataclismo
+## (13), Extinción (14) y Fin del Mundo (15).
+const NUKE_LEVEL: int = 13
+## Lo que multiplican el daño del nivel anterior el 13, el 14 y el 15.
+const NUKE_GROWTH: Array[float] = [2.36, 2.5, 2.62]
 ## Desde este nivel empiezan los efectos de nivel alto (círculos mágicos...).
 const ASCENDED_LEVEL: int = 6
 
@@ -73,11 +78,11 @@ const ASCENDED_LEVEL: int = 6
 @export var resonant_bonus: float = 0.0
 
 
-## Completa `tiers` hasta el nivel 12 a partir del último escrito a mano: cada nivel nuevo pega
+## Completa `tiers` hasta el nivel 15 a partir del último escrito a mano: cada nivel nuevo pega
 ## más (`damage_growth`; los niveles 9 y 10, además x`late_growth`), es algo más rápido, más grande
 ## y de más área, y el color tira hacia el violeta arcano. El 11 (Ascensión) multiplica el daño por
 ## `apex_damage_mult` y brilla dorado; el 12 (Apoteosis), por `apotheosis_damage_mult` y brilla
-## blanco, casi sol. Los números salen del simulador (tools/balance_sim.py).
+## blanco, casi sol; del 13 al 15 (las bombas), por `NUKE_GROWTH`. Los números salen del simulador (tools/balance_sim.py).
 func ensure_levels() -> void:
 	while tiers.size() < MAX_LEVEL and not tiers.is_empty():
 		var prev: SpellTier = tiers[tiers.size() - 1]
@@ -91,6 +96,8 @@ func ensure_levels() -> void:
 			growth *= apex_damage_mult
 		elif level == APOTHEOSIS_LEVEL:
 			growth = apotheosis_damage_mult
+		elif level >= NUKE_LEVEL:
+			growth = NUKE_GROWTH[level - NUKE_LEVEL]
 		t.damage = maxi(prev.damage + 1, roundi(float(prev.damage) * growth))
 		t.cooldown_sec = maxf(0.1, prev.cooldown_sec * cooldown_growth)
 		t.speed = prev.speed + 4.0
@@ -104,7 +111,7 @@ func ensure_levels() -> void:
 		t.trail_width = prev.trail_width * 1.06
 		t.color_glow = prev.color_glow.lerp(Color(0.78, 0.45, 1.0), 0.12 + k * 0.1)
 		# Lo que deja ecos suma uno más a nivel 6, a nivel 9, en la Ascensión y en la Apoteosis.
-		if prev.echoes > 0 and (level == 6 or level == 9 or level >= APEX_LEVEL):
+		if prev.echoes > 0 and (level in [6, 9, APEX_LEVEL, APOTHEOSIS_LEVEL]):
 			t.echoes = prev.echoes + 1
 		if level == APEX_LEVEL:
 			# Ascensión: más grande, con más luz y con el resplandor dorado.
@@ -125,4 +132,15 @@ func ensure_levels() -> void:
 			t.impact_particles = prev.impact_particles + 8
 			t.color_glow = prev.color_glow.lerp(Color(1.0, 0.97, 0.9), 0.55)
 			t.color_core = prev.color_core.lerp(Color(1.0, 1.0, 1.0), 0.5)
+		elif level >= NUKE_LEVEL:
+			# Las bombas: el proyectil crece poco (lo enorme es el estallido, ver NukeBlast).
+			t.cooldown_sec = prev.cooldown_sec
+			t.orb_scale = prev.orb_scale * 1.1
+			t.crack_radius = prev.crack_radius * 1.25
+			t.shake = minf(prev.shake + 0.06, 0.65)
+			t.light_energy = prev.light_energy * 1.15
+			t.trail_width = prev.trail_width * 1.12
+			t.shards_max = prev.shards_max
+			t.shards_min = prev.shards_min
+			t.color_glow = prev.color_glow
 		tiers.append(t)
