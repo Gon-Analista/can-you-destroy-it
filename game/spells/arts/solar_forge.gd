@@ -27,6 +27,13 @@ const MELT_SHARE: float = 0.25
 const RAW: float = 0.2
 ## Lo que se ve de más respecto al radio con el que golpea; discos de plasma y llamaradas.
 const SHOW: float = 1.65
+## Tamaño que se ve al nacer y con toda la masa (veces `SHOW`), lo que pierde comprimido del todo y
+## lo que se hincha al caer. El golpe no depende de esto.
+const GROWTH := Vector2(0.2, 1.75)
+const SQUEEZE: float = 0.8
+const SWELL: float = 1.4
+## Tope: radio máximo respecto a la distancia al mago (que no se lo trague).
+const LOOM: float = 0.45
 const DISCS: int = 3
 const FLARES: int = 8
 const DISC_SHADER: Shader = preload("res://spells/arts/art_disc.gdshader")
@@ -144,6 +151,17 @@ func radius() -> float:
 	return full_radius() * lerpf(0.28, 1.0, mass) * lerpf(1.0, 0.62, density)
 
 
+## Radio con el que se ve: nace como una brasa y acaba tapando el cielo.
+func show_radius() -> float:
+	var r: float = full_radius() * SHOW * lerpf(GROWTH.x, GROWTH.y, mass)
+	r *= lerpf(1.0, SQUEEZE, density)
+	if phase == Phase.FALL:
+		r *= lerpf(1.0, SWELL, clampf(_age / FALL_SEC, 0.0, 1.0))
+	elif phase == Phase.SINK:
+		r *= SWELL
+	return minf(r, arts.camera.global_position.distance_to(_pos) * LOOM)
+
+
 ## Lo bien hecho que está (0..1): el daño que hará.
 func quality() -> float:
 	return RAW + MASS_WORTH * mass + PRESS_WORTH * density
@@ -193,7 +211,9 @@ func _high_point() -> Vector3:
 	var eye: Vector3 = arts.camera.global_position
 	var far: float = eye.distance_to(_target)
 	var up: float = clampf(far * 0.3, 15.0, 42.0) + full_radius() * 0.5
-	var back: Vector3 = (eye - _target).normalized() * minf(far * 0.25, 18.0)
+	# Cuanto más grande, más lejos del cristal: si no, medio sol quedaría metido en la pared.
+	var ahead: float = minf(far * 0.42, 12.0 + _shown_radius)
+	var back: Vector3 = (eye - _target).normalized() * ahead
 	return _target + Vector3.UP * up + Vector3(back.x, 0.0, back.z)
 
 
@@ -228,9 +248,9 @@ func channel(dt: float) -> bool:
 	_pulse = move_toward(_pulse, 0.8 if _pressing and grew else 0.0, dt * 4.0)
 	var pm: ParticleProcessMaterial = _inflow.process_material
 	_inflow.amount_ratio = 1.0 if grew else 0.15
-	pm.emission_sphere_radius = radius() * 3.0
-	pm.radial_velocity_min = -radius() * 5.5
-	pm.radial_velocity_max = -radius() * 4.2
+	pm.emission_sphere_radius = _shown_radius * 1.8
+	pm.radial_velocity_min = -_shown_radius * 3.2
+	pm.radial_velocity_max = -_shown_radius * 2.4
 	_loop.pitch_scale = lerpf(0.7, 1.5, density) * lerpf(0.8, 1.0, mass)
 	_loop.volume_db = lerpf(-12.0, -3.0, maxf(mass, density))
 	if arts.hands:
@@ -253,7 +273,7 @@ func release() -> void:
 		arts.circles().stamp(
 			_target + _normal * 0.4,
 			_normal,
-			radius() * SHOW * 2.6,
+			show_radius() * 1.7,
 			def.color,
 			def.hot,
 			FALL_SEC + 0.3,
@@ -332,12 +352,7 @@ func _sink() -> void:
 
 
 func _show() -> void:
-	var r: float = radius() * SHOW
-	# Al caer se hincha: se te viene encima el cielo.
-	if phase == Phase.FALL:
-		r *= lerpf(1.0, 1.35, clampf(_age / FALL_SEC, 0.0, 1.0))
-	elif phase == Phase.SINK:
-		r *= 1.35
+	var r: float = show_radius()
 	_shown_radius = lerpf(_shown_radius, r, 1.0 - exp(-get_process_delta_time() * 9.0))
 	r = _shown_radius
 	_sun.global_transform = Transform3D(
@@ -351,8 +366,8 @@ func _show() -> void:
 	for q: MeshInstance3D in [_corona, _rays]:
 		q.global_position = _pos
 		(q.material_override as ShaderMaterial).set_shader_parameter(&"color", tint)
-	_corona.scale = Vector3.ONE * r * lerpf(2.5, 3.4, density) * (1.0 + 0.05 * sin(_clock * 9.0))
-	_rays.scale = Vector3.ONE * r * lerpf(3.0, 4.6, density)
+	_corona.scale = Vector3.ONE * r * lerpf(2.4, 2.9, density) * (1.0 + 0.05 * sin(_clock * 9.0))
+	_rays.scale = Vector3.ONE * r * lerpf(2.8, 3.6, density)
 	(_corona.material_override as ShaderMaterial).set_shader_parameter(
 		&"intensity", lerpf(1.3, 0.8, density) * flash
 	)
@@ -362,7 +377,7 @@ func _show() -> void:
 	_embers.global_position = _pos
 	_inflow.global_position = _pos
 	(_embers.process_material as ParticleProcessMaterial).emission_sphere_radius = r
-	FireGlow.put(self, _pos, r * 9.0, tint, lerpf(0.5, 1.0, mass))
+	FireGlow.put(self, _pos, minf(r * 9.0, 140.0), tint, lerpf(0.5, 1.0, mass))
 	ScreenDistortion.heat(_pos, r * 2.2, 0.8)
 	_show_discs(r)
 	_show_flares(r)
@@ -382,7 +397,7 @@ func _show_discs(r: float) -> void:
 		var turn: float = _clock * (0.35 + 0.15 * float(i)) + float(i) * 2.0
 		var tilt := Basis(Vector3(cos(turn), 0.25, sin(turn)).normalized(), 1.25 + 0.2 * float(i))
 		var wide: float = (
-			r * (2.1 + 0.75 * float(i)) * lerpf(1.0, 0.8, density) * (1.0 + 0.5 * fall)
+			r * (1.75 + 0.45 * float(i)) * lerpf(1.0, 0.8, density) * (1.0 + 0.2 * fall)
 		)
 		_discs[i].global_transform = Transform3D(
 			tilt.scaled(Vector3.ONE * maxf(wide * born, 0.01)), _pos
