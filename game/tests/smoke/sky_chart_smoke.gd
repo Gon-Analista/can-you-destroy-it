@@ -35,7 +35,8 @@ func _run() -> void:
 				_check(d >= need, "%s no pisa a la %d (%.0f px)" % [label, j, d])
 	for n: UpgradeNode in ups:
 		var want: int = n.get_max_level() if StarChart.TRUNKS.has(n.id) else 1
-		_check(seen.get(n.id, 0) == want, "%s sale %d veces" % [n.id, want])
+		var times: int = seen.get(n.id, 0)
+		_check(times == want, "%s sale %d veces" % [n.id, want])
 	print("sky_chart_smoke: %s" % ("OK" if _failures == 0 else "%d fallos" % _failures))
 	quit(1 if _failures > 0 else 0)
 

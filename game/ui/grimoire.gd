@@ -300,10 +300,10 @@ func _step_star(dir: Vector2) -> void:
 
 func try_buy() -> void:
 	var s: StarChart.Star = _stars()[_star]
-	var ready: bool = StarChart.state_of(s, GameState.progression) == StarChart.State.READY
+	var can_buy: bool = StarChart.state_of(s, GameState.progression) == StarChart.State.READY
 	if (
 		s.node == null
-		or not ready
+		or not can_buy
 		or not can_inscribe()
 		or StarChart.is_sealed(_page, GameState.progression)
 	):

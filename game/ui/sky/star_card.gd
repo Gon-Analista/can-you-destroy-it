@@ -395,10 +395,10 @@ func _paint_cost(y: float, paint: bool) -> void:
 
 
 func _draw_button(b: Rect2) -> void:
-	var ready: bool = _state == StarChart.State.READY and _can_inscribe
+	var can_buy: bool = _state == StarChart.State.READY and _can_inscribe
 	var pulse: float = 0.5 + 0.5 * sin(_t * 4.2)
 	var col: Color = C_FAINT
-	if ready:
+	if can_buy:
 		draw_rect(b.grow(1.0 + pulse), Color(C_GOLD, 0.18 + 0.2 * pulse))
 		draw_rect(b, C_GOLD.lerp(Color.WHITE, pulse * 0.25))
 		draw_rect(Rect2(b.position + Vector2(0, b.size.y - 2), Vector2(b.size.x, 2)), C_GOLD_DARK)

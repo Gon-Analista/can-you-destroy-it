@@ -5,8 +5,26 @@ Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev
 ## 2026-12-24 · El Grimorio se vuelve un cielo de constelaciones
 
 **Qué cambia** (pedido del equipo: "que al apretar TAB mires para arriba y salgan las estrellas, espectaculares, y ese
-sea la rama de mejora, que sea más como un árbol que se va abriendo y quede más claro qué es cada mejora"). Primera
-subida: el cielo, las nueve figuras, la ficha y los sonidos. Faltan tutorial, inglés y pruebas.
+sea la rama de mejora, que sea más como un árbol que se va abriendo y quede más claro qué es cada mejora"). Va encima de
+las dos entradas de abajo (capas duras y Reserva, y Artes).
+
+- **Tab: mirar arriba.** El mago levanta la cabeza, la noche cae sobre el valle con el borde hecho jirones y aparece el
+  cielo: nebulosa que se mueve despacio, 2.600 estrellas y nueve constelaciones en anillo. Q y E (o la rueda) lo giran.
+- **Cada rama es una figura:** Mago, Fénix (Chispa), Ciervo (Escarcha), Serpiente (Rayo), Navío (Viento), Tortuga
+  (Tierra), Ojo (Arcano), Corazón (Núcleo) y Búho. La figura se enciende según lo que se lleva inscrito.
+- **Árbol que se abre:** nace en una raíz. La Potencia es el tronco, con una estrella por nivel hasta el 15; las demás
+  son medallones con icono, nombre y un arco por nivel. Al comprar, la luz corre por la rama y despierta a las siguientes.
+- **Ficha fija a la derecha** (`StarCard`): qué hace, antes y después con los números reales del hechizo, lo que falta
+  (mejoras, combinaciones, cristal roto) y el precio.
+- **Se compra en cualquier sitio**, ya no sólo en el atril (que sigue abriendo el cielo). Para volver a lo de antes:
+  `grimoire_buy_anywhere` apagado en `data/balance/default_balance.tres`. El tutorial pide pulsar Tab.
+- Las mejoras de recoger, triturar y familiares pasan del Mago a **El Búho**. Costes, requisitos y efectos, iguales.
+- También con teclado: WASD o flechas para moverse, Espacio o Intro para inscribir.
+- Con el cielo delante, el valle y la magia no se dibujan; cerrado, el cielo no cuesta nada.
+- Herramientas: `tools/sky_art.py` (nebulosa y figuras), `tools/sfx_sky.py` (cinco sonidos),
+  `tests/tools/grimoire_shots.gd` y `grimoire_film.gd`. Textos en inglés.
+- Capturas: `docs/capturas/cielo_*.jpg`.
+@@PRUEBAS@@
 
 ## 2026-12-24 · Artes: hechizos que se hacen con las manos, y niveles hasta el 15
 

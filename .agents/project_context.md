@@ -160,7 +160,7 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
   `--combo [--hold=s]` para lanzar Bolas de Fuego; `--delay=s` para esperar antes de empezar).
 - `tests/smoke/progression_smoke.gd`: reglas de `Progression`, `SpellRecipe` y `StreakTracker` (pasa).
 - `tests/smoke/combine_input_smoke.gd`: clic a la vez = combinación, clic suelto = una mano (pasa).
-- `tests/smoke/loop_smoke.gd`: bolsa con tope, entrega en el Pilón, compra junto al atril y mejora que cambia la Chispa (pasa).
+- `tests/smoke/loop_smoke.gd`: bolsa con tope, entrega en el Pilón, compra en el Grimorio y mejora que cambia la Chispa (pasa).
 - **Hechizos por capas** (`spells/vfx/`): `SpellOrb` + `SpellVisualDef` (núcleo en espiral, cintas orbitales,
   destellos y luz; `charge`, `release()`, `appear()`). Primer hechizo: Orbe Arcano (`data/spells/vfx_arcane_orb.tres`).
   Galería para verlo y grabarlo: `godot --path game res://tests/vfx_gallery/vfx_gallery.tscn` (ver `CHANGELOG.md`).
@@ -179,9 +179,10 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
   bolsa, los fragmentos vuelan de la mano con estela y cada gota sube una nota de la pentatónica.
 - **Santuario** (`sanctum/`): templete con atril y el Grimorio flotando sobre un orbe arcano; aparece un objeto nuevo
   por cada nivel comprado (velas, estantería, bola de cristal, pociones, estandarte, runas, telescopio...).
-- **Grimorio de Constelaciones** (`ui/grimoire.gd`): libro a pantalla, mejoras como medallones con icono y pips de
-  nivel, ficha flotante al pasar el ratón (`ui/grimoire_tooltip.gd`) y página que se escribe sola; inscribir sólo
-  junto al atril (F), consultar en cualquier sitio (Tab).
+- **Grimorio de Constelaciones** (`ui/grimoire.gd` + `ui/sky/`): Tab en cualquier sitio (o F en el atril) hace que el
+  mago mire arriba y caiga la noche: un cielo 3D aparte (`SkyDome`) con nueve constelaciones en anillo, cada una un
+  árbol con su figura (`StarChart`: raíz, tronco de Potencia con una estrella por nivel, ramas con medallones). Ficha
+  fija a la derecha (`StarCard`) con antes/después, requisitos y precio. Se inscribe allí mismo.
 - **5 mejoras** (`data/upgrades/`): Bolsa de aprendiz (15/30/60/150), Potencia (nivel de la Chispa), Canalización
   (recarga), Resonancia (% de golpes resonantes) y Telequinesis (atrae fragmentos). Costes y valores por nivel en el `.tres`.
 - **HUD del bucle** (`ui/hud_loop.gd`): barra del Pilón con marcas, maná rodante, bolsa en casillas, avisos encadenados
@@ -372,6 +373,8 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-24 | **Reserva** (`ManaReserve`, `GameState.reserve`): cada lanzamiento gasta (`ElementDef.mana_cost`, `SpellRecipe.mana_cost` por `BalanceConfig.mana_cost_by_level`) y vuelve sola, el triple al descansar. La recarga por hechizo se conserva. No se guarda: al cargar partida empieza llena. | Pedido del equipo: el juego era lanzar sin parar. Descansar pasa a ser una decisión. Se llama Reserva porque «maná» ya es la moneda. |
 | 2026-12-24 | **Artes** (`SpellArts`, `ArtDef`, `data/arts/`): hechizos aparte, con tecla, recarga y nodo propio, que se hacen con el ratón (dibujar cortes con el tiempo parado, forjar un sol, unir estrellas) y suben con la Potencia de su elemento. Su único cobro es `SpellArts._charge`; sus golpes salen de `make_hit`. | Pedido del equipo: algo más que cargar y soltar. Aparte de los niveles 13 a 15 para que se vean desde la primera hora. |
 | 2026-12-24 | **Niveles 13 a 15** (`ElementDef.NUKE_LEVEL`, `NUKE_GROWTH`; `UpgradeNode.nuke_destroyed_ratios`): bombas al 55, 70 y 82 % del cristal, con `NukeBlast`. | Pedido del equipo: nivel máximo 15 y destrucción masiva. |
+| 2026-12-24 | **El Grimorio es un cielo** (`SkyDome`, `StarChart`, `StarCard`; arte de `tools/sky_art.py`): sustituye al libro. Las mejoras de recoger, triturar y familiares salen del Mago a una constelación nueva, El Búho (`element = &"owl"`). Prerrequisitos, costes y efectos no cambian. | Pedido del equipo: como Skyrim, mirar arriba y que el árbol se abra; que se entienda qué es cada mejora. |
+| 2026-12-24 | **Se inscribe en cualquier sitio con Tab** (`BalanceConfig.grimoire_buy_anywhere`; apagado, vuelve a hacer falta el atril). El paso de compra del tutorial ya no guía al Santuario. Sustituye a la decisión del 2026-11-17. | Mirar al cielo y no poder comprar rompía el gesto. |
 
 ## 10. Preguntas abiertas
 

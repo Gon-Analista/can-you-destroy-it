@@ -214,7 +214,7 @@ static func build(page: int, upgrades: Array[UpgradeNode]) -> Array[Star]:
 				rest.append(i)
 				continue
 			at[upgrades[i].id] = out.size()
-			_hang(out, upgrades[i], i, at.get(up, 0))
+			_hang(out, upgrades[i], i, at[up] if at.has(up) else 0)
 		if rest.size() == pending.size():
 			# Un ciclo en los datos: a la raíz, antes que perder una mejora.
 			for i: int in rest:
