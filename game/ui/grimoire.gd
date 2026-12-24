@@ -64,6 +64,7 @@ var _taken: Array[Rect2] = []
 ## Aviso grande al inscribir.
 var _cheer: String = ""
 var _cheer_t: float = 0.0
+var _cheer_y: float = 56.0
 
 
 func _ready() -> void:
@@ -325,6 +326,8 @@ func try_buy() -> void:
 	_sky.celebrate(_star, full or opened or s.node.needed_ratio(level - 1) > 0.0)
 	_cheer = tr("¡%s!") % _bought_name(s, level)
 	_cheer_t = 1.0
+	# Arriba, salvo que la estrella esté ahí: que no la tape.
+	_cheer_y = 56.0 if _sky.screen_of(_star).y > 130.0 else 170.0
 	# En el tronco se pasa a la estrella siguiente: seguir subiendo es seguir pulsando.
 	if s.is_trunk() and not full:
 		_star += 1
@@ -389,10 +392,11 @@ func _refresh(fresh: bool = false) -> void:
 	var prog: Progression = GameState.progression
 	_sky.sync(true)
 	_card.show_star(_stars()[_star], _page, can_inscribe(), fresh)
+	var sealed: bool = StarChart.is_sealed(_page, prog)
 	_names.clear()
 	_states.clear()
 	for s: StarChart.Star in _stars():
-		_states.append(StarChart.state_of(s, prog))
+		_states.append(StarChart.State.ASLEEP if sealed else StarChart.state_of(s, prog))
 		if s.node == null:
 			_names.append("")
 		elif s.is_trunk():
@@ -615,7 +619,7 @@ func _draw_cheer() -> void:
 	var a: float = clampf(_cheer_t * 3.0, 0.0, 1.0)
 	var w: float = StarCard._width(UiFonts.TITLE, _cheer, UiFonts.BIG)
 	var rise: float = roundf(pow(1.0 - _cheer_t, 2.0) * 10.0)
-	var at := Vector2(maxf(6.0, SkyDome.CENTER.x - w * 0.5), 56.0 - rise)
+	var at := Vector2(maxf(6.0, SkyDome.CENTER.x - w * 0.5), _cheer_y - rise)
 	_print(UiFonts.TITLE, UiFonts.BIG, _cheer, at, Color(C_GOLD, a))
 
 

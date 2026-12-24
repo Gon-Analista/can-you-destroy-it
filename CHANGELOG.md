@@ -24,7 +24,11 @@ las entradas de abajo (Artes, ayudantes flojos, capas duras y Reserva).
 - Herramientas: `tools/sky_art.py` (nebulosa y figuras), `tools/sfx_sky.py` (cinco sonidos),
   `tests/tools/grimoire_shots.gd` y `grimoire_film.gd`. Textos en inglés.
 - Capturas: `docs/capturas/cielo_*.jpg`.
-@@PRUEBAS@@
+- **Cómo se probó:** las 38 pruebas de `tests/smoke` pasan (nueva, `sky_chart_smoke`: cada mejora tiene su estrella y
+  ninguna se pisa; `grimoire_click_smoke`, que fallaba en `main`, rehecha para el cielo). Las nueve constelaciones se
+  miraron en capturas y la entrada, la compra y el giro en vídeo dentro del juego.
+- **Pendiente:** jugarlo a mano y medir los FPS con una tarjeta gráfica real (aquí se dibuja por software); probar a
+  1280x800. El simulador de balance no descuenta los viajes al atril que ya no hacen falta.
 
 ## 2026-12-24 · Artes: hechizos que se hacen con las manos, y niveles hasta el 15
 
