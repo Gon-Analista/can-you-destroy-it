@@ -26,11 +26,13 @@ func _initialize() -> void:
 	)
 	arcane.call(&"ensure_levels")
 	var tiers: Array = arcane.get(&"tiers")
-	_check(tiers.size() == 12, "llega a nivel 12")
+	_check(tiers.size() == ElementDef.MAX_LEVEL, "llega al nivel máximo")
 	var echoes: Array[int] = []
 	for t: Resource in tiers:
 		echoes.append(VariantCast.to_int(t.get(&"echoes")))
-	_check(echoes == [1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 6], "ecos por nivel %s" % str(echoes))
+	_check(
+		echoes == [1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 6, 6, 6, 6], "ecos por nivel %s" % str(echoes)
+	)
 	var ghost_script: GDScript = load("res://spells/spell_ghost.gd")
 	var ghosts: RefCounted = ghost_script.new()
 	var ghost: Resource = ghosts.call(&"tier", tiers[0])
@@ -53,8 +55,8 @@ func _initialize() -> void:
 		var power: Resource = ups[&"arcane_power"]
 		var costs: PackedInt32Array = power.get(&"costs")
 		var level_names: PackedStringArray = power.get(&"level_names")
-		_check(costs.size() == 11, "Potencia: 11 compras")
-		_check(level_names.size() == 12, "12 nombres")
+		_check(costs.size() == ElementDef.MAX_LEVEL - 1, "Potencia: una compra por nivel")
+		_check(level_names.size() == ElementDef.MAX_LEVEL, "un nombre por nivel")
 		_check(VariantCast.to_bool(power.get(&"element") == &"arcane"), "en la página del Arcano")
 		var wake: Resource = ups[&"awaken_arcane"]
 		var prerequisites: Array = wake.get(&"prerequisites")

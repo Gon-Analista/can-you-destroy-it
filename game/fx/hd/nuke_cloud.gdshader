@@ -42,10 +42,18 @@ void fragment() {
 	vec2 p = vec2((UV.x - 0.5) * 2.0, 1.0 - UV.y);
 	float t = TIME * 0.35 + seed;
 	float top = mix(0.05, 0.68, grow);
-	// La copa se enrosca hacia fuera y hacia abajo; el tallo sube.
-	vec2 flow = p.y > top - 0.12 ? vec2(-sign(p.x) * t * 0.5, t * 0.35) : vec2(0.0, -t * 2.2);
-	float n1 = hd_fbm(vec3(p * 4.5 + flow, seed));
-	float n2 = hd_fbm(vec3(p * 10.0 + flow * 1.6, seed + 4.0));
+	// La copa se enrosca hacia fuera y hacia abajo; el tallo sube. Las dos mitades de la copa son el
+	// mismo ruido en espejo, separado por la profundidad (`p.x` en z) para que no haya costura.
+	vec2 q0 = vec2(abs(p.x), p.y);
+	float in_cap = smoothstep(top - 0.24, top - 0.04, p.y);
+	vec2 curl = vec2(-t * 0.5, t * 0.35);
+	vec2 rise = vec2(0.0, -t * 2.2);
+	float z = seed + p.x * 1.3;
+	float n1 = mix(hd_fbm(vec3(p * 4.5 + rise, seed)), hd_fbm(vec3(q0 * 4.5 + curl, z)), in_cap);
+	float n2 = mix(
+			hd_fbm(vec3(p * 10.0 + rise * 1.6, seed + 4.0)),
+			hd_fbm(vec3(q0 * 10.0 + curl * 1.6, z * 1.7 + 4.0)),
+			in_cap);
 	float d = shape(p) + (n1 - 0.5) * 0.24 + (n2 - 0.5) * 0.08 + gone * 0.55 * (0.4 + n1);
 	float body = smoothstep(0.012, -0.012, d);
 	// Capas planas: el borde es humo; dentro, el color; en los pliegues, brasa.

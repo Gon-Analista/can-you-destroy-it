@@ -2,6 +2,8 @@ extends SceneTree
 ## Mide lo que arranca cada Arte de verdad: esencia y fotograma más lento, a varios niveles.
 ## godot --headless --path game --fixed-fps 30 -s res://tests/tools/arts_measure.gd --
 ##   [--levels=8,11,15] [--arts=solar_forge,...]
+## Con XDG_DATA_HOME en una carpeta vacía: si no, sigue la partida guardada y mide un cristal
+## ya gastado.
 ## Sin tipos de las Artes: un script de arranque no puede nombrar clases que usan autoloads.
 
 var _arts: Node
@@ -30,7 +32,8 @@ func _run() -> void:
 	head.rotation.x = deg_to_rad(9.0)
 	var caster: Node = player.call(&"get_caster")
 	_arts = caster.get(&"arts")
-	_defs = (_arts.get_script() as Script).get_script_constant_map()["DEFS"]
+	var script: Script = _arts.get_script()
+	_defs = script.get_script_constant_map()["DEFS"]
 	_arts.set(&"free_cast", true)
 	var progression: Object = root.get_node(^"GameState").get(&"progression")
 	for text: String in _arg("levels", "8,11,15").split(","):
@@ -56,10 +59,12 @@ func _names() -> String:
 
 func _play(id: StringName, head: Node3D) -> float:
 	for i: int in _defs.size():
-		if (_defs[i] as ArtDef).id == id:
+		var def: ArtDef = _defs[i]
+		if def.id == id:
 			_arts.call(&"try_begin", i)
 	var art: Node = _arts.call(&"art", id)
-	var total: int = (art.call(&"pips") as Vector2i).y
+	var pips: Vector2i = art.call(&"pips")
+	var total: int = pips.y
 	match id:
 		&"solar_forge":
 			art.call(&"feed", true)

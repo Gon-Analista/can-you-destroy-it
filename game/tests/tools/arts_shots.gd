@@ -35,7 +35,8 @@ func _run() -> void:
 		await process_frame
 	RenderingServer.render_loop_enabled = true
 	print("cargado en %.0f s" % (Time.get_ticks_msec() / 1000.0))
-	(main.get(&"_hud") as Control).visible = OS.get_cmdline_user_args().has("--hud")
+	var hud: Control = main.get(&"_hud")
+	hud.visible = OS.get_cmdline_user_args().has("--hud")
 	get_first_node_in_group(&"day_night").set(&"day_length_sec", 1.0e9)
 	var player: Node3D = main.get_node(^"WorldView/WorldViewport/Player")
 	var p := Vector3(-6.0, 0.0, 104.0)
@@ -48,7 +49,8 @@ func _run() -> void:
 	_arts = caster.get(&"arts")
 	_arts.set(&"free_cast", true)
 	_every = int(_arg("every", "3"))
-	var defs: Array = (_arts.get_script() as Script).get_script_constant_map()["DEFS"]
+	var script: Script = _arts.get_script()
+	var defs: Array = script.get_script_constant_map()["DEFS"]
 	for name: String in _arg("arts", "dimensional_cut").split(","):
 		var level: int = int(_arg("level", "8"))
 		caster.call(&"set_debug_level", level)
@@ -59,10 +61,12 @@ func _run() -> void:
 		if name == "nuke":
 			var a: Dictionary = _arts.call(&"aim")
 			var d: ArtDef = defs[0]
-			(_arts.get(&"nuke") as Node).call(&"blast", a["position"], d.color, d.hot, level)
+			var nuke: Node = _arts.get(&"nuke")
+			nuke.call(&"blast", a["position"], d.color, d.hot, level)
 		else:
 			for i: int in defs.size():
-				if (defs[i] as ArtDef).id == StringName(name):
+				var def: ArtDef = defs[i]
+				if def.id == StringName(name):
 					_arts.call(&"try_begin", i)
 			await _shoot(4)
 			await call(StringName("_play_" + name), _arts.call(&"art", StringName(name)), head)
@@ -121,7 +125,8 @@ func _play_constellation(stars: Node, head: Node3D) -> void:
 
 
 func _play_dimensional_cut(cut: Node, _head: Node3D) -> void:
-	var total: int = (cut.call(&"pips") as Vector2i).y
+	var pips: Vector2i = cut.call(&"pips")
+	var total: int = pips.y
 	await _shoot(8)
 	for k: int in total:
 		var a: float = 0.5 + float(k) * 2.2

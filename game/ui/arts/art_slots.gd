@@ -177,4 +177,4 @@ func _draw_gauge(at: Vector2, k: float, color: Color, text: String) -> void:
 	draw_rect(
 		Rect2(at + Vector2(0.0, GAUGE_H - h), Vector2(4.0, h)), Color.WHITE if full else color
 	)
-	_text(text, at + Vector2(2.0, GAUGE_H + 11.0), color)
+	_text(text, at + Vector2(2.0, -4.0), color)

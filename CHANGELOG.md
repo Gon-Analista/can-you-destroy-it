@@ -2,6 +2,39 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-24 · Artes: hechizos que se hacen con las manos, y niveles hasta el 15
+
+**Qué cambia** (pedido del equipo: "pon 3 niveles más de hechizos para que el nivel máximo sea 15 y sean nukes de
+destrucción masiva" y "hay que hacer hechizos más dinámicos e interesantes, no sólo cargar y soltar"). Va encima de la
+entrada de abajo (capas duras y Reserva).
+
+- **Niveles 13, 14 y 15** para todas las Potencias: Cataclismo, Extinción y Fin del Mundo. Se abren con el cristal al
+  55, 70 y 82 % destruido, cada uno multiplica el daño del anterior por unas 2,5 (`ElementDef.NUKE_GROWTH`) y cargarlos
+  del todo premia con x4,5, x6,5 y x10. Al impactar estalla `NukeBlast`: cúpula, anillo que corre por el valle, columna
+  y hongo del color del elemento.
+- **Artes** (`SpellArts`, `game/spells/arts/`): hechizos aparte, con tecla, recarga y nodo propio en el Grimorio. Suben
+  con la Potencia de su elemento y gastan Reserva (como mucho, la barra entera).
+
+  | Arte | Tecla | Cómo se hace | Recarga |
+  |---|---|---|---|
+  | Forja Solar (Chispa) | Z | Clic izquierdo alimenta un sol en lo alto, el derecho lo comprime; baja solo | 38 s |
+  | Corte Dimensional (Arcano) | X | El tiempo se para; se dibujan de 3 a 10 cortes que luego salen uno tras otro | 40 s |
+  | Constelación (Rayo) | C | A cámara lenta se clavan estrellas; si se cierra la figura, el cielo cae dentro | 32 s |
+  | Dragón de Escarcha (Escarcha) | V | Persigue la mirada, muerde y congela, con las manos libres | 34 s |
+
+- **Tiempo parado** (`HitStop.set_world`): el valle se queda quieto y en gris (`TimeVeil`); manos, magia y HUD siguen en
+  color. Cancelar, abrir un menú o perder el foco lo devuelve siempre.
+- HUD: huecos abajo a la izquierda con icono, tecla y recarga; instrucciones y medidores junto a la mira (`ArtSlots`).
+- Modelos nuevos de Blender (cabeza, anillo y cola del dragón) y 16 sonidos (`tools/sfx_arts.py`). Textos en inglés.
+- **Ritmo** (`tools/balance_sim.py`, que ya cuenta las Artes): jugador normal, unas 2 h 10 min; aprende las Artes entre
+  el minuto 30 y el 70 y llega al nivel 15 en los últimos minutos.
+- Herramientas: `tests/tools/arts_shots.gd` graba las Artes y la bomba; `tests/tools/arts_measure.gd` mide lo que
+  arranca cada una.
+- Capturas: `docs/capturas/arte_*.jpg` y `nuke_15.jpg`.
+- **Cómo se probó:** las 37 pruebas de `tests/smoke` (nueva: `arts_smoke`); sólo falla `grimoire_click_smoke`, con las
+  mismas 3 comprobaciones que en `main`. Cada Arte se midió en el juego a niveles 8, 11, 13 y 15 y se grabó en vídeo.
+- **Pendiente:** jugarlo a mano de principio a fin y medir el rendimiento con una tarjeta gráfica real.
+
 ## 2026-12-24 · Cristal por capas de dureza y Reserva de maná
 
 **Qué cambia** (pedido del equipo: "hay que hacer mucho más difícil romper el cristal, no debería poder hacer un

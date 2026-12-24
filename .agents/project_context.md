@@ -40,6 +40,7 @@
 | Pilón de Maná | Columna que se llena al entregar. Es la barra de victoria. Nunca baja. | `ManaPylon`, `pylon_progress` |
 | Maná | Moneda gastable para mejoras. | `mana` |
 | Reserva | Con lo que se lanzan los hechizos: cada uno gasta y vuelve sola. No es la moneda. | `ManaReserve`, `GameState.reserve` |
+| Arte | Hechizo grande con tecla propia (Z, X, C, V) que se hace con el ratón, no cargando. | `SpellArts`, `ArtDef` |
 | Santuario | Torre del mago: lugar físico donde se compran mejoras. Crece visualmente. | `Sanctum` |
 | Grimorio | Árbol de mejoras (7 ramas, ≈ 200 nodos). | `Grimoire`, `UpgradeNode` |
 | Elemento | Chispa, Escarcha, Rayo, Tierra, Arcano. | `Element` |
@@ -369,6 +370,8 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-22 | **Los hechizos con materia llevan modelos de Blender** (`SpellModel`, `tools/blender/spells.py`): Meteoro, Bola de Fuego y sus variantes, Terremoto, Erupción, Tierra, Escarcha, Ventisca, lanzas de hielo y Estalactitas, y los impactos de fuego, hielo y roca. Rayo, viento, arcano y plasma siguen siendo sólo luz. | Pedido del equipo: "los hechizos que necesiten 3D también deberías ponerlos con Blender". Lo sólido se veía plano (dibujado en un cuadrado de cara a la cámara); lo que es energía gana con luz y partículas. |
 | 2026-12-24 | **Dureza por capas** (`CrystalLayerDef.hardness/min_level/full_level`, `CrystalHardness`): el daño se divide por la dureza según el nivel del hechizo; Manto desde el 5, Venas desde el 7, Corazón desde el 9. `SpellHit.level` es obligatorio en todo golpe (sin él, vale 1 y rebota en el Manto). La profundidad horneada no cuenta el suelo como superficie: si no, a ras de suelo todo era Corteza. La Ascensión y la Apoteosis bajan a x1,33-1,49 y x2, con premio de carga x2,6 / x3,2 (sustituye al "Poder repartido" en los niveles 11 y 12). | Pedido del equipo: con la segunda mejora se atravesaba el cristal. Simulador: jugador normal, de 74 a 126 min. |
 | 2026-12-24 | **Reserva** (`ManaReserve`, `GameState.reserve`): cada lanzamiento gasta (`ElementDef.mana_cost`, `SpellRecipe.mana_cost` por `BalanceConfig.mana_cost_by_level`) y vuelve sola, el triple al descansar. La recarga por hechizo se conserva. No se guarda: al cargar partida empieza llena. | Pedido del equipo: el juego era lanzar sin parar. Descansar pasa a ser una decisión. Se llama Reserva porque «maná» ya es la moneda. |
+| 2026-12-24 | **Artes** (`SpellArts`, `ArtDef`, `data/arts/`): hechizos aparte, con tecla, recarga y nodo propio, que se hacen con el ratón (dibujar cortes con el tiempo parado, forjar un sol, unir estrellas) y suben con la Potencia de su elemento. Su único cobro es `SpellArts._charge`; sus golpes salen de `make_hit`. | Pedido del equipo: algo más que cargar y soltar. Aparte de los niveles 13 a 15 para que se vean desde la primera hora. |
+| 2026-12-24 | **Niveles 13 a 15** (`ElementDef.NUKE_LEVEL`, `NUKE_GROWTH`; `UpgradeNode.nuke_destroyed_ratios`): bombas al 55, 70 y 82 % del cristal, con `NukeBlast`. | Pedido del equipo: nivel máximo 15 y destrucción masiva. |
 
 ## 10. Preguntas abiertas
 

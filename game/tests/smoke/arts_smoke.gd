@@ -29,7 +29,8 @@ func _run() -> void:
 	(player.get_node(^"Head") as Node3D).rotation.x = deg_to_rad(5.0)
 	await _wait(0.3)
 
-	var defs: Array = (_arts.get_script() as Script).get_script_constant_map()["DEFS"]
+	var script: Script = _arts.get_script()
+	var defs: Array = script.get_script_constant_map()["DEFS"]
 	_check(defs.size() == 4, "hay cuatro Artes")
 	for i: int in defs.size():
 		var d: ArtDef = defs[i]
@@ -55,7 +56,8 @@ func _run() -> void:
 
 func _begin(i: int) -> bool:
 	_arts.get(&"_cooldown")[i] = 0.0
-	(root.get_node(^"GameState").get(&"reserve") as ManaReserve).fill()
+	var reserve: ManaReserve = root.get_node(^"GameState").get(&"reserve")
+	reserve.fill()
 	return VariantCast.to_bool(_arts.call(&"try_begin", i))
 
 

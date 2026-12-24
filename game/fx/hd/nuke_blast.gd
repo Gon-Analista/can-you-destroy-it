@@ -17,7 +17,9 @@ const POOL: int = 3
 const WAIT: float = 0.45
 ## Radio (m) de la cúpula y alto (m) del hongo por nivel (13, 14, 15).
 const RADIUS: Array[float] = [20.0, 31.0, 48.0]
-const CLOUD: Array[float] = [48.0, 74.0, 112.0]
+const CLOUD: Array[float] = [32.0, 46.0, 64.0]
+## Metros que se acerca el hongo al mago, para no quedar medio metido en el cristal.
+const CLOUD_AHEAD: float = 15.0
 const DOME_SEC: float = 1.15
 const CLOUD_SEC: float = 5.5
 const RISE_SEC: float = 1.7
@@ -115,6 +117,11 @@ func blast(at: Vector3, color: Color, hot: Color, level: int) -> void:
 	b.pillar.global_position = at + Vector3.UP * PILLAR_HEIGHT * 0.48
 	b.light.global_position = at + Vector3.UP * 6.0
 	var ground := Vector3(at.x, minf(at.y, Valley.ground_height(at.x, at.z) + 30.0), at.z)
+	var eye: Camera3D = get_viewport().get_camera_3d()
+	if eye:
+		var near: Vector3 = (eye.global_position - ground) * Vector3(1.0, 0.0, 1.0)
+		ground += near.limit_length(minf(CLOUD_AHEAD, near.length() * 0.4))
+		ground.y = Valley.ground_height(ground.x, ground.z) - 0.5
 	b.cloud.global_position = ground
 	for mi: MeshInstance3D in [b.dome, b.cloud, b.ring, b.pillar]:
 		mi.visible = true
@@ -189,7 +196,7 @@ func _animate(b: Blast) -> void:
 	b.light.light_energy = 9.0 * pow(1.0 - clampf(b.age / 1.6, 0.0, 1.0), 2.0) * flash
 	# Hongo: sube enseguida, sigue creciendo despacio y se deshace.
 	var rise: float = 1.0 - pow(1.0 - clampf(b.age / RISE_SEC, 0.0, 1.0), 2.5)
-	var fade: float = smoothstep(CLOUD_SEC * 0.45, CLOUD_SEC, b.age)
+	var fade: float = smoothstep(CLOUD_SEC * 0.35, CLOUD_SEC, b.age)
 	b.cloud.scale = Vector3.ONE * CLOUD[b.rank] * (0.9 + 0.14 * b.age / CLOUD_SEC)
 	SpellArt.mat(b.cloud).set_shader_parameter(&"grow", rise)
 	SpellArt.mat(b.cloud).set_shader_parameter(&"gone", fade)

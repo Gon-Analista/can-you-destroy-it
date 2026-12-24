@@ -353,7 +353,8 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   Corteza y que lanzar gasta la Reserva (un `SpellHit` en una prueba necesita `level`, o rebota);
   `tests/smoke/combos_smoke.gd`, que cada pareja de elementos tiene combinación y que las diez se lanzan,
   se descubren y dañan el cristal (carga la escena; ~1 min);
-  `tests/smoke/spell_levels_smoke.gd`, los niveles 6 a 12 (Ascensión y Apoteosis) y los círculos mágicos;
+  `tests/smoke/spell_levels_smoke.gd`, los niveles 6 a 15 (Ascensión, Apoteosis y bombas) y los círculos mágicos;
+  `tests/smoke/arts_smoke.gd`, las cuatro Artes de principio a fin (y que sin Reserva no salen);
   `tests/smoke/movement_smoke.gd`, el doble salto y la levitación (no toca la partida guardada);
   `tests/smoke/tutorial_smoke.gd`, el tutorial del principio de punta a punta (no toca la partida guardada);
   `tests/smoke/arcane_smoke.gd`, el Arcano, sus ecos, la Gravedad y la Resonancia Arcana;
