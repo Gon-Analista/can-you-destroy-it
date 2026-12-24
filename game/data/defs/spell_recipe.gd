@@ -9,7 +9,7 @@ extends Resource
 ## FRONT: proyectil desde las manos. SKY: círculos en el cielo sobre el blanco y cae desde arriba
 ## (Meteoro, Trueno). RAIN: lluvia desde el cielo sobre una zona. LANCE: perfora un túnel hondo.
 ## BEAM: rayo continuo que sigue la mirilla. GROUND: onda por el suelo que hace estallar la base.
-## MAGNET: utilidad, atrae los fragmentos. GRAVITY: pozo de gravedad que se traga en espiral
+## MAGNET: imanta el cristal, le arranca `slab_count` losas y se las estampa de vuelta. GRAVITY: pozo de gravedad que se traga en espiral
 ## todos los fragmentos sueltos del valle. RESONANCE: golpe que hace vibrar el cristal entero y
 ## deja unos segundos en los que todo golpe es resonante.
 ## STORM (triple): una nube de tormenta sobre el blanco que descarga rayos, granizo y fuego
@@ -75,6 +75,12 @@ enum Delivery { FRONT, SKY, RAIN, LANCE, BEAM, GROUND, MAGNET, GRAVITY, RESONANC
 @export var freeze_trail: bool = false
 ## Rayos que saltan del impacto a otros puntos del cristal.
 @export var chain_count: int = 0
+## Cuchillas de viento: tajos que cruzan el impacto y lo que miden (m) (ver WindBlades).
+@export var cut_count: int = 0
+@export var cut_length: float = 0.0
+## MAGNET: losas que arranca y segundos que se quedan flotando antes de volver.
+@export var slab_count: int = 0
+@export var slab_sec: float = 0.0
 ## BEAM: segundos que dura el haz.
 @export var beam_sec: float = 0.0
 ## Fragmentos un tamaño más grandes (Tierra, Lanza Cargada).

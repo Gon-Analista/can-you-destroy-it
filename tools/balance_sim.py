@@ -86,11 +86,13 @@ PROFILES = {
 P = dict(PROFILES["eficiente"])
 # core/world_layout.gd: Pilón en (-46, 0, 52) y la trituradora 2,8 m a su derecha (mana_pylon.gd), con
 # 3,8 m de radio de uso (crystal_crusher.gd). Desde la cara de delante del cristal (lado de la casucha,
-# a unos 40 m del centro, la misma de SANCTUM_EXTRA) hay unos 41 m andando y unos 45 m de vuelo.
+# a unos 40 m del centro) hay unos 41 m andando y unos 45 m de vuelo.
 CRUSHER_DIST = 16.0  # del cristal a la trituradora
 FAMILIAR_DIST = 18.0  # de la tolva a donde caen los fragmentos
 FAMILIAR_MAX_CARRY = 6  # familiar.gd MAX_CARRY
-SANCTUM_EXTRA = 94.0  # trituradora -> Santuario -> cristal, lo que se añade al viaje
+# Se compra mirando al cielo (Tab) en cualquier sitio. Con BalanceConfig.grimoire_buy_anywhere apagado
+# serían 94 m más por compra: trituradora -> Santuario -> cristal.
+SANCTUM_EXTRA = 0.0
 FEED_START, FEED_MIN, FEED_RAMP = 0.4, 0.09, 2.4
 LEVER_SEC = 1.0
 NEW_SHARDS = True  # regla nueva: el maná de un golpe es más o menos su daño (ver hit_yield)
@@ -104,6 +106,8 @@ DIRECT_SEND_LEVER_EVERY = 90.0  # con Envío directo, se va a tirar de la palanc
 MOVEMENT_UPGRADES = {"double_jump", "levitation", "crystal_impulse"}
 MILESTONE_STATS = {"autocast", "vortex_radius", "facet_mult"}  # Lanzamiento continuo, Vórtice, Rompefacetas
 # Constantes del código del juego (no son datos de diseño), copiadas tal cual:
+CUT_FRACTION = 0.25  # wind_blades.gd: cada tajo del viento, repartido en muescas (cuenta como saltos)
+TEAR_FRACTION, LAST_SHARE = 0.2, 2.5  # magnet_slam.gd: el tirón y lo que vale la última losa
 CHAIN_FRACTION = 0.2  # crystal_combos.gd chain: cada salto arranca maxf(1, daño x 0,2), sin bonus
 PIERCE_EXTRA, PIERCE_PIECES = 0.9, 2  # crystal_combos.gd pierce: túnel de 0,9 x daño y 2 Fragmentos
 PULSE_HITS, PULSE_FRACTION = 12, 0.1  # crystal_combos.gd resonance_pulse
@@ -257,7 +261,7 @@ class Element:
     shard_bonus: int = 0
     echo_damage: float = 0.0
     mana_cost: float = 3.0
-    chain_count: int = 0  # Rayo: saltos de cada golpe suelto (mother_crystal.gd receive_hit)
+    chain_count: float = 0  # Rayo (y tajos del Viento): saltos de cada golpe suelto (mother_crystal.gd receive_hit)
     weaken_mult: float = 1.0  # Escarcha: zona helada (mother_crystal.gd _apply_element)
     weaken_sec: float = 0.0
 
@@ -274,7 +278,7 @@ class Recipe:
     size_stat: str
     area_hits: int
     rain: int
-    chain: int
+    chain: float  # saltos, más los tajos del viento en saltos
     shard_bonus: int
     echo_count: int = 0
     echo_damage: float = 0.0
@@ -296,6 +300,7 @@ class Recipe:
     payoff: float = 1.0
     power_upgrade: str = ""
     mana_cost: float = 30.0
+    slabs: int = 0  # Magnetismo: losas que arranca y estampa
 
 
 @dataclass
@@ -347,7 +352,7 @@ def load():
             int(main.get("shard_bonus", 0)),
             float(main.get("echo_damage", 0.0)),
             float(main.get("mana_cost", 3.0)),
-            int(main.get("chain_count", 0)),
+            int(main.get("chain_count", 0)) + int(main.get("cut_count", 0)) * CUT_FRACTION / CHAIN_FRACTION,
             float(main.get("weaken_mult", 1.0)),
             float(main.get("weaken_sec", 0.0)),
         )
@@ -371,7 +376,7 @@ def load():
             main.get("size_stat", ""),
             int(main.get("area_hits", 0)) if float(main.get("area_radius", 0.0)) > 0 else 0,
             int(main.get("rain_count", 0)),
-            int(main.get("chain_count", 0)),
+            int(main.get("chain_count", 0)) + int(main.get("cut_count", 0)) * CUT_FRACTION / CHAIN_FRACTION,
             int(main.get("shard_bonus", 0)),
             int(main.get("echo_count", 0)) if main.get("echo_of") else 0,
             float(main.get("echo_damage", 0.0)),
@@ -394,6 +399,7 @@ def load():
             float(main.get("charge_payoff", 1.0)),
             main.get("power_upgrade", ""),
             float(main.get("mana_cost", 30.0)),
+            int(main.get("slab_count", 0)),
         )
     # Eco de X (spell_caster.gd _launch_combine, spell_echoes.gd echo_recipe): el daño sale de la
     # receta del eco, la potencia y el tamaño también salvo que no los tenga (entonces los de X), y
@@ -866,7 +872,7 @@ class Game:
         mult: float = 1.0,
         steam: bool = False,
         temper: bool = False,
-        chain: int = 0,
+        chain: float = 0,
         pierce: float = 0.0,
         area: int = 0,
         pulse: bool = False,
@@ -1043,6 +1049,16 @@ class Game:
                     else:
                         y = yadd(y, self._receive(each, r.tier, size, r.shard_bonus, mult_all, **kw, facet=f0))
                 return y
+            if r.slabs:
+                # Magnetismo (magnet_slam.gd): el tirón y las losas, la última con más parte. Sólo el
+                # tirón es resonante (parte faceta).
+                y = self._receive(
+                    max(1, gd_round(h * TEAR_FRACTION)), r.tier, size, r.shard_bonus, mult_all * first, stm, tmp, **kw, facet=fct
+                )
+                part = h * (1.0 - TEAR_FRACTION) / (r.slabs - 1 + LAST_SHARE)
+                each = max(1, gd_round(part))
+                y = yadd(y, self._receive(each, r.tier, size, r.shard_bonus, mult_all, stm, **kw), r.slabs - 1)
+                return yadd(y, self._receive(max(1, gd_round(part * LAST_SHARE)), r.tier, size, r.shard_bonus, mult_all, stm, **kw))
             if r.beam_sec > 0:
                 # Haz: un golpe cada 0,1 s durante beam_sec, de daño x BEAM_TICK / beam_sec.
                 tick = math.ceil(BEAM_TICK / FRAME - 1e-9) * FRAME
@@ -1237,7 +1253,7 @@ class Game:
             and self._recipe_awake(s, r)
             and not (r.delivery == RESONANCE and r.buff_sec > 0)
             and r.storm_sec <= 0
-        ]  # mult 0: utilidades (Gravedad, Magnetismo); la Resonancia Arcana y la Tormenta, aparte
+        ]  # mult 0: utilidades (Gravedad); la Resonancia Arcana y la Tormenta, aparte
         alone = {}
         for r in combos:
             y, cycle = self.cast_yield(s, r, res_p)

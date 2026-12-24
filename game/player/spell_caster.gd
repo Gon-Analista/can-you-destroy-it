@@ -12,8 +12,7 @@ extends Node
 ##
 ## Para no perder la combinación, un clic con las dos manos listas espera `combine_window_sec`
 ## por si llega el otro; si se suelta antes, sale en el acto. Enfriamiento con "buffer" (si
-## pulsas un poco antes de tiempo, sale en cuanto se pueda), golpe resonante y pools. Cómo llega
-## cada hechizo al cristal está en SpellDelivery.
+## pulsas un poco antes de tiempo, sale en cuanto se pueda), resonancia y pools. Ver SpellDelivery.
 
 const ELEMENT: ElementDef = preload("res://data/elements/spark.tres")
 const RECIPE: SpellRecipe = preload("res://data/spells/recipe_fireball.tres")
@@ -75,6 +74,7 @@ const FORWARD_DELIVERIES: Array[SpellRecipe.Delivery] = [
 	SpellRecipe.Delivery.BEAM,
 	SpellRecipe.Delivery.GROUND,
 	SpellRecipe.Delivery.NOVA,
+	SpellRecipe.Delivery.MAGNET,
 	SpellRecipe.Delivery.RESONANCE,
 ]
 ## Ecos fantasma del Arcano en vuelo a la vez (disparos sueltos y Ecos de X).

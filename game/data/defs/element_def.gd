@@ -62,10 +62,10 @@ const ASCENDED_LEVEL: int = 6
 @export var chain_count: int = 0
 ## Fragmentos un tamaño más grandes (Tierra).
 @export var shard_bonus: int = 0
-## Ráfaga (Viento): cada golpe barre hacia ti hasta `gust_count` fragmentos del suelo que haya a
-## `gust_radius` m del impacto (+1 cada dos niveles). 0 = nada.
-@export var gust_radius: float = 0.0
-@export var gust_count: int = 0
+## Cuchilla (Viento): tajos que cruzan cada impacto y lo que miden (m). Cada uno se lleva
+## `WindBlades.CUT_FRACTION` del daño de más. 0 = nada.
+@export var cut_count: int = 0
+@export var cut_length: float = 0.0
 ## Color de sus círculos de toque (nivel 6+).
 @export var circle_color: Color = Color(1.0, 0.6, 0.2)
 

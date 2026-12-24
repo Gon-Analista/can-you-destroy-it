@@ -97,5 +97,5 @@ damage_growth = 1.428
 cooldown_growth = 0.96
 apex_damage_mult = 1.33
 apotheosis_damage_mult = 2.0
-gust_radius = 16.0
-gust_count = 2
+cut_count = 1
+cut_length = 8.0

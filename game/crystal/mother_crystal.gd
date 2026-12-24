@@ -75,7 +75,7 @@ var _volume_dirty: bool = false
 ## Capa del último golpe (la que se ve en el HUD).
 var _hit_layer: int = 0
 var _hard_hint_at: float = -10.0
-## Efectos de las combinaciones (lanzas, rayos que saltan, reacciones, Trueno, Magnetismo).
+## Efectos de las combinaciones (lanzas, rayos que saltan, reacciones, Trueno, tajos del viento).
 var _combos: CrystalCombos
 ## Venas Resonantes: golpes con el elemento débil de cada vena (ver CrystalVeins).
 var _veins: CrystalVeins
@@ -393,6 +393,7 @@ func receive_hit(hit: SpellHit) -> void:
 	)
 	if chains > 0:
 		_combos.chain(hit, chains)
+	_combos.cuts(hit)
 	_apply_element(hit)
 	_material.set_shader_parameter("hits", _hits)
 	_material.set_shader_parameter("hit_resonant", _hit_resonant)
@@ -636,11 +637,6 @@ func draw_beam(from: Vector3, to: Vector3, col: Color, width: float = 1.0) -> vo
 	var c := Color(col.r, col.g, col.b) * 0.75
 	_arcs.bolt_between(from, to, 0.32 * width, c, 0.08, 0.06, false)
 	_arcs.bolt_between(from, to, 0.08 * width, Color(1.3, 1.1, 1.3), 0.08, 0.03, false)
-
-
-## Magnetismo: rayos desde el mago hacia lo que atrae.
-func magnet_pulse(at: Vector3, pulled: int) -> void:
-	_combos.magnet_pulse(at, pulled)
 
 
 ## Resonancia Arcana: todo el cristal vibra (ver CrystalCombos.resonance_pulse).

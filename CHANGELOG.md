@@ -28,7 +28,28 @@ las entradas de abajo (Artes, ayudantes flojos, capas duras y Reserva).
   ninguna se pisa; `grimoire_click_smoke`, que fallaba en `main`, rehecha para el cielo). Las nueve constelaciones se
   miraron en capturas y la entrada, la compra y el giro en vídeo dentro del juego.
 - **Pendiente:** jugarlo a mano y medir los FPS con una tarjeta gráfica real (aquí se dibuja por software); probar a
-  1280x800. El simulador de balance no descuenta los viajes al atril que ya no hacen falta.
+  1280x800.
+- **Ritmo, por decidir:** sin viajes al atril, el simulador (`SANCTUM_EXTRA` a 0) baja la partida de 122 a 83 min
+  (jugador normal) y de 99 a 64 (eficiente). O se suben costes, o se acepta, o se vuelve a comprar sólo en el atril.
+
+## 2026-12-24 · Sólo el agujero negro absorbe: Magnetismo, Viento y Tornado nuevos
+
+**Qué cambia** (pedido del equipo: "hay varios hechizos que absorben cristales y sólo es útil el que crea un agujero
+negro que absorbe todo, sólo deja ése [...], los otros cámbialos").
+
+- **Gravedad** (Arcano + Tierra) no se toca: es el único hechizo que recoge fragmentos.
+- **Magnetismo** (Tierra + Rayo) ya hace daño: imanta el cristal, le arranca siete losas que flotan girando entre rayos
+  rojos y azules, y se las estampa de vuelta una tras otra; la última es la mayor (`MagnetSlam`). Daño y coste como el
+  Terremoto (gasta 43 en vez de 14, recarga 3,4 s en vez de 6).
+- **Viento:** cada golpe abre un tajo de 8 m que cruza el impacto y arranca un 25 % más (`WindBlades`); ya no barre
+  fragmentos hacia ti.
+- **Tornado** y su Eco: además del túnel, tres tajos de 16 m en estrella alrededor de la boca. Su multiplicador baja
+  (6,2 a 4,5 y 5,0 a 3,6) para que en total peguen casi lo mismo que antes.
+- Las mejoras Telequinesis y Vórtice, que recogen solas, siguen igual: no son hechizos.
+- **Ritmo** (`tools/balance_sim.py`, que ya cuenta las losas y los tajos): jugador normal, unos 122 min (antes 126).
+- **Cómo se probó:** `combos_smoke` comprueba que sólo Gravedad recoge fragmentos y que las siete losas salen y vuelven.
+  Las 37 pruebas de `tests/smoke`: sólo falla `grimoire_click_smoke`, igual que en `main`.
+- Grabación: `tests/tools/spell_shots.gd`. Capturas: `docs/capturas/magnetismo_losas.jpg` y `tornado_tajos.jpg`.
 
 ## 2026-12-24 · Artes: hechizos que se hacen con las manos, y niveles hasta el 15
 

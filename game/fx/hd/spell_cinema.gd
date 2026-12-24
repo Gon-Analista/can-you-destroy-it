@@ -44,7 +44,10 @@ const INK_MIN_STRENGTH: float = 0.4
 ## Cañón Orbital, siempre.
 const INK_HEAVY_STRENGTH: float = 0.12
 const HEAVY: Array[int] = [
-	SpellRecipe.Delivery.SKY, SpellRecipe.Delivery.GROUND, SpellRecipe.Delivery.NOVA
+	SpellRecipe.Delivery.SKY,
+	SpellRecipe.Delivery.GROUND,
+	SpellRecipe.Delivery.NOVA,
+	SpellRecipe.Delivery.MAGNET
 ]
 ## Fotograma corto (sólo el de papel) de golpes resonantes de una mano a nivel alto, como mucho
 ## cada tanto (s).

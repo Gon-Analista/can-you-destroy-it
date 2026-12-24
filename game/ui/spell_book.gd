@@ -36,7 +36,7 @@ const HOW: PackedStringArray = [
 	"Carga y suelta: atraviesa el cristal y perfora un túnel hondo.",
 	"Carga y suelta: un haz continuo que sigue tu mirilla.",
 	"Carga y suelta: una onda corre por el suelo hasta el cristal.",
-	"Carga y suelta: un pulso que atrae los fragmentos.",
+	"Carga y suelta: imanta el cristal, le arranca losas y se las estampa de vuelta.",
 	"Carga y suelta: se abre un pozo delante de ti que se traga los fragmentos del valle.",
 	"Carga mirando el cristal: lo hace vibrar entero y tus golpes resuenan unos segundos.",
 	"Carga y suelta: una nube de tormenta se queda sobre el blanco y descarga sola.",
