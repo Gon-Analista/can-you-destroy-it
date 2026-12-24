@@ -5,9 +5,9 @@ extends Control
 ## maná, bolsa, nivel de los hechizos, Pilón, capas y geodas del cristal, hora, velocidad del
 ## juego, FPS, modo dios, teletransportes y la partida. Arriba, datos en vivo.
 ##
-## Sólo en builds de desarrollo, o con `-- --debug-menu` (o la etiqueta de exportación
-## "debug_menu") en una build final. Abrirlo suelta el ratón; cerrarlo (Alt+F1 o Esc) lo vuelve
-## a capturar. Reutiliza los trucos de `Main` (`debug_*`) y `SpellCaster.set_debug_level`.
+## Está en todas las builds, también en la final. Abrirlo suelta el ratón; cerrarlo (Alt+F1 o
+## Esc) lo vuelve a capturar. Reutiliza los trucos de `Main` (`debug_*`) y
+## `SpellCaster.set_debug_level`.
 
 const OPEN_SFX: AudioStream = preload("res://audio/sfx/sfx_book_open_01.ogg")
 const CLOSE_SFX: AudioStream = preload("res://audio/sfx/sfx_book_close_01.ogg")
@@ -48,9 +48,6 @@ const STAR: PackedStringArray = [
 	".##...##.",
 ]
 
-## ¿Hay menú en esta build? (Se mira una vez: `_input` lo consulta con cada evento.)
-static var _available: int = -1
-
 ## Modo dios: recarga instantánea y levitación infinita (si se tiene).
 var god_mode: bool = false
 
@@ -74,21 +71,6 @@ var _god_button: Button
 var _speed_buttons: Array[Button] = []
 var _level_buttons: Array[Button] = []
 var _star: ImageTexture
-
-
-## ¿Hay menú de depuración en esta build?
-static func available() -> bool:
-	if _available < 0:
-		_available = (
-			1
-			if (
-				OS.is_debug_build()
-				or OS.has_feature("debug_menu")
-				or OS.get_cmdline_user_args().has("--debug-menu")
-			)
-			else 0
-		)
-	return _available == 1
 
 
 func _ready() -> void:
@@ -123,7 +105,7 @@ func is_open() -> bool:
 
 
 func open() -> void:
-	if _open or not available():
+	if _open:
 		return
 	_open = true
 	visible = true
@@ -154,8 +136,6 @@ func toggle() -> void:
 
 ## Alt+F1 abre y cierra; Esc cierra (antes de que el menú de pausa lo vea).
 func _input(event: InputEvent) -> void:
-	if not available():
-		return
 	var key := event as InputEventKey
 	if key and key.pressed and not key.echo and key.keycode == KEY_F1 and key.alt_pressed:
 		toggle()

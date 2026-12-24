@@ -26,7 +26,6 @@ func _initialize() -> void:
 	await process_frame
 	var menu: Control = current_scene.get_node(MENU_PATH)
 	_check(not VariantCast.to_bool(menu.call(&"is_open")), "empieza cerrado")
-	_check(VariantCast.to_bool(menu.call(&"available")), "disponible en build de desarrollo")
 	# Alt+F1 de verdad, por el bucle de entrada.
 	var key := InputEventKey.new()
 	key.keycode = KEY_F1

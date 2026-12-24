@@ -2,6 +2,19 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-24 · El menú de trucos (Alt+F1), para todos
+
+**Qué cambia** (pedido del equipo: "quiero que siempre esté habilitado, actívalo para todos").
+
+- **Alt+F1 abre el menú de depuración en cualquier build**, también en la final. Antes sólo salía en las de desarrollo o con
+  `--debug-menu`; ese argumento y la etiqueta de exportación `debug_menu` desaparecen porque ya no hacen falta.
+- **El botón DEPURACIÓN de la pausa** también sale siempre, para los PC donde Alt+F1 lo captura otro programa.
+- Las teclas sueltas de desarrollo (G, L, M, N y 1 a 5) siguen sólo en las builds de desarrollo.
+
+**Cómo se probó:** las 39 de `tests/smoke` bien, y una build final de Linux exportada (sin modo debug): Alt+F1 lo abre, los trucos
+  funcionan y la pausa enseña el botón, que también lo abre.
+**Pendiente:** al publicar logros de Steam, decidir si se desactivan al usar los trucos.
+
 ## 2026-12-24 · El Tragón: un bicho gordo se come los cristales
 
 **Qué cambia** (pedido del equipo: "mejorar drásticamente la entrega de cristales... un bicho gigante gordo y gracioso que

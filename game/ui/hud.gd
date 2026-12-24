@@ -30,7 +30,7 @@ const GUIDE: GuidanceDef = preload("res://data/ui/guidance.tres")
 
 ## Menú de título y pausa (encima de todo el HUD).
 var menu: GameMenu
-## Menú de depuración (Alt+F1; sólo en builds de desarrollo o con `--debug-menu`).
+## Menú de depuración (Alt+F1; en todas las builds).
 var debug_menu: DebugMenu
 ## Tutorial del principio (pasos con el ratón, recoger, dar de comer, primera mejora).
 var tutorial: Tutorial
