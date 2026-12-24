@@ -66,6 +66,7 @@ Tecnologías ya previstas (validar la versión al integrarlas):
 | SFX de movimiento | `tools/sfx_move.py` (doble salto, levitación en bucle, carga agotada) | Semillas fijas. |
 | SFX de la casucha | `tools/sfx_hut.py` (puerta, viento, revelación, ambiente de dentro) | Igual que el resto: semillas fijas. |
 | Música | `tools/music_synth.py` (valle por capas) y `tools/music_title.py` (vals del título) | Mismos instrumentos sintetizados; bucles sin costura. |
+| Cielo (nubes y noche) | `tools/sky_clouds.py` (numpy + scipy) -> `game/world/sky/{clouds_a,clouds_b,night_sky}.webp`; en el juego, `world/sky.gdshader` y `CrystalClouds` | Cada nube guarda la luz desde seis lados; los colores los reparte `DayNight`. `night_sky.webp` sale de la nebulosa del Grimorio (`--nebula`). Para verlo: `tests/tools/sky_shots.gd`. |
 | Cristal destructible | `tools/crystal_volume.py` (numpy + scipy) -> `game/crystal/data/crystal_volume.bin`; en el juego `CrystalVolume` + `CrystalChunks` | La forma, las capas, las geodas y las densidades se cambian en el script y se vuelve a hornear. |
 | Textos e idiomas | `tools/extract_strings.py` -> `game/localization/strings.csv` | Conserva las traducciones; prueba: `localization_smoke.gd`. |
 | Avisos de GDScript | `tools/gd_warnings.py [--summary] [filtros]` | Los del Depurador del editor (vía su LSP); deben ser 0. |

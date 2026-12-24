@@ -118,8 +118,8 @@ fragmentos con F (la bolsa empieza en 15), los trituras junto al Pilón, ganas m
 en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
 
 - **Valle** (`world/valley.gd`; suelo por código, lo demás modelos de Blender): suelo ondulado con colisión, ~900 árboles (abetos y de copa redonda) en `MultiMesh`, montañas
-  nevadas, colina con castillo de tejados azules y aldea de tejados rojos; cielo pixel art con tramado y nubes
-  (`world/sky.gdshader`); niebla de profundidad para la perspectiva atmosférica.
+  nevadas, colina con castillo de tejados azules y aldea de tejados rojos; cielo con cúmulos esculpidos,
+  Vía Láctea y luna (`world/sky.gdshader`, texturas de `tools/sky_clouds.py`); niebla de profundidad para la perspectiva atmosférica.
 - **Cristal Madre** (`crystal/`): **destructible de verdad**. Un volumen (rejilla de distancias de 0,7 m,
   `crystal/data/crystal_volume.bin`, horneado por `tools/crystal_volume.py`) con forma de racimo de 63 m: punta
   principal, 8 puntas secundarias, racimos al pie y un zócalo ancho. Cada golpe lo erosiona (`CrystalVolume.carve`)
@@ -366,6 +366,7 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-22 | Bichos y buhitos modelados en Blender con scripts reproducibles (`tools/blender/`) e importados como GLB, en vez de mallas por código en el juego. La animación sigue siendo por código (muelles, párpados, boca con forma «Open»). | Pedido del equipo: rehacer en Blender lo más feo del juego. |
 | 2026-12-22 | Todo el mapa pasa a modelos de Blender por script (`tools/blender/`), cogidos por pieza con `ModelKit`; el código conserva sitios, colliders, luces y animación. El Cristal Madre y la altura del suelo siguen por código. | Pedido del equipo: "todo el mapa a Blender, muebles, casas, todo". El Cristal Madre se excava en vivo: no puede ser una malla fija. |
 | 2026-12-22 | **Los hechizos con materia llevan modelos de Blender** (`SpellModel`, `tools/blender/spells.py`): Meteoro, Bola de Fuego y sus variantes, Terremoto, Erupción, Tierra, Escarcha, Ventisca, lanzas de hielo y Estalactitas, y los impactos de fuego, hielo y roca. Rayo, viento, arcano y plasma siguen siendo sólo luz. | Pedido del equipo: "los hechizos que necesiten 3D también deberías ponerlos con Blender". Lo sólido se veía plano (dibujado en un cuadrado de cara a la cámara); lo que es energía gana con luz y partículas. |
+| 2026-12-24 | **Cielo nuevo**: los cúmulos se esculpen fuera del juego como volúmenes y se guarda la luz que les llega desde seis lados (`tools/sky_clouds.py` -> `world/sky/`); el sol o la luna los iluminan a cualquier hora por el precio de dos lecturas de textura. `CrystalClouds` pasa de mallas low-poly a carteles con esas mismas nubes. La noche usa la nebulosa del Grimorio (`ui/sky/nebula.webp`) con una Vía Láctea. | Pedido del equipo: "las nubes, el cielo y la noche estrellada hay que mejorarlas más". Nubes volumétricas en tiempo real se descartaron por coste en Steam Deck; un cielo sólo de ruido se veía borroso. |
 
 ## 10. Preguntas abiertas
 

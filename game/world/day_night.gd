@@ -29,6 +29,10 @@ const OWLS: Array[AudioStream] = [
 ]
 ## Mediodía: hacia dónde está el sol (arriba a la izquierda, como en la referencia).
 const NOON_SUN := Vector3(-0.55, 0.65, 0.52)
+## Altura del sol a la que la luna lo releva en las nubes, y fuerza de cada uno.
+const CLOUD_SWAP_Y: float = -0.12
+const CLOUD_SUN: float = 1.25
+const CLOUD_MOON: float = 1.4
 ## Colores del final: [cielo arriba, medio, horizonte, nubes, luz ambiente, niebla, tinte] con el
 ## Núcleo expuesto (tensión) y en la fiesta (crepúsculo de auroras).
 const TENSION_COLORS: PackedColorArray = [
@@ -209,6 +213,8 @@ var _sun: DirectionalLight3D
 var _moon: DirectionalLight3D
 var _env: Environment
 var _sky: ShaderMaterial
+## Los materiales que reciben la luz de las nubes: el cielo y las nubes sueltas (`light_clouds`).
+var _cloud_mats: Array[ShaderMaterial] = []
 var _day_amb: AudioStreamPlayer
 var _night_amb: AudioStreamPlayer
 var _oneshots: Array[AudioStreamPlayer3D] = []
@@ -223,6 +229,7 @@ func setup(sun: DirectionalLight3D, env: Environment) -> void:
 	_sun = sun
 	_env = env
 	_sky = env.sky.sky_material as ShaderMaterial
+	_cloud_mats.append(_sky)
 	_env_base = {
 		"sat": env.adjustment_saturation,
 		"contrast": env.adjustment_contrast,
@@ -338,10 +345,15 @@ func _apply() -> void:
 	_sky.set_shader_parameter("top_color", k[1])
 	_sky.set_shader_parameter("mid_color", k[2])
 	_sky.set_shader_parameter("horizon_color", k[3])
-	_sky.set_shader_parameter("cloud_tint", k[4])
 	_sky.set_shader_parameter("sun_dir", sun_to)
 	var sun_color: Color = k[5]
 	_sky.set_shader_parameter("sun_color", sun_color.lightened(0.3))
+	# Más vivo que el sol: el etalonaje del valle apaga los naranjas.
+	_sky.set_shader_parameter(
+		"glow_color", Color.from_hsv(sun_color.h, minf(sun_color.s * 1.5, 1.0), sun_color.v)
+	)
+	_sky.set_shader_parameter("glow", _sun_glow(sun_to.y))
+	_apply_clouds(k, sun_to)
 	_sky.set_shader_parameter("moon_dir", moon_to)
 	_sky.set_shader_parameter("stars", k[11])
 	# Auroras de maná: sólo de noche y más fuertes cuanto más lleno el Pilón (GDD 3).
@@ -356,6 +368,35 @@ func _apply() -> void:
 	if absf(n - night) > 0.005:
 		night = n
 		get_tree().call_group(&"night_listeners", &"set_night", night)
+
+
+## Una nube suelta (`CrystalClouds`) se ilumina igual que las del cielo.
+func light_clouds(mat: ShaderMaterial) -> void:
+	_cloud_mats.append(mat)
+
+
+## 0..1: resplandor cálido del cielo con el sol a la altura `y` (pico justo en el horizonte).
+static func _sun_glow(y: float) -> float:
+	return smoothstep(-0.28, 0.0, y) * (1.0 - smoothstep(0.06, 0.5, y))
+
+
+## Luz de las nubes: el sol de día y la luna de noche. En el relevo (sol a CLOUD_SWAP_Y) la luz
+## casi se apaga, para que el cambio de lado no se note.
+func _apply_clouds(k: Array, sun_to: Vector3) -> void:
+	var by_sun: bool = sun_to.y > CLOUD_SWAP_Y
+	var power: float = smoothstep(0.0, 0.16, absf(sun_to.y - CLOUD_SWAP_Y))
+	var tint: Color = k[4]
+	var mid: Color = k[2]
+	# Con el sol bajo, la sombra tira al violeta de arriba para que lo dorado resalte.
+	var shade: Color = mid.lerp(k[3], 0.4).lerp(k[1], 0.6 * _sun_glow(sun_to.y))
+	var lit: Color = shade.lerp(tint * (CLOUD_SUN if by_sun else CLOUD_MOON), 0.2 + 0.8 * power)
+	var sun_color: Color = k[5]
+	var rim: Color = sun_color if by_sun else _moon.light_color * 0.35
+	for m: ShaderMaterial in _cloud_mats:
+		m.set_shader_parameter(&"light_dir", sun_to if by_sun else -sun_to)
+		m.set_shader_parameter(&"cloud_lit", lit)
+		m.set_shader_parameter(&"cloud_shade", shade)
+		m.set_shader_parameter(&"cloud_rim", rim * power)
 
 
 ## Lleva los colores del momento `k` hacia los del final (`cols`, ver TENSION_COLORS) en `w`

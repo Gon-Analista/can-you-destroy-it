@@ -2,6 +2,25 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-24 · Cielo, nubes y noche estrellada nuevos
+
+**Qué cambia** (pedido del equipo: "las nubes, el cielo y la noche estrellada hay que mejorarlas más").
+
+- **Nubes** con volumen: cúmulos esculpidos bola a bola (`tools/sky_clouds.py`) que el sol y la luna iluminan de
+  verdad. De día, blancas con sombra azul; al atardecer, doradas por un lado y violetas por el otro, con el borde
+  encendido si el sol queda detrás; de noche, plateadas. Un banco lejano, cúmulos medios que van más deprisa y cirros altos.
+- **Nubes del cristal** (`CrystalClouds`): dejan de ser rocas grises y usan las mismas nubes; se funden donde lo rozan.
+- **Amanecer y atardecer**: resplandor cálido alrededor del sol bajo y sombra violeta al otro lado.
+- **Noche**: Vía Láctea sobre el castillo con la nebulosa del cielo de constelaciones del Grimorio, estrellas redondas
+  de cuatro colores que titilan (más juntas en la Vía Láctea), luna con mares y cráteres y alguna estrella fugaz.
+- En PIXEL, lo mismo a tres tonos y con trama. Las auroras y el agujero de nubes del final siguen igual.
+- Capturas: `docs/capturas/cielo_*`. Herramienta: `tests/tools/sky_shots.gd`.
+- **Rendimiento** (`world_bench`, versión corta mirando al cielo, sin niebla, dibujando por CPU): 526 -> 547 ms de
+  día y 480 -> 489 ms de noche.
+- **Cómo se probó:** las 35 pruebas de `tests/smoke`; sólo falla `grimoire_click_smoke` (3 comprobaciones, las mismas que ya
+  fallaban en `main`). Visto en PINTADO y en PIXEL, de día, al amanecer, al atardecer, de noche y en el final.
+- **Pendiente:** medirlo con una tarjeta gráfica real y en la Steam Deck.
+
 ## 2026-12-22 · Mapa y hechizos de Blender, juntos en `main`
 
 Se juntan los dos cambios de abajo (PR 34 y 35). No tocaban los mismos archivos del juego: sólo chocaban las notas y se
