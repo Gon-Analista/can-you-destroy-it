@@ -40,7 +40,8 @@ diferencia"). Sólo cambia lo que se ve: el daño, el maná y las recargas son l
   brasas, estrellas o hielo.
 - **Corte Dimensional**: cada corte deja abierta una grieta al vacío. Cuando han llegado todos, el mundo se para y la
   pantalla se parte por tus trazos; después estalla todo a la vez.
-- **Forja Solar**: un sol mucho más grande, con discos de plasma, llamaradas en bucle y cola de fuego al caer.
+- **Forja Solar**: nace como una brasa y crece hasta llenar media pantalla, con discos de plasma, llamaradas y cola de fuego
+  al caer.
 - **Constelación**: la figura que dibujas aparece también gigante sobre el cristal; al cerrarla se enciende, se ata a la
   tuya y se desploma encima.
 - **Dragón de Escarcha**: más grande, con alas de aurora y estelas. Se despide subiendo, abre un sello, se tira en picado
