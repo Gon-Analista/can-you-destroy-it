@@ -25,6 +25,11 @@ const SINK_TICKS: int = 5
 const MELT_SHARE: float = 0.25
 ## Daño sin alimentar ni comprimir y lo que suma cada cosa (llena, 1).
 const RAW: float = 0.2
+## Lo que se ve de más respecto al radio con el que golpea; discos de plasma y llamaradas.
+const SHOW: float = 1.65
+const DISCS: int = 3
+const FLARES: int = 8
+const DISC_SHADER: Shader = preload("res://spells/arts/art_disc.gdshader")
 const MASS_WORTH: float = 0.45
 const PRESS_WORTH: float = 0.35
 
@@ -37,6 +42,9 @@ var _sun: MeshInstance3D
 var _mat: ShaderMaterial
 var _corona: MeshInstance3D
 var _rays: MeshInstance3D
+var _discs: Array[MeshInstance3D] = []
+var _flares: Array[MeshInstance3D] = []
+var _tail: MeshInstance3D
 var _embers: GPUParticles3D
 var _inflow: GPUParticles3D
 var _loop: AudioStreamPlayer
@@ -80,6 +88,32 @@ func _ready() -> void:
 	(_rays.material_override as ShaderMaterial).set_shader_parameter(&"rays", 0.8)
 	(_rays.material_override as ShaderMaterial).set_shader_parameter(&"ray_count", 9.0)
 	(_rays.material_override as ShaderMaterial).set_shader_parameter(&"falloff", 3.0)
+	for i: int in DISCS:
+		var disc := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(2.0, 2.0)
+		disc.mesh = q
+		var dm := ShaderMaterial.new()
+		dm.shader = DISC_SHADER
+		dm.render_priority = 5
+		dm.set_shader_parameter(&"color", def.color)
+		dm.set_shader_parameter(&"hot", def.hot)
+		dm.set_shader_parameter(&"seed", float(i) * 2.1)
+		dm.set_shader_parameter(&"inner", 0.62 + 0.08 * float(i))
+		disc.material_override = dm
+		disc.layers = MagicLayer.MAGIC_LAYER
+		disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(disc)
+		_discs.append(disc)
+	for i: int in FLARES:
+		var flare: MeshInstance3D = SpellArt.ribbon(1, 5)
+		SpellArt.mat(flare).set_shader_parameter(&"seed", float(i) * 1.9)
+		_flares.append(flare)
+	_tail = SpellArt.ribbon(1, 3)
+	for mi: MeshInstance3D in _flares + [_tail]:
+		SpellArt.mat(mi).set_shader_parameter(&"color", def.color)
+		SpellArt.mat(mi).set_shader_parameter(&"hot", def.hot)
+		add_child(mi)
 	var cols := PackedColorArray(
 		[Color(2.4, 1.9, 1.0), Color(2.0, 0.8, 0.2), Color(1.0, 0.2, 0.05)]
 	)
@@ -137,6 +171,7 @@ func begin() -> bool:
 	for p: GPUParticles3D in [_embers, _inflow]:
 		p.restart()
 		p.emitting = true
+	arts.stage.enter(self, ArtStage.Backdrop.ECLIPSE, _pos, 0.62)
 	_loop.volume_db = -10.0
 	_loop.play()
 	AudioDirector.play_sfx(BIRTH_SFX, -2.0)
@@ -157,7 +192,7 @@ func _track(a: Dictionary) -> void:
 func _high_point() -> Vector3:
 	var eye: Vector3 = arts.camera.global_position
 	var far: float = eye.distance_to(_target)
-	var up: float = clampf(far * 0.34, 16.0, 46.0) + full_radius() * 0.5
+	var up: float = clampf(far * 0.3, 15.0, 42.0) + full_radius() * 0.5
 	var back: Vector3 = (eye - _target).normalized() * minf(far * 0.25, 18.0)
 	return _target + Vector3.UP * up + Vector3(back.x, 0.0, back.z)
 
@@ -219,7 +254,7 @@ func release() -> void:
 		arts.circles().stamp(
 			_target + _normal * 0.4,
 			_normal,
-			radius() * 1.9,
+			radius() * SHOW * 2.6,
 			def.color,
 			def.hot,
 			FALL_SEC + 0.3,
@@ -229,6 +264,7 @@ func release() -> void:
 
 func cancel() -> void:
 	phase = Phase.NONE
+	arts.stage.leave(self)
 	_stop()
 	if arts.hands:
 		arts.hands.cancel_combine()
@@ -236,6 +272,9 @@ func cancel() -> void:
 
 func _stop() -> void:
 	visible = false
+	# Las cintas van por libre (globales): se esconden aparte.
+	for mi: MeshInstance3D in _flares + [_tail]:
+		mi.visible = false
 	_embers.emitting = false
 	_inflow.emitting = false
 	_loop.stop()
@@ -288,12 +327,18 @@ func _sink() -> void:
 	hit.fx_scale *= lerpf(0.7, 1.2, mass)
 	arts.strike(hit, _collider)
 	AudioDirector.play_sfx(BOOM_SFX, 1.0, lerpf(1.2, 0.85, mass), AudioDirector.VALLEY_BUS)
-	ScreenDistortion.shock(_target, radius() * 7.0, 1.0, 1.1)
-	arts.shake(1.0)
+	arts.stage.finale(self, _target, _normal, quality())
+	arts.stage.rain(self, _target, ArtStage.finale_radius(level) * 1.3, 2.4)
+	arts.stage.leave(self, 2.4)
 
 
 func _show() -> void:
-	var r: float = radius()
+	var r: float = radius() * SHOW
+	# Al caer se hincha: se te viene encima el cielo.
+	if phase == Phase.FALL:
+		r *= lerpf(1.0, 1.35, clampf(_age / FALL_SEC, 0.0, 1.0))
+	elif phase == Phase.SINK:
+		r *= 1.35
 	_shown_radius = lerpf(_shown_radius, r, 1.0 - exp(-get_process_delta_time() * 9.0))
 	r = _shown_radius
 	_sun.global_transform = Transform3D(
@@ -320,6 +365,69 @@ func _show() -> void:
 	(_embers.process_material as ParticleProcessMaterial).emission_sphere_radius = r
 	FireGlow.put(self, _pos, r * 9.0, tint, lerpf(0.5, 1.0, mass))
 	ScreenDistortion.heat(_pos, r * 2.2, 0.8)
+	_show_discs(r)
+	_show_flares(r)
+
+
+## Tres discos de plasma, cada uno en su plano: nacen al alimentarlo, y al comprimirlo se cierran y
+## giran más deprisa. Al caer se estiran hacia atrás y se apagan.
+func _show_discs(r: float) -> void:
+	var fall: float = clampf(_age / FALL_SEC, 0.0, 1.0) if phase == Phase.FALL else 0.0
+	for i: int in DISCS:
+		var born: float = smoothstep(0.22 * float(i), 0.22 * float(i) + 0.3, mass)
+		if phase == Phase.SINK:
+			born *= 1.0 - clampf(_age / SINK_SEC, 0.0, 1.0)
+		var m: ShaderMaterial = SpellArt.mat(_discs[i])
+		m.set_shader_parameter(&"clock", _clock * (1.0 + density * 1.8))
+		m.set_shader_parameter(&"energy", born * (1.0 + 0.8 * density + _pulse * 0.5))
+		var turn: float = _clock * (0.35 + 0.15 * float(i)) + float(i) * 2.0
+		var tilt := Basis(Vector3(cos(turn), 0.25, sin(turn)).normalized(), 1.25 + 0.2 * float(i))
+		var wide: float = (
+			r * (2.1 + 0.75 * float(i)) * lerpf(1.0, 0.8, density) * (1.0 + 0.5 * fall)
+		)
+		_discs[i].global_transform = Transform3D(
+			tilt.scaled(Vector3.ONE * maxf(wide * born, 0.01)), _pos
+		)
+		_discs[i].visible = born > 0.01
+
+
+## Llamaradas en bucle que salen del borde del sol y vuelven a él, y la cola que deja al caer.
+func _show_flares(r: float) -> void:
+	var eye: Vector3 = arts.camera.global_position
+	var view: Vector3 = (eye - _pos).normalized()
+	var side: Vector3 = view.cross(Vector3.UP).normalized()
+	var up: Vector3 = side.cross(view).normalized()
+	for i: int in FLARES:
+		var life: float = fposmod(_clock * (0.45 + 0.07 * float(i % 3)) + float(i) * 0.37, 1.0)
+		var a: float = TAU * float(i) / float(FLARES) + floorf(_clock * 0.45) * 0.9
+		var span: float = 0.28 + 0.1 * float(i % 3)
+		var high: float = (
+			r * (0.55 + 0.35 * float(i % 2)) * sin(life * PI) * lerpf(1.0, 0.6, density)
+		)
+		var pts := PackedVector3Array()
+		for k: int in 11:
+			var u: float = float(k) / 10.0
+			var at: float = a + (u - 0.5) * span * 2.0
+			var out: Vector3 = side * cos(at) + up * sin(at)
+			pts.append(_pos + out * (r * 0.96 + high * sin(u * PI)))
+		SpellArt.draw_ribbon(_flares[i], pts, r * 0.1, eye)
+		var m: ShaderMaterial = SpellArt.mat(_flares[i])
+		m.set_shader_parameter(&"clock", _clock)
+		m.set_shader_parameter(&"fade", sin(life * PI))
+		m.set_shader_parameter(&"energy", 0.9)
+		_flares[i].visible = mass > 0.12
+	_tail.visible = phase == Phase.FALL and _pos.distance_to(_from) > r * 0.5
+	if _tail.visible:
+		var pts := PackedVector3Array()
+		var far: float = minf(_pos.distance_to(_from) * 1.4, r * 9.0)
+		var back: Vector3 = (_from - _pos).normalized()
+		for k: int in 9:
+			var u: float = float(k) / 8.0
+			var sway: Vector3 = side * sin(_clock * 13.0 + u * 7.0) * r * 0.16 * u
+			pts.append(_pos + back * far * u + sway)
+		SpellArt.draw_ribbon(_tail, pts, r * 1.05, eye)
+		SpellArt.mat(_tail).set_shader_parameter(&"clock", _clock)
+		SpellArt.mat(_tail).set_shader_parameter(&"energy", 0.85)
 
 
 func warm_up(at: Vector3) -> void:

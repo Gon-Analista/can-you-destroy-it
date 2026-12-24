@@ -3,7 +3,9 @@ extends SceneTree
 ## xvfb-run godot --path game --resolution 1280x720 --fixed-fps 30 --script
 ##   res://tests/tools/arts_shots.gd -- --autoplay --no-cast --out=/tmp/artes
 ##   --arts=solar_forge,frost_dragon,constellation,dimensional_cut [--level=8] [--every=3]
-##   [--after=110] [--hud] [--pitch=5]
+##   [--after=110] [--hud] [--pitch=5] [--calm] [--warm=4]
+## `--calm`: el cristal no se resquebraja (en una partida nueva, su destello tapa el hechizo).
+## `--warm`: fotogramas que se dibujan con el calentamiento en marcha.
 ## `nuke` en --arts: sólo la bomba (NukeBlast) sobre lo que se mira, sin hechizo.
 
 var _arts: Node
@@ -31,10 +33,12 @@ func _run() -> void:
 	root.add_child(main)
 	# Sin dibujar mientras se apaga el calentamiento de los hechizos: con lavapipe tarda minutos.
 	for i: int in int(_arg("wait", "260")):
-		RenderingServer.render_loop_enabled = i < 4
+		RenderingServer.render_loop_enabled = i < int(_arg("warm", "4"))
 		await process_frame
 	RenderingServer.render_loop_enabled = true
 	print("cargado en %.0f s" % (Time.get_ticks_msec() / 1000.0))
+	if OS.get_cmdline_user_args().has("--calm"):
+		get_first_node_in_group(&"mother_crystal").set(&"_next_surge", INF)
 	var hud: Control = main.get(&"_hud")
 	hud.visible = OS.get_cmdline_user_args().has("--hud")
 	get_first_node_in_group(&"day_night").set(&"day_length_sec", 1.0e9)

@@ -46,6 +46,7 @@ func _run() -> void:
 	await _cut(3)
 	await _cancelled(3)
 	await _nuke(caster)
+	await _stage_closes()
 	_starved(1)
 
 	_progression.load_dict(state_before)
@@ -122,6 +123,23 @@ func _constellation(i: int) -> void:
 	_check(_progression.essence < before, "la constelación descarga")
 
 
+func _openness() -> float:
+	var stage: Node = _arts.get(&"stage")
+	return VariantCast.to_float(stage.call(&"openness"))
+
+
+## Al acabar todo, el escenario se recoge: ni cielo, ni cámara lenta, ni manos apagadas.
+func _stage_closes() -> void:
+	var stage: Node = _arts.get(&"stage")
+	await _until(func() -> bool: return not stage.is_processing(), 12.0)
+	_check(not stage.is_processing(), "el escenario de las Artes se recoge")
+	_check(_openness() == 0.0, "el cielo vuelve")
+	_check(is_equal_approx(Engine.time_scale, 1.0) or _frozen(), "sin cámara lenta colgada")
+	var hands: Node = _arts.get(&"hands")
+	if hands:
+		_check(VariantCast.to_float(hands.get(&"hush")) == 0.0, "las manos se encienden")
+
+
 func _draw_cut(cut: Node, from: Vector2, to: Vector2) -> void:
 	cut.call(&"point", from)
 	cut.call(&"start_cut")
@@ -139,6 +157,7 @@ func _cut(i: int) -> void:
 	_draw_cut(cut, Vector2(0.3, 0.3), Vector2(0.7, 0.6))
 	_draw_cut(cut, Vector2(0.7, 0.3), Vector2(0.3, 0.6))
 	var pips: Vector2i = cut.call(&"pips")
+	_check(_openness() > 0.0, "el cielo del Arte se abre")
 	_check(pips.x == 2, "dos cortes dibujados (%d)" % pips.x)
 	_check(_progression.essence == before, "con el tiempo parado no golpean")
 	_arts.call(&"finish")

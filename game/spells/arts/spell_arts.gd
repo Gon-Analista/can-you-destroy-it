@@ -30,6 +30,8 @@ var hands: WizardHands:
 var free_cast: bool = false
 ## El estallido de las bombas (nivel 13 en adelante), de las Artes y de los combinados.
 var nuke: NukeBlast
+## El cielo, la luz y los remates de las Artes.
+var stage: ArtStage
 
 var _arts: Array[SpellArt] = []
 var _cooldown: PackedFloat32Array = PackedFloat32Array()
@@ -47,6 +49,10 @@ func setup(p_caster: SpellCaster) -> void:
 	nuke = NukeBlast.new()
 	nuke.name = "NukeBlast"
 	add_child(nuke)
+	stage = ArtStage.new()
+	stage.name = "ArtStage"
+	stage.arts = self
+	add_child(stage)
 	for d: ArtDef in DEFS:
 		var a: SpellArt = (load(d.script_path) as GDScript).new()
 		a.name = String(d.id).to_pascal_case()
@@ -324,3 +330,4 @@ func warm_up(at: Vector3) -> void:
 	for a: SpellArt in _arts:
 		a.warm_up(at)
 	nuke.warm_up(at)
+	stage.warm_up(at)

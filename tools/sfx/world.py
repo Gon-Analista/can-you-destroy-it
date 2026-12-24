@@ -411,14 +411,22 @@ def _(r, i):
     return m.done("cave", -8, 1.4, 1.6)
 
 
+@sfx("sfx_cut_split", 1, 2)
+def _(r, i):
+    """La pantalla se parte: tajo, y un vacío que aspira 0,62 s y se corta en el estallido."""
+    m = Mix(0.62)
+    for j in range(4):
+        m.add(hit(f"rpg/knifeSlice{pick(r, ('', '2'))}", -7 + 3 * j), 0.03 * j, 0, 0.7 * (-1) ** j)
+    m.add(bend(play(r, "metal", 7, 0.6), 2, -7), 0, -4).add(ice_shatter(r, 0.8, 0.5), 0.02, -6)
+    m.add(gather(r, norm(_tutti(r, (-12, -5, 0), 0.9) + boom(r, 0.8, 0.9)), 0.5), 0.12, -2)
+    return m.done(None, 0, 1.4, 0.01)
+
+
 @sfx("sfx_cut_rift", 1, 3)
 def _(r, i):
-    """El último corte: un tajo, un instante de vacío y el mundo que se parte en dos."""
-    m = Mix(9.5)
-    for j in range(4):
-        m.add(hit(f"rpg/knifeSlice{pick(r, ('', '2'))}", -7 + 3 * j), 0.035 * j, -1, 0.7 * (-1) ** j)
-    m.add(bend(play(r, "metal", 7, 1.2), 2, -9), 0, -4).add(ice_shatter(r, 1.0, 2.0), 0.02, -5)
-    a = 0.3
+    """Los cortes estallan a la vez y el mundo se parte en dos."""
+    m = Mix(9.2)
+    a = 0.0
     m.add(boom(r, 1.0, 5.0), a, 0).add(rock_slam(r, 1.0, 2.6), a, -2).add(_thunder(r, 1.0, 5.0), a, -4).add(ice_shatter(r, 1.0, 5.0), a, -1)
     m.add(_tutti(r, ((-12, -5, 0, 4), (-12, -5, 0, 7))[int(r.integers(2))], 5.0), a, -1).add(_wail(r, 12, 6.5), a, -3)
     m.add(bend(rev(swell(_twister(r, 3.5), 0.5)), 6, -12), a, -7).add(boom(r, 1.0, 3.0), a + 0.5, -4)
@@ -454,6 +462,14 @@ def _(r, i):
     return m.add(src("kit/shimmer-long-sparkle"), 0.3, -8).add(_starfall(r, 3.0), 0.3, -9).done("sky", -7, 1.1, 1.8)
 
 
+@sfx("sfx_star_collapse", 1, 2)
+def _(r, i):
+    """La figura gigante se desploma: 0,6 s de caída que se cortan en el golpe."""
+    m = Mix(0.62).add(swell(bend(_chordhit(r, "chime", (12, 19, 24, 28), 1.0, 0.01), 5, -14)[: int(0.6 * SR)], 0.8), 0, -1)
+    m.add(gather(r, norm(_tutti(r, (-12, 0, 7), 0.9) + arc_bloom(r, 1.0, 0.9)), 0.6), 0, 0)
+    return m.add(swell(bend(wind_bed(r, 1.0), 6, -8)[: int(0.6 * SR)], 1.6), 0, -3).done(None, 0, 1.3, 0.01)
+
+
 @sfx("sfx_star_final", 1, 3)
 def _(r, i):
     """Toda la constelación cae a la vez."""
@@ -473,6 +489,16 @@ def _(r, i):
     for j in range(3):
         m.add(rate(src("bb/005-whoosh-slow", 0.3, 1.1), -9), 0.7 + 0.75 * j, -1, 0.7 * (j - 1)).add(sub(66, 34, 0.6, 0.08, 0.16), 0.85 + 0.75 * j, -4)
     return m.add(_wail(r, 0, 4.0), 0, -7).done("valley", -9, 1.5, 1.8)
+
+
+@sfx("sfx_dragon_plunge", 1, 3)
+def _(r, i):
+    """Se tira en picado: aullido y aire helado que crecen 0,75 s; la cola queda bajo el estallido."""
+    m = Mix(1.7).add(boom(r, 0.5, 1.2), 0, -7).add(bend(src("oga/roar-2", 0.1, 1.2, 0), 5, -9), 0, -3)
+    x = norm(fit(bend(wind_bed(r, 2.0), 8, -8), 1.2) + norm(fit(bend(frost_bed(r, 2.0), 4, -8), 1.2)) * 0.4)
+    t = np.arange(len(x)) / SR
+    m.add(x * (np.minimum(1, t / 0.75) ** 1.4 * np.clip((1.2 - t) / 0.45, 0, 1))[:, None], 0, 0)
+    return m.done("valley", -14, 1.5, 0.4)
 
 
 @sfx("sfx_dragon_burst", 1, 3)
