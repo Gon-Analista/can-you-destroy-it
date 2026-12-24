@@ -343,7 +343,7 @@ ELEMENT_SPECS["wind"] = {
     "cast": ["sfx_wind_cast_01", "sfx_wind_cast_02"], "impact": ["sfx_wind_impact_01"], "pitch": 1.0,
     # Cuchilla: cada golpe abre un tajo que cruza el impacto (WindBlades).
     "extra": {"damage_growth": "1.428", "cooldown_growth": "0.96", "apex_damage_mult": "1.33", "apotheosis_damage_mult": "2.0",
-              "cut_count": "1", "cut_length": "5.0"},
+              "cut_count": "1", "cut_length": "8.0"},
     "tiers": [
         dict(cooldown_sec=0.9, damage=3, speed=60.0, wobble=0.18, shards_min=1, shards_max=1, impact_particles=22,
              light_energy=1.6, crack_radius=0.7, shake=0.05, orb_scale=4.5, trail_width=0.18, trail_length=0.2),
@@ -531,7 +531,7 @@ RECIPES = [
          description="Un tornado que taladra el cristal: abre un túnel hondo y, al entrar, tres cuchillas de"
                      " aire abren tajos enormes alrededor de la boca.",
          riddle="El aire que se junta con el aire empieza a girar... y a cavar.",
-         dmg=4.5, pierce=9.0, cuts=3, cut_length=9.0, shard_bonus=1, charge=1.1, cooldown=3.0, visual="vfx_tornado",
+         dmg=4.5, pierce=9.0, cuts=3, cut_length=16.0, shard_bonus=1, charge=1.1, cooldown=3.0, visual="vfx_tornado",
          circle=(0.8, 1.5, 1.2), hot=(1.5, 1.9, 1.7), cast=["sfx_tornado_01"], impact=["sfx_wind_impact_01"],
          loop="amb_wind_charge_loop",
          tier=dict(damage=6, speed=55.0, wobble=0.0, shards_min=3, shards_max=4, shard_scale=1.2, impact_particles=50,

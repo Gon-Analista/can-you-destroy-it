@@ -104,7 +104,7 @@ DIRECT_SEND_LEVER_EVERY = 90.0  # con Envío directo, se va a tirar de la palanc
 MOVEMENT_UPGRADES = {"double_jump", "levitation", "crystal_impulse"}
 MILESTONE_STATS = {"autocast", "vortex_radius", "facet_mult"}  # Lanzamiento continuo, Vórtice, Rompefacetas
 # Constantes del código del juego (no son datos de diseño), copiadas tal cual:
-CUT_FRACTION = 0.25  # wind_blades.gd: cada tajo del viento, repartido en 3 muescas (cuenta como saltos)
+CUT_FRACTION = 0.25  # wind_blades.gd: cada tajo del viento, repartido en muescas (cuenta como saltos)
 TEAR_FRACTION, LAST_SHARE = 0.2, 2.5  # magnet_slam.gd: el tirón y lo que vale la última losa
 CHAIN_FRACTION = 0.2  # crystal_combos.gd chain: cada salto arranca maxf(1, daño x 0,2), sin bonus
 PIERCE_EXTRA, PIERCE_PIECES = 0.9, 2  # crystal_combos.gd pierce: túnel de 0,9 x daño y 2 Fragmentos

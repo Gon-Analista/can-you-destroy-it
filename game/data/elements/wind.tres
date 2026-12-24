@@ -98,4 +98,4 @@ cooldown_growth = 0.96
 apex_damage_mult = 1.33
 apotheosis_damage_mult = 2.0
 cut_count = 1
-cut_length = 5.0
+cut_length = 8.0

@@ -2,8 +2,9 @@ extends SceneTree
 ## Graba combinados (y disparos sueltos) en partida: cargar, soltar, vuelo e impacto en el cristal.
 ## xvfb-run godot --path game --resolution 1280x720 --fixed-fps 30 --script
 ##   res://tests/tools/spell_shots.gd -- --autoplay --no-cast --no-cinema --out=/tmp/hechizos
-##   --spells=spark+spark,spark+earth,frost [--level=6] [--hold=40] [--after=60] [--every=3]
-## Un solo elemento = un disparo con la mano derecha.
+##   --spells=spark+spark,spark+earth,frost [--level=6] [--hold=40] [--after=60] [--every=3] [--calm]
+## Un solo elemento = un disparo con la mano derecha. `--calm`: el cristal no se resquebraja (su
+## destello tapa el hechizo en una partida nueva).
 
 
 func _initialize() -> void:
@@ -27,6 +28,8 @@ func _run() -> void:
 	for i: int in 105:
 		await process_frame
 	print("cargado en %.0f s" % (Time.get_ticks_msec() / 1000.0))
+	if OS.get_cmdline_user_args().has("--calm"):
+		get_first_node_in_group(&"mother_crystal").set(&"_next_surge", INF)
 	var hud: Control = main.get(&"_hud")
 	hud.visible = false
 	get_first_node_in_group(&"day_night").set(&"day_length_sec", 1.0e9)

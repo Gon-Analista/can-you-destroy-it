@@ -37,7 +37,7 @@ class Slab:
 	var root: Vector3
 	var target: Vector3
 	var from: Vector3
-	var spin: Vector3
+	var spin: Vector3 = Vector3.UP
 	var angle: float = 0.0
 	var size: float = 1.0
 	var aimed: bool = false
@@ -47,6 +47,8 @@ class Slab:
 class Magnet:
 	var hit: SpellHit
 	var normal: Vector3
+	## Hacia dónde salen las losas: la cara, inclinada hacia el mago para que las vea de frente.
+	var out: Vector3
 	var crystal: MotherCrystal
 	var slabs: Array[Slab] = []
 	var count: int = 0
@@ -114,8 +116,10 @@ func grip(hit: SpellHit, crystal: MotherCrystal, camera: Camera3D) -> void:
 	g.normal = n
 	g.age = 0.0
 	g.arc_in = 0.0
-	g.side = n.cross(Vector3.UP if absf(n.y) < 0.95 else Vector3.RIGHT).normalized()
-	g.up = g.side.cross(n).normalized()
+	var eye: Vector3 = camera.global_position - hit.position if camera else n
+	g.out = (n * 0.6 + eye.normalized() + Vector3.UP * 0.25).normalized()
+	g.side = g.out.cross(Vector3.UP if absf(g.out.y) < 0.95 else Vector3.RIGHT).normalized()
+	g.up = g.side.cross(g.out).normalized()
 	g.count = clampi(hit.recipe.slab_count, 2, MAX_SLABS)
 	var far: float = camera.global_position.distance_to(hit.position) / SEEN_FROM if camera else 1.0
 	g.reach = sqrt(hit.size) * clampf(far, 1.0, 2.0)
@@ -173,7 +177,6 @@ func _process(delta: float) -> void:
 
 func _run(g: Magnet, delta: float) -> void:
 	g.age += delta
-	var n: Vector3 = g.normal
 	var hold: float = RISE_SEC + g.hit.recipe.slab_sec
 	var left: int = 0
 	for k: int in g.count:
@@ -191,7 +194,7 @@ func _run(g: Magnet, delta: float) -> void:
 			var strain: float = smoothstep(hold - 0.3, hold, g.age)
 			var float_at: Vector3 = (
 				g.hit.position
-				+ n * LIFT * g.reach * (1.25 if last else 1.0) * (1.0 + 0.18 * strain)
+				+ g.out * LIFT * g.reach * (1.25 if last else 1.0) * (1.0 + 0.18 * strain)
 				+ (g.side * cos(turn) + g.up * sin(turn)) * ring
 			)
 			var at: Vector3 = s.root.lerp(float_at, out)
@@ -201,7 +204,7 @@ func _run(g: Magnet, delta: float) -> void:
 			continue
 		if not s.aimed:
 			s.aimed = true
-			s.target = _surface(g, s.root, n) - n * 0.4
+			s.target = _surface(g, s.root, g.normal) - g.normal * 0.4
 		var d: float = clampf(fall / DROP_SEC, 0.0, 1.0)
 		_place(s, s.from.lerp(s.target, d * d * d), g.age, 1.0)
 		if d >= 1.0:
@@ -247,7 +250,8 @@ func _slam(g: Magnet, s: Slab, last: bool) -> void:
 	sub.position = s.target + g.normal * 0.4
 	sub.direction = -g.normal
 	if not last:
-		sub.fx_scale = maxf(1.0, g.hit.fx_scale * 0.7)
+		# Siete estallidos a tamaño entero lo tapaban todo de blanco: el grande es el último.
+		sub.fx_scale = 0.55
 	g.crystal.receive_hit(sub)
 	if last:
 		g.crystal.flash(0.5)
