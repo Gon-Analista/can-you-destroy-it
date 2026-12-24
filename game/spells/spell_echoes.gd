@@ -206,9 +206,4 @@ static func _echo_damage(damage: int, fraction: float, resonant: bool) -> int:
 
 
 func _randomizer(streams: Array[AudioStream]) -> AudioStreamRandomizer:
-	var r := AudioStreamRandomizer.new()
-	for s: AudioStream in streams:
-		r.add_stream(-1, s)
-	r.random_pitch = 1.03
-	r.random_volume_offset_db = 1.5
-	return r
+	return SoundTakes.pool(streams, 1.03, 1.5)

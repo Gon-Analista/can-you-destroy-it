@@ -298,7 +298,7 @@ func _free() -> Magnet:
 
 func _make_voice(stream: AudioStream) -> AudioStreamPlayer3D:
 	var v := AudioStreamPlayer3D.new()
-	v.stream = stream
+	v.stream = SoundTakes.of(stream)
 	v.bus = &"SFX"
 	v.unit_size = 40.0
 	v.max_polyphony = 2

@@ -39,11 +39,7 @@ func _ready() -> void:
 		_bursts.append(b)
 	for def: RuneDef in RuneBook.RUNES:
 		_ramps[def.kind] = HdFx.color_ramp(PackedColorArray([def.color * 1.9, def.color * 1.2]))
-		var r := AudioStreamRandomizer.new()
-		for s: AudioStream in def.sfx:
-			r.add_stream(-1, s)
-		r.random_pitch = 1.06
-		r.random_volume_offset_db = 1.5
+		var r := SoundTakes.pool(def.sfx, 1.06, 1.5)
 		_sounds[def.kind] = r
 	set_process(true)
 

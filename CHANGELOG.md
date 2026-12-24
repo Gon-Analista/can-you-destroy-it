@@ -2,6 +2,27 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-24 · Todos los sonidos, nuevos y con grabaciones reales
+
+**Qué cambia** (pedido del equipo: "quiero que los sonidos sean épicos, de buena calidad y que no se vuelvan
+repetitivos; el de cargar un hechizo cuando van saliendo los círculos mágicos es muy repetitivo").
+
+- **Cada hechizo suena a sí mismo.** Las 26 combinaciones tienen su propio inicio de carga, un golpe distinto por cada
+  círculo mágico (cinco, cada uno mayor que el anterior), su acorde de potencia completa, su bucle, tres lanzamientos y tres
+  impactos. Antes todas compartían las mismas cuatro campanas y el mismo acorde.
+- **Nada suena dos veces igual** (`fx/sound_takes.gd`): los sonidos frecuentes tienen de 2 a 5 tomas que se reparten sin
+  repetir la última. Lo usan `AudioDirector.play_sfx` y todos los reproductores 3D. Se cargan de fondo al arrancar.
+- **Todo lo demás, rehecho**: cristal, fragmentos, trituradora, Pilón, Lágrimas, runas, báculo, Artes (el dragón ruge con
+  osos y leones), bichos, familiares, pájaros, valle de día y de noche, casucha, menús, rangos (cada uno con más orquesta) y
+  final.
+- **De dónde salen**: grabaciones reales CC0 (ver `CREDITS.md`) cortadas y mezcladas con `tools/sfx/`. Sin voces de IA. La
+  música y los volúmenes de serie no cambian; cada sonido nuevo tiene la sonoridad del que sustituye.
+- Se borran los 25 `tools/sfx_*.py` del prototipo; el tema del Núcleo que hacía uno de ellos pasa a
+  `tools/music_tension.py` (sale idéntico).
+- `audio/sfx` pasa de 11 a unos 42 MB.
+- **Cómo se probó:** `sounds_smoke` (nuevo) y otras 38 de `tests/smoke`, todas bien. Duración, ataque, sonoridad y graves medidos en los 1172 archivos.
+- **Pendiente:** escucharlo en una partida. Se ha comprobado midiendo y con espectrogramas, no de oído.
+
 ## 2026-12-24 · Sonidos y música más bajos de serie
 
 **Qué cambia** (pedido del equipo: "bájale al volumen de los sonidos por defecto").

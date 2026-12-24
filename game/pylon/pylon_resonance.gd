@@ -246,14 +246,11 @@ func _build_fx() -> void:
 func _build_audio() -> void:
 	_charge_player = AudioStreamPlayer3D.new()
 	_charge_player.bus = &"SFX"
-	_charge_player.stream = CHARGE_SFX
+	_charge_player.stream = SoundTakes.of(CHARGE_SFX)
 	_charge_player.unit_size = 16.0
 	_charge_player.position.y = ManaPylon.GLASS_BASE + ManaPylon.GLASS_HEIGHT + 1.5
 	add_child(_charge_player)
-	var bolts := AudioStreamRandomizer.new()
-	for s: AudioStream in BOLT_SFX:
-		bolts.add_stream(-1, s)
-	bolts.random_pitch = 1.08
+	var bolts := SoundTakes.pool(BOLT_SFX, 1.08)
 	_bolt_player = AudioStreamPlayer3D.new()
 	_bolt_player.bus = &"SFX"
 	_bolt_player.stream = bolts

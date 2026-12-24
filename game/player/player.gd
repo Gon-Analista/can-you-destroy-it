@@ -93,11 +93,7 @@ var _jet_audio: AudioStreamPlayer
 
 func _ready() -> void:
 	add_to_group(&"player")
-	_steps = AudioStreamRandomizer.new()
-	for st: AudioStream in STEP_SFX:
-		_steps.add_stream(-1, st)
-	_steps.random_pitch = 1.12
-	_steps.random_volume_offset_db = 2.0
+	_steps = SoundTakes.pool(STEP_SFX, 1.12, 2.0)
 	Events.grimoire_opened.connect(func() -> void: _locked = true)
 	Events.grimoire_closed.connect(func() -> void: _locked = false)
 	Events.stargaze_changed.connect(_stargaze)

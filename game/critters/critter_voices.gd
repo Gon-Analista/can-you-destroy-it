@@ -1,6 +1,6 @@
 class_name CritterVoices
 extends Node
-## Los sonidos de los bichos (tools/sfx_critters.py), en 3D y con variación de muestra y tono:
+## Los sonidos de los bichos (tools/sfx/world.py), en 3D y con variación de muestra y tono:
 ## chillidos, el ¡splorch! al reventar, el muelle al salir del suelo, el kazoo de despedida, los
 ## ojos que rebotan, la baba que cae y sus gestos. Pool de reproductores; cada sonido tiene un
 ## hueco mínimo para que un montón de bichos reventando a la vez no sea un muro de ruido.
@@ -92,11 +92,7 @@ var _next: int = 0
 
 func _ready() -> void:
 	for group: Array in STREAMS:
-		var r := AudioStreamRandomizer.new()
-		r.random_pitch = 1.08
-		r.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
-		for s: AudioStream in group:
-			r.add_stream(-1, s)
+		var r := SoundTakes.pool(group, 1.08)
 		_random.append(r)
 		_last.append(-10.0)
 	for i: int in PLAYERS:

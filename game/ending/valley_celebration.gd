@@ -249,15 +249,12 @@ func _build_lanterns() -> void:
 func _build_audio() -> void:
 	_launch_player = AudioStreamPlayer3D.new()
 	_launch_player.bus = &"SFX"
-	_launch_player.stream = LAUNCH_SFX
+	_launch_player.stream = SoundTakes.of(LAUNCH_SFX)
 	_launch_player.unit_size = 60.0
 	_launch_player.max_distance = 600.0
 	_launch_player.max_polyphony = 3
 	add_child(_launch_player)
-	var pops := AudioStreamRandomizer.new()
-	for s: AudioStream in POP_SFX:
-		pops.add_stream(-1, s)
-	pops.random_pitch = 1.15
+	var pops := SoundTakes.pool(POP_SFX, 1.15)
 	for i: int in 3:
 		var p := AudioStreamPlayer3D.new()
 		p.bus = &"SFX"

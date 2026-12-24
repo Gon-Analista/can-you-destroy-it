@@ -23,6 +23,8 @@ const HEAVY_MIN: float = 0.2
 const HUSH_DB: float = -22.0
 
 var _pool: Array[AudioStreamPlayer] = []
+## Quedan tomas alternativas por cargar de fondo (ver `SoundTakes`).
+var _loading_takes: bool = true
 var _next: int = 0
 var _ambience: AudioStreamPlayer
 var _music: AudioStreamPlayer
@@ -93,7 +95,8 @@ func stop_world() -> void:
 		_muffle.cutoff_hz = 20000.0
 
 
-## Reproduce un sonido. Usar AudioStreamRandomizer para variar tono y sample.
+## Reproduce un sonido, cada vez con una de sus tomas (`SoundTakes`). Para mezclar varios sonidos
+## distintos, `SoundTakes.pool`.
 ## `pitch` desplaza el tono (p. ej. un hechizo más grave cuanto más nivel tiene).
 ## `bus`: `VALLEY_BUS` para que el valle lo devuelva con eco (golpes, estruendos).
 func play_sfx(
@@ -104,7 +107,7 @@ func play_sfx(
 	var player: AudioStreamPlayer = _pool[_next]
 	_next = (_next + 1) % SFX_POOL_SIZE
 	player.bus = bus
-	player.stream = stream
+	player.stream = SoundTakes.of(stream)
 	player.volume_db = volume_db
 	player.pitch_scale = pitch
 	player.play()
@@ -272,6 +275,8 @@ func _setup_space() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	if _loading_takes:
+		_loading_takes = SoundTakes.preload_step()
 
 
 ## Lo pesado que es un golpe para el oído (0 = nada especial .. 1 = Meteoro cargado a tope).

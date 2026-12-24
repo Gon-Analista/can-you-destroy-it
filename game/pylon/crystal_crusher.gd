@@ -275,7 +275,7 @@ func pull_lever() -> bool:
 	_state = 1
 	_state_t = 0.0
 	_crushed_count = 0
-	_fx_player.stream = LEVER_SFX
+	_fx_player.stream = SoundTakes.of(LEVER_SFX)
 	_fx_player.play()
 	return true
 
@@ -376,7 +376,7 @@ func _update_machine(delta: float) -> void:
 			if _state_t > 0.35:
 				_state = 2
 				_state_t = 0.0
-				_fx_player.stream = START_SFX
+				_fx_player.stream = SoundTakes.of(START_SFX)
 				_fx_player.play()
 				_loop_player.volume_db = -30.0
 				_loop_player.play()
@@ -405,7 +405,7 @@ func _update_machine(delta: float) -> void:
 			if _hopper.is_empty():
 				_state = 4
 				_state_t = 0.0
-				_fx_player.stream = STEAM_SFX
+				_fx_player.stream = SoundTakes.of(STEAM_SFX)
 				_fx_player.play()
 				_steam.restart()
 		4:
@@ -687,18 +687,13 @@ func _build_audio() -> void:
 		match p[0]:
 			"Clink":
 				_clink_player = a
-				var r := AudioStreamRandomizer.new()
-				for s: AudioStream in CLINK_SFX:
-					r.add_stream(-1, s)
+				var r := SoundTakes.pool(CLINK_SFX, 1.0)
 				a.stream = r
 				a.max_polyphony = 2
 				a.volume_db = -11.0
 			"Crunch":
 				_crunch_player = a
-				var r2 := AudioStreamRandomizer.new()
-				for s: AudioStream in CRUNCH_SFX:
-					r2.add_stream(-1, s)
-				r2.random_volume_offset_db = 2.0
+				var r2 := SoundTakes.pool(CRUNCH_SFX, 1.0, 2.0)
 				a.stream = r2
 				a.max_polyphony = 2
 				a.volume_db = -8.0

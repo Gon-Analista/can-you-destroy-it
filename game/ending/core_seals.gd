@@ -199,7 +199,7 @@ func _damage(i: int, hit: SpellHit) -> void:
 	_player.global_position = p
 	if _hp[i] > 0:
 		# La nota sube con cada grieta.
-		_player.stream = HIT_SFX[i]
+		_player.stream = SoundTakes.of(HIT_SFX[i])
 		_player.pitch_scale = 1.0 + 0.12 * float(max_hp - _hp[i])
 		_player.volume_db = -2.0
 		_player.play()
@@ -211,7 +211,7 @@ func _damage(i: int, hit: SpellHit) -> void:
 
 func _break(i: int, _hit: SpellHit) -> void:
 	var p: Vector3 = _roots[i].global_position
-	_player.stream = BREAK_SFX
+	_player.stream = SoundTakes.of(BREAK_SFX)
 	_player.pitch_scale = 1.15 + 0.08 * float(COUNT - alive_count())
 	_player.volume_db = 2.0
 	_player.play()

@@ -35,7 +35,10 @@ Requiere `reportlab` y `Pillow`.
 ## Regenerar los sonidos
 
 ```bash
-python3 tools/sfx_synth.py
+pip install numpy scipy soundfile
+python3 tools/sfx/sources.py                      # baja las grabaciones CC0 (una vez, unos 480 MB)
+python3 tools/sfx/build.py                        # todos (unos 2 minutos)
+python3 tools/sfx/build.py --only 'meteor' --out /tmp/prueba
 ```
 
-Requiere `numpy`, `scipy` y `ffmpeg`.
+Requiere también `ffmpeg`. Los bucles (`*_loop.ogg`) nuevos hay que importarlos con `loop=true`.
