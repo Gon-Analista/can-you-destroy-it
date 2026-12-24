@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"familiar"
 display_name = "Familiar"
-description = "Un buhito de luz anida junto al Pilón: recoge los fragmentos del suelo, los echa a la tolva y tira de la palanca. Cada nivel, uno más."
+description = "Un buhito de luz anida junto al Pilón: recoge los fragmentos del suelo y se los lleva al Tragón. Cada nivel, uno más."
 branch = 4
 element = &"owl"
 star_pos = Vector2i(220, 112)

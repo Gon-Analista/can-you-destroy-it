@@ -2,11 +2,21 @@
 
 [ext_resource type="Script" path="res://data/defs/spell_recipe.gd" id="main"]
 [ext_resource type="Script" path="res://data/defs/spell_tier.gd" id="tier"]
-[ext_resource type="AudioStream" path="res://audio/sfx/sfx_spell_combine_01.ogg" id="combine"]
 [ext_resource type="Resource" path="res://data/spells/vfx_supernova.tres" id="vis"]
-[ext_resource type="AudioStream" path="res://audio/sfx/amb_arcane_charge_loop.ogg" id="loop"]
-[ext_resource type="AudioStream" path="res://audio/sfx/sfx_echo_cast_01.ogg" id="sfx_echo_cast_01"]
-[ext_resource type="AudioStream" path="res://audio/sfx/sfx_nova_blast_01.ogg" id="sfx_nova_blast_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_charge_supernova_start_01.ogg" id="sfx_charge_supernova_start_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_charge_supernova_ring_01.ogg" id="sfx_charge_supernova_ring_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_charge_supernova_ring_02.ogg" id="sfx_charge_supernova_ring_02"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_charge_supernova_ring_03.ogg" id="sfx_charge_supernova_ring_03"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_charge_supernova_ring_04.ogg" id="sfx_charge_supernova_ring_04"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_charge_supernova_ring_05.ogg" id="sfx_charge_supernova_ring_05"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_charge_supernova_full_01.ogg" id="sfx_charge_supernova_full_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/amb_charge_supernova_loop.ogg" id="amb_charge_supernova_loop"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_supernova_cast_01.ogg" id="sfx_supernova_cast_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_supernova_cast_02.ogg" id="sfx_supernova_cast_02"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_supernova_cast_03.ogg" id="sfx_supernova_cast_03"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_supernova_impact_01.ogg" id="sfx_supernova_impact_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_supernova_impact_02.ogg" id="sfx_supernova_impact_02"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_supernova_impact_03.ogg" id="sfx_supernova_impact_03"]
 
 [sub_resource type="Gradient" id="ramp"]
 offsets = PackedFloat32Array(0, 0.2, 0.45, 0.72, 1)
@@ -35,7 +45,7 @@ size = 0.5
 cooldown_sec = 4.5
 visual = ExtResource("vis")
 trail_ramp = SubResource("ramp")
-flight_sfx = ExtResource("loop")
+flight_sfx = ExtResource("amb_charge_supernova_loop")
 
 [resource]
 script = ExtResource("main")
@@ -70,10 +80,12 @@ charge_payoff = 1.0
 cooldown_sec = 4.5
 tier = SubResource("t")
 visual = ExtResource("vis")
-combine_sfx = ExtResource("combine")
-charge_loop_sfx = ExtResource("loop")
-cast_sfx = Array[AudioStream]([ExtResource("sfx_echo_cast_01")])
-impact_sfx = Array[AudioStream]([ExtResource("sfx_nova_blast_01")])
+combine_sfx = ExtResource("sfx_charge_supernova_start_01")
+charge_ring_sfx = Array[AudioStream]([ExtResource("sfx_charge_supernova_ring_01"), ExtResource("sfx_charge_supernova_ring_02"), ExtResource("sfx_charge_supernova_ring_03"), ExtResource("sfx_charge_supernova_ring_04"), ExtResource("sfx_charge_supernova_ring_05")])
+charge_full_sfx = ExtResource("sfx_charge_supernova_full_01")
+charge_loop_sfx = ExtResource("amb_charge_supernova_loop")
+cast_sfx = Array[AudioStream]([ExtResource("sfx_supernova_cast_01"), ExtResource("sfx_supernova_cast_02"), ExtResource("sfx_supernova_cast_03")])
+impact_sfx = Array[AudioStream]([ExtResource("sfx_supernova_impact_01"), ExtResource("sfx_supernova_impact_02"), ExtResource("sfx_supernova_impact_03")])
 nova_sec = 0.9
 power_stat = &"staff_mult"
 power_upgrade = &"staff_power"

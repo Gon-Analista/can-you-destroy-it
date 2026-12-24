@@ -19,7 +19,7 @@ const VIEWS: Dictionary[String, Array] = {
 	"espejo": [&"mirror", Vector3(1.2, 1.8, 4.6), Vector3(0.0, 1.9, 0.0)],
 	"runas": [&"runes", Vector3(0.9, 1.9, 3.0), Vector3(0.0, 1.2, 0.0)],
 	"pilon": [&"pylon", Vector3(4.6, 1.9, -8.5), Vector3(0.8, 3.0, 0.0)],
-	"trituradora": [&"pylon", Vector3(5.4, 1.9, -3.2), Vector3(2.7, 1.4, 0.0)],
+	"tragon": [&"pylon", Vector3(10.4, 1.9, -5.2), Vector3(4.0, 2.0, 0.2)],
 	"nido": [&"nest", Vector3(4.0, 1.8, -4.2), Vector3(0.0, 2.0, 0.0)],
 	"farol": [&"hut", Vector3(-1.0, 1.5, -8.0), Vector3(3.0, 0.7, -14.0)],
 	"hierba": [&"world", Vector3(31.0, 1.5, 98.0), Vector3(36.0, 0.0, 104.0)],

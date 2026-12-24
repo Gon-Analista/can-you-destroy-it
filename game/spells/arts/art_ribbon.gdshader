@@ -1,7 +1,8 @@
 shader_type spatial;
 // Cintas de las Artes (ver `SpellArt.draw_ribbon`): UV.x a lo largo, UV.y a lo ancho.
 // mode 0: corte dimensional (una rendija negra con estrellas y bordes de luz). 1: tajo al rojo en el
-// cristal (se enfría con `fade`). 2: hilo de luz entre estrellas, con pulsos que lo recorren.
+// cristal (se enfría con `fade`). 2: hilo de luz entre estrellas, con pulsos que lo recorren. 3: tela de
+// luz (las alas del dragón): el hueso en UV.y = 0 y el borde de la membrana en UV.y = 1.
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;
 
 #include "res://fx/world_depth/world_occlusion.gdshaderinc"
@@ -18,6 +19,8 @@ uniform float clock = 0.0;
 uniform float seed = 0.0;
 // 0..1: hasta dónde está dibujada (a lo largo).
 uniform float drawn = 1.0;
+// Modo 0: parte del ancho que es hueco.
+uniform float gape = 0.42;
 
 void fragment() {
 	float y = abs(UV.y - 0.5) * 2.0;
@@ -27,10 +30,10 @@ void fragment() {
 	float a;
 	if (mode == 0) {
 		// El hueco: negro violeta con estrellas. Los bordes queman; fuera, un halo que titila.
-		float slit = 0.42 + 0.1 * (n - 0.5);
+		float slit = gape + 0.1 * (n - 0.5);
 		float hole = 1.0 - smoothstep(slit - 0.06, slit, y);
 		float rim = exp(-pow((y - slit) / 0.11, 2.0));
-		float halo = exp(-y * y * 3.2) * (1.0 - smoothstep(0.75, 1.0, y));
+		float halo = exp(-y * y * 3.2) * (1.0 - smoothstep(0.75, 1.0, y)) * (1.0 - hole);
 		vec2 cell = vec2(UV.x * 90.0, UV.y * 9.0 + clock * 0.4);
 		float star = step(0.965, hd_hash(vec3(floor(cell), seed)));
 		star *= smoothstep(0.5, 0.1, length(fract(cell) - 0.5));
@@ -45,6 +48,22 @@ void fragment() {
 		float core = 1.0 - smoothstep(0.0, w * 0.4, y);
 		col = mix(color.rgb, hot.rgb * 1.6, core * fade) * body * energy;
 		a = body * 0.8;
+	} else if (mode == 3) {
+		// Membrana de murciélago: seis varillas de hielo y, entre ellas, el borde comido en arcos.
+		// Tapa el fondo casi del todo: sumada, sobre el cristal claro sería una mancha blanca.
+		float v = UV.y;
+		float cell = fract(UV.x * 6.0);
+		float arch = 1.0 - 0.34 * sin(cell * PI) - 0.1 * n;
+		float body = 1.0 - smoothstep(arch - 0.05, arch, v);
+		float finger = exp(-pow(min(cell, 1.0 - cell) / 0.045, 2.0));
+		float bone = exp(-v * 16.0);
+		float edge = smoothstep(arch - 0.16, arch - 0.03, v);
+		float flow = hd_fbm(vec3(UV.x * 5.0, v * 2.0 - clock * 0.8, seed));
+		vec3 skin = mix(color.rgb * vec3(0.1, 0.4, 0.6), vec3(0.3, 0.16, 0.75), smoothstep(0.1, 1.0, v));
+		skin += vec3(0.1, 0.75, 0.5) * smoothstep(0.45, 0.8, flow) * 0.6;
+		float light = clamp(finger * 0.8 + bone + edge * 0.55, 0.0, 1.0);
+		col = mix(skin, mix(color.rgb, hot.rgb, finger), light) * energy * body;
+		a = body * mix(0.72, 0.95, light);
 	} else {
 		float core = exp(-y * y * 26.0);
 		float halo = exp(-y * y * 3.5) * (1.0 - smoothstep(0.7, 1.0, y));

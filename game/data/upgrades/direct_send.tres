@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"direct_send"
 display_name = "Envío directo"
-description = "Tu telequinesis llega lejos: lo que recoges vuela solo a la tolva de la trituradora, sin pasar por la bolsa."
+description = "Tu telequinesis llega lejos: lo que recoges vuela solo a la boca del Tragón, sin pasar por la bolsa."
 branch = 3
 element = &"owl"
 star_pos = Vector2i(306, 150)
@@ -15,4 +15,4 @@ prerequisites = Array[StringName]([&"telekinesis"])
 stat = &"direct_send"
 values = PackedFloat32Array(0, 1)
 value_format = "%s"
-level_names = PackedStringArray("A la bolsa", "Directo a la tolva")
+level_names = PackedStringArray("A la bolsa", "Directo al Tragón")

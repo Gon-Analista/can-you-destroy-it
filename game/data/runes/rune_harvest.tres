@@ -8,7 +8,7 @@
 script = ExtResource("1")
 id = &"rune_harvest"
 display_name = "Cosecha"
-description = "Los fragmentos dan más maná al triturarlos, a cambio de menos daño."
+description = "Los fragmentos dan más maná al digerirlos, a cambio de menos daño."
 element = &"runes"
 costs = PackedInt32Array(2500, 12000, 28000)
 prerequisites = Array[StringName]([&"pylon:0.1"])

@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"familiar_wings"
 display_name = "Alas ligeras"
-description = "Tus familiares vuelan más deprisa y hacen más viajes a la tolva."
+description = "Tus familiares vuelan más deprisa y hacen más viajes al Tragón."
 branch = 4
 element = &"owl"
 star_pos = Vector2i(162, 54)

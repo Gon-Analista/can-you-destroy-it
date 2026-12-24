@@ -19,8 +19,8 @@ Lee los datos reales del juego (game/data/**.tres) y reproduce las reglas del c�
   (x2, Explosión de Vapor), Temple (Escarcha sobre quemadura), zona quebradiza del Choque Térmico (x3) y
   venas (x2 y Resonantes con tope por golpe). Ataques "frost+X" (una mano de cada) y "A->X" (preparar
   con A y lanzar X encima).
-- Logística: recoger (Telequinesis en paralelo, Gravedad), bolsa, viaje a la trituradora, echar y triturar
-  (Engranajes), Envío directo, viajes al Santuario para comprar.
+- Logística: recoger (Telequinesis en paralelo, Gravedad), bolsa, viaje al Tragón y darle de comer
+  (Buen apetito), Envío directo, viajes al Santuario para comprar.
 - Capas: el Corazón (80-99 %) sólo cede a combinaciones; el Núcleo (último 1 %) es el final.
 - Dureza (`CrystalLayerDef.bite`): cada capa divide el daño por `hardness` y además pide nivel de
   hechizo: por debajo de `min_level` rebota y hasta `full_level` muerde a medias.
@@ -75,7 +75,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent / "game"
 DATA = ROOT / "data"
 
-# --- Logística (metros, segundos): ver core/world_layout.gd, player.gd y crystal_crusher.gd ---
+# --- Logística (metros, segundos): ver core/world_layout.gd, player.gd y crystal_glutton.gd ---
 # Dos jugadores: "eficiente" (cota optimista) y "normal" (mira, falla, pasea, lee el Grimorio).
 # `max_rate`: clics por segundo y mano que aguanta a mano durante la partida (el normal, unos 2,5:
 # cinco clics por segundo entre las dos manos durante horas); el Lanzamiento continuo lo quita.
@@ -84,17 +84,15 @@ PROFILES = {
     "normal": dict(speed=7.0, buy=6.0, pick=1.0, accuracy=0.8, max_rate=2.5, charge=0.9, focus=0.85),
 }
 P = dict(PROFILES["eficiente"])
-# core/world_layout.gd: Pilón en (-46, 0, 52) y la trituradora 2,8 m a su derecha (mana_pylon.gd), con
-# 3,8 m de radio de uso (crystal_crusher.gd). Desde la cara de delante del cristal (lado de la casucha,
-# a unos 40 m del centro) hay unos 41 m andando y unos 45 m de vuelo.
-CRUSHER_DIST = 16.0  # del cristal a la trituradora
-FAMILIAR_DIST = 18.0  # de la tolva a donde caen los fragmentos
+# core/world_layout.gd: el Tragón está junto al Pilón (GLUTTON_LOCAL) y come con F a 6,5 m
+# (crystal_glutton.gd use_radius).
+GLUTTON_DIST = 13.7  # del cristal a donde ya basta con tocar F
+FAMILIAR_DIST = 18.0  # del Tragón a donde caen los fragmentos
 FAMILIAR_MAX_CARRY = 6  # familiar.gd MAX_CARRY
 # Se compra mirando al cielo (Tab) en cualquier sitio. Con BalanceConfig.grimoire_buy_anywhere apagado
-# serían 94 m más por compra: trituradora -> Santuario -> cristal.
+# serían 94 m más por compra: Tragón -> Santuario -> cristal.
 SANCTUM_EXTRA = 0.0
-FEED_START, FEED_MIN, FEED_RAMP = 0.4, 0.09, 2.4
-LEVER_SEC = 1.0
+FEED_START, FEED_MIN, FEED_RAMP, FEED_EMPTY = 0.13, 0.03, 0.9, 1.6  # crystal_glutton.gd
 NEW_SHARDS = True  # regla nueva: el maná de un golpe es más o menos su daño (ver hit_yield)
 MAX_PIECES, MAX_EXTRA = 10, 3  # ShardPool
 # Parte de la esencia de los combinados que llega por golpes que pasan por receive_hit (los que
@@ -102,7 +100,6 @@ MAX_PIECES, MAX_EXTRA = 10, 3  # ShardPool
 TEAR_MAIN_FRACTION = 0.75
 VEIN_FOCUS = 0.6  # parte de los golpes que el jugador da en la vena de su elemento (capa de venas)
 VEIN_BONUS = None  # CrystalLayerDef.vein_bonus; None = el de data/crystal/layer_resonant_veins.tres
-DIRECT_SEND_LEVER_EVERY = 90.0  # con Envío directo, se va a tirar de la palanca cada tanto
 MOVEMENT_UPGRADES = {"double_jump", "levitation", "crystal_impulse"}
 MILESTONE_STATS = {"autocast", "vortex_radius", "facet_mult"}  # Lanzamiento continuo, Vórtice, Rompefacetas
 # Constantes del código del juego (no son datos de diseño), copiadas tal cual:
@@ -1315,7 +1312,7 @@ class Game:
         while sent < n:
             k = min(1.0, held / FEED_RAMP)
             k = k * k * (3 - 2 * k)
-            dt = (FEED_START + (FEED_MIN - FEED_START) * k) / gears
+            dt = min(FEED_START + (FEED_MIN - FEED_START) * k, FEED_EMPTY / (n - sent)) / gears
             t += dt
             held += dt
             sent += 1
@@ -1350,7 +1347,7 @@ class Game:
             # familiar.gd capacity(): carry + nivel de Alas, como mucho MAX_CARRY (6).
             carry = min(FAMILIAR_MAX_CARRY, int(f.get("carry", 3)) + wing_lv)
             speed = float(f.get("fly_speed", 7.0)) * wings
-            # Ida y vuelta tolva <-> cristal (en arco, un 20 % más largo) y recoger/soltar cada uno.
+            # Ida y vuelta Tragón <-> cristal (en arco, un 20 % más largo) y recoger/soltar cada uno.
             trip = 2 * FAMILIAR_DIST * 1.2 / speed
             per = carry * (float(f.get("grab_sec", 0.3)) + float(f.get("drop_gap_sec", 0.16)) + 0.5)
             carry_rate = collectors * carry / (trip + per)
@@ -1436,8 +1433,8 @@ class Game:
             # a cambio de la carga y de las manos bloqueadas (spell_caster.gd _launch_combine).
             _, _, cd_g = self._combo_damage(s, grav)
             pick = min(pick, (grav.charge + cd_g) / min(POOL_SIZE, GRAVITY_BATCH))
-        trip = CRUSHER_DIST / P["speed"]
-        gears = self.stat(s, "crusher_speed", 1.0)
+        trip = GLUTTON_DIST / P["speed"]
+        gears = self.stat(s, "glutton_speed", 1.0)
         direct = self.stat(s, "direct_send", 0.0) > 0.5
         carry_rate, *fam = self.familiar_rates(s)
         passive = yadd(tuple(fam), self.pylon_bolt_rates(s))
@@ -1459,19 +1456,15 @@ class Game:
             cost = cost * (1.0 - art_busy) + art_cost
             # Segundos de logística del mago por cada fragmento que le toca a él.
             if direct:
-                # Vuelan solos a la tolva: recogerlos y, de vez en cuando, ir a la palanca (si no
-                # hay familiares que tiren de ella).
-                lever = 0.0 if carry_rate > 0 else (2 * trip + LEVER_SEC) / DIRECT_SEND_LEVER_EVERY
+                # Vuelan solos a la boca del Tragón: sólo hay que recogerlos.
                 travel = 0.0
-                fixed = lever
             else:
-                travel = (2 * trip + self.feed_time(cap, gears) + LEVER_SEC) / cap
-                fixed = 0.0
+                travel = (2 * trip + self.feed_time(cap, gears)) / cap
             # Los recolectores se llevan una parte de los fragmentos (los que caen al suelo) y la
             # Telequinesis, otra; sólo los que quedan cuestan tiempo de recogida al mago.
             mine = max(0.0, n - carry_rate)
             manual = max(0.0, mine - tk_rate)
-            k = 1.0 / (1.0 + manual * pick + mine * travel + fixed)
+            k = 1.0 / (1.0 + manual * pick + mine * travel)
             # La Reserva: sólo limita si recoger y viajar no dejan ya bastante descanso.
             f = min(k * P["focus"], self.reserve_share(s, cost))
             out.append((m * f, e * f, v * f, name, group))
@@ -1479,7 +1472,7 @@ class Game:
 
     def tear_rate(self, s: State, ess_rate: float) -> float:
         """Lágrimas por segundo en el Corazón (TearDrops): azar por esencia de los golpes que pasan por
-        receive_hit y piedad cada tear_pity_sec (los viajes a la trituradora, de menos de
+        receive_hit y piedad cada tear_pity_sec (los viajes al Tragón, de menos de
         tear_active_gap_sec, también cuentan). Intervalo medio con piedad T: (1 - e^-λT) / λ."""
         if s.essence / self.total >= 0.2 or ess_rate <= 0:
             return 0.0

@@ -7,7 +7,7 @@ extends Node3D
 ## (`ImpactStyle`): forma del cuerpo, chispas, humo o polvo, ondas y destello. El hielo y la roca no
 ## tienen cuerpo plano: brota una corona de púas en 3D (`SpellModel`) y saltan trozos.
 
-## Capa grave de cada estilo, en el orden de `ImpactStyle` (`tools/sfx_impacts.py`).
+## Capa grave de cada estilo, en el orden de `ImpactStyle` (`tools/sfx/world.py`).
 const BODY_SFX: Array[String] = ["fire", "arcane", "ice", "bolt", "rock", "wind"]
 
 const STAR_SHADER: Shader = preload("res://fx/hd/hd_hitspark.gdshader")
@@ -152,13 +152,10 @@ func _build_body_sfx() -> void:
 	_body_player.top_level = true
 	add_child(_body_player)
 	for id: String in BODY_SFX:
-		var r := AudioStreamRandomizer.new()
+		var hits: Array[AudioStream] = []
 		for v: int in 3:
-			r.add_stream(
-				-1, load("res://audio/sfx/sfx_hit_%s_%02d.ogg" % [id, v + 1]) as AudioStream
-			)
-		r.random_pitch = 1.08
-		_body_sounds.append(r)
+			hits.append(load("res://audio/sfx/sfx_hit_%s_%02d.ogg" % [id, v + 1]) as AudioStream)
+		_body_sounds.append(SoundTakes.pool(hits, 1.08))
 
 
 ## `style`: firma del elemento (`ImpactStyle`); -1 = la de la forma del hechizo del nivel.

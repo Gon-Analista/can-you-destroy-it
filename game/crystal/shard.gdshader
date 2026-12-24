@@ -11,6 +11,8 @@ instance uniform float spawn_flash = 0.0;
 instance uniform float highlight = 0.0;
 // Fragmento Resonante: color de su vena (alfa 0 = fragmento normal). Late y no se apaga de noche.
 instance uniform vec4 vein_glow : source_color = vec4(0.0);
+// 1 en los que se ven de cerca y a lo grande (los que se come el Tragón): cada cara con su tono.
+instance uniform float facets = 0.0;
 uniform vec4 col_glint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 global uniform vec4 world_tint;
 
@@ -30,6 +32,12 @@ void fragment() {
 	vec3 c = crystal_bands(n, v, level);
 	if (level <= 0.44) {
 		c = col_mid.rgb;
+	}
+	if (facets > 0.0) {
+		float face = dot(n, normalize(vec3(0.45, 0.8, 0.35))) * 0.5 + 0.5;
+		float edge = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 2.0);
+		vec3 f = mix(col_mid.rgb * 0.62, mix(col_mid.rgb, col_glint.rgb, 0.22), face);
+		c = mix(c, mix(f, col_glint.rgb, edge * 0.3), facets);
 	}
 	float cycle = fract(TIME * 0.35 + glint_seed);
 	float glint = step(cycle, 0.035) * step(0.5, level);

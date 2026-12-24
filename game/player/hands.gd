@@ -126,6 +126,8 @@ var orb_enabled: bool = true:
 ## El báculo (aparece al comprarlo; ver WizardStaff), detrás de las manos.
 var staff: WizardStaff
 
+## 0..1: cuánto se apagan las llamas de las manos mientras manda un Arte (`ArtStage`).
+var hush: float = 0.0
 var _sprites: Array[Sprite2D] = []
 var _mask: HandsMask
 var _pending_flare: bool = false
@@ -423,7 +425,7 @@ func is_combining() -> bool:
 	return _combining
 
 
-## Al echar un cristal a la tolva: las manos se alternan dando un pequeño lanzamiento.
+## Al lanzarle un cristal al Tragón: las manos se alternan dando un pequeño lanzamiento.
 func play_toss() -> void:
 	_toss_side = 1 - _toss_side
 	_kick_vel[_toss_side] = 9.0
@@ -688,7 +690,8 @@ func _update_orbs() -> void:
 		flame.visible = orb_enabled and not merged
 		# Mientras viajan al centro, las llamas se encogen: su fuego pasa al orbe central.
 		var shrink: float = 1.0 - smoothstep(0.0, MERGED_AT, _join)
-		flame.charge = maxf(charges[side] * lerpf(0.4, 1.0, shrink), 0.05)
+		var quiet: float = 1.0 - 0.9 * hush
+		flame.charge = maxf(charges[side] * lerpf(0.4, 1.0, shrink) * quiet, 0.05)
 	if _combining and not _combo_orb.is_releasing():
 		# El orbe central nace de las dos llamas: crece al fundirse y luego con la carga.
 		var merge: float = smoothstep(0.3, MERGED_AT, _join)

@@ -93,11 +93,7 @@ var _jet_audio: AudioStreamPlayer
 
 func _ready() -> void:
 	add_to_group(&"player")
-	_steps = AudioStreamRandomizer.new()
-	for st: AudioStream in STEP_SFX:
-		_steps.add_stream(-1, st)
-	_steps.random_pitch = 1.12
-	_steps.random_volume_offset_db = 2.0
+	_steps = SoundTakes.pool(STEP_SFX, 1.12, 2.0)
 	Events.grimoire_opened.connect(func() -> void: _locked = true)
 	Events.grimoire_closed.connect(func() -> void: _locked = false)
 	Events.stargaze_changed.connect(_stargaze)
@@ -143,8 +139,8 @@ func _on_spell_impacted(hit: SpellHit) -> void:
 		refill_flash = 1.0
 
 
-## Gravedad (Arcano + Tierra): un fragmento llegó al pozo. A la bolsa si cabe (o a la tolva con
-## Envío directo); con la bolsa llena, el pozo lo lanza a la tolva igualmente.
+## Gravedad (Arcano + Tierra): un fragmento llegó al pozo. A la bolsa si cabe (o al Tragón con
+## Envío directo); con la bolsa llena, el pozo lo lanza al Tragón igualmente.
 func gravity_collect(index: int) -> void:
 	if _shards == null:
 		return
@@ -443,7 +439,7 @@ func _update_tear_pickup(from: Vector3, forward: Vector3, delta: float) -> bool:
 func _collect(index: int) -> void:
 	var pos: Vector3 = _shards.position_of(index)
 	if GameState.has_direct_send():
-		# Envío directo: el fragmento desaparece del suelo y vuela solo a la tolva.
+		# Envío directo: el fragmento desaparece del suelo y vuela solo al Tragón.
 		var t: ShardType = _shards.collect(index, null)
 		GameState.send_direct(t, pos)
 		if index == _target_shard:

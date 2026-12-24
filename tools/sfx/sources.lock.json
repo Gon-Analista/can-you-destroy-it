@@ -1,0 +1,32 @@
+{
+  "game-sound-effects": {
+    "version": "0.2.5",
+    "tarball": "https://registry.npmjs.org/game-sound-effects/-/game-sound-effects-0.2.5.tgz",
+    "integrity": "sha512-xDWIZOGOelE/BcsYra4cHv4xZxznXAFlvC4UtQLTHpQ1dUmyQtOsMt0c/S6McVIFMxfx/VKOSMh7qVa0Ednm8g=="
+  },
+  "supersonic-scsynth-samples": {
+    "version": "0.107.1",
+    "tarball": "https://registry.npmjs.org/supersonic-scsynth-samples/-/supersonic-scsynth-samples-0.107.1.tgz",
+    "integrity": "sha512-+Gw1zcSd8gUeaK8Vj6EbjHg+iC1LaFCTnWhvM5jwD4iCjuTztgSOpLdGfrQkNsswLeUyotonluDOxTOgsV++9Q=="
+  },
+  "@fastmotion/sfx": {
+    "version": "0.7.0",
+    "tarball": "https://registry.npmjs.org/@fastmotion/sfx/-/sfx-0.7.0.tgz",
+    "integrity": "sha512-HsjnggdW4k6iZWdWO1Pu1N2jGZm+h7nEI8u7zry20z0G8ftqa7U2R5FEy02jtCbKR3Z+S3cRDS+rCxHPPu2PHQ=="
+  },
+  "media-cut-workbench-sounds-sfx": {
+    "version": "0.1.0",
+    "tarball": "https://registry.npmjs.org/media-cut-workbench-sounds-sfx/-/media-cut-workbench-sounds-sfx-0.1.0.tgz",
+    "integrity": "sha512-HFXCd6eaHE3lsFxjY1/ekeaCAM3k6xSFJkpThZd80cV9GXxnUdjcxZrz3CVz7J8LdxGFJCWdru2uS9Oz8cGWxg=="
+  },
+  "@minicut/music-samples-1": {
+    "version": "1.0.0",
+    "tarball": "https://registry.npmjs.org/@minicut/music-samples-1/-/music-samples-1-1.0.0.tgz",
+    "integrity": "sha512-DIUjmXIgTzib3fxJ4sHPWRfDsabTB/ye+DY3o0rb/wABJPyKmoWFsY6pDMICWDwNq3bVhJx/UpuJ9BViWxrZcg=="
+  },
+  "@minicut/music-samples-2": {
+    "version": "1.0.0",
+    "tarball": "https://registry.npmjs.org/@minicut/music-samples-2/-/music-samples-2-1.0.0.tgz",
+    "integrity": "sha512-TETf6WB3y8GYYPDMOE9NWZjXsg4coqSOfr/5USmDjRxztzfD6Kf5obuZlKy5IKbKrjhLwyaWUKr6p9wy3tIeIQ=="
+  }
+}

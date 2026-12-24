@@ -14,7 +14,7 @@ const MAX_WEAK: int = 8
 ## Escala pentatónica (semitonos) que recorre el golpe a medida que crece la racha: sube una
 ## octava y vuelve a empezar (antes subía sin parar y acababa chillando).
 const STREAK_LADDER: PackedInt32Array = [0, 2, 4, 7, 9, 12, 9, 7, 4, 2]
-## Golpes al cristal (tools/sfx_loop.py): diez variantes en tres timbres (cuenco, cristal y
+## Golpes al cristal (tools/sfx/world.py): diez variantes en tres timbres (cuenco, cristal y
 ## mazo) con ataque suave; se eligen al azar sin repetir el anterior.
 const TINKS: Array[AudioStream] = [
 	preload("res://audio/sfx/sfx_crystal_hit_01.ogg"),
@@ -294,12 +294,7 @@ func save_state() -> void:
 
 
 func _setup_audio() -> void:
-	_tink_random = AudioStreamRandomizer.new()
-	for s: AudioStream in TINKS:
-		_tink_random.add_stream(-1, s)
-	_tink_random.random_pitch = 1.0
-	_tink_random.random_volume_offset_db = 2.5
-	_tink_random.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
+	_tink_random = SoundTakes.pool(TINKS, 1.0, 2.5)
 	for i: int in 6:
 		var p := AudioStreamPlayer3D.new()
 		p.bus = &"SFX"
@@ -308,10 +303,7 @@ func _setup_audio() -> void:
 		p.max_polyphony = 1
 		add_child(p)
 		_tink_players.append(p)
-	var breaks := AudioStreamRandomizer.new()
-	for s: AudioStream in BREAKS:
-		breaks.add_stream(-1, s)
-	breaks.random_pitch = 1.1
+	var breaks := SoundTakes.pool(BREAKS, 1.1)
 	_break_player = _voice(breaks, &"SFX", 30.0)
 	_break_player.volume_db = -15.0
 	_accent_player = AudioStreamPlayer.new()
@@ -319,10 +311,7 @@ func _setup_audio() -> void:
 	_accent_player.max_polyphony = 2
 	add_child(_accent_player)
 	_spell_player = _voice(null, &"Valley", 40.0)  # AudioDirector.VALLEY_BUS: eco del valle
-	var arcs := AudioStreamRandomizer.new()
-	for st: AudioStream in ARC_SFX:
-		arcs.add_stream(-1, st)
-	arcs.random_pitch = 1.2
+	var arcs := SoundTakes.pool(ARC_SFX, 1.2)
 	_arc_player = _voice(arcs, &"SFX", 20.0)
 	var hum: AudioStreamPlayer3D = _voice(HUM_SFX, &"Ambience", 14.0)  # bucle: en la importación
 	hum.name = "Hum"
@@ -441,7 +430,7 @@ func receive_hit(hit: SpellHit) -> void:
 		pass
 	elif hit.resonant:
 		HitStop.trigger(get_tree(), 0.13 if hit.apotheosis else 0.09)
-		_accent_player.stream = RESONANT_SFX
+		_accent_player.stream = SoundTakes.of(RESONANT_SFX)
 		_accent_player.volume_db = -3.0
 		_accent_player.play()
 	elif hit.recipe:
@@ -450,7 +439,7 @@ func receive_hit(hit: SpellHit) -> void:
 	elif tier.damage >= 3:
 		HitStop.trigger(get_tree(), ImpactStyle.stop_sec(hit))
 	if hit.by_player and balance.streak_milestones.has(hit.streak):
-		_accent_player.stream = STREAK_SFX
+		_accent_player.stream = SoundTakes.of(STREAK_SFX)
 		_accent_player.volume_db = -5.0
 		_accent_player.play()
 		Events.streak_milestone.emit(hit.streak)
@@ -679,7 +668,7 @@ func add_crack(at: Vector3, radius: float) -> void:
 
 ## Para CrystalGeodes: un sonido de acento del cristal.
 func play_accent(stream: AudioStream, pitch: float, db: float) -> void:
-	_accent_player.stream = stream
+	_accent_player.stream = SoundTakes.of(stream)
 	_accent_player.pitch_scale = pitch
 	_accent_player.volume_db = db
 	_accent_player.play()
@@ -811,10 +800,7 @@ func _apply_element(hit: SpellHit) -> void:
 		)
 	if el and not el.impact_sfx.is_empty():
 		if not _element_sounds.has(el):
-			var r := AudioStreamRandomizer.new()
-			for st: AudioStream in el.impact_sfx:
-				r.add_stream(-1, st)
-			r.random_pitch = 1.1
+			var r := SoundTakes.pool(el.impact_sfx, 1.1)
 			_element_sounds[el] = r
 		_spell_player.stream = _element_sounds[el]
 		_spell_player.global_position = hit.position
@@ -873,10 +859,7 @@ func _play_spell_impact(hit: SpellHit) -> void:
 	if hit.recipe.impact_sfx.is_empty():
 		return
 	if not _spell_impacts.has(hit.recipe):
-		var r := AudioStreamRandomizer.new()
-		for s: AudioStream in hit.recipe.impact_sfx:
-			r.add_stream(-1, s)
-		r.random_pitch = 1.08
+		var r := SoundTakes.pool(hit.recipe.impact_sfx, 1.08)
 		_spell_impacts[hit.recipe] = r
 	_spell_player.stream = _spell_impacts[hit.recipe]
 	_spell_player.global_position = hit.position
@@ -892,7 +875,7 @@ func _enter_layer(idx: int) -> void:
 	_global_flash = 1.0
 	_core_pulse = 1.0
 	_shudder = 1.0
-	_accent_player.stream = SURGE_SFX
+	_accent_player.stream = SoundTakes.of(SURGE_SFX)
 	_accent_player.volume_db = 0.0
 	_accent_player.pitch_scale = 0.8
 	_accent_player.play()
@@ -938,7 +921,7 @@ func _surge(hit: SpellHit) -> void:
 	_core_pulse = 1.0
 	_shudder = 1.0
 	_hd_fx.play(hit.position, hit.normal, hit.tier, true, true)
-	_accent_player.stream = SURGE_SFX
+	_accent_player.stream = SoundTakes.of(SURGE_SFX)
 	_accent_player.volume_db = -2.0
 	_accent_player.pitch_scale = 1.0
 	_accent_player.play()

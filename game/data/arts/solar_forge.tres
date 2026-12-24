@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://data/defs/spell_tier.gd" id="tier"]
 [ext_resource type="Resource" path="res://data/spells/vfx_supernova.tres" id="vis"]
 [ext_resource type="AudioStream" path="res://audio/sfx/sfx_meteor_boom_01.ogg" id="impact"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_sun_begin_01.ogg" id="begin"]
 
 [sub_resource type="Gradient" id="ramp"]
 offsets = PackedFloat32Array(0, 0.2, 0.45, 0.72, 1)
@@ -61,3 +62,4 @@ damage_mult = 26.0
 amount_by_level = PackedFloat32Array(5, 5, 5.5, 6, 6.6, 7.2, 7.8, 8.5, 9.2, 10, 11, 12.5, 15, 19, 25)
 color = Color(1, 0.45, 0.1, 1)
 hot = Color(1, 0.88, 0.55, 1)
+begin_sfx = ExtResource("begin")

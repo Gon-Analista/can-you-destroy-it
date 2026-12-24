@@ -1,23 +1,13 @@
 class_name ChargeFeedback
 extends Node
 ## El golpe de cada etapa de la carga de un combinado (ver ChargeStages): al encajar un círculo
-## suena una campana con su "thrum" (más aguda en cada etapa, por la pentatónica de La), la
-## cámara da un tirón y cierra un poco el campo de visión, las manos retroceden y se iluminan,
-## el orbe destella y la mirilla late (`Events.spell_charge_stage`). La última etapa es la
-## potencia completa: suena el acorde grande y todo pega más fuerte. El bucle de carga sube a
-## escalones, uno por etapa. Lo crea y lo llama SpellCaster.
+## suena el golpe propio de ese hechizo (`SpellRecipe.charge_ring_sfx`: fuego, hielo, trueno,
+## piedra..., cada etapa mayor que la anterior, por la pentatónica de La), la cámara da un tirón
+## y cierra un poco el campo de visión, las manos retroceden y se iluminan, el orbe destella y la
+## mirilla late (`Events.spell_charge_stage`). La última etapa es la potencia completa: suena el
+## acorde grande del hechizo y todo pega más fuerte. El bucle de carga sube a escalones, uno por
+## etapa. Lo crea y lo llama SpellCaster.
 
-## Campanas de las etapas intermedias, de grave a aguda (La4, Do#5, Mi5, Fa#5). Con menos de 5
-## etapas se usan las últimas: la de antes de la potencia completa siempre es el Fa#.
-const STAGE_SFX: Array[AudioStream] = [
-	preload("res://audio/sfx/sfx_charge_stage_01.ogg"),
-	preload("res://audio/sfx/sfx_charge_stage_02.ogg"),
-	preload("res://audio/sfx/sfx_charge_stage_03.ogg"),
-	preload("res://audio/sfx/sfx_charge_stage_04.ogg"),
-]
-const FULL_SFX: AudioStream = preload("res://audio/sfx/sfx_charge_full_01.ogg")
-## Los hechizos del cielo suenan una cuarta más grave (La -> Mi: siguen en la tonalidad).
-const SKY_PITCH: float = 0.75
 ## Tono y volumen del bucle de carga sin cargar y con la carga completa.
 const LOOP_PITCH := Vector2(0.85, 1.25)
 const LOOP_DB := Vector2(-18.0, -6.0)
@@ -26,17 +16,20 @@ const LOOP_GLIDE: float = 7.0
 
 var camera: Camera3D
 var hands: WizardHands
-## Campanas propias, una por etapa (la última, la de la potencia completa): la Gran Convergencia
-## suena la nota de cada elemento. Vacío: las de siempre.
+## Golpes que mandan sobre los del hechizo, uno por etapa (el último, el de la potencia completa):
+## la Gran Convergencia suena la nota de cada elemento. Vacío: los del hechizo.
 var stage_sfx: Array[AudioStream] = []
 
+## El hechizo que se carga (sus sonidos).
+var _recipe: SpellRecipe
 ## Nivel actual del bucle de carga (0..1).
 var _loop_level: float = 0.0
 
 
-## Empieza una carga con `stages` etapas (0 = continua).
-func begin(stages: int) -> void:
+## Empieza una carga con `stages` etapas (0 = continua) con los sonidos de `recipe`.
+func begin(stages: int, recipe: SpellRecipe = null) -> void:
 	_loop_level = 0.0
+	_recipe = recipe
 	Events.spell_charge_stage.emit(0, stages)
 
 
@@ -45,24 +38,11 @@ func end() -> void:
 	Events.spell_charge_stage.emit(-1, 0)
 
 
-## Se completa la etapa `stage` de `total`. `sky`: hechizo del cielo (los círculos están sobre
-## el blanco).
-func stage(stage_index: int, total: int, sky: bool) -> void:
+## Se completa la etapa `stage` de `total`.
+func stage(stage_index: int, total: int) -> void:
 	var full: bool = stage_index >= total
 	var f: float = float(stage_index) / float(maxi(total, 1))
-	var pitch: float = SKY_PITCH if sky else 1.0
-	if not stage_sfx.is_empty():
-		var own: AudioStream = stage_sfx[clampi(stage_index - 1, 0, stage_sfx.size() - 1)]
-		AudioDirector.play_sfx(own, -2.0 if full else lerpf(-6.0, -3.0, f))
-	elif full:
-		AudioDirector.play_sfx(FULL_SFX, -2.0, pitch)
-	else:
-		var idx: int = STAGE_SFX.size() - (total - stage_index)
-		# Con 6 etapas (Apoteosis) la primera suena una cuarta por debajo de la siguiente (Mi4).
-		var below: float = 0.75 if idx < 0 else 1.0
-		AudioDirector.play_sfx(
-			STAGE_SFX[clampi(idx, 0, STAGE_SFX.size() - 1)], lerpf(-9.0, -5.0, f), pitch * below
-		)
+	AudioDirector.play_sfx(stage_sound(stage_index, total), -2.0 if full else lerpf(-7.0, -4.0, f))
 	if camera is CameraRig:
 		var rig := camera as CameraRig
 		rig.add_trauma(0.32 if full else 0.1 + 0.08 * f)
@@ -70,6 +50,19 @@ func stage(stage_index: int, total: int, sky: bool) -> void:
 	if hands:
 		hands.play_charge_stage(stage_index, total)
 	Events.spell_charge_stage.emit(stage_index, total)
+
+
+## El golpe de esa etapa: el de `stage_sfx` si manda, o el del hechizo. Se cuentan desde el final:
+## el de antes de la potencia completa es siempre el mayor de sus círculos.
+func stage_sound(stage_index: int, total: int) -> AudioStream:
+	if not stage_sfx.is_empty():
+		return stage_sfx[clampi(stage_index - 1, 0, stage_sfx.size() - 1)]
+	if _recipe == null:
+		return null
+	var rings: Array[AudioStream] = _recipe.charge_ring_sfx
+	if stage_index >= total or rings.is_empty():
+		return _recipe.charge_full_sfx
+	return rings[clampi(rings.size() - (total - stage_index), 0, rings.size() - 1)]
 
 
 ## Bucle de carga: con etapas sube a escalones (y un poco dentro de cada una); sin etapas, con

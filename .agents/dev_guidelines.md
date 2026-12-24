@@ -47,26 +47,14 @@ Tecnologías ya previstas (validar la versión al integrarlas):
 | Arte pixel | Aseprite (fuentes `.aseprite`) + exportación PNG | Importar con filtro nearest. |
 | Mallas del prototipo | `core/mesh_kit.gd` (prismas, conos, cajas con normales planas y color por vértice) | Corrige el orden de vértices solo. |
 | Bichos y familiares | **Blender** por código (`pip install bpy`): `tools/blender/{kit,critters,owls}.py` -> `critters/models/*.glb`, `familiars/models/*.glb` | Colores, tamaño y ojos salen de los `.tres`: si cambian, volver a ejecutarlo. UV.x = vaivén, UV.y = brillo (`critter_toon.gdshader`). |
-| Mapa (casas, muebles, estaciones, paisaje, cristales sueltos) | **Blender** por código: `tools/blender/{hut,sanctum,machines,land,crystals}.py` (taller común: `forge.py`) -> `*/models/*.glb` | En el juego se cogen por pieza con `ModelKit.add/mesh`. Alfa del color = dibujo de `terrain.gdshader`; UV.y = brillo (`gloss_map` = 1). `plants.glb` y `crystals.glb` se importan sin LOD. Las medidas de los fragmentos salen de `data/shards/*.tres`. Para verlo: `tests/tools/map_shots.gd` y `model_gallery.gd`. |
+| Mapa (casas, muebles, estaciones, paisaje, cristales sueltos) | **Blender** por código: `tools/blender/{hut,sanctum,machines,glutton,land,crystals}.py` (taller común: `forge.py`) -> `*/models/*.glb` | En el juego se cogen por pieza con `ModelKit.add/mesh`. Alfa del color = dibujo de `terrain.gdshader`; UV.y = brillo (`gloss_map` = 1). `plants.glb` y `crystals.glb` se importan sin LOD. Las medidas de los fragmentos salen de `data/shards/*.tres`. Para verlo: `tests/tools/map_shots.gd` y `model_gallery.gd`. |
 | Contorno pixel art | `fx/outline.gdshader`: post-proceso de profundidad + normales | Técnica estándar de "3D pixel art" en Godot 4. |
-| SFX del prototipo | `tools/sfx_synth.py` y `tools/sfx_loop.py` (numpy + scipy + ffmpeg) | Reproducible con semillas fijas; afinado en La mayor. |
+| Efectos de sonido (todos) | `tools/sfx/sources.py` (baja las grabaciones CC0) y `tools/sfx/build.py [--only regex] [--out DIR]` -> `game/audio/sfx/*.ogg` | Mezclas de grabaciones reales con semilla fija. `spells.py`: los sonidos de cada combinación; `world.py`: el resto; `elements.py`: fuego, hielo, rayo, roca...; `kit.py`: el taller; `levels.json`: la sonoridad de cada uno. Todo lo que tiene nota, en La mayor. |
 | Elementos y combinaciones | `tools/gen_spells.py` -> `game/data/elements/{bolt,earth,arcane}.tres`, `game/data/spells/{vfx_*,recipe_*}.tres` | Números, textos, colores y sonidos de Rayo, Tierra, Arcano y sus combinaciones; Chispa, Escarcha, Bola de Fuego y Choque Térmico siguen a mano. |
 | Balance | `tools/balance_sim.py` | Simula la partida con los datos reales; ver sección 8. |
-| SFX de combinaciones | `tools/sfx_combos.py` (rayo, roca, trueno, meteoro, terremoto, magnetismo, lanza, plasma, cargas) | Semillas fijas. |
-| SFX de venas y Pilón | `tools/sfx_veins.py` (campanas de vena, carga y rayo del Pilón, coro de los hitos) | Semillas fijas. |
-| SFX de la carga por etapas | `tools/sfx_charge_stages.py` (campana por escalón en pentatónica de La, acorde de máxima potencia) | Semillas fijas. |
-| SFX del cuerpo del golpe | `tools/sfx_impacts.py` (`sfx_hit_<estilo>_01..03`: fuego, arcano, hielo, rayo, roca, viento; los usa `HdImpact.play_hit`) | Semillas fijas; orden de `ImpactStyle`. |
-| SFX del meteorito | `tools/sfx_meteor.py` (destello en el cielo, silbido de caída, estruendo) | Semillas fijas. |
-| SFX del espacio de los golpes | `tools/sfx_space.py` (cola subgrave, soplo al revés antes del golpe) | Semillas fijas; la reverb y el eco los pone el bus `Valley` de `AudioDirector`. |
-| SFX de los bichos | `tools/sfx_critters.py` (boing, chillidos, splorch, bocina, coscorrón) | Semillas fijas. |
-| SFX de Lágrimas, final, báculo y rangos | `tools/sfx_tears.py`, `sfx_finale.py`, `sfx_staff.py`, `sfx_ranks.py` | Semillas fijas. |
-| SFX de runas y nodos hito | `tools/sfx_runes.py`, `tools/sfx_milestones.py` | Semillas fijas; los bucles se importan con `loop=true`. |
 | Retrato del mago (HUD) | `tools/make_wizard_portrait.py` | Pixel art procedural; claves de material y tono que `WizardPortrait` pinta por rango. |
 | Sprite del báculo | `tools/make_staff_sprite.py` | Pixel art procedural. |
-| Cielo del Grimorio | `tools/sky_art.py [--only nebula\|figures\|<figura>] [--preview DIR]` -> `game/ui/sky/*.webp`; sonidos, `tools/sfx_sky.py` | Las figuras van en un lienzo de 440x300, el mismo de `UpgradeNode.star_pos` y `StarChart.TRUNKS`. Capturas: `tests/tools/grimoire_shots.gd`. |
-| SFX de familiares | `tools/sfx_familiars.py` (ululatos, píos, aleteo, recoger, invocar) | Semillas fijas. |
-| SFX de movimiento | `tools/sfx_move.py` (doble salto, levitación en bucle, carga agotada) | Semillas fijas. |
-| SFX de la casucha | `tools/sfx_hut.py` (puerta, viento, revelación, ambiente de dentro) | Igual que el resto: semillas fijas. |
+| Cielo del Grimorio | `tools/sky_art.py [--only nebula\|figures\|<figura>] [--preview DIR]` -> `game/ui/sky/*.webp` | Las figuras van en un lienzo de 440x300, el mismo de `UpgradeNode.star_pos` y `StarChart.TRUNKS`. Capturas: `tests/tools/grimoire_shots.gd`. |
 | Música | `tools/music_synth.py` (valle por capas) y `tools/music_title.py` (vals del título) | Mismos instrumentos sintetizados; bucles sin costura. |
 | Cielo (nubes y noche) | `tools/sky_clouds.py` (numpy + scipy) -> `game/world/sky/{clouds_a,clouds_b,night_sky}.webp`; en el juego, `world/sky.gdshader` y `CrystalClouds` | Cada nube guarda la luz desde seis lados; los colores los reparte `DayNight`. `night_sky.webp` sale de la nebulosa del Grimorio (`--nebula`). Para verlo: `tests/tools/sky_shots.gd`. |
 | Cristal destructible | `tools/crystal_volume.py` (numpy + scipy) -> `game/crystal/data/crystal_volume.bin`; en el juego `CrystalVolume` + `CrystalChunks` | La forma, las capas, las geodas y las densidades se cambian en el script y se vuelve a hornear. |
@@ -309,7 +297,16 @@ godot --path game --write-movie /tmp/captura/f.png --fixed-fps 60 --quit-after 1
 ## 7. Audio
 
 - Buses: `Master`, `Music`, `SFX`, `UI`, `Ambience`. Volumen de cada uno en Opciones.
-- Variaciones con `AudioStreamRandomizer` (tono y sample) para golpes, fragmentos y entregas.
+- **Nada suena dos veces igual** (`SoundTakes`): `sfx_x_01_b.ogg`, `_c`... son otras tomas de `sfx_x_01.ogg`. El código
+  nombra sólo la primera; `AudioDirector.play_sfx` reparte las tomas sin repetir la última. Un reproductor propio (3D)
+  usa `SoundTakes.of(sonido)`, o `SoundTakes.pool(lista, tono, volumen)` para mezclar varios. Nunca un
+  `AudioStreamRandomizer` a mano. Las tomas se cargan de fondo al arrancar.
+- **Cada combinación tiene sus sonidos**: inicio de la carga, cinco círculos de menos a más, potencia completa, bucle (que
+  es también su vuelo), tres lanzamientos y tres impactos. Una combinación nueva añade su voz en `tools/sfx/spells.py`;
+  `tests/smoke/sounds_smoke.gd` falla si comparte alguno con otra.
+- **Las Artes (X, Z, C, V) son lo más espectacular del juego**: ningún combinado suena más fuerte ni más largo que sus finales
+  (`sfx_cut_rift`, `sfx_sun_burst`, `sfx_star_final`, `sfx_dragon_burst`).
+- Los sonidos nuevos salen de `tools/sfx/`, sólo con grabaciones **CC0**, y los `*_loop` se importan con `loop=true`.
 - La música añade capas con cada rango de mago (Aprendiz -> Leyenda): `AudioDirector.set_music_layers(n)`.
   Las capas se generan con `tools/music_synth.py`; todas deben durar exactamente lo mismo y tener `loop=true` en su
   importación (lo comprueba `tests/smoke/music_layers_smoke.gd`). Toda música nueva, en La mayor o compatible con la
@@ -322,7 +319,7 @@ godot --path game --write-movie /tmp/captura/f.png --fixed-fps 60 --quit-after 1
 - **Simulador de balance**: `python3 tools/balance_sim.py` (añade `--log` para ver cada compra). Lee los `.tres` de
   `game/data/` y juega la partida entera con dos jugadores ("eficiente", cota optimista, y "normal", el que manda
   para las reglas del GDD): daño por nivel, combinaciones, ecos, resonancia, fragmentos por valor del daño, bolsa,
-  telequinesis, viajes a la trituradora y al Santuario. Informa de la duración, el Pilón al final, los huecos
+  telequinesis, viajes al Tragón y al Santuario. Informa de la duración, el Pilón al final, los huecos
   entre compras (y para qué se ahorraba) y una nota; objetivo: 2 a 3 h, algo comprable cada < 60 s la primera
   hora y nunca > 3 min sin mejora. Si cambias una regla de juego que toque la economía (daño, fragmentos,
   logística), cópiala también en el simulador. Para probar números sin tocar los datos: `--tuning archivo.py`.
@@ -360,10 +357,11 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   `tests/smoke/sky_chart_smoke.gd`, que cada mejora tiene su estrella y ninguna se pisa; `grimoire_click_smoke.gd`, el cielo
   con ratón y Tab (con ventana);
   `tests/smoke/arts_smoke.gd`, las cuatro Artes de principio a fin (y que sin Reserva no salen);
+  `tests/smoke/sounds_smoke.gd`, que cada combinación tiene sonidos propios y que las tomas no se repiten;
   `tests/smoke/movement_smoke.gd`, el doble salto y la levitación (no toca la partida guardada);
   `tests/smoke/tutorial_smoke.gd`, el tutorial del principio de punta a punta (no toca la partida guardada);
   `tests/smoke/arcane_smoke.gd`, el Arcano, sus ecos, la Gravedad y la Resonancia Arcana;
-  `tests/smoke/familiars_smoke.gd`, los familiares recolectores y hechiceros, la tolva y la palanca;
+  `tests/smoke/familiars_smoke.gd`, los familiares recolectores y hechiceros, y lo que le llevan al Tragón;
   `tests/smoke/veins_pylon_smoke.gd`, las venas, la Pureza, los hitos y el rayo del Pilón;
   `tests/smoke/hand_animator_smoke.gd`, las animaciones y los cambios de estado de las manos 3D;
   `tests/smoke/charge_stages_smoke.gd`, los escalones de carga por nivel, que cada uno suena una vez y que el
@@ -376,8 +374,8 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   `tests/smoke/ranks_smoke.gd`, los rangos (umbrales, ceremonia una vez, capas de música, cifras, Espejo);
   `tests/smoke/critters_smoke.gd`, los bichos: zonas de aparición, tope, reventón por el camino real de la mira,
   que no roban golpes al cristal, el coscorrón sin daño, el Rayo encadenado y la opción sin sangre;
-  `tests/smoke/stations_smoke.gd`, el suelo del Santuario (se sube andando, no se atraviesa) y la palanca de la
-  Trituradora (se elige mirándola con margen, F o clic);
+  `tests/smoke/stations_smoke.gd`, el suelo del Santuario (se sube andando, no se atraviesa) y el Tragón
+  (abre la boca al llegar y come con un toque de F, sin mirarlo);
   `tests/smoke/debug_menu_smoke.gd`, que "comprar todo" del menú de depuración lo deja todo al máximo;
   `tests/smoke/settings_smoke.gd`, que las opciones nuevas (FOV, VSync, FPS, invertir Y...) se guardan y se
   aplican, también en pausa;

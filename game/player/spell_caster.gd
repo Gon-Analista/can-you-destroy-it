@@ -65,8 +65,8 @@ const CAST_SFX: Array[AudioStream] = [
 ]
 const READY_SFX: AudioStream = preload("res://audio/sfx/sfx_spark_ready_01.ogg")
 const FIZZLE_SFX: AudioStream = preload("res://audio/sfx/sfx_spark_fizzle_01.ogg")
-## El golpe grave al soltar un combinado (el estruendo del meteorito, más agudo y bajo).
-const RELEASE_SFX: AudioStream = preload("res://audio/sfx/sfx_meteor_boom_01.ogg")
+## El golpe grave al soltar un combinado (el mismo para todos: va debajo de su lanzamiento).
+const RELEASE_SFX: AudioStream = preload("res://audio/sfx/sfx_release_01.ogg")
 ## Entregas que salen disparadas de las manos hacia delante: al soltarlas, empujan al mago.
 const FORWARD_DELIVERIES: Array[SpellRecipe.Delivery] = [
 	SpellRecipe.Delivery.FRONT,
@@ -743,19 +743,20 @@ func _begin_combine(by_input: bool = true) -> void:
 		StaffCombos.charge_sec(_active_recipe),
 		bal.charge_stage_min_sec
 	)
-	_stage_fx.begin(_stages.count)
+	_stage_fx.begin(_stages.count, _active_recipe)
 	if hands:
 		hands.begin_combine(_active_recipe.visual)
 	if _active_recipe.is_triple():
 		# Las manos y la gema: acorde de tres notas y la llama del báculo viaja al orbe.
-		AudioDirector.play_sfx(TRIPLE_SFX, -2.0)
+		AudioDirector.play_sfx(TRIPLE_SFX, -5.0)
 		if hands and hands.staff:
 			hands.staff.begin_triple()
 	AudioDirector.play_sfx(_active_recipe.combine_sfx, -3.0)
 	_charge_player.stream = _active_recipe.charge_loop_sfx
 	_charge_player.pitch_scale = 0.85
 	_charge_player.volume_db = -18.0
-	_charge_player.play()
+	# Cada carga entra en un punto distinto del bucle: no empieza siempre igual.
+	_charge_player.play(randf() * _charge_player.stream.get_length())
 	Events.spell_combine_started.emit(_active_recipe)
 
 
@@ -769,7 +770,7 @@ func _update_combine(delta: float) -> void:
 	# Cada etapa completada encaja su círculo con su golpe (una sola vez cada una).
 	var new_stage: int = _stages.advance(k)
 	if new_stage > 0:
-		_stage_fx.stage(new_stage, _stages.count, sky)
+		_stage_fx.stage(new_stage, _stages.count)
 	# El rugido del fuego sube de tono y de volumen con la carga (a escalones si va por etapas).
 	_stage_fx.update_loop(_charge_player, k, _stages, delta)
 	# El mundo vibra un poco mientras se concentra el poder (pasa por Settings.screen_shake).
@@ -984,12 +985,7 @@ func _start_cooldown(side: int, seconds: float) -> void:
 
 
 func _randomizer(streams: Array[AudioStream], pitch: float) -> AudioStreamRandomizer:
-	var r := AudioStreamRandomizer.new()
-	for s: AudioStream in streams:
-		r.add_stream(-1, s)
-	r.random_pitch = pitch
-	r.random_volume_offset_db = 2.0
-	return r
+	return SoundTakes.pool(streams, pitch, 2.0)
 
 
 ## Pantalla de carga: un proyectil de cada aspecto (ver SpellDelivery.warm_up).

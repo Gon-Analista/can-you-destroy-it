@@ -5,7 +5,7 @@ extends Node3D
 ## flotan a media altura latiendo como un corazón (luz, halo HD, motas y su latido) y hay que
 ## recogerlas: con F (el Jugador apunta con `target`), con la Telequinesis o, con el Ojo del
 ## Núcleo, solas desde lejos. Los familiares no las ven. Al recogerlas van directas al contador
-## (`GameState.collect_tear`), no a la bolsa ni a la trituradora.
+## (`GameState.collect_tear`), no a la bolsa ni al Tragón.
 ## Antes de excavar (`apply`) aplica también los nodos del Núcleo: Fractura del Corazón (más daño
 ## de los combinados) y Corazón Vidente (más golpes resonantes en el Corazón).
 ## Pool fijo: nada se instancia durante el juego.
@@ -77,10 +77,7 @@ func _ready() -> void:
 	var mesh: ArrayMesh = ModelKit.mesh(MODEL, &"Tear")
 	var mat := ShaderMaterial.new()
 	mat.shader = TEAR_SHADER
-	_beat_random = AudioStreamRandomizer.new()
-	for s: AudioStream in BEAT_SFX:
-		_beat_random.add_stream(-1, s)
-	_beat_random.random_pitch = 1.04
+	_beat_random = SoundTakes.pool(BEAT_SFX, 1.04)
 	for i: int in MAX_TEARS:
 		_build_slot(i, mesh, mat)
 	for i: int in BURSTS:

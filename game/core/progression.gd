@@ -23,8 +23,8 @@ var geodes: Dictionary[int, int] = {}
 var hut_door_open: bool = false
 ## Paso del tutorial del principio (ver Tutorial.Step; 8 = terminado).
 var tutorial_step: int = 0
-## Veces que el jugador ya ha hecho cada acción con su tecla (recoger, echar a la tolva, palanca,
-## abrir el Grimorio...). Con eso el HUD deja de repetir instrucciones que ya se saben.
+## Veces que el jugador ya ha hecho cada acción con su tecla (recoger, dar de comer al
+## Tragón, abrir el Grimorio...). Con eso el HUD deja de repetir instrucciones que ya se saben.
 var learned: Dictionary[StringName, int] = {}
 ## Mejoras pagables que el jugador ya ha visto en el Grimorio: id -> nivel que se ofrecía. La
 ## guía sólo lleva al Santuario por las que no ha visto (también tras volver a cargar).

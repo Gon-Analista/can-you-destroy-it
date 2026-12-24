@@ -225,7 +225,7 @@ func _place_eye() -> bool:
 		_eye_age = 0.0
 		_eye_root.visible = true
 		_eye_player.global_position = p
-		_eye_player.stream = OPEN_SFX
+		_eye_player.stream = SoundTakes.of(OPEN_SFX)
 		_eye_player.pitch_scale = _rng.randf_range(1.1, 1.3)
 		_eye_player.volume_db = -10.0
 		_eye_player.play()
@@ -246,7 +246,7 @@ func _pop_eye(mult: float) -> void:
 	_eye_burst.global_position = at
 	_eye_burst.restart()
 	_eye_player.global_position = at
-	_eye_player.stream = EYE_SFX
+	_eye_player.stream = SoundTakes.of(EYE_SFX)
 	_eye_player.pitch_scale = _rng.randf_range(0.95, 1.1)
 	_eye_player.volume_db = -2.0
 	_eye_player.play()
@@ -316,7 +316,7 @@ func _start_star() -> bool:
 		_star_fall = 0.0
 		_star_root.visible = true
 		_star_player.global_position = land
-		_star_player.stream = WHISTLE_SFX
+		_star_player.stream = SoundTakes.of(WHISTLE_SFX)
 		_star_player.volume_db = 0.0
 		_star_player.play()
 		return true
@@ -329,7 +329,7 @@ func _land_star() -> void:
 	_star_root.visible = false
 	_star_burst.global_position = at + Vector3.UP * 0.5
 	_star_burst.restart()
-	_star_player.stream = BOOM_SFX
+	_star_player.stream = SoundTakes.of(BOOM_SFX)
 	_star_player.volume_db = 2.0
 	_star_player.play()
 	var tier: SpellTier = SPARK.tiers[SPARK.tiers.size() - 1]

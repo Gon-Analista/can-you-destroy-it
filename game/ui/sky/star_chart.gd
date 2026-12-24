@@ -38,7 +38,7 @@ const PAGES: Array[Array] = [
 	[&"earth", "TIERRA", "#e0b070", &"turtle", "LA TORTUGA", "El peso de la montaña"],
 	[&"arcane", "ARCANO", "#c79bff", &"eye", "EL OJO", "Magia pura y sus ecos"],
 	[CORE_PAGE, "NÚCLEO", "#ff7ad9", &"heart", "EL CORAZÓN", "Se paga con Lágrimas del Núcleo"],
-	[&"owl", "BÚHO", "#9fc8ff", &"owl", "EL BÚHO", "Recoger, triturar y familiares"],
+	[&"owl", "BÚHO", "#9fc8ff", &"owl", "EL BÚHO", "Recoger, dar de comer y familiares"],
 ]
 ## Raíz de las constelaciones que no nacen de un despertar.
 const ROOTS: Dictionary[StringName, Vector2] = {

@@ -14,6 +14,7 @@ const PILLAR_SHADER: Shader = preload("res://fx/hd/hd_pillar.gdshader")
 const BOOM_SFX: AudioStream = preload("res://audio/sfx/sfx_nuke_boom_01.ogg")
 const BOOM_PITCH: PackedFloat32Array = [1.05, 0.9, 0.74]
 const POOL: int = 3
+const ART_UNDER_DB: float = -8.0
 const WAIT: float = 0.45
 ## Radio (m) de la cúpula y alto (m) del hongo por nivel (13, 14, 15).
 const RADIUS: Array[float] = [20.0, 31.0, 48.0]
@@ -97,11 +98,13 @@ func _on_impacted(hit: SpellHit) -> void:
 	if hit.warmup or hit.minor or hit.echo or not hit.by_player or hit.recipe == null:
 		return
 	if hit.level >= ElementDef.NUKE_LEVEL:
-		blast(hit.position, hit.recipe.circle_color, hit.recipe.circle_hot, hit.level)
+		# Las Artes tienen su propio final: la bomba suena por debajo, sin taparlo.
+		var under: float = ART_UNDER_DB if hit.recipe.id.begins_with("art_") else 0.0
+		blast(hit.position, hit.recipe.circle_color, hit.recipe.circle_hot, hit.level, under)
 
 
-## Bomba de nivel `level` (13 a 15) en `at`.
-func blast(at: Vector3, color: Color, hot: Color, level: int) -> void:
+## Bomba de nivel `level` (13 a 15) en `at`. `db`: cuánto más baja o alta suena.
+func blast(at: Vector3, color: Color, hot: Color, level: int, db: float = 0.0) -> void:
 	var now: float = float(Time.get_ticks_msec()) / 1000.0
 	if now - _last < WAIT:
 		return
@@ -139,7 +142,7 @@ func blast(at: Vector3, color: Color, hot: Color, level: int) -> void:
 	b.light.omni_range = RADIUS[b.rank] * 2.2
 	b.light.visible = true
 	AudioDirector.play_sfx(
-		BOOM_SFX, 1.0 + float(b.rank), BOOM_PITCH[b.rank], AudioDirector.VALLEY_BUS
+		BOOM_SFX, 1.0 + float(b.rank) + db, BOOM_PITCH[b.rank], AudioDirector.VALLEY_BUS
 	)
 	ScreenDistortion.shock(at, RADIUS[b.rank] * 1.6, 1.0, 1.0 + 0.25 * float(b.rank))
 	var cam: Camera3D = get_viewport().get_camera_3d()

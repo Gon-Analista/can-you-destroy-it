@@ -8,7 +8,7 @@ extends Node3D
 ## quietos se congelan para no gastar física.
 ## Recoger: el fragmento se vuelve intangible y vuela hacia la mano encogiéndose.
 ## Gravedad (Arcano + Tierra): los fragmentos sueltos giran en espiral hasta un pozo y, al
-## llegar, avisan con `swallowed` (quien abrió el pozo decide si van a la bolsa o a la tolva).
+## llegar, avisan con `swallowed` (quien abrió el pozo decide si van a la bolsa o al Tragón).
 ## Vórtice (nodo hito): igual, pero hacia `vortex_target` (el mago, que se mueve) y avisan con
 ## `vortexed`. Lo que gira (pozo o vórtice) no está suelto: no lo cogen los familiares.
 
@@ -136,7 +136,7 @@ func _ready() -> void:
 		body.add_to_group(&"shards")
 		body.set_meta(&"shard_index", i)
 		body.collision_layer = SHARD_LAYER
-		body.collision_mask = 1 | (1 << 1) | SHARD_LAYER
+		body.collision_mask = 1 | (1 << 1) | CrystalGlutton.BODY_LAYER | SHARD_LAYER
 		body.contact_monitor = true
 		body.max_contacts_reported = 1
 		body.mass = 0.2
@@ -174,11 +174,7 @@ func _ready() -> void:
 
 
 func _setup_audio() -> void:
-	_clink_random = AudioStreamRandomizer.new()
-	for s: AudioStream in CLINK_STREAMS:
-		_clink_random.add_stream(-1, s)
-	_clink_random.random_pitch = 1.12
-	_clink_random.random_volume_offset_db = 3.0
+	_clink_random = SoundTakes.pool(CLINK_STREAMS, 1.12, 3.0)
 	for i: int in clink_players:
 		var p := AudioStreamPlayer3D.new()
 		p.bus = &"SFX"
@@ -187,10 +183,7 @@ func _setup_audio() -> void:
 		p.max_db = -2.0
 		add_child(p)
 		_clinks.append(p)
-	var pickup := AudioStreamRandomizer.new()
-	for s: AudioStream in PICKUP_SFX:
-		pickup.add_stream(-1, s)
-	pickup.random_pitch = 1.05
+	var pickup := SoundTakes.pool(PICKUP_SFX, 1.05)
 	_pickup_player = AudioStreamPlayer.new()
 	_pickup_player.bus = &"SFX"
 	_pickup_player.stream = pickup

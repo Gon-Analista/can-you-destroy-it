@@ -4,7 +4,10 @@
 [ext_resource type="Script" path="res://data/defs/spell_recipe.gd" id="recipe"]
 [ext_resource type="Script" path="res://data/defs/spell_tier.gd" id="tier"]
 [ext_resource type="Resource" path="res://data/spells/vfx_ice_lance.tres" id="vis"]
-[ext_resource type="AudioStream" path="res://audio/sfx/sfx_frost_impact_01.ogg" id="impact"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_frost_dragon_impact_01.ogg" id="impact1"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_frost_dragon_impact_02.ogg" id="impact2"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_frost_dragon_impact_03.ogg" id="impact3"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_dragon_begin_01.ogg" id="begin"]
 
 [sub_resource type="Gradient" id="ramp"]
 offsets = PackedFloat32Array(0, 0.2, 0.45, 0.72, 1)
@@ -41,7 +44,7 @@ circle_color = Color(0.825, 1.275, 1.5, 1)
 circle_hot = Color(1.656, 1.764, 1.8, 1)
 tier = SubResource("t")
 visual = ExtResource("vis")
-impact_sfx = Array[AudioStream]([ExtResource("impact")])
+impact_sfx = Array[AudioStream]([ExtResource("impact1"), ExtResource("impact2"), ExtResource("impact3")])
 
 [resource]
 script = ExtResource("art")
@@ -61,3 +64,4 @@ damage_mult = 20.0
 amount_by_level = PackedFloat32Array(4.5, 4.5, 5, 5, 5.5, 5.5, 6, 6, 6.5, 6.5, 7, 7.5, 8, 9, 10)
 color = Color(0.55, 0.85, 1, 1)
 hot = Color(0.92, 0.98, 1, 1)
+begin_sfx = ExtResource("begin")

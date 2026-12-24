@@ -330,7 +330,7 @@ func _update_charge(delta: float) -> void:
 	var k: float = _stages.charge_at(_time)
 	var stage: int = _stages.advance(k)
 	if stage > 0:
-		_feedback.stage(stage, STAGES, false)
+		_feedback.stage(stage, STAGES)
 		_mote_glow[stage - 1] = 6.0
 		_mote_glow[stage - 1 + STAGES] = 6.0
 	_loop.pitch_scale = lerpf(0.8, 1.35, float(_stages.reached) / STAGES + k * 0.1)

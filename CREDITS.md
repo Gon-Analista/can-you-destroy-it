@@ -25,9 +25,24 @@ Pendiente: confirmar los términos de uso comercial de Sprite AI antes de public
 
 El antebrazo, la manga, las joyas, la piel, el esqueleto y las animaciones son propios.
 
-## Arte y sonido propios
+## Sonidos
 
-El resto del arte y todo el sonido del prototipo son propios, generados por código en este repo
-(`game/core/mesh_kit.gd`, `game/world/`, `game/crystal/`, `tools/sfx_synth.py`).
+Los efectos son mezclas propias (`tools/sfx/`) hechas con grabaciones **CC0** (dominio público: no obligan a citar a
+nadie; se anotan aquí por agradecimiento y para saber de dónde salen).
+
+| Grabaciones | Autores | Paquete de npm del que se bajan |
+|---|---|---|
+| Golpes, ciencia ficción, rol, interfaz, casino | Kenney | `game-sound-effects` 0.2.5 |
+| Animales, agua, truenos, viento, monstruos, objetos | Colaboradores de OpenGameArt y Freesound (FSD50K) | `game-sound-effects` 0.2.5 |
+| Ambientes, campanas, tambores | Sonic Pi | `supersonic-scsynth-samples` 0.107.1 |
+| Brillos, golpes de cine, mecanismos | SFX Kit (Wyzowl) | `@fastmotion/sfx` 0.7.0 |
+| Muelles, silbatos, gongs, soplidos | Ben Burnes, Motion Monkey y otros | `media-cut-workbench-sounds-sfx` 0.1.0 |
+| Instrumentos de orquesta | VSCO 2 CE y VCSL (Versilian Studios) | `@minicut/music-samples-1` y `-2` 1.0.0 |
+
+No hay voces ni sonidos generados con IA. La música es propia (`tools/music_*.py`).
+
+## Arte propio
+
+El resto del arte es propio, generado por código en este repo (`game/core/mesh_kit.gd`, `game/world/`, `game/crystal/`).
 
 `docs/referencias/` contiene imágenes de referencia, no se usan como recursos del juego.

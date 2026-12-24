@@ -8,11 +8,9 @@ extends Resource
 ## una tecla pequeña junto a la mira, y a partir de la segunda cifra ya no se enseña nada.
 @export var pickup_learn: int = 4
 @export var pickup_forget: int = 20
-## Mantener F para echar a la tolva y tocar F para la palanca.
+## Tocar F para dar de comer al Tragón.
 @export var feed_learn: int = 2
 @export var feed_forget: int = 8
-@export var lever_learn: int = 2
-@export var lever_forget: int = 8
 ## Abrir el Grimorio junto al atril.
 @export var grimoire_learn: int = 2
 @export var grimoire_forget: int = 6
