@@ -19,9 +19,12 @@ diferencia"). Sólo cambia lo que se ve: el daño, el maná y las recargas son l
 - **Dragón de Escarcha**: más grande, con alas de aurora y estelas. Se despide subiendo, abre un sello, se tira en picado
   y deja una corona de púas de hielo.
 - Tiempos nuevos: el Corte espera 0,62 s con la pantalla partida; la figura del cielo tarda 0,6 s en caer; el dragón sube
-  hasta 1,7 s antes del picado.
+  hasta 2 s antes del picado.
 - Los destellos respetan "Destellos" de las opciones, y el temblor, el suyo.
-@@PRUEBAS@@
+- **Cómo se probó:** las 38 pruebas de `tests/smoke`, todas bien (`arts_smoke` comprueba además que el cielo se abre y que
+  todo se recoge al acabar); el daño de las cuatro a nivel 8, medido antes y después, sale parecido; grabadas en partida a
+  nivel 8 y 10. Capturas en `docs/capturas/arte_*`.
+- **Pendiente:** jugarlo a mano y medir los FPS con una tarjeta gráfica real y en la Steam Deck: el remate llena la pantalla.
 
 ## 2026-12-24 · Sonidos y música más bajos de serie
 

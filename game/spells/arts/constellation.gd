@@ -26,11 +26,12 @@ const SKY_EVERY: int = 3
 const LINE_SHARE: float = 0.4
 const SKY_SHARE: float = 0.35
 const FINAL_SHARE: float = 0.25
-## La figura del cielo: cuánto por encima del cristal y hacia el mago (m), cuánto más grande, el
-## tamaño que tiene al caer y lo que tarda en desplomarse.
-const GREAT_UP: float = 17.0
-const GREAT_NEAR: float = 24.0
-const GREAT_SPAN: float = 24.0
+## La figura del cielo: cuánto por encima de la tuya, cuánto hacia el mago y su radio (partes de la
+## distancia al mago: cabe entera en la pantalla de cerca y de lejos), el aumento con el que cae y
+## lo que tarda en desplomarse.
+const GREAT_UP: float = 0.21
+const GREAT_NEAR: float = 0.22
+const GREAT_SPAN: float = 0.27
 const GREAT_LAND: float = 1.5
 const GREAT_FALL_SEC: float = 0.6
 
@@ -81,9 +82,9 @@ func _star_quad(i: int) -> MeshInstance3D:
 	var q: MeshInstance3D = HdFx.quad(STAR_SHADER, 1.0, 9)
 	var m: ShaderMaterial = q.material_override
 	m.set_shader_parameter(&"color", def.color)
-	m.set_shader_parameter(&"rays", 2.2)
+	m.set_shader_parameter(&"rays", 1.7)
 	m.set_shader_parameter(&"ray_count", 4.0)
-	m.set_shader_parameter(&"falloff", 5.0)
+	m.set_shader_parameter(&"falloff", 3.6)
 	m.set_shader_parameter(&"cover", 0.35)
 	m.set_shader_parameter(&"seed", float(i))
 	q.top_level = true
@@ -121,7 +122,7 @@ func begin() -> bool:
 	_blaze = 0.0
 	_hide()
 	var up: Vector3 = arts.aim()["position"]
-	arts.stage.enter(self, ArtStage.Backdrop.NIGHT, up + Vector3.UP * GREAT_UP, 0.55)
+	arts.stage.enter(self, ArtStage.Backdrop.NIGHT, up + Vector3.UP * 25.0, 0.6)
 	set_process(true)
 	return true
 
@@ -355,10 +356,11 @@ func _draw_great(dt: float) -> void:
 	for s: Star in _stars:
 		span = maxf(span, s.at.distance_to(mid))
 	var near: Vector3 = (eye - mid) * Vector3(1.0, 0.0, 1.0)
-	var goal: Vector3 = mid + Vector3.UP * GREAT_UP + near.normalized() * GREAT_NEAR
+	var far: float = eye.distance_to(mid)
+	var goal: Vector3 = mid + Vector3.UP * GREAT_UP * far + near.normalized() * GREAT_NEAR * far
 	var follow: float = 1.0 - exp(-dt * 7.0)
 	_great_mid = goal if _great_scale <= 0.0 else _great_mid.lerp(goal, follow)
-	_great_scale = lerpf(_great_scale, clampf(GREAT_SPAN / span, 1.0, 6.0), follow)
+	_great_scale = lerpf(_great_scale, clampf(GREAT_SPAN * far / span, 1.3, 6.0), follow)
 	_blaze = move_toward(_blaze, 1.0 if _firing >= 0.0 else 0.0, dt * 3.0)
 	var drop: float = pow(_fall, 2.6)
 	var at: Vector3 = _great_mid.lerp(mid, drop)

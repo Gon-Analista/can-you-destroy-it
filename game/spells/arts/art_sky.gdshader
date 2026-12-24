@@ -61,7 +61,7 @@ void fragment() {
 	} else if (mode == 2) {
 		float band = exp(-pow(dot(d, normalize(vec3(0.55, 0.6, 0.35))) / 0.2, 2.0));
 		c = mix(vec3(0.012, 0.016, 0.07), vec3(0.06, 0.05, 0.2), clamp(d.y + 0.2, 0.0, 1.0));
-		c += (color.rgb * 0.28 + vec3(0.16, 0.12, 0.4)) * band * pow(n, 1.5) * 1.6;
+		c += (color.rgb * 0.28 + vec3(0.16, 0.12, 0.4)) * band * pow(n, 1.5) * 0.95;
 		c += hot.rgb * (stars(d, 70.0, 0.95 - band * 0.05) + stars(d, 32.0, 0.975) * 1.6);
 		// Esferas armilares: tres círculos finísimos que giran despacio.
 		for (int i = 0; i < 3; i++) {
@@ -80,7 +80,7 @@ void fragment() {
 			float folds = 0.45 + 0.55 * hd_noise(vec3(a * 5.0 + fi * 9.0, clock * 0.7, fi));
 			float veil = smoothstep(0.0, 0.02, h) * exp(-max(h, 0.0) * 6.5) * folds;
 			vec3 tone = mix(vec3(0.15, 1.0, 0.65), mix(color.rgb, vec3(0.6, 0.35, 1.0), clamp(h * 4.0, 0.0, 1.0)), 0.35 + 0.2 * fi);
-			c += tone * veil * 0.8;
+			c += tone * veil * 0.62;
 		}
 		c += hot.rgb * stars(d, 60.0, 0.97) * 0.8;
 	}

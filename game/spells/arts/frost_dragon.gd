@@ -41,10 +41,10 @@ const DIVE_MAX: float = 4.2
 const FADE_SEC: float = 0.7
 ## Despedida: altura (m) mínima y máxima a la que sube, tope de segundos subiendo y velocidad del
 ## picado (m/s).
-const RISE_UP := Vector2(18.0, 46.0)
-const RISE_MAX: float = 1.7
-const RISE_SPEED: float = 74.0
-const PLUNGE_SPEED: float = 105.0
+const RISE_UP := Vector2(22.0, 52.0)
+const RISE_MAX: float = 2.0
+const RISE_SPEED: float = 60.0
+const PLUNGE_SPEED: float = 84.0
 ## Alas: envergadura de cada una (en escalas), varillas, y aleteos (rad/s).
 const WING_SPAN: float = 5.6
 const WING_STEPS: int = 14
@@ -230,8 +230,8 @@ func _goal() -> Vector3:
 ## estaría dentro) y a la vista del mago sin levantar la cabeza.
 func _summit(at: Vector3) -> Vector3:
 	var near: Vector3 = (arts.camera.global_position - at) * Vector3(1.0, 0.0, 1.0)
-	var up: float = clampf(near.length() * 0.38, RISE_UP.x, RISE_UP.y)
-	return at + Vector3.UP * up + near * 0.38
+	var up: float = clampf(near.length() * 0.45, RISE_UP.x, RISE_UP.y)
+	return at + Vector3.UP * up + near * 0.45
 
 
 func _process(delta: float) -> void:
@@ -466,9 +466,7 @@ func _flap(delta: float) -> void:
 				(right * out * cos(lift) + up * sin(lift) + fwd * sweep * 0.6).normalized()
 			)
 			lead.append(at)
-			var chord: float = (
-				_size * 3.2 * _spread * (1.0 - 0.55 * u) * (1.0 + 0.16 * absf(sin(u * 14.0)))
-			)
+			var chord: float = _size * 3.2 * _spread * (1.0 - 0.55 * u)
 			back.append(
 				at - fwd * chord - up * chord * 0.22 * sin(_age * WING_BEAT - u * 1.9 - 0.9)
 			)
@@ -477,7 +475,7 @@ func _flap(delta: float) -> void:
 		var m: ShaderMaterial = SpellArt.mat(_wings[w])
 		m.set_shader_parameter(&"clock", _age)
 		m.set_shader_parameter(&"fade", 1.0)
-		m.set_shader_parameter(&"energy", 0.7)
+		m.set_shader_parameter(&"energy", 0.95)
 		_tips[w].append(lead[WING_STEPS - 1])
 		if _tips[w].size() > TRAIL:
 			_tips[w].remove_at(0)

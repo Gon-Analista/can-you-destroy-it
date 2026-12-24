@@ -316,7 +316,7 @@ func _throw_chunks(at: Vector3, normal: Vector3, level: int) -> void:
 		c.at = at + spread * _radius * 0.25 + out * 2.0
 		c.vel = (out + spread * 0.85) * randf_range(14.0, 34.0)
 		c.spin = Vector3(randf(), randf(), randf()).normalized()
-		c.size = randf_range(0.5, 1.9) * lerpf(1.0, 1.8, float(level) / 15.0)
+		c.size = randf_range(0.45, 1.6) * lerpf(1.0, 1.8, float(level) / 15.0)
 		c.age = 0.0
 		c.mesh.visible = true
 
@@ -395,7 +395,9 @@ func _move_chunks(delta: float) -> bool:
 			# Rebota una vez, pesado, y se va encogiendo.
 			c.at.y = ground + c.size * 0.3
 			c.vel = Vector3(c.vel.x * 0.4, absf(c.vel.y) * 0.22, c.vel.z * 0.4)
-		var s: float = c.size * (1.0 - smoothstep(2.6, 3.6, c.age))
+		# El que se te echa encima se deshace antes de taparte la vista.
+		var near: float = arts.camera.global_position.distance_to(c.at)
+		var s: float = c.size * (1.0 - smoothstep(2.6, 3.6, c.age)) * smoothstep(10.0, 34.0, near)
 		if s <= 0.01:
 			c.age = -1.0
 			c.mesh.visible = false
