@@ -513,7 +513,7 @@ func _process(delta: float) -> void:
 		and not menu.is_open()
 	)
 	_crosshair.visible = captured and not menu.is_open()
-	var hide_top: bool = _loop.intro or mirror_screen.is_open or rune_screen.is_open
+	var hide_top: bool = _loop.intro or _grimoire.is_open or mirror_screen.is_open or rune_screen.is_open
 	_essence.visible = not hide_top
 	_essence_title.visible = not hide_top
 	_update_menu_hint(captured and not menu.is_open(), delta)

@@ -129,6 +129,12 @@ signal menu_closed
 signal locale_changed
 @warning_ignore("unused_signal")
 signal grimoire_opened
+## El Grimorio está en el cielo: el mago levanta la cabeza (o la baja) en `sec` segundos.
+@warning_ignore("unused_signal")
+signal stargaze_changed(on: bool, sec: float)
+## El cielo del Grimorio tapa toda la pantalla (el valle puede dejar de dibujarse) o empieza a irse.
+@warning_ignore("unused_signal")
+signal sky_covered(on: bool)
 @warning_ignore("unused_signal")
 signal grimoire_closed
 ## Mensaje para el HUD ("¡BOLSA LLENA!", "¡MEJORA DISPONIBLE!"...).

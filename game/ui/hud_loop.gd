@@ -278,7 +278,7 @@ func _process(delta: float) -> void:
 	var available: bool = _guide.has_new_upgrade()
 	if available and not _had_available and prog.tutorial_step == Tutorial.Step.DONE:
 		AudioDirector.play_sfx(AVAILABLE_SFX, -2.0)
-		_push_hint(tr("¡MEJORA DISPONIBLE EN EL SANTUARIO!"), C_GOLD)
+		_push_hint(tr("¡MEJORA DISPONIBLE!  TAB: MIRA AL CIELO"), C_GOLD)
 	_had_available = available
 	queue_redraw()
 

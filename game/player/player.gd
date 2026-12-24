@@ -17,6 +17,9 @@ const DOUBLE_JUMP_SFX: AudioStream = preload("res://audio/sfx/sfx_double_jump_01
 const LEVITATE_SFX: AudioStream = preload("res://audio/sfx/amb_levitate_loop.ogg")
 const LEVITATE_EMPTY_SFX: AudioStream = preload("res://audio/sfx/sfx_levitate_empty_01.ogg")
 
+## Hacia dónde mira al abrir el Grimorio (el cielo de las constelaciones).
+const STARGAZE_PITCH_DEG: float = 76.0
+
 @export var walk_speed: float = 4.5
 @export var sprint_speed: float = 8.0
 @export var jump_velocity: float = 5.4
@@ -61,6 +64,9 @@ var _pickup_cooldown: float = 0.0
 var _grab_point: Marker3D
 ## Con el Grimorio abierto el mago no se mueve ni mira.
 var _locked: bool = false
+## Mirada al cielo del Grimorio en marcha (null: ninguna) y la inclinación a la que volver.
+var _gaze_tween: Tween
+var _gaze_pitch: float = 0.0
 var _telekinesis_timer: float = 0.0
 var _coyote: float = 0.0
 var _jump_buffer: float = 0.0
@@ -94,6 +100,7 @@ func _ready() -> void:
 	_steps.random_volume_offset_db = 2.0
 	Events.grimoire_opened.connect(func() -> void: _locked = true)
 	Events.grimoire_closed.connect(func() -> void: _locked = false)
+	Events.stargaze_changed.connect(_stargaze)
 	Events.menu_opened.connect(func() -> void: _locked = true)
 	Events.menu_closed.connect(func() -> void: _locked = false)
 	Events.upgrade_bought.connect(func(_id: StringName, _l: int) -> void: _apply_upgrades(true))
@@ -317,6 +324,19 @@ func look(relative: Vector2) -> void:
 	rotate_y(-relative.x * sens)
 	var dy: float = relative.y * (-1.0 if Settings.invert_y else 1.0)
 	_head.rotation.x = clampf(_head.rotation.x - dy * sens, deg_to_rad(-80), deg_to_rad(80))
+
+
+## Abrir el Grimorio: levanta la cabeza al cielo; al cerrarlo, vuelve a mirar donde miraba.
+func _stargaze(on: bool, sec: float) -> void:
+	if _gaze_tween:
+		_gaze_tween.kill()
+	elif on:
+		_gaze_pitch = _head.rotation.x
+	_gaze_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	var to: float = deg_to_rad(STARGAZE_PITCH_DEG) if on else _gaze_pitch
+	_gaze_tween.tween_property(_head, ^"rotation:x", to, sec)
+	if not on:
+		_gaze_tween.tween_callback(func() -> void: _gaze_tween = null)
 
 
 func _physics_process(delta: float) -> void:

@@ -2,6 +2,12 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-24 · El Grimorio se vuelve un cielo de constelaciones
+
+**Qué cambia** (pedido del equipo: "que al apretar TAB mires para arriba y salgan las estrellas, espectaculares, y ese
+sea la rama de mejora, que sea más como un árbol que se va abriendo y quede más claro qué es cada mejora"). Primera
+subida: el cielo, las nueve figuras, la ficha y los sonidos. Faltan tutorial, inglés y pruebas.
+
 ## 2026-12-24 · Artes: hechizos que se hacen con las manos, y niveles hasta el 15
 
 **Qué cambia** (pedido del equipo: "pon 3 niveles más de hechizos para que el nivel máximo sea 15 y sean nukes de

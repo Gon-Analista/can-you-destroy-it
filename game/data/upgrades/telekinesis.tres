@@ -14,5 +14,5 @@ stat = &"telekinesis_radius"
 values = PackedFloat32Array(0, 2, 3.5, 5, 7, 9.5, 12)
 value_format = "atrae a %d m"
 level_names = PackedStringArray("Sin telequinesis")
-element = &""
-star_pos = Vector2i(112, 190)
+element = &"owl"
+star_pos = Vector2i(220, 172)

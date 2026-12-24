@@ -168,7 +168,7 @@ func purchase_block(node: UpgradeNode) -> StringName:
 	if not is_revealed(node):
 		return &"hidden"
 	for req: StringName in node.prerequisites:
-		if not _has_requirement(req):
+		if not has_requirement(req):
 			return &"locked"
 	var needed: float = node.needed_ratio(level)
 	if needed > 0.0 and not reveal_all:
@@ -182,7 +182,7 @@ func purchase_block(node: UpgradeNode) -> StringName:
 
 ## Una mejora comprada, "recipe:<id>": una combinación ya descubierta, o "pylon:<0..1>": el
 ## Pilón lleno al menos hasta esa marca (progreso real, como sus hitos).
-func _has_requirement(req: StringName) -> bool:
+func has_requirement(req: StringName) -> bool:
 	var r: String = req
 	if r.begins_with("recipe:"):
 		return discovered_recipes.has(StringName(r.trim_prefix("recipe:")))

@@ -8,6 +8,9 @@ extends Resource
 @export var hand_capacity: int = 1
 @export var first_upgrade_cost: int = 5
 @export var autosave_interval_sec: float = 30.0
+## Con Tab se inscribe en cualquier sitio. Apagado, el cielo sólo se consulta y hay que ir al
+## atril del Santuario para comprar.
+@export var grimoire_buy_anywhere: bool = true
 
 @export_group("Sensación del golpe")
 ## Si se pulsa durante el enfriamiento, el lanzamiento se guarda este tiempo

@@ -15,4 +15,4 @@ values = PackedFloat32Array(4, 4.8, 5.6, 6.5, 7.5, 8.7, 10)
 value_format = "%.1f por segundo"
 level_names = PackedStringArray()
 element = &""
-star_pos = Vector2i(212, 60)
+star_pos = Vector2i(92, 150)

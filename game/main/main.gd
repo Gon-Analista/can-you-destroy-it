@@ -134,6 +134,14 @@ func _ready() -> void:
 	GameState.emit_all()
 	if OS.is_debug_build():
 		_setup_autoplay()
+	# Con el cielo del Grimorio delante, ni el valle ni la magia se dibujan.
+	Events.sky_covered.connect(
+		func(on: bool) -> void:
+			_world.render_target_update_mode = (
+				SubViewport.UPDATE_DISABLED if on else SubViewport.UPDATE_ALWAYS
+			)
+			_magic.set_drawing(not on)
+	)
 	_warm_up()
 
 

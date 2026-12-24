@@ -14,5 +14,5 @@ stat = &"bag_capacity"
 values = PackedFloat32Array(15, 30, 60, 150)
 value_format = "caben %d"
 level_names = PackedStringArray()
-element = &""
-star_pos = Vector2i(60, 110)
+element = &"owl"
+star_pos = Vector2i(220, 232)

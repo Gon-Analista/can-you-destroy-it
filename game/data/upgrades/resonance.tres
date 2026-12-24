@@ -15,4 +15,4 @@ values = PackedFloat32Array(7, 9, 11, 14, 18, 21, 24)
 value_format = "%d %% resonantes"
 level_names = PackedStringArray()
 element = &""
-star_pos = Vector2i(170, 92)
+star_pos = Vector2i(220, 196)
