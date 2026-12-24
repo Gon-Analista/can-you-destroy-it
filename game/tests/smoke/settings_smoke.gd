@@ -15,6 +15,7 @@ var _ok: bool = true
 func _initialize() -> void:
 	root.get_node(^"SaveSystem").set(&"enabled", false)
 	_check_persistence()
+	_check_old_volumes()
 	await _check_live_fov()
 	print("settings_smoke: ", "OK" if _ok else "FALLO")
 	quit(0 if _ok else 1)
@@ -101,6 +102,41 @@ func _check_persistence() -> void:
 		),
 		"restaurar: accesibilidad"
 	)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PATH))
+	a.free()
+	b.free()
+
+
+## Opciones guardadas antes de bajar los sonidos: lo que nadie tocó pasa al volumen nuevo, lo
+## elegido se queda, y volver a subirlo después se respeta.
+func _check_old_volumes() -> void:
+	var cfg := ConfigFile.new()
+	for bus: Array in [
+		["Master", 1.0], ["Music", 0.8], ["SFX", 1.0], ["UI", 0.7], ["Ambience", 0.8]
+	]:
+		cfg.set_value("audio", str(bus[0]), bus[1])
+	cfg.save(TEST_PATH)
+	var script: GDScript = load(SETTINGS_SCRIPT)
+	var a: Node = script.new()
+	a.set(&"path", TEST_PATH)
+	a.call(&"load_settings")
+	var va: Dictionary = a.get(&"bus_volumes")
+	_check(is_equal_approx(VariantCast.to_float(va["SFX"]), 0.5), "efectos antiguos, a la mitad")
+	_check(is_equal_approx(VariantCast.to_float(va["Ambience"]), 0.6), "ambiente antiguo, al 60 %")
+	_check(is_equal_approx(VariantCast.to_float(va["UI"]), 0.7), "interfaz elegida se respeta")
+	_check(is_equal_approx(VariantCast.to_float(va["Music"]), 0.7), "música antigua, al 70 %")
+	va["SFX"] = 1.0
+	a.call(&"save_settings")
+	var b: Node = script.new()
+	b.set(&"path", TEST_PATH)
+	b.call(&"load_settings")
+	var vb: Dictionary = b.get(&"bus_volumes")
+	_check(
+		is_equal_approx(VariantCast.to_float(vb["SFX"]), 1.0), "efectos subidos a mano se quedan"
+	)
+	b.call(&"restore_defaults")
+	vb = b.get(&"bus_volumes")
+	_check(is_equal_approx(VariantCast.to_float(vb["SFX"]), 0.5), "restaurar: efectos de serie")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PATH))
 	a.free()
 	b.free()
