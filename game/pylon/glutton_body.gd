@@ -1,9 +1,9 @@
 class_name GluttonBody
 extends Node3D
 ## El cuerpo del Tragón: una bola blandita, medio hámster (`tools/blender/glutton.py`), con toda su
-## animación por código (como los bichos, `Critter`). La cabeza no se parte: la boca es un hueco
-## redondo en la piel, una "o" pequeña al saludar que se estira lo justo para lo que viene, y los
-## ojos y la nariz se apartan por la cara. Al masticar se le hinchan los mofletes. La panza
+## animación por código (como los bichos, `Critter`). La cabeza no se parte: la sonrisa se abre
+## y con ella se estira toda la cara (`_bend`): baja la mandíbula, sube el hocico con la nariz y se
+## apartan los mofletes y los ojos. Al masticar se le hinchan los mofletes. La panza
 ## transparente chapotea y el trasero da un respingo cada vez que suelta maná. No sabe nada de la
 ## bolsa ni del maná: `CrystalGlutton` le dice qué hacer.
 ## Delante es -Z y el origen está a ras del suelo.
@@ -13,6 +13,7 @@ const SKIN_SHADER: Shader = preload("res://pylon/glutton_skin.gdshader")
 const TOON_SHADER: Shader = preload("res://critters/critter_toon.gdshader")
 const INSIDE_SHADER: Shader = preload("res://pylon/glutton_belly_inside.gdshader")
 const EYE_SHADER: Shader = preload("res://pylon/glutton_eye.gdshader")
+const LIP_SHADER: Shader = preload("res://pylon/glutton_lip.gdshader")
 const MOUTH_SHADER: Shader = preload("res://pylon/glutton_mouth.gdshader")
 const SHELL_SHADER: Shader = preload("res://pylon/glutton_belly_shell.gdshader")
 ## Medidas del modelo (m), las mismas que en `tools/blender/glutton.py`.
@@ -35,9 +36,10 @@ const SELF_LIGHT: float = 0.5
 const VIVID: float = 1.35
 ## Por donde entran los cristales.
 const MOUTH := Vector3(0.0, 2.72, -1.35)
-## Centro de la "o" pequeña y de la boca al máximo, y lo que se abre como mucho (media altura, m).
-const MOUTH_SMALL := Vector3(0.0, 2.52, -1.6)
-const MOUTH_WIDE := Vector3(0.0, 2.9, -1.45)
+## Centro de la boca de saludar y de la boca al máximo, y lo que se abre como mucho (media altura,
+## m).
+const MOUTH_SMALL := Vector3(0.0, 2.56, -1.6)
+const MOUTH_WIDE := Vector3(0.0, 2.72, -1.45)
 const OPEN_MAX: float = 0.85
 
 ## Hacia dónde mira (mundo) y si está despierto (con los ojos bien abiertos).
@@ -53,6 +55,7 @@ var _squash: Node3D
 var _toon: ShaderMaterial
 var _mouth: MeshInstance3D
 var _mouth_mat: ShaderMaterial
+var _lip: ShaderMaterial
 var _smile: MeshInstance3D
 var _nose: MeshInstance3D
 var _tail: MeshInstance3D
@@ -108,7 +111,9 @@ func _ready() -> void:
 	ModelKit.add(_squash, MODEL, &"Body", _skin)
 	ModelKit.add(_squash, MODEL, &"Cup", _toon)
 	_nose = ModelKit.add(_squash, MODEL, &"Nose", _toon)
-	_smile = ModelKit.add(_squash, MODEL, &"Smile", _toon)
+	_lip = ShaderMaterial.new()
+	_lip.shader = LIP_SHADER
+	_smile = ModelKit.add(_squash, MODEL, &"Smile", _lip)
 	_tail = ModelKit.add(_squash, MODEL, &"Tail", _toon, TAIL)
 	for s: float in [-1.0, 1.0]:
 		var side := Vector3(s, 1.0, 1.0)
@@ -192,24 +197,30 @@ func _tick_mouth(dt: float) -> void:
 	_gape_v += ((want - _gape) * 300.0 - _gape_v * 24.0) * dt
 	_gape = clampf(_gape + _gape_v * dt, 0.0, OPEN_MAX)
 	var wide: float = _wide()
-	var center: Vector3 = MOUTH_SMALL.lerp(MOUTH_WIDE, wide)
-	var radii := Vector3(_gape * lerpf(0.86, 1.18, wide), _gape, 0.5 + _gape * 0.6)
-	var shown: bool = _gape > 0.05
-	_mouth.visible = shown
-	_smile.visible = not shown
-	_mouth.position = center
-	_mouth.scale = radii.max(Vector3.ONE * 0.001)
-	for mat: ShaderMaterial in [_skin, _mouth_mat]:
-		mat.set_shader_parameter("mouth_center", center)
-		mat.set_shader_parameter("mouth_radii", radii if shown else Vector3.ZERO)
+	var small: float = _small()
+	# Se abre desde la raya de la sonrisa: casi todo hacia abajo, y hacia arriba sólo a lo grande.
+	var size := Vector4(
+		lerpf(0.4, 1.02, wide), lerpf(0.05, 0.78, wide) * small, _gape * 1.15, 0.6 + _gape * 0.5
+	)
+	_mouth.visible = size.z > 0.004
+	_smile.visible = wide < 0.08
+	for mat: ShaderMaterial in [_skin, _lip, _mouth_mat]:
+		mat.set_shader_parameter("gape", small)
+		mat.set_shader_parameter("gape_wide", wide)
+		mat.set_shader_parameter("mouth_center", MOUTH_SMALL.lerp(MOUTH_WIDE, wide))
+		mat.set_shader_parameter("mouth_size", size)
 	# Mofletes: llenos mientras mastica (ñam, ñam), recogidos si la boca necesita sitio.
 	_puff = lerpf(_puff, 0.0, 1.0 - exp(-dt * 2.6))
 	var chew: float = sin(_t * 19.0) * 0.07 * minf(1.0, _puff * 2.0)
 	for i: int in 2:
 		var s: float = -1.0 if i == 0 else 1.0
-		var size: float = 1.0 + _puff * 0.45 + chew * s
-		_cheeks[i].scale = Vector3.ONE * size * lerpf(1.0, 0.55, wide)
-		_cheeks[i].position = CHEEK * Vector3(s, 1.0, 1.0) + Vector3(s, 0.0, 0.6) * 0.42 * wide
+		var puffed: float = 1.0 + _puff * 0.45 + chew * s
+		# Al abrir se estiran a lo alto y se aplanan.
+		var pull := Vector3(1.0 - 0.14 * small, 1.0 + 0.14 * small, 1.0 - 0.14 * small)
+		_cheeks[i].scale = pull * puffed * lerpf(1.0, 0.6, wide)
+		var at: Vector3 = CHEEK * Vector3(s, 1.0, 1.0)
+		at += Vector3(s * 0.3, 0.0, 0.25) * wide + Vector3(s * 0.05, -0.1, 0.0) * small
+		_cheeks[i].position = at + _bend(at, small, wide)
 		_cheeks[i].rotation.y = -s * 0.62
 
 
@@ -217,6 +228,28 @@ func _tick_mouth(dt: float) -> void:
 ## apartan a la vez.
 func _wide() -> float:
 	return smoothstep(0.32, OPEN_MAX, _gape)
+
+
+## Cuánto ha abierto la boca de saludar (0..1).
+func _small() -> float:
+	return clampf(_gape / 0.4, 0.0, 1.0)
+
+
+## Lo que se mueve un punto de la cara al abrir la boca: la misma cuenta que `bend_face`
+## (glutton_face.gdshaderinc), que estira la piel.
+static func _bend(p: Vector3, small: float, wide: float) -> Vector3:
+	var x: float = p.x
+	var y: float = p.y - 2.55
+	var front: float = 1.0 - smoothstep(-0.9, 0.2, p.z)
+	var up: float = exp(-(x * x / 0.9 + (y - 0.4) * (y - 0.4) / 0.55)) * front
+	var down: float = exp(-(x * x / 0.6 + (y + 0.45) * (y + 0.45) / 0.3)) * front
+	var ax: float = absf(x)
+	var side: float = exp(-(y * y / 0.6 + (ax - 0.7) * (ax - 0.7) / 0.5)) * front
+	return Vector3(
+		signf(x) * smoothstep(0.0, 0.4, ax) * side * (0.05 * small + 0.35 * wide),
+		up * (0.16 * small + 0.62 * wide) - down * (0.34 * small + 0.25 * wide),
+		-up * 0.1 * small - down * (0.2 * small + 0.15 * wide)
+	)
 
 
 ## Un punto de la cara, en grados desde el morro: hacia el lado y hacia arriba.
@@ -236,7 +269,8 @@ func _tick_body(dt: float) -> void:
 	var breath: float = sin(_t * (2.4 if awake else 1.3)) * (0.012 if awake else 0.02)
 	var y: float = 1.0 + _sq + breath
 	_squash.scale = Vector3(1.0 / sqrt(y), y, 1.0 / sqrt(y))
-	_squash.rotation.x = -_pitch
+	# Al abrir la boca echa la cabeza un poco atrás.
+	_squash.rotation.x = -_pitch + 0.045 * _small()
 	_squash.rotation.z = sin(_t * 1.1) * 0.012
 	# Bracitos: cuelgan, se agitan de ganas o dan palmadas en la panza tras el eructo.
 	_pat = maxf(0.0, _pat - dt)
@@ -252,7 +286,9 @@ func _tick_body(dt: float) -> void:
 		_arms[i].rotation = Vector3(swing, s * hug, 0.0)
 		# Las orejas se quedan atrás en cada bote y dan un tirón de vez en cuando.
 		var twitch: float = maxf(0.0, sin(_t * 1.7 + float(i) * 2.1) - 0.93) * sin(_t * 34.0) * 3.0
-		_ears[i].rotation = Vector3(-0.12, 0.0, -s * (0.52 + _sq * 2.2 + twitch * 0.5))
+		_ears[i].rotation = Vector3(
+			-0.12 + 0.3 * _small(), 0.0, -s * (0.52 + _sq * 2.2 + twitch * 0.5)
+		)
 	_tail.rotation.z = sin(_t * (16.0 if eager else 3.0)) * (0.4 if eager else 0.12)
 
 
@@ -293,17 +329,20 @@ func _tick_eyes(dt: float) -> void:
 	_gaze_v += ((target - _gaze) * 120.0 - _gaze_v * 15.0) * dt
 	_gaze += _gaze_v * dt
 	var wide: float = _wide()
-	_nose.position = _on_face(NOSE_AT + _gaze * 0.6 + Vector2(0.0, 40.0 * wide), 1.03)
-	_nose.rotation.x = deg_to_rad(30.0 * wide)
+	var small: float = _small()
+	var snout: Vector3 = _on_face(NOSE_AT + _gaze * 0.6, 1.03)
+	_nose.position = snout + _bend(snout, small, wide)
+	_nose.rotation.x = deg_to_rad(16.0 * small + 20.0 * wide)
 	# Dormido, contento o con la boca llena, dos arquitos; si no, ojazos que pestañean.
 	var arcs: bool = _happy > 0.0 or _open < 0.4 or wide > 0.55
 	for i: int in 2:
 		var s: float = -1.0 if i == 0 else 1.0
 		var at := Vector2(EYE_AT.x * s, EYE_AT.y) + _gaze
-		at += Vector2(s * 9.0, 20.0) * wide
+		at += Vector2(s * 7.0, 10.0) * wide
 		var eye: Node3D = _eyes[i]
-		eye.position = _on_face(at, 0.985)
-		var n: Vector3 = (eye.position - HEAD_CENTER) / (HEAD_RADII * HEAD_RADII)
+		var spot: Vector3 = _on_face(at, 0.985)
+		var n: Vector3 = (spot - HEAD_CENTER) / (HEAD_RADII * HEAD_RADII)
+		eye.position = spot + _bend(spot, small, wide)
 		eye.basis = Basis.looking_at(n.normalized(), Vector3.UP)
 		_winks[i].visible = arcs
 		_balls[i].visible = not arcs
@@ -332,7 +371,7 @@ func _build_mouth() -> void:
 	_mouth_mat.set_shader_parameter("head_radii", HEAD_RADII)
 	_mouth_mat.set_shader_parameter("base_center", BASE_CENTER)
 	_mouth_mat.set_shader_parameter("base_radii", BASE_RADII)
-	_mouth = ModelKit.add(_squash, MODEL, &"Belly", _mouth_mat, MOUTH_SMALL)
+	_mouth = ModelKit.add(_squash, MODEL, &"Belly", _mouth_mat)
 	_mouth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 

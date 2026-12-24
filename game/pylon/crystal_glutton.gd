@@ -2,10 +2,10 @@ class_name CrystalGlutton
 extends Node3D
 ## El Tragón: un bicho enorme y gordo que se come los cristales; así se entrega (GDD 2.2: la entrega
 ## es parte del juego). Sustituye a la trituradora y su palanca.
-## 1. Al acercarte abre la boca con un "¿uuh?" y te sigue con los ojos.
+## 1. Al acercarte abre la boca con un "¡iip, iiip!" y te sigue con los ojos.
 ## 2. Un toque de F en cualquier sitio cerca de él, sin mirarlo, y toda la bolsa sale volando a su
 ##    boca, cada vez más deprisa. Cada cristal conserva su tamaño de verdad de la mano a la panza.
-## 3. Los mastica (un ruido por tamaño: de un "pip" con la astilla al atragantón con el pedrusco) y
+## 3. Los mastica (un ruido por tamaño: de un "ñic" con la astilla al moflete a reventar con el pedrusco) y
 ##    caen a su panza transparente, donde se amontonan y se deshacen.
 ## 4. Cada uno sale como un bulto de maná por la ventosa de su trasero y el tubo (`ManaHose`) lo
 ##    lleva al Pilón, que lo cobra al llegar (`ManaPylon.receive_mana`).
@@ -537,7 +537,7 @@ func _update_mood(delta: float) -> void:
 			next = m
 	var hungry: bool = near and bag > 0
 	if hungry or _greet_t > 0.0:
-		gape = maxf(gape, 0.3)
+		gape = maxf(gape, 0.4)
 	_body.mouth_open = gape
 	_body.eager = hungry or _incoming > 0
 	_body.awake = near or queued_count() > 0

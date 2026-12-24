@@ -28,13 +28,16 @@ instance uniform float breeze = 1.0;
 
 #include "res://fx/art_style/art_style.gdshaderinc"
 
+#ifdef FACE_BEND
+#include "res://pylon/glutton_face.gdshaderinc"
+// Donde estaba la piel antes de estirarse: ahí va pegada la pintura.
+varying vec3 v_rest;
+#endif
+
 #ifdef SKIN_HOLE
 // Hueco elíptico en la piel (la panza transparente del Tragón), en espacio del modelo.
 uniform vec3 hole_center = vec3(0.0);
 uniform vec3 hole_radii = vec3(1.0);
-// La boca es otro hueco igual (radios 0 = cerrada), con el labio pintado alrededor.
-uniform vec3 mouth_center = vec3(0.0);
-uniform vec3 mouth_radii = vec3(0.0);
 uniform vec4 lip_color : source_color = vec4(0.86, 0.42, 0.45, 1.0);
 #endif
 
@@ -47,6 +50,25 @@ void vertex() {
 	v_gloss = wet;
 	v_pos = VERTEX;
 	v_nrm = NORMAL;
+#ifdef FACE_BEND
+	v_rest = VERTEX;
+	if (gape + gape_wide > 0.001) {
+		// La normal se rehace con dos puntos vecinos, también estirados.
+		vec3 t1 = normalize(cross(NORMAL, abs(NORMAL.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0)));
+		vec3 t2 = cross(NORMAL, t1);
+		vec3 at = bend_face(VERTEX);
+		vec3 e1 = t1 * 0.03 + bend_face(VERTEX + t1 * 0.03) - at;
+		vec3 e2 = t2 * 0.03 + bend_face(VERTEX + t2 * 0.03) - at;
+		vec3 bent = normalize(cross(e1, e2));
+		NORMAL = dot(bent, NORMAL) < 0.0 ? -bent : bent;
+		VERTEX += at;
+		// Labio: bulto alrededor del hueco.
+		float edge = (mouth_hole(VERTEX) - 1.0) * mouth_size.x;
+		vec3 out_dir = normalize(VERTEX - vec3(0.0, 2.95, -0.1));
+		VERTEX += out_dir * 0.07 * gape * exp(-edge * edge / 0.02);
+		v_pos = VERTEX;
+	}
+#endif
 	if (uv_data) {
 		v_gloss = max(wet, UV.y);
 		float phase = MODEL_MATRIX[3].x * 1.7 + MODEL_MATRIX[3].z;
@@ -60,14 +82,11 @@ void fragment() {
 	if (length((v_pos - hole_center) / hole_radii) < 1.0) {
 		discard;
 	}
-	float lip = 0.0;
-	if (mouth_radii.y > 0.001) {
-		float q = length((v_pos - mouth_center) / mouth_radii);
-		if (q < 1.0) {
-			discard;
-		}
-		lip = smoothstep(0.075, 0.045, (q - 1.0) * mouth_radii.y);
+	float q = mouth_hole(v_pos);
+	if (q < 1.0) {
+		discard;
 	}
+	float lip = smoothstep(0.075, 0.05, (q - 1.0) * max(mouth_size.x, 0.2)) * step(0.0, 9.0 - q);
 #endif
 	vec3 c = albedo.rgb;
 	if (use_vertex_color) {
@@ -80,7 +99,11 @@ void fragment() {
 	c = mix(c, max(mix(vec3(grey), c, vivid), 0.0) * 0.9, art_style);
 	vec3 n = normalize(v_nrm);
 	// Un bicho mide menos de un metro: las manchas del valle, a su tamaño.
+#ifdef FACE_BEND
+	c = art_paint(c, v_rest * 4.5, n, art_style * paint);
+#else
 	c = art_paint(c, v_pos * 4.5, n, art_style * paint);
+#endif
 	float under = smoothstep(0.35, -0.8, n.y) * art_style * paint;
 	c *= mix(vec3(1.0), vec3(0.66, 0.66, 0.88), under);
 #ifdef SKIN_HOLE

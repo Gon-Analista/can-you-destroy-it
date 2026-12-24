@@ -12,14 +12,18 @@ llega al contenedor", y "que abra la boca con un sonidito cuando te acercas").
   `glutton_body.gd`, modelo de `tools/blender/glutton.py`), de unos 4 m, girado para enseñar la cara a quien llega.
 - **Rediseñado tras verlo** (pedido del equipo: "es muy feo y que abra la boca así me perturba", "los dientes atraviesan
   el sprite"): ahora es una bola blandita tipo hámster, con ojazos brillantes, orejas redondas y mofletes que se le
-  hinchan al masticar. Ni dientes ni cabeza partida: la boca es una "o" pequeña que se estira lo justo para el cristal
-  que viene, y se cierra en una sonrisa. Los cristales entran siempre de frente.
+  hinchan al masticar. Ni dientes ni cabeza partida. Los cristales entran siempre de frente.
+- **Abre la boca con toda la cara** (pedido del equipo: "no se le deforma la cara ni se le mueve la nariz, sólo cambia su
+  boca a un hoyo"): la sonrisa se abre, baja la mandíbula, sube el hocico con la nariz y se estiran los mofletes y los
+  ojos. La piel se deforma en `glutton_face.gdshaderinc`; `GluttonBody._bend` mueve lo demás con la misma cuenta.
+- **Voz de hámster** (pedido del equipo): chilliditos, roer a mordisquitos, mofletes que hacen pop y una risita tras el
+  eructo. El trasero suelta burbujas en vez de pedorretas.
 - **Entregar es un toque de F** a menos de 6,5 m, sin mirarlo y sin mantener la tecla: toda la bolsa sale volando a su
   boca. La primera bolsa (15) sale en 0,9 s (antes, 2,7 s y aún había que tirar de la palanca)
   y la más grande (150) en 3,2 s (antes, casi 15 s).
-- **Abre la boquita con un "¿uuh?"** cuando te acercas (9 m) y te sigue con los ojos.
+- **Abre la boquita con un "¡iip, iiip!"** cuando te acercas (9 m) y te sigue con los ojos.
 - **Cada cristal conserva su tamaño** de la mano a la panza, que es transparente: se amontonan, se empujan y se deshacen.
-- **Un ruido por tamaño**, de un "pip" con la astilla al atragantón con el pedrusco; al acabar, eructa según lo comido.
+- **Un ruido por tamaño**, de un "ñic" con la astilla a un "¡pop!" con la boca llena con el pedrusco; al acabar, eructa según lo comido.
 - **La ventosa del trasero** suelta el maná: cada cristal es un bulto que recorre el tubo (`mana_hose.gd`) y cae dentro
   del Pilón. El maná se cobra al llegar.
 - Es sólido para el mago, pero los hechizos lo atraviesan: no tapa los disparos al cristal.

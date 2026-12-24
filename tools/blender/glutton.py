@@ -67,7 +67,7 @@ def lump():
     for s in (-1, 1):
         parts.append(ball((1.2 * s, 0.24, -1.42), (0.56, 0.3, 0.74), 10, 16))
         parts.append(ball((1.45 * s, 0.3, 0.95), (0.6, 0.36, 0.68), 10, 16))
-    return sculpt(parts, 0.07, 9000, 9, cut_floor=0.0)
+    return sculpt(parts, 0.06, 15000, 10, cut_floor=0.0)
 
 
 def coat(g):
