@@ -28,7 +28,9 @@ const HANDS_BLENDER: int = 1
 ## Versión de los volúmenes de serie, guardada en las opciones (sin ella, es la 1).
 const AUDIO_DEFAULTS_VERSION: int = 2
 ## Volúmenes de serie de la versión 1 que cambiaron en la 2.
-const VOLUMES_V1: Dictionary[String, float] = {"SFX": 1.0, "UI": 1.0, "Ambience": 0.8}
+const VOLUMES_V1: Dictionary[String, float] = {
+	"Music": 0.8, "SFX": 1.0, "UI": 1.0, "Ambience": 0.8
+}
 
 ## Archivo de opciones (los tests lo cambian para no tocar el del jugador).
 var path: String = PATH
@@ -197,9 +199,9 @@ func apply_all() -> void:
 	changed.emit()
 
 
-## Volúmenes de serie. Efectos e interfaz, a la mitad que al principio (-6 dB); ambiente, algo menos.
+## Volúmenes de serie. Efectos e interfaz, a la mitad que al principio (-6 dB); música y ambiente, algo menos.
 static func default_bus_volumes() -> Dictionary[String, float]:
-	return {"Master": 1.0, "Music": 0.8, "SFX": 0.5, "UI": 0.5, "Ambience": 0.6}
+	return {"Master": 1.0, "Music": 0.7, "SFX": 0.5, "UI": 0.5, "Ambience": 0.6}
 
 
 ## Calidad de la niebla de serie: baja en la Steam Deck (Steam pone `SteamDeck=1`), alta en PC.

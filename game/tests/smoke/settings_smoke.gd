@@ -124,7 +124,7 @@ func _check_old_volumes() -> void:
 	_check(is_equal_approx(VariantCast.to_float(va["SFX"]), 0.5), "efectos antiguos, a la mitad")
 	_check(is_equal_approx(VariantCast.to_float(va["Ambience"]), 0.6), "ambiente antiguo, al 60 %")
 	_check(is_equal_approx(VariantCast.to_float(va["UI"]), 0.7), "interfaz elegida se respeta")
-	_check(is_equal_approx(VariantCast.to_float(va["Music"]), 0.8), "la música no cambia")
+	_check(is_equal_approx(VariantCast.to_float(va["Music"]), 0.7), "música antigua, al 70 %")
 	va["SFX"] = 1.0
 	a.call(&"save_settings")
 	var b: Node = script.new()

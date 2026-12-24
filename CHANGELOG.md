@@ -2,12 +2,12 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
-## 2026-12-24 · Sonidos más bajos de serie
+## 2026-12-24 · Sonidos y música más bajos de serie
 
 **Qué cambia** (pedido del equipo: "bájale al volumen de los sonidos por defecto").
 
-- De serie, **Efectos** e **Interfaz** pasan del 100 al 50 % (-6 dB) y **Ambiente** del 80 al 60 % (-2,5 dB).
-  La **Música** (80 %) y el volumen general siguen igual.
+- De serie, **Efectos** e **Interfaz** pasan del 100 al 50 % (-6 dB), **Ambiente** del 80 al 60 %
+  (-2,5 dB) y **Música** del 80 al 70 % (-1,2 dB). El volumen general sigue igual.
 - Quien ya tenía opciones guardadas también lo nota: el volumen que siga en el valor de serie antiguo pasa al nuevo una
   sola vez (`audio/defaults_version` en las opciones). Los que se hubieran movido a mano se respetan.
 - **Cómo se probó:** `settings_smoke`, con opciones antiguas, volúmenes elegidos y "Restaurar valores".
