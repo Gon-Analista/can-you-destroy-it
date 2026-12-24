@@ -1,7 +1,8 @@
 shader_type spatial;
 // Cintas de las Artes (ver `SpellArt.draw_ribbon`): UV.x a lo largo, UV.y a lo ancho.
 // mode 0: corte dimensional (una rendija negra con estrellas y bordes de luz). 1: tajo al rojo en el
-// cristal (se enfría con `fade`). 2: hilo de luz entre estrellas, con pulsos que lo recorren.
+// cristal (se enfría con `fade`). 2: hilo de luz entre estrellas, con pulsos que lo recorren. 3: tela de
+// luz (las alas del dragón): el hueso en UV.y = 0 y varillas que se deshilachan hacia UV.y = 1.
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;
 
 #include "res://fx/world_depth/world_occlusion.gdshaderinc"
@@ -18,6 +19,8 @@ uniform float clock = 0.0;
 uniform float seed = 0.0;
 // 0..1: hasta dónde está dibujada (a lo largo).
 uniform float drawn = 1.0;
+// Modo 0: parte del ancho que es hueco.
+uniform float gape = 0.42;
 
 void fragment() {
 	float y = abs(UV.y - 0.5) * 2.0;
@@ -27,10 +30,10 @@ void fragment() {
 	float a;
 	if (mode == 0) {
 		// El hueco: negro violeta con estrellas. Los bordes queman; fuera, un halo que titila.
-		float slit = 0.42 + 0.1 * (n - 0.5);
+		float slit = gape + 0.1 * (n - 0.5);
 		float hole = 1.0 - smoothstep(slit - 0.06, slit, y);
 		float rim = exp(-pow((y - slit) / 0.11, 2.0));
-		float halo = exp(-y * y * 3.2) * (1.0 - smoothstep(0.75, 1.0, y));
+		float halo = exp(-y * y * 3.2) * (1.0 - smoothstep(0.75, 1.0, y)) * (1.0 - hole);
 		vec2 cell = vec2(UV.x * 90.0, UV.y * 9.0 + clock * 0.4);
 		float star = step(0.965, hd_hash(vec3(floor(cell), seed)));
 		star *= smoothstep(0.5, 0.1, length(fract(cell) - 0.5));
@@ -45,6 +48,14 @@ void fragment() {
 		float core = 1.0 - smoothstep(0.0, w * 0.4, y);
 		col = mix(color.rgb, hot.rgb * 1.6, core * fade) * body * energy;
 		a = body * 0.8;
+	} else if (mode == 3) {
+		float v = UV.y;
+		float ribs = hd_noise(vec3(UV.x * 16.0 + seed, v * 1.6 - clock * 1.4, seed));
+		float torn = smoothstep(v * 1.15 - 0.35, v * 1.15 - 0.1, n * 0.5 + ribs * 0.6);
+		float bone = exp(-v * 9.0);
+		float e = torn * (1.0 - smoothstep(0.75, 1.0, v)) * smoothstep(0.0, 0.05, UV.x);
+		col = (mix(hot.rgb, color.rgb, smoothstep(0.0, 0.45, v)) * (0.35 + 0.75 * ribs) + hot.rgb * bone) * e * energy;
+		a = clamp(e * (0.35 + 0.4 * ribs + bone), 0.0, 0.92);
 	} else {
 		float core = exp(-y * y * 26.0);
 		float halo = exp(-y * y * 3.5) * (1.0 - smoothstep(0.7, 1.0, y));

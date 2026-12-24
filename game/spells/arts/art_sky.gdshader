@@ -1,0 +1,99 @@
+shader_type spatial;
+// El cielo de un Arte: una bóveda alrededor de la cámara que se abre desde `focus` y tapa el cielo del
+// valle (sólo el cielo: el cristal y las montañas la tapan a ella). `mode`: 0 vacío resquebrajado
+// (Corte), 1 eclipse en llamas (Forja), 2 noche estrellada con la Vía Láctea (Constelación), 3 aurora
+// boreal (Dragón). Va detrás del resto de la magia.
+render_mode unshaded, blend_premul_alpha, depth_draw_never, depth_test_disabled, cull_front, fog_disabled, shadows_disabled;
+
+#include "res://fx/world_depth/world_occlusion.gdshaderinc"
+
+#include "res://fx/hd/hd_noise.gdshaderinc"
+
+uniform int mode = 0;
+uniform vec4 color : source_color = vec4(0.7, 0.4, 1.0, 1.0);
+uniform vec4 hot : source_color = vec4(1.0);
+// 0..1: cuánto cielo ha tapado y, aparte, un fogonazo del remate.
+uniform float amount = 0.0;
+uniform float flash = 0.0;
+uniform float clock = 0.0;
+// Cuánto se ve reflejado en el cristal.
+uniform float reflection = 0.7;
+uniform vec3 focus = vec3(0.0, 0.5, -0.8);
+
+varying vec3 dir;
+
+void vertex() {
+	dir = normalize(VERTEX);
+}
+
+float stars(vec3 d, float scale, float cut) {
+	vec3 p = d * scale;
+	vec3 cell = floor(p);
+	float h = hd_hash(cell);
+	float near = length(fract(p) - 0.5);
+	return step(cut, h) * smoothstep(0.42, 0.0, near) * (0.55 + 0.45 * sin(clock * 5.0 + h * 90.0));
+}
+
+void fragment() {
+	vec3 d = normalize(dir);
+	vec3 f = normalize(focus);
+	float away = acos(clamp(dot(d, f), -1.0, 1.0)) / PI;
+	float n = hd_fbm(d * 3.0 + vec3(0.0, clock * 0.05, 0.0));
+	// Se abre desde el foco con el borde rasgado y encendido.
+	float front = amount * 1.35 - away - (n - 0.5) * 0.22;
+	float open = smoothstep(0.0, 0.03, front);
+	float rim = exp(-pow(front / 0.035, 2.0)) * (1.0 - smoothstep(0.9, 1.0, amount));
+	vec3 c;
+	if (mode == 0) {
+		c = color.rgb * (0.03 + 0.3 * pow(n, 2.5));
+		float ridge = 1.0 - abs(hd_noise(d * 4.5 + n * 0.8) * 2.0 - 1.0);
+		float crack = smoothstep(0.955, 0.995, ridge);
+		c += (hot.rgb * crack * 1.3 + color.rgb * smoothstep(0.8, 1.0, ridge) * 0.35) * (0.8 + flash);
+		c += hot.rgb * stars(d, 55.0, 0.965);
+	} else if (mode == 1) {
+		vec3 side = normalize(cross(f, vec3(0.0, 1.0, 0.01)));
+		float a = atan(dot(d, cross(f, side)), dot(d, side));
+		float flow = hd_fbm(vec3(cos(a) * 4.0, sin(a) * 4.0, away * 5.0 - clock * 0.9));
+		float beam = smoothstep(0.42, 0.75, flow) * exp(-away * 3.2);
+		c = mix(vec3(0.05, 0.01, 0.03), color.rgb * 0.28, exp(-away * 4.0));
+		c += color.rgb * beam * 1.1 + hot.rgb * beam * beam * exp(-away * 7.0);
+		c += color.rgb * smoothstep(0.5, 0.75, n) * 0.18;
+	} else if (mode == 2) {
+		float band = exp(-pow(dot(d, normalize(vec3(0.55, 0.6, 0.35))) / 0.2, 2.0));
+		c = mix(vec3(0.012, 0.016, 0.07), vec3(0.06, 0.05, 0.2), clamp(d.y + 0.2, 0.0, 1.0));
+		c += (color.rgb * 0.28 + vec3(0.16, 0.12, 0.4)) * band * pow(n, 1.5) * 1.6;
+		c += hot.rgb * (stars(d, 70.0, 0.95 - band * 0.05) + stars(d, 32.0, 0.975) * 1.6);
+		// Esferas armilares: tres círculos finísimos que giran despacio.
+		for (int i = 0; i < 3; i++) {
+			float t = clock * (0.12 + 0.05 * float(i)) + float(i) * 2.1;
+			vec3 axis = normalize(vec3(sin(t), 0.7 + 0.3 * float(i), cos(t)));
+			float ring = exp(-pow((dot(d, axis) - 0.25 * float(i)) / 0.004, 2.0));
+			c += color.rgb * ring * 0.7;
+		}
+	} else {
+		c = mix(vec3(0.01, 0.05, 0.1), vec3(0.01, 0.02, 0.08), clamp(d.y, 0.0, 1.0));
+		float a = atan(d.x, d.z) * 3.0;
+		for (int i = 0; i < 3; i++) {
+			float fi = float(i);
+			float base = 0.16 + 0.17 * fi + 0.09 * sin(a * (1.0 + 0.4 * fi) + clock * (0.35 + 0.1 * fi) + fi * 2.0);
+			float h = d.y - base;
+			float folds = 0.45 + 0.55 * hd_noise(vec3(a * 5.0 + fi * 9.0, clock * 0.7, fi));
+			float veil = smoothstep(0.0, 0.02, h) * exp(-max(h, 0.0) * 6.5) * folds;
+			vec3 tone = mix(vec3(0.15, 1.0, 0.65), mix(color.rgb, vec3(0.6, 0.35, 1.0), clamp(h * 4.0, 0.0, 1.0)), 0.35 + 0.2 * fi);
+			c += tone * veil * 0.8;
+		}
+		c += hot.rgb * stars(d, 60.0, 0.97) * 0.8;
+	}
+	c += hot.rgb * rim * 1.4 + mix(color.rgb, hot.rgb, 0.4) * flash * (0.25 + 0.9 * exp(-away * 5.0));
+	// El cristal hace de espejo: de cerca llena casi todo el cielo, así que el Arte se refleja en él.
+	float sky = 1.0;
+	float mirror = 0.0;
+	if (world_depth_on > 0.5) {
+		float far = world_scene_distance(SCREEN_UV, INV_PROJECTION_MATRIX);
+		sky = smoothstep(420.0, 640.0, far);
+		mirror = reflection * smoothstep(22.0, 60.0, far) * smoothstep(-0.02, 0.06, d.y);
+	}
+	float a = max(open, rim);
+	ALBEDO = c * a * max(sky, mirror);
+	ALPHA = a * max(sky * 0.97, mirror * 0.45);
+}

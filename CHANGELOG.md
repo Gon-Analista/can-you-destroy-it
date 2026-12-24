@@ -2,6 +2,27 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-24 · Las Artes, muy por encima de los demás hechizos
+
+**Qué cambia** (pedido del equipo: "los hechizos que utilizas con las teclas deben ser los más espectaculares con
+diferencia"). Sólo cambia lo que se ve: el daño, el maná y las recargas son los mismos.
+
+- **Escenario común** (`ArtStage`): con cualquier Arte cambia el cielo entero y se refleja en el cristal (vacío
+  resquebrajado, eclipse, noche estrellada o aurora), el valle se oscurece y las llamas de las manos se recogen. El
+  último golpe es un remate propio: cámara lenta, cúpula, nueve columnas de luz, trozos enormes volando y una lluvia de
+  brasas, estrellas o hielo.
+- **Corte Dimensional**: cada corte deja abierta una grieta al vacío. Cuando han llegado todos, el mundo se para y la
+  pantalla se parte por tus trazos; después estalla todo a la vez.
+- **Forja Solar**: un sol mucho más grande, con discos de plasma, llamaradas en bucle y cola de fuego al caer.
+- **Constelación**: la figura que dibujas aparece también gigante sobre el cristal; al cerrarla se enciende, se ata a la
+  tuya y se desploma encima.
+- **Dragón de Escarcha**: más grande, con alas de aurora y estelas. Se despide subiendo, abre un sello, se tira en picado
+  y deja una corona de púas de hielo.
+- Tiempos nuevos: el Corte espera 0,62 s con la pantalla partida; la figura del cielo tarda 0,6 s en caer; el dragón sube
+  hasta 1,7 s antes del picado.
+- Los destellos respetan "Destellos" de las opciones, y el temblor, el suyo.
+@@PRUEBAS@@
+
 ## 2026-12-24 · Sonidos y música más bajos de serie
 
 **Qué cambia** (pedido del equipo: "bájale al volumen de los sonidos por defecto").

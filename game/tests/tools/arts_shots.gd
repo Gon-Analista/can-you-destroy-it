@@ -31,7 +31,7 @@ func _run() -> void:
 	root.add_child(main)
 	# Sin dibujar mientras se apaga el calentamiento de los hechizos: con lavapipe tarda minutos.
 	for i: int in int(_arg("wait", "260")):
-		RenderingServer.render_loop_enabled = i < 4
+		RenderingServer.render_loop_enabled = i < int(_arg("warm", "4"))
 		await process_frame
 	RenderingServer.render_loop_enabled = true
 	print("cargado en %.0f s" % (Time.get_ticks_msec() / 1000.0))

@@ -100,5 +100,25 @@ static func draw_ribbon(
 	mesh.surface_end()
 
 
+## Rehace la cinta como una tela tendida entre `lead` (UV.y = 0) y `trail` (UV.y = 1): puntos
+## globales, los mismos en las dos. Para el modo 3.
+static func draw_cloth(
+	mi: MeshInstance3D, lead: PackedVector3Array, trail: PackedVector3Array
+) -> void:
+	var mesh: ImmediateMesh = mi.mesh
+	mesh.clear_surfaces()
+	var n: int = mini(lead.size(), trail.size())
+	if n < 2:
+		return
+	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for i: int in n:
+		var u: float = float(i) / float(n - 1)
+		mesh.surface_set_uv(Vector2(u, 0.0))
+		mesh.surface_add_vertex(lead[i])
+		mesh.surface_set_uv(Vector2(u, 1.0))
+		mesh.surface_add_vertex(trail[i])
+	mesh.surface_end()
+
+
 static func mat(mi: MeshInstance3D) -> ShaderMaterial:
 	return mi.material_override
