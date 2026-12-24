@@ -45,48 +45,49 @@ func _run() -> void:
 	)
 	_check(full_events[0] == 1, "avisa de bolsa llena")
 
-	# Junto a la trituradora, mantener F echa los cristales a la tolva; la palanca los tritura
-	# y su maná entra en el Pilón. (La bolsa ya va llena de antes.)
-	var crusher: Node3D = pylon.call(&"crusher")
-	player.global_position = crusher.global_position + Vector3(2.2, 0.3, 0.0)
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	var captured: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
-	if captured:
-		Input.action_press(&"interact")
-		await create_timer(4.5).timeout
-		Input.action_release(&"interact")
-		# El vuelo hasta la tolva dura hasta 1,4 s.
-		await create_timer(1.6).timeout
-	else:
-		# Sin ventana no se captura el ratón: se echan a mano por la misma vía.
-		for k: int in cap:
-			pylon.call(
-				&"launch_mote",
-				gs.call(&"take_for_delivery"),
-				crusher.call(&"hopper_mouth"),
-				crusher
-			)
-		await create_timer(1.8).timeout
-	_check(prog.bag_count() == 0, "mantener F vacía la bolsa en la tolva")
-	_check(
-		VariantCast.to_int(crusher.call(&"hopper_count")) == cap, "los cristales caen en la tolva"
-	)
-	_check(prog.mana == 0, "en la tolva todavía no dan maná")
-	_check(VariantCast.to_bool(crusher.call(&"pull_lever")), "la palanca arranca la trituradora")
-	var deadline: SceneTreeTimer = create_timer(8.0)
-	while VariantCast.to_bool(crusher.call(&"is_busy")) and deadline.time_left > 0.0:
+	# Junto al Tragón basta un toque de F, mirando a otro lado, para que se lo coma todo; el maná
+	# llega al Pilón por el tubo. (La bolsa ya va llena de antes.)
+	var glutton: Node3D = pylon.call(&"glutton")
+	var brain: GDScript = glutton.get_script()
+	brain.set(&"demo_input", true)
+	player.global_position = glutton.global_position + Vector3(3.6, 0.3, 0.0)
+	await process_frame
+	_check(prog.bag_count() == cap, "sin tocar F no se lleva nada")
+	Input.action_press(&"interact")
+	await process_frame
+	await process_frame
+	Input.action_release(&"interact")
+	var t: float = 0.0
+	var emptied_at: float = -1.0
+	var first_mana_at: float = -1.0
+	while t < 10.0:
 		await process_frame
-	_check(VariantCast.to_int(crusher.call(&"hopper_count")) == 0, "la trituradora vacía la tolva")
+		t += main.get_process_delta_time()
+		if emptied_at < 0.0 and prog.bag_count() == 0:
+			emptied_at = t
+		if first_mana_at < 0.0 and prog.mana > 0:
+			first_mana_at = t
+		if emptied_at >= 0.0 and not VariantCast.to_bool(glutton.call(&"is_busy")):
+			break
+	brain.set(&"demo_input", false)
+	_check(
+		emptied_at >= 0.0 and emptied_at < 2.0, "un toque de F vacía la bolsa (%.1f s)" % emptied_at
+	)
+	_check(
+		first_mana_at >= 0.0 and first_mana_at < 3.0,
+		"el primer maná llega enseguida (%.1f s)" % first_mana_at
+	)
+	_check(VariantCast.to_int(glutton.call(&"queued_count")) == 0, "el Tragón lo digiere todo")
 	_check(
 		prog.mana == cap and prog.pylon_progress == cap,
-		"cada astilla triturada da 1 de maná y de Pilón"
+		"cada astilla comida da 1 de maná y de Pilón (%d)" % prog.mana
 	)
 
 	# Lejos del Pilón no se entrega.
 	prog.collect_shard(&"splinter")
 	player.global_position = Vector3(0, 0.3, 57.5)
 	await create_timer(1.0).timeout
-	_check(prog.bag_count() == 1, "lejos de la trituradora la bolsa no se toca")
+	_check(prog.bag_count() == 1, "lejos del Tragón la bolsa no se toca")
 
 	# Comprar Potencia cambia la Chispa (nivel y aspecto de la llama).
 	prog.deliver(100)

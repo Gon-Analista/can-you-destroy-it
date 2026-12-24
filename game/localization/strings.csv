@@ -33,9 +33,9 @@ LOS CINCO ELEMENTOS ACUDEN A TUS MANOS,LOS CINCO ELEMENTOS ACUDEN A TUS MANOS,TH
 MANTÉN LOS DOS BOTONES MIRANDO AL NÚCLEO,MANTÉN LOS DOS BOTONES MIRANDO AL NÚCLEO,HOLD BOTH BUTTONS WHILE LOOKING AT THE CORE
 ¡FAMILIAR HECHICERO! LANZA CHISPAS AL CRISTAL,¡FAMILIAR HECHICERO! LANZA CHISPAS AL CRISTAL,SORCERER FAMILIAR! IT SHOOTS SPARKS AT THE CRYSTAL
 ¡TU PRIMER FAMILIAR! VIVE JUNTO AL PILÓN,¡TU PRIMER FAMILIAR! VIVE JUNTO AL PILÓN,YOUR FIRST FAMILIAR! IT LIVES BY THE PYLON
-RECOGE FRAGMENTOS Y LOS ECHA A LA TOLVA,RECOGE FRAGMENTOS Y LOS ECHA A LA TOLVA,IT GATHERS SHARDS AND DROPS THEM IN THE HOPPER
+RECOGE FRAGMENTOS Y SE LOS LLEVA AL TRAGÓN,RECOGE FRAGMENTOS Y SE LOS LLEVA AL TRAGÓN,IT GATHERS SHARDS AND FEEDS THEM TO THE GULPER
 ¡OTRO FAMILIAR! YA SON %d,¡OTRO FAMILIAR! YA SON %d,ANOTHER FAMILIAR! THAT MAKES %d
-¡VÓRTICE! LOS FRAGMENTOS SUELTOS VUELAN SOLOS A LA TOLVA,¡VÓRTICE! LOS FRAGMENTOS SUELTOS VUELAN SOLOS A LA TOLVA,VORTEX! LOOSE SHARDS FLY TO THE HOPPER ON THEIR OWN
+¡VÓRTICE! LOS FRAGMENTOS SUELTOS VUELAN SOLOS AL TRAGÓN,¡VÓRTICE! LOS FRAGMENTOS SUELTOS VUELAN SOLOS AL TRAGÓN,VORTEX! LOOSE SHARDS FLY TO THE GULPER ON THEIR OWN
 MANO IZQUIERDA,MANO IZQUIERDA,LEFT HAND
 MANO DERECHA,MANO DERECHA,RIGHT HAND
 AÚN NO CONOCES OTRO ELEMENTO: DESPIÉRTALO EN EL GRIMORIO,AÚN NO CONOCES OTRO ELEMENTO: DESPIÉRTALO EN EL GRIMORIO,YOU DON'T KNOW ANOTHER ELEMENT YET: AWAKEN IT IN THE GRIMOIRE
@@ -47,12 +47,10 @@ LA RESONANCIA SE APAGA,LA RESONANCIA SE APAGA,THE RESONANCE FADES
 EL CRISTAL AÚN VIBRA: ESPERA %d S,EL CRISTAL AÚN VIBRA: ESPERA %d S,THE CRYSTAL IS STILL HUMMING: WAIT %d S
 EL CIELO AÚN RUGE: ESPERA %d S,EL CIELO AÚN RUGE: ESPERA %d S,THE SKY STILL ROARS: WAIT %d S
 RESONANCIA ARCANA: ¡CADA GOLPE ES RESONANTE!,RESONANCIA ARCANA: ¡CADA GOLPE ES RESONANTE!,ARCANE RESONANCE: EVERY HIT RESONATES!
-TRITURANDO...  %d,TRITURANDO...  %d,CRUSHING...  %d
-[F] O CLIC: PALANCA (%d),[F] O CLIC: PALANCA (%d),[F] OR CLICK: LEVER (%d)
-MANTÉN [F] ECHAR (%d),MANTÉN [F] ECHAR (%d),HOLD [F] TO FEED (%d)
-TOCA [F] PALANCA (%d),TOCA [F] PALANCA (%d),TAP [F] FOR THE LEVER (%d)
-TRAE CRISTALES PARA TRITURAR,TRAE CRISTALES PARA TRITURAR,BRING CRYSTALS TO CRUSH
-¡%d CRISTALES TRITURADOS!,¡%d CRISTALES TRITURADOS!,%d CRYSTALS CRUSHED!
+[F] DAR DE COMER (%d),[F] DAR DE COMER (%d),[F] FEED (%d)
+"ÑAM, ÑAM...  %d","ÑAM, ÑAM...  %d","NOM, NOM...  %d"
+TRAE CRISTALES PARA EL TRAGÓN,TRAE CRISTALES PARA EL TRAGÓN,BRING CRYSTALS FOR THE GULPER
+¡BUUURP! %d CRISTALES,¡BUUURP! %d CRISTALES,BUUURP! %d CRYSTALS
 ¡EL PILÓN LLEGA AL %d %%!,¡EL PILÓN LLEGA AL %d %%!,THE PYLON REACHES %d %%!
 ¡EL PILÓN ESTÁ LLENO!,¡EL PILÓN ESTÁ LLENO!,THE PYLON IS FULL!
 [F] ESPEJO DEL ARCHIMAGO,[F] ESPEJO DEL ARCHIMAGO,[F] ARCHMAGE'S MIRROR
@@ -151,16 +149,15 @@ GUARDAR Y SALIR,GUARDAR Y SALIR,SAVE AND QUIT
 %d DE %d ESTRELLAS,%d DE %d ESTRELLAS,%d OF %d STARS
 LÁGRIMAS,LÁGRIMAS,TEARS
 CLIC: INSCRIBIR  ·  TAB: VOLVER,CLIC: INSCRIBIR  ·  TAB: VOLVER,CLICK: INSCRIBE  ·  TAB: BACK
-PALANCA,PALANCA,LEVER
-TRITURADORA,TRITURADORA,CRUSHER
+TRAGÓN,TRAGÓN,GULPER
 ¡MEJORA!,¡MEJORA!,UPGRADE!
 CRISTAL MADRE,CRISTAL MADRE,MOTHER CRYSTAL
 ¡LÁGRIMA!,¡LÁGRIMA!,TEAR!
 ¡EL NÚCLEO!,¡EL NÚCLEO!,THE CORE!
 JAULA DE FAMILIARES,JAULA DE FAMILIARES,FAMILIAR CAGE
 VITRINA DEL BÁCULO,VITRINA DEL BÁCULO,STAFF DISPLAY CASE
-SE LLENA CON EL MANÁ QUE TRITURAS,SE LLENA CON EL MANÁ QUE TRITURAS,FILLS UP WITH THE MANA YOU CRUSH
-ECHA LOS CRISTALES Y TIRA DE LA PALANCA,ECHA LOS CRISTALES Y TIRA DE LA PALANCA,DROP CRYSTALS IN AND PULL THE LEVER
+SE LLENA CON EL MANÁ DEL TRAGÓN,SE LLENA CON EL MANÁ DEL TRAGÓN,FILLS UP WITH THE GULPER'S MANA
+DALE CRISTALES: LOS DIGIERE Y LOS VUELVE MANÁ,DALE CRISTALES: LOS DIGIERE Y LOS VUELVE MANÁ,FEED IT CRYSTALS: IT DIGESTS THEM INTO MANA
 "EL GRIMORIO: TUS MEJORAS, ESCRITAS EN EL CIELO","EL GRIMORIO: TUS MEJORAS, ESCRITAS EN EL CIELO","THE GRIMOIRE: YOUR UPGRADES, WRITTEN IN THE SKY"
 INSCRIBE RUNAS EN TUS HECHIZOS,INSCRIBE RUNAS EN TUS HECHIZOS,INSCRIBE RUNES ON YOUR SPELLS
 TU RANGO Y TUS HAZAÑAS,TU RANGO Y TUS HAZAÑAS,YOUR RANK AND YOUR FEATS
@@ -182,7 +179,7 @@ FURIA +%d %%,FURIA +%d %%,FURY +%d %%
 PILÓN DE MANÁ,PILÓN DE MANÁ,MANA PYLON
 ¡RECOGE LOS FRAGMENTOS CON [F]!,¡RECOGE LOS FRAGMENTOS CON [F]!,PICK UP THE SHARDS WITH [F]!
 ¡LLÉVALOS AL PILÓN DE MANÁ!,¡LLÉVALOS AL PILÓN DE MANÁ!,TAKE THEM TO THE MANA PYLON!
-¡BOLSA LLENA! A LA TRITURADORA,¡BOLSA LLENA! A LA TRITURADORA,BAG FULL! TO THE CRUSHER
+¡BOLSA LLENA! AL TRAGÓN,¡BOLSA LLENA! AL TRAGÓN,BAG FULL! TO THE GULPER
 BOLSA ¡LLENA!  ·  VALE %s,BOLSA ¡LLENA!  ·  VALE %s,BAG FULL!  ·  WORTH %s
 BOLSA  %d / %d  ·  VALE %s,BOLSA  %d / %d  ·  VALE %s,BAG  %d / %d  ·  WORTH %s
 BOLSA  %d / %d,BOLSA  %d / %d,BAG  %d / %d
@@ -198,7 +195,7 @@ ABRIENDO EL SANTUARIO,ABRIENDO EL SANTUARIO,OPENING THE SANCTUM
 VOLVIENDO AL TÍTULO,VOLVIENDO AL TÍTULO,BACK TO THE TITLE
 ¡LISTO!,¡LISTO!,READY!
 JUNTA LAS DOS MANOS PARA COMBINAR SUS ELEMENTOS,JUNTA LAS DOS MANOS PARA COMBINAR SUS ELEMENTOS,BRING BOTH HANDS TOGETHER TO COMBINE THEIR ELEMENTS
-LOS FRAGMENTOS VAN A LA TOLVA: TRITURADOS DAN MANÁ,LOS FRAGMENTOS VAN A LA TOLVA: TRITURADOS DAN MANÁ,"SHARDS GO IN THE HOPPER: CRUSHED, THEY GIVE MANA"
+EL TRAGÓN SE COME LOS FRAGMENTOS Y SUELTA MANÁ,EL TRAGÓN SE COME LOS FRAGMENTOS Y SUELTA MANÁ,THE GULPER EATS SHARDS AND SQUIRTS OUT MANA
 "TAB: MIRA AL CIELO, TUS MEJORAS SON ESTRELLAS","TAB: MIRA AL CIELO, TUS MEJORAS SON ESTRELLAS","TAB: LOOK UP, YOUR UPGRADES ARE STARS"
 CADA VENA DEL CRISTAL TIENE UN ELEMENTO DÉBIL,CADA VENA DEL CRISTAL TIENE UN ELEMENTO DÉBIL,EVERY CRYSTAL VEIN HAS A WEAK ELEMENT
 LOS GOLPES SEGUIDOS SUMAN RACHA Y A VECES RESUENAN,LOS GOLPES SEGUIDOS SUMAN RACHA Y A VECES RESUENAN,HITS IN A ROW BUILD A STREAK AND SOMETIMES RESONATE
@@ -376,7 +373,7 @@ EL CORAZÓN,EL CORAZÓN,THE HEART
 Se paga con Lágrimas del Núcleo,Se paga con Lágrimas del Núcleo,Paid with Core Tears
 BÚHO,BÚHO,OWL
 EL BÚHO,EL BÚHO,THE OWL
-"Recoger, triturar y familiares","Recoger, triturar y familiares","Gathering, crushing and familiars"
+"Recoger, dar de comer y familiares","Recoger, dar de comer y familiares","Gathering, feeding and familiars"
 LIBRO DE COMBINACIONES,LIBRO DE COMBINACIONES,BOOK OF COMBINATIONS
 %d / %d DESCUBIERTAS,%d / %d DESCUBIERTAS,%d / %d DISCOVERED
 Reacción: no se lanza. Pasa en el cristal cuando un elemento toca la huella de otro.,Reacción: no se lanza. Pasa en el cristal cuando un elemento toca la huella de otro.,Reaction: it isn't cast. It happens on the crystal when one element touches another's mark.
@@ -427,7 +424,7 @@ CLIC DERECHO: TU OTRA MANO,CLIC DERECHO: TU OTRA MANO,RIGHT CLICK: YOUR OTHER HA
 CLIC IZQUIERDO: TU OTRA MANO,CLIC IZQUIERDO: TU OTRA MANO,LEFT CLICK: YOUR OTHER HAND
 LOS DOS CLICS A LA VEZ: JUNTA TUS HECHIZOS,LOS DOS CLICS A LA VEZ: JUNTA TUS HECHIZOS,BOTH CLICKS AT ONCE: JOIN YOUR SPELLS
 RECOGE EL PEDACITO,RECOGE EL PEDACITO,PICK UP THE TINY PIECE
-LLÉVALO A LA TRITURADORA,LLÉVALO A LA TRITURADORA,TAKE IT TO THE CRUSHER
+DÁSELO AL TRAGÓN,DÁSELO AL TRAGÓN,FEED IT TO THE GULPER
 PULSA TAB Y MIRA AL CIELO,PULSA TAB Y MIRA AL CIELO,PRESS TAB AND LOOK UP AT THE SKY
 Sigue el camino. De cerca es aún más grande.,Sigue el camino. De cerca es aún más grande.,Follow the path. Up close it's even bigger.
 Tu mano izquierda guarda una chispa. Más o menos.,Tu mano izquierda guarda una chispa. Más o menos.,Your left hand holds a spark. Sort of.
@@ -435,7 +432,7 @@ A lo mejor ésta tiene más ganas.,A lo mejor ésta tiene más ganas.,Maybe this
 Mantén para cargar y suelta. Juntas son menos tímidas.,Mantén para cargar y suelta. Juntas son menos tímidas.,"Hold to charge, then release. Together they're less shy."
 Todo cristal cuenta. Hasta ése.,Todo cristal cuenta. Hasta ése.,Every crystal counts. Even that one.
 Sigue el rombo: está junto al Pilón.,Sigue el rombo: está junto al Pilón.,Follow the diamond: it's next to the Pylon.
-"Junta hechizos, recoge y tritura.","Junta hechizos, recoge y tritura.","Join spells, pick up and crush."
+"Junta hechizos, recoge y dale de comer.","Junta hechizos, recoge y dale de comer.","Join spells, pick up and feed it."
 Inscribe «Potencia»: tu magia hará 2 de daño.,Inscribe «Potencia»: tu magia hará 2 de daño.,"Inscribe ""Power"": your magic will deal 2 damage."
 Consigue maná para mejorar la Bola de Fuego.,Consigue maná para mejorar la Bola de Fuego.,Earn mana to upgrade Fireball.
 Inscribe la primera mejora de Bola de Fuego.,Inscribe la primera mejora de Bola de Fuego.,Inscribe the first Fireball upgrade.
@@ -501,7 +498,7 @@ El Libro de Combinaciones recuerda todo lo que descubriste.,El Libro de Combinac
 Olvida,Olvida,Forgets
 Recuerda,Recuerda,Remembers
 Buhito leal,Buhito leal,Loyal Owlet
-Los buhitos de luz te recuerdan: desde el primer minuto recogen fragmentos del suelo y los trituran por ti.,Los buhitos de luz te recuerdan: desde el primer minuto recogen fragmentos del suelo y los trituran por ti.,The little light owls remember you: from the first minute they gather shards from the ground and crush them for you.
+Los buhitos de luz te recuerdan: desde el primer minuto recogen fragmentos del suelo y se los llevan al Tragón por ti.,Los buhitos de luz te recuerdan: desde el primer minuto recogen fragmentos del suelo y se los llevan al Tragón por ti.,The little owls of light remember you: from the first minute they pick shards off the ground and take them to the Gulper for you.
 +%d familiar,+%d familiar,+%d familiar
 Sin buhito,Sin buhito,No owlet
 1 buhito desde el inicio,1 buhito desde el inicio,1 owlet from the start
@@ -558,7 +555,7 @@ Eco,Eco,Echo
 A veces se relanza gratis: una copia fantasma sigue al hechizo.,A veces se relanza gratis: una copia fantasma sigue al hechizo.,Sometimes it recasts for free: a ghost copy follows the spell.
 "En los combinados que salen de las manos, el eco sale la mitad de las veces.","En los combinados que salen de las manos, el eco sale la mitad de las veces.","On combos fired from the hands, the echo triggers half as often."
 Cosecha,Cosecha,Harvest
-"Los fragmentos dan más maná al triturarlos, a cambio de menos daño.","Los fragmentos dan más maná al triturarlos, a cambio de menos daño.","Shards give more mana when crushed, in exchange for less damage."
+"Los fragmentos dan más maná al digerirlos, a cambio de menos daño.","Los fragmentos dan más maná al digerirlos, a cambio de menos daño.","Shards give more mana when digested, in exchange for less damage."
 maná x%.2f,maná x%.2f,mana x%.2f
 "Cambia todos tus hechizos, también los combinados.","Cambia todos tus hechizos, también los combinados.","Affects all your spells, combos included."
 Multidisparo,Multidisparo,Multishot
@@ -617,7 +614,7 @@ Torbellino de Fuego,Torbellino de Fuego,Fire Whirl
 El viento aviva la chispa: un remolino de llamas que estalla en una zona ancha y la deja ardiendo.,El viento aviva la chispa: un remolino de llamas que estalla en una zona ancha y la deja ardiendo.,The wind fans the spark: a whirl of flames that bursts over a wide area and leaves it burning.
 Sopla sobre una chispa y verás qué le pasa.,Sopla sobre una chispa y verás qué le pasa.,Blow on a spark and see what happens.
 Gravedad,Gravedad,Gravity
-Utilidad: abre un pozo de gravedad delante de ti y todos los fragmentos sueltos del valle vuelan en espiral hacia él. Lo que no quepa en la bolsa va derecho a la tolva.,Utilidad: abre un pozo de gravedad delante de ti y todos los fragmentos sueltos del valle vuelan en espiral hacia él. Lo que no quepa en la bolsa va derecho a la tolva.,Utility: opens a gravity well in front of you and every loose shard in the valley spirals into it. Whatever doesn't fit in the bag goes straight to the hopper.
+Utilidad: abre un pozo de gravedad delante de ti y todos los fragmentos sueltos del valle vuelan en espiral hacia él. Lo que no quepa en la bolsa va derecho al Tragón.,Utilidad: abre un pozo de gravedad delante de ti y todos los fragmentos sueltos del valle vuelan en espiral hacia él. Lo que no quepa en la bolsa va derecho al Tragón.,Utility: opens a gravity well in front of you and every loose shard in the valley spirals into it. Whatever doesn't fit in the bag goes straight to the Gulper.
 "La piedra siempre cae. Con lo arcano, cae hacia ti... desde todo el valle.","La piedra siempre cae. Con lo arcano, cae hacia ti... desde todo el valle.","Stone always falls. With the arcane, it falls toward you... from the whole valley."
 Lanza de Hielo,Lanza de Hielo,Ice Lance
 Una lanza de hielo que perfora un túnel hondo en el cristal y deja sus paredes congeladas.,Una lanza de hielo que perfora un túnel hondo en el cristal y deja sus paredes congeladas.,A lance of ice that drills a deep tunnel into the crystal and leaves its walls frozen.
@@ -739,9 +736,9 @@ Cada golpe que das al cristal en el aire te devuelve carga de levitación. Golpe
 +%.2f s por golpe,+%.2f s por golpe,+%.2f s per hit
 Sin impulso,Sin impulso,No impulse
 Envío directo,Envío directo,Direct delivery
-"Tu telequinesis llega lejos: lo que recoges vuela solo a la tolva de la trituradora, sin pasar por la bolsa.","Tu telequinesis llega lejos: lo que recoges vuela solo a la tolva de la trituradora, sin pasar por la bolsa.","Your telekinesis reaches far: what you pick up flies straight into the crusher's hopper, skipping the bag."
+"Tu telequinesis llega lejos: lo que recoges vuela solo a la boca del Tragón, sin pasar por la bolsa.","Tu telequinesis llega lejos: lo que recoges vuela solo a la boca del Tragón, sin pasar por la bolsa.","Your telekinesis reaches far: what you pick up flies straight into the Gulper's mouth, skipping the bag."
 A la bolsa,A la bolsa,Into the bag
-Directo a la tolva,Directo a la tolva,Straight to the hopper
+Directo al Tragón,Directo al Tragón,Straight to the Gulper
 Doble salto,Doble salto,Double jump
 Un segundo impulso de aire mágico en pleno salto. Llega más alto y cae donde quieras.,Un segundo impulso de aire mágico en pleno salto. Llega más alto y cae donde quieras.,A second burst of magic air mid-jump. Reach higher and land wherever you like.
 Un salto,Un salto,One jump
@@ -767,7 +764,7 @@ Rompefacetas,Rompefacetas,Facet Breaker
 losa: la resonancia y %.1f golpes más,losa: la resonancia y %.1f golpes más,slab: the resonance plus %.1f more hits
 Sin facetas,Sin facetas,No facets
 Familiar,Familiar,Familiar
-"Un buhito de luz anida junto al Pilón: recoge los fragmentos del suelo, los echa a la tolva y tira de la palanca. Cada nivel, uno más.","Un buhito de luz anida junto al Pilón: recoge los fragmentos del suelo, los echa a la tolva y tira de la palanca. Cada nivel, uno más.","A little owl of light nests by the Pylon: it picks shards off the ground, drops them in the hopper and pulls the lever. One more per level."
+"Un buhito de luz anida junto al Pilón: recoge los fragmentos del suelo y se los lleva al Tragón. Cada nivel, uno más.","Un buhito de luz anida junto al Pilón: recoge los fragmentos del suelo y se los lleva al Tragón. Cada nivel, uno más.",A little owl of light nests by the Pylon: it picks shards off the ground and takes them to the Gulper. One more per level.
 Sin familiares,Sin familiares,No familiars
 1 familiar,1 familiar,1 familiar
 2 familiares,2 familiares,2 familiars
@@ -778,7 +775,7 @@ Sin hechicero,Sin hechicero,No sorcerer
 1 hechicero,1 hechicero,1 sorcerer
 2 hechiceros,2 hechiceros,2 sorcerers
 Alas ligeras,Alas ligeras,Light wings
-Tus familiares vuelan más deprisa y hacen más viajes a la tolva.,Tus familiares vuelan más deprisa y hacen más viajes a la tolva.,Your familiars fly faster and make more trips to the hopper.
+Tus familiares vuelan más deprisa y hacen más viajes al Tragón.,Tus familiares vuelan más deprisa y hacen más viajes al Tragón.,Your familiars fly faster and make more trips to the Gulper.
 vuelo x%.1f,vuelo x%.1f,flight x%.1f
 "La bola de fuego arde más. Desde el nivel 6, al cargarla se abren círculos mágicos con runas hacia donde apuntas: uno más por nivel. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","La bola de fuego arde más. Desde el nivel 6, al cargarla se abren círculos mágicos con runas hacia donde apuntas: uno más por nivel. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","The fireball burns hotter. From level 6, magic circles with runes open toward your aim while you charge it: one more per level. As more of the crystal breaks, Ascension (11), Apotheosis (12) and the three bombs open: Cataclysm (13), Extinction (14) and World's End (15)."
 daño x%.2f,daño x%.2f,damage x%.2f
@@ -801,8 +798,8 @@ Extinción blanca,Extinción blanca,White Extinction
 Fin del Mundo: Hielo,Fin del Mundo: Hielo,World's End: Ice
 Granizo gigante,Granizo gigante,Giant hail
 La escarcha crece en el aire: hiela una zona mucho más grande y arranca más cristal.,La escarcha crece en el aire: hiela una zona mucho más grande y arranca más cristal.,Frost grows in the air: it freezes a much bigger area and tears off more crystal.
-Engranajes,Engranajes,Gears
-Engrasas y afilas la trituradora: los cristales salen antes de tus manos y los rodillos trituran más deprisa.,Engrasas y afilas la trituradora: los cristales salen antes de tus manos y los rodillos trituran más deprisa.,You oil and sharpen the crusher: crystals leave your hands sooner and the rollers crush faster.
+Buen apetito,Buen apetito,Hearty Appetite
+Le abres el apetito al Tragón: los cristales salen antes de tus manos y los digiere más deprisa.,Le abres el apetito al Tragón: los cristales salen antes de tus manos y los digiere más deprisa.,You whet the Gulper's appetite: crystals leave your hands sooner and it digests them faster.
 velocidad x%.1f,velocidad x%.1f,speed x%.1f
 Gran Convergencia,Gran Convergencia,Grand Convergence
 La última página del Grimorio. Los cinco elementos en tus manos a la vez: el único hechizo que puede romper el Núcleo.,La última página del Grimorio. Los cinco elementos en tus manos a la vez: el único hechizo que puede romper el Núcleo.,The last page of the Grimoire. All five elements in your hands at once: the only spell that can break the Core.
@@ -864,7 +861,7 @@ Choque profundo,Choque profundo,Deep shock
 Choque descomunal,Choque descomunal,Massive shock
 El Choque Térmico crece al salir: deja quebradiza una zona enorme del cristal.,El Choque Térmico crece al salir: deja quebradiza una zona enorme del cristal.,Thermal Shock grows as it flies: it leaves a huge patch of the crystal brittle.
 Vórtice,Vórtice,Vortex
-Un remolino de maná gira a tu alrededor: aspira en espiral los fragmentos sueltos del claro y los manda solos a la tolva. Las Lágrimas no: ésas las recoges tú.,Un remolino de maná gira a tu alrededor: aspira en espiral los fragmentos sueltos del claro y los manda solos a la tolva. Las Lágrimas no: ésas las recoges tú.,A whirl of mana spins around you: it spirals in the clearing's loose shards and sends them to the hopper on their own. Not the Tears: those you collect yourself.
+Un remolino de maná gira a tu alrededor: aspira en espiral los fragmentos sueltos del claro y los manda solos al Tragón. Las Lágrimas no: ésas las recoges tú.,Un remolino de maná gira a tu alrededor: aspira en espiral los fragmentos sueltos del claro y los manda solos al Tragón. Las Lágrimas no: ésas las recoges tú.,A whirl of mana spins around you: it spirals in the clearing's loose shards and sends them to the Gulper on their own. Not the Tears: those you collect yourself.
 aspira a %d m,aspira a %d m,pulls from %d m
 Sin vórtice,Sin vórtice,No vortex
 "Ráfagas más fuertes, más seguidas y que cortan más hondo. Desde el nivel 6 salen de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","Ráfagas más fuertes, más seguidas y que cortan más hondo. Desde el nivel 6 salen de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","Stronger, faster gusts that cut deeper. From level 6 they leave your hand through rune circles. As more of the crystal breaks, Ascension (11), Apotheosis (12) and the three bombs open: Cataclysm (13), Extinction (14) and World's End (15)."

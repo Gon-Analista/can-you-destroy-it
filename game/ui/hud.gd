@@ -14,6 +14,8 @@ const STREAK_COLORS: Array[Color] = [
 	Color("#c9f6ff"), Color("#c79bff"), Color("#ff7ad9"), Color("#ffd27a")
 ]
 const FLOATERS: int = 24
+## El maná que llega al Pilón antes de esto (s) se suma al número que ya está ahí.
+const MANA_MERGE_SEC: float = 0.4
 ## Desde este valor (un fragmento grande, sin Pureza) el número de recoger sale dorado y grande.
 const COLLECT_BIG_WORTH: int = 25
 const SMALL: int = UiFonts.SMALL
@@ -30,7 +32,7 @@ const GUIDE: GuidanceDef = preload("res://data/ui/guidance.tres")
 var menu: GameMenu
 ## Menú de depuración (Alt+F1; sólo en builds de desarrollo o con `--debug-menu`).
 var debug_menu: DebugMenu
-## Tutorial del principio (pasos con el ratón, recoger, triturar, primera mejora).
+## Tutorial del principio (pasos con el ratón, recoger, dar de comer, primera mejora).
 var tutorial: Tutorial
 ## Ceremonia de subida de rango y estadísticas del Espejo del Archimago.
 var rank_ceremony: RankCeremony
@@ -79,6 +81,9 @@ var _floaters: Array[Label] = []
 var _floater_pos: Array[Vector3] = []
 var _floater_age: PackedFloat32Array = []
 var _floater_next: int = 0
+var _mana_floater: int = -1
+var _mana_sum: int = 0
+var _mana_text: String = ""
 ## Recogidas seguidas en el mismo sitio (Gravedad) suman en un solo número.
 var _collect_floater: int = -1
 var _collect_count: int = 0
@@ -270,18 +275,27 @@ func _on_burned(damage: int, at: Vector3) -> void:
 	f.visible = Settings.damage_numbers
 
 
-## "+5 MANÁ" que sube desde la boca del Pilón con cada fragmento entregado.
+## "+5 MANÁ" sobre la boca del Pilón. Lo que llega seguido se suma en el mismo número, que espera
+## ahí contando y sube cuando se acaba: con una bolsa entera no se amontonan los rótulos.
 func _on_shard_delivered(value: int) -> void:
 	var pylon: ManaPylon = get_tree().get_first_node_in_group(&"mana_pylon") as ManaPylon
 	if pylon == null:
 		return
-	var i: int = _floater_next
-	_floater_next = (_floater_next + 1) % FLOATERS
+	var i: int = _mana_floater
+	var fresh: bool = i >= 0 and _floater_age[i] >= 0.0 and _floater_age[i] < MANA_MERGE_SEC
+	if fresh and _floaters[i].text == _mana_text:
+		_mana_sum += value
+	else:
+		i = _floater_next
+		_floater_next = (_floater_next + 1) % FLOATERS
+		_mana_floater = i
+		_floater_pos[i] = pylon.mouth_position() + Vector3(randf_range(-0.4, 0.4), 0.4, 0.0)
+		_mana_sum = value
 	var f: Label = _floaters[i]
-	f.text = tr("+%d MANÁ") % value
+	_mana_text = tr("+%d MANÁ") % _mana_sum
+	f.text = _mana_text
 	f.add_theme_color_override(&"font_color", Color("#ff7ad9"))
-	_floater_style(f, value >= 5)
-	_floater_pos[i] = pylon.mouth_position() + Vector3(randf_range(-0.4, 0.4), 0.4, 0.0)
+	_floater_style(f, _mana_sum >= 5)
 	_floater_age[i] = 0.0
 	f.visible = true
 

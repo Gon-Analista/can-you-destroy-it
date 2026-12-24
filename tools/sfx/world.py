@@ -1,4 +1,4 @@
-"""El resto del juego: elementos sueltos, cristal, máquinas, bichos, valle, menús, Artes y final."""
+"""El resto del juego: elementos sueltos, cristal, Pilón y Tragón, bichos, valle, menús, Artes y final."""
 from elements import *  # noqa: F403
 from spells import _chordhit, _falling, _starfall, _thunder, _twister, away, launch, play, strike
 
@@ -809,48 +809,103 @@ def _(r, i):
     return m.add(boom(r, 1.0), 2.1, -1).add(_chordhit(r, "horn", (-12, 0, 4, 7, 12), 3.6, 0.02), 2.1, -2).add(_chordhit(r, "bell", (12, 16, 19, 24), 3.5, 0.06), 2.12, -8).add(choir(r, 12, 3.8) * np.linspace(1, 0, int(3.8 * SR))[:, None], 2.1, -7).done("valley", -10, 1.4, 1.6)
 
 
-@sfx("sfx_hopper_clink", 3, 3, mono=True)
-def _(r, i):
-    m = Mix(1.2).add(hit(pick(r, PLATE), 3 + i), 0, -10, 0, 350).add(tuned(pick(r, GLASS_BIG[:5]), (12, 16, 19)[i]), 0.01, -1)
-    return m.add(grains(r, GLASS[:10], 0.6, 18, (0, 8), (-16, -2), lambda t: 1 - t, 0.12), 0.05, -2).done("room", -13, 1.1, 0.3)
+# =================================================================== el Tragón
+# Come, digiere y suelta maná. Un ruido por tamaño de cristal, cada vez más gordo y más tonto.
+@sfx("sfx_glutton_eat_splinter", 1, 4, mono=True)
+def _(r, i):  # pip
+    m = Mix(0.35).add(hit("kit/pop-small-bubble", r.uniform(1, 6)), 0, 0).add(hit("oga/frog-4", 11 + r.uniform(-2, 2), 0.12), 0.015, -7)
+    return m.add(decay(hit(pick(r, GLASS[:10]), 9, 0.15), 0.04), 0.0, -9).done("room", -20, 1.2, 0.1)
 
 
-@sfx("sfx_crunch", 4, 3, mono=True)
-def _(r, i):
-    m = Mix(1.0).add(hit(pick(r, ICE), r.uniform(-5, 0), 0.8), 0, -2)
-    for j in range(4):
-        m.add(hit(pick(r, GLASS_BIG + STONE), r.uniform(-7, 2)), 0.05 * j + r.uniform(0, 0.03), -3 - j)
-    return m.add(hit(pick(r, METAL), -8), 0, -6).add(sub(120, 55, 0.3, 0.03, 0.08), 0, -4).done("room", -16, 1.5, 0.2)
+@sfx("sfx_glutton_eat_shard", 1, 4, mono=True)
+def _(r, i):  # glup
+    k = r.uniform(-1.5, 2)
+    m = Mix(0.6).add(hit(pick(r, ICE), 5, 0.18), 0, -8).add(hit("oga/drink-4", 4 + k), 0.03, 0)
+    return m.add(bend(hit("kit/pop-medium-bubble", 0), -2, 5), 0.1, -3).done("room", -18, 1.3, 0.15)
 
 
-@bed("amb_crusher_loop", 4, 0.5, mono=True)
-def _(r, d):
-    m = Mix(d).add(tile(src("oga/sawing-2", 0.5, 4.0, -10), d), 0, -8).add(rumble(r, d, 35, 200), 0, -4)
-    for j in range(int(d / 0.5) + 1):  # biela y engranajes: 2 vueltas por segundo
-        m.add(hit("kit/mechanical-ratchet-heavy", -7), 0.5 * j, -4).add(hit(pick(r, METAL), -12), 0.5 * j + 0.25, -9 - r.uniform(0, 3)).add(sub(70, 45, 0.2, 0.03, 0.06), 0.5 * j, -5)
-    return m.x
+@sfx("sfx_glutton_eat_chunk", 1, 4, mono=True)
+def _(r, i):  # crac-ñam-glup
+    k = r.uniform(-1.5, 1.5)
+    m = Mix(1.0).add(hit(f"oga/eat-{(4, 2, 4, 2)[int(r.integers(4))]}", k - 1, 0.4), 0, -1).add(hit(pick(r, ICE), 0, 0.3), 0.01, -6)
+    m.add(bend(src("oga/cow-1", 0.45, 0.3, 5 + k), 2, -3), 0.13, -7, hi=1800).add(hit("oga/drink-2", k), 0.36, 0)
+    return m.add(hit("kit/pop-large-bubble", 1 + k), 0.4, -6).done("room", -17, 1.4, 0.2)
 
 
-@sfx("sfx_lever_pull", 1, 2)
-def _(r, i):
-    m = Mix(1.6).add(src("rpg/creak2", 0, None, -4), 0, -5).add(hit("kit/mechanical-ratchet-heavy", -5), 0.12, -3).add(hit("kit/mechanical-lock-heavy", -6), 0.5, -1)
-    return m.add(hit(pick(r, PLATE), -8), 0.82, -3).add(hit(pick(r, METAL), -7), 0.82, -5).done("room", -12, 1.4, 0.4)
+@sfx("sfx_glutton_eat_resonant", 1, 3, mono=True)
+def _(r, i):  # le resuena dentro: glup, campanas y un hipo
+    m = Mix(1.7).add(hit("oga/drink-4", 1), 0, -1).add(hit(pick(r, ICE), 4, 0.25), 0, -7)
+    for j, n in enumerate((12, 16, 19, 24)):
+        m.add(play(r, "chime", n, 1.2), 0.1 + 0.07 * j, -8 + j)
+    return m.add(bend(hit("oga/frog-3", 9 + r.uniform(-1, 2)), -2, 7), 0.62, -3).done("hall", -15, 1.2, 0.5)
 
 
-@sfx("sfx_machine_start", 1, 2)
-def _(r, i):
-    m = Mix(1.6).add(swell(bend(src("sci/spaceEngineLow_000", 0, 1.6), -12, 0), 1.0), 0, 0)
-    t = 0.0
-    for j in range(7):  # arranca y se acelera
-        m.add(hit("kit/mechanical-ratchet-heavy", -9 + j), t, -5).add(hit(pick(r, METAL), -9), t, -10)
-        t += 0.3 * 0.82**j
-    return m.done("room", -13, 1.4, 0.3)
+@sfx("sfx_glutton_eat_block", 1, 4, mono=True)
+def _(r, i):  # CRONCH, mmm, GLOP
+    k = r.uniform(-1.5, 1.5)
+    m = Mix(1.5).add(hit("oga/eat-2", -6 + k), 0, -1).add(hit(pick(r, ICE), -5), 0, -2).add(hit(pick(r, STONE), -4), 0.02, -4)
+    m.add(sub(130, 55, 0.3, 0.04, 0.09), 0, -4).add(hit("oga/eat-4", -5), 0.22, -4)
+    m.add(bend(src("oga/cow-1", 0.35, 0.55, -1 + k), 0, -5), 0.3, -4, hi=1500)
+    return m.add(hit("oga/drink-2", -6 + k), 0.74, 1).add(hit("kit/pop-large-bubble", -5), 0.8, -3).done("room", -14, 1.6, 0.35)
 
 
-@sfx("sfx_steam_release", 1, 3)
-def _(r, i):
-    m = Mix(2.6).add(fade(src("oga/spray-2", 0.2, None, r.uniform(-6, -2)), 0.01, 0.9), 0, 0).add(hit("oga/hiss-4", -6), 0, -5)
-    return m.add(hit("kit/mechanical-latch-heavy", -3), 0, -6).done("room", -13, 1.1, 0.8)
+@sfx("sfx_glutton_eat_boulder", 1, 3, mono=True)
+def _(r, i):  # se atraganta: CRAAAC, "mmmf", muelle y un trago que no acaba nunca
+    k = r.uniform(-1, 1)
+    m = Mix(2.6).add(hit(pick(r, ICE), -9), 0, 0).add(hit(pick(r, STONE), -8), 0, -1).add(hit("oga/eat-2", -10), 0.02, -1)
+    m.add(sub(110, 38, 0.6, 0.07, 0.18, 1.6), 0, 0).add(hit(pick(r, GLASS_BIG), -6), 0.05, -5)
+    m.add(tremolo(bend(src("oga/cow-1", 0.3, 0.8, -4 + k), 3, -2), 17, 0.6, r), 0.32, -1, hi=1600)
+    m.add(bend(src("bb/089-boing", 0, 0.8, -7), 2, -4), 0.95, -7)
+    m.add(bend(src("oga/roar-5", 0, 0.7, -2), 3, -9), 1.0, -4, hi=1200).add(hit("oga/drink-2", -11), 1.15, 2)
+    return m.add(sub(150, 45, 0.5, 0.12, 0.14), 1.15, -2).add(hit("oga/bubbles-2", -7), 1.35, -4).done("hall", -15, 1.8, 0.6)
+
+
+@sfx("sfx_glutton_open", 1, 4, mono=True)
+def _(r, i):  # chup... ¿aaah?
+    k = r.uniform(-1.5, 2)
+    m = Mix(1.15).add(hit("kit/pop-large-in", 2 + k), 0, -2).add(hit("oga/squish-4", 2), 0.01, -8)
+    m.add(fade(bend(src("oga/cow-1", 0.4, 0.62, 7 + k), -3, 6), 0.03, 0.12), 0.06, 0, 0.0, 180, 4200)
+    return m.add(fade(src("oga/breath-3", 0.15, 0.5, 3), 0.05, 0.2), 0.08, -12).done("room", -15, 1.2, 0.25)
+
+
+@sfx("sfx_glutton_burp", 3, 3, mono=True)
+def _(r, i):  # eructito, eructo y ERUCTAZO (retumba en el valle)
+    k, dur = (4, -2, -7)[i] + r.uniform(-1, 1), (0.8, 1.4, 3.0)[i]
+    m = Mix(dur).add(bend(src("sp/misc_burp", 0, None, k), 1.5, -2.5), 0.02, 0).add(hit("kit/pop-large-out", k), 0, -7)
+    if i:
+        t = tremolo(bend(src("oga/roar-2", 0.1, 0.5 + 0.55 * i, k + 1), 2, -5), 23 - 4 * i, 0.75, r)
+        m.add(fade(t, 0.03, 0.2), 0.05, -4, hi=1500)
+    if i == 2:
+        m.add(sub(90, 40, 1.0, 0.3, 0.5), 0.03, -3).add(src("sp/misc_burp", 0, None, -11), 0.42, -2)
+        for j in range(3):
+            m.add(play(r, "chime", 19 + pick(r, PENTA), 0.9), 0.9 + 0.12 * j, -13)
+    return m.done(("room", "hall", "valley")[i], (-18, -15, -11)[i], 1.4 + 0.2 * i, (0.15, 0.3, 0.9)[i])
+
+
+def _raspberry(r, dur, f):
+    """Pedorreta: labios de goma que aletean, con el tono y el aleteo temblando."""
+    t = taxis(dur)
+    w = np.interp(t, np.linspace(0, dur, 9), r.uniform(0.8, 1.25, 9)) * f * (1 - 0.25 * t / dur)
+    ph = np.cumsum(w) / SR % 1.0
+    y = np.exp(-ph * 9) - 0.11 + 0.25 * r.standard_normal(len(t)) * np.exp(-ph * 14)
+    return fade(norm(lp(hp(st(y), 90), 2200, 2)), 0.01, min(0.1, dur / 3))
+
+
+@sfx("sfx_glutton_squirt", 3, 4, mono=True)
+def _(r, i):  # el maná sale por la ventosa: chuic, chorro y chorretón
+    dur = (0.12, 0.26, 0.6)[i] * r.uniform(0.85, 1.15)
+    m = Mix(dur + 0.45).add(_raspberry(r, dur, (150, 105, 72)[i] * r.uniform(0.9, 1.1)), 0, -4)
+    m.add(hit(f"oga/squish-{pick(r, (1, 4, 5))}", (5, 0, -5)[i]), 0, -2).add(hit("bb/160-water-pour", (4, 0, -4)[i], dur + 0.15), 0.03, -8)
+    return m.add(bend(hit(f"kit/pop-{('small', 'medium', 'large')[i]}-bubble", 0), -3, 6), dur, -3).done("room", -17, 1.3, 0.12)
+
+
+@bed("amb_glutton_belly_loop", 5, 0.6, mono=True)
+def _(r, d):  # tripas
+    m = Mix(d).add(tile(src("oga/bubbles-1", 0.2, 4.1, -7), d), 0, -2, hi=1800).add(tile(src("sci/slime_001", 0, 4.6, -10), d), 0, -9, hi=1200)
+    for j in range(3):
+        a, b = r.uniform(-4, 0), r.uniform(1, 6)
+        m.add(fade(bend(src("oga/zombie-2", 0.2 + 0.3 * j, 0.6, -5), a, b), 0.12, 0.2), 0.4 + 1.6 * j, -9, hi=700)
+    return m.add(rumble(r, d, 40, 160), 0, -12).x
 
 
 @sfx("sfx_tear_beat", 2, 2, mono=True)

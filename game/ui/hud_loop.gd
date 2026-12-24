@@ -175,9 +175,9 @@ func _on_bag_full() -> void:
 		_bag_full_cooldown = 1.6
 		AudioDirector.play_sfx(BAG_FULL_SFX, -4.0)
 		# Las primeras veces se dice con palabras; luego basta el sonido, la bolsa que late y la
-		# guía, que ya apunta a la trituradora.
+		# guía, que ya apunta al Tragón.
 		if GameState.progression.learn(&"bag_full") <= DEF.bag_full_hints:
-			_push_hint(tr("¡BOLSA LLENA! A LA TRITURADORA"), C_PINK)
+			_push_hint(tr("¡BOLSA LLENA! AL TRAGÓN"), C_PINK)
 
 
 func _push_hint(text: String, color: Color) -> void:
@@ -315,7 +315,7 @@ func _update_hand_tags() -> void:
 		_staff_tag.modulate.a = (0.75 + 0.25 * sin(_t * 9.0)) if triple_ready else 0.8
 
 
-## Aviso de la tecla junto a la mira: trituradora, puerta de la casucha, atril del Santuario,
+## Aviso de la tecla junto a la mira: Tragón, puerta de la casucha, atril del Santuario,
 ## Espejo del Archimago, Mesa de Runas o Vitrina del Báculo.
 ## Entero mientras no se sabe; luego sólo la tecla pequeña y, al final, nada.
 func _update_prompt() -> void:
@@ -324,9 +324,9 @@ func _update_prompt() -> void:
 	if _camera == null:
 		return
 	var pylon: ManaPylon = get_tree().get_first_node_in_group(&"mana_pylon") as ManaPylon
-	var crusher: CrystalCrusher = pylon.crusher() if pylon else null
-	if crusher and crusher.player_in_range():
-		_show_prompt(crusher.prompt(), crusher.prompt_icon())
+	var glutton: CrystalGlutton = pylon.glutton() if pylon else null
+	if glutton and glutton.player_in_range():
+		_show_prompt(glutton.prompt(), glutton.prompt_icon())
 	var hut: ApprenticeHut = get_tree().get_first_node_in_group(&"apprentice_hut") as ApprenticeHut
 	if hut and hut.player_can_open():
 		_show_prompt(hut.prompt(), false)

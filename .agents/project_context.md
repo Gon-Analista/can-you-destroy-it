@@ -114,7 +114,7 @@ Todos estos números viven en recursos de datos (`.tres`), nunca hardcodeados (v
 | `game/export_presets.cfg` | Presets de exportación Windows y Linux (x86_64, con el `.pck` junto al ejecutable, sin `tests/`, con `crystal/data/*.bin`). Salida en `build/` (ignorada). |
 
 **Prototipo M1b jugable: el bucle completo** (`game/main/main.tscn`). Golpeas el cristal, recoges los
-fragmentos con F (la bolsa empieza en 15), los trituras junto al Pilón, ganas maná y compras
+fragmentos con F (la bolsa empieza en 15), se los das de comer al Tragón junto al Pilón, ganas maná y compras
 en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
 
 - **Valle** (`world/valley.gd`; suelo por código, lo demás modelos de Blender): suelo ondulado con colisión, ~900 árboles (abetos y de copa redonda) en `MultiMesh`, montañas
@@ -191,8 +191,8 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
 - **Título y pausa** (`ui/game_menu.gd`) con opciones. **Capas del cristal** por profundidad y **geodas** dentro
   (`crystal/geode.gd`, `data/crystal/`). Demo: `--layer=N` (túnel hasta la capa N), `--geode` (túnel hasta una
   geoda), `--dig=N` (N golpes de 30 donde se apunta).
-- **Trituradora** (`pylon/crystal_crusher.gd`): tolva (mantener F), palanca (tocar F, o F / clic mirándola) y rodillos; el maná llega al
-  Pilón por la tubería. **Reacción del cristal** (`fx/hd/crystal_arcs.gd`): rayos, destellos y resquebrajos.
+- **Tragón** (`pylon/crystal_glutton.gd`, `glutton_body.gd`, `mana_hose.gd`): bicho gordo que se come la bolsa entera con un toque de F
+  a menos de 6,5 m, sin mirarlo; abre la boca al acercarse y el maná llega al Pilón por el tubo de su trasero. **Reacción del cristal** (`fx/hd/crystal_arcs.gd`): rayos, destellos y resquebrajos.
 - **Elementos por mano** (Q / E): Chispa y Escarcha (`data/elements/`); combinaciones Bola de Fuego y Choque
   Térmico (`data/spells/recipe_*.tres`); efecto de cada elemento en el cristal (`MotherCrystal._apply_element`).
 - **Movimiento**: correr (Shift), saltar (Espacio), pasos y aterrizaje. **Día y noche** (`world/day_night.gd`) con
@@ -378,6 +378,7 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-24 | Bichos y buhitos tallados en caras planas (`kit.chisel`, `kit.facet`) y con la pintura del valle (`art_paint`) en `critter_toon.gdshader`; paleta del proyecto y cristales que les brotan. | Pedido del equipo: lisos y brillantes parecían de otro juego. |
 | 2026-12-24 | **Cielo nuevo**: los cúmulos se esculpen fuera del juego como volúmenes y se guarda la luz que les llega desde seis lados (`tools/sky_clouds.py` -> `world/sky/`); el sol o la luna los iluminan a cualquier hora por el precio de dos lecturas de textura. `CrystalClouds` pasa de mallas low-poly a carteles con esas mismas nubes. La noche usa la nebulosa del Grimorio (`ui/sky/nebula.webp`) con una Vía Láctea. | Pedido del equipo: "las nubes, el cielo y la noche estrellada hay que mejorarlas más". Nubes volumétricas en tiempo real se descartaron por coste en Steam Deck; un cielo sólo de ruido se veía borroso. |
 | 2026-12-24 | **Sonidos nuevos con grabaciones reales** (`tools/sfx/`, `SoundTakes`): sustituyen a los sintetizados con `tools/sfx_*.py`. Sonidos propios por combinación (`SpellRecipe.charge_ring_sfx`, `charge_full_sfx`) y tomas alternativas `_b`, `_c`... | La carga sonaba igual con los 26 hechizos y cansaba. Las fuentes son todas CC0 (se puede vender sin citar) y se bajan de npm con versión y huella fijas. Sin voces de IA. La música no cambia. |
+| 2026-12-24 | **El Tragón sustituye a la trituradora y su palanca** (`CrystalGlutton`, `GluttonBody`, `ManaHose`; modelo de `tools/blender/glutton.py`): un toque de F cerca, sin mirarlo, vacía la bolsa; los cristales no cambian de tamaño, cada tamaño tiene su ruido y el maná se cobra al salir del tubo. Reemplaza las decisiones anteriores sobre tolva y palanca. | Pedido del equipo: entrega mucho más rápida, sin palanca y con gracia. |
 
 ## 10. Preguntas abiertas
 

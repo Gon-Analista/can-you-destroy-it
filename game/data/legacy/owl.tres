@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"legacy_owl"
 display_name = "Buhito leal"
-description = "Los buhitos de luz te recuerdan: desde el primer minuto recogen fragmentos del suelo y los trituran por ti."
+description = "Los buhitos de luz te recuerdan: desde el primer minuto recogen fragmentos del suelo y se los llevan al Tragón por ti."
 stat = &"legacy_grant"
 grants = &"familiar"
 costs = PackedInt32Array(5, 9)

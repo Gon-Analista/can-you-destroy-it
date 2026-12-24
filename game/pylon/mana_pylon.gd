@@ -1,9 +1,9 @@
 class_name ManaPylon
 extends Node3D
 ## El Pilón de Maná (GDD 4.2): columna de vidrio y bronce donde se entrega lo recogido.
-## Se entrega con su trituradora (CrystalCrusher): echas los cristales a la tolva manteniendo F,
-## tiras de la palanca y el maná de cada cristal triturado entra en el Pilón con una gota (cada
-## una una nota más alta de la pentatónica): el líquido sube, la superficie se agita, el cristal
+## Se entrega dando de comer al Tragón (CrystalGlutton): le lanzas los cristales con F, los digiere
+## y su maná llega por un tubo y cae dentro del vidrio con una gota (cada una una nota más alta de
+## la pentatónica): el líquido sube, la superficie se agita, el cristal
 ## de la cima brilla y el zumbido crece.
 ## El nivel que se ve es la raíz del progreso real (ver `display_fill`): así los primeros
 ## minutos ya se notan y las marcas del 10 %, 25 %, 50 %, 75 % y 100 % quedan repartidas.
@@ -12,7 +12,7 @@ const GLASS_SHADER: Shader = preload("res://pylon/pylon_glass.gdshader")
 const SHELL_SHADER: Shader = preload("res://pylon/pylon_glass_shell.gdshader")
 const TOON_SHADER: Shader = preload("res://fx/toon.gdshader")
 const SHARD_SHADER: Shader = preload("res://crystal/shard.gdshader")
-## Modelos de Blender del Pilón y la trituradora (`tools/blender/machines.py`).
+## Modelos de Blender del Pilón (`tools/blender/machines.py`).
 const MODEL: PackedScene = preload("res://pylon/models/pylon.glb")
 const DROP_SFX: Array[AudioStream] = [
 	preload("res://audio/sfx/sfx_mana_drop_01.ogg"),
@@ -27,10 +27,8 @@ const DROP_LADDER: PackedInt32Array = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
 const GLASS_RADIUS: float = 1.0
 const GLASS_HEIGHT: float = 5.0
 const GLASS_BASE: float = 0.85
-const MOTES: int = 24
-
-## Vuelo de cada fragmento desde la mano hasta la tolva (s).
-@export var flight_sec: float = 0.5
+## Por donde cae el maná del tubo (el tubo está en `tools/blender/glutton.py`).
+const POUR_AT := Vector3(0.66, 3.3, -0.16)
 
 var _glass_mat: ShaderMaterial
 var _shown_fill: float = 0.0
@@ -46,32 +44,16 @@ var _drop_player: AudioStreamPlayer3D
 var _drop_random: AudioStreamRandomizer
 var _accent: AudioStreamPlayer
 var _splash: GPUParticles3D
-var _player: Node3D
-var _crusher: CrystalCrusher
+var _glutton: CrystalGlutton
 var _chain: int = 0
 var _chain_timer: float = 0.0
 var _t: float = 0.0
 var _last_ratio: float = 0.0
 var _night: float = 0.0
-## Fragmentos en vuelo hacia la boca.
-var _motes: Array[MeshInstance3D] = []
-var _mote_trails: Array[SpellTrail] = []
-var _mote_t: PackedFloat32Array = []
-var _mote_from: Array[Vector3] = []
-var _mote_type: Array[ShardType] = []
-## Motas de la pantalla de carga: no entregan nada.
-var _mote_warm: Array[bool] = []
-var _mote_to: Array[Vector3] = []
-## Vuelo de cada cristal: punto de control del arco, dónde cae en el borde de la tolva,
-## giro propio y duración (todos distintos: salen en abanico y caen separándose).
-var _mote_ctrl: Array[Vector3] = []
-var _mote_land: Array[Vector3] = []
-var _mote_spin: Array[Vector3] = []
-var _mote_dur: PackedFloat32Array = []
-var _mote_rng := RandomNumberGenerator.new()
 var _drop_gap: float = 0.0
-var _mote_target: Array[CrystalCrusher] = []
-var _mote_meshes: Dictionary[ShardType, ArrayMesh] = {}
+## Chorro de maná que cae del tubo dentro del vidrio.
+var _pour: MeshInstance3D
+var _pour_t: float = 0.0
 ## Rama del Pilón: rayos al cristal (Resonancia del Pilón) y celebración de los hitos.
 var _resonance: PylonResonance
 
@@ -82,14 +64,13 @@ func _ready() -> void:
 	_build_body()
 	_build_glass()
 	_build_crown()
-	_build_motes()
-	_crusher = CrystalCrusher.new()
-	_crusher.name = "Crusher"
-	_crusher.pylon = self
-	_crusher.position = WorldLayout.CRUSHER_LOCAL
-	add_child(_crusher)
-	for type: ShardType in ShardPool.ALL_TYPES:
-		_mesh_for(type)
+	_build_pour()
+	_glutton = CrystalGlutton.new()
+	_glutton.name = "Glutton"
+	_glutton.pylon = self
+	_glutton.position = WorldLayout.GLUTTON_LOCAL
+	_glutton.rotation.y = deg_to_rad(WorldLayout.GLUTTON_YAW_DEG)
+	add_child(_glutton)
 	_resonance = PylonResonance.new()
 	_resonance.name = "Resonance"
 	_resonance.pylon = self
@@ -150,14 +131,13 @@ func mouth_position() -> Vector3:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if _player == null:
-		_player = get_tree().get_first_node_in_group(&"player") as Node3D
-	_update_motes(delta)
+	_drop_gap = maxf(0.0, _drop_gap - delta)
 	var target: float = display_fill(GameState.progression.pylon_ratio())
 	_shown_fill = lerpf(_shown_fill, target, 1.0 - exp(-delta * 3.0))
 	_wave = maxf(0.0, _wave - delta * 1.5)
 	_pulse = maxf(0.0, _pulse - delta * 3.0)
 	_apply_fill()
+	_update_pour(delta)
 	# El cristal de la cima flota, gira y late con cada entrega.
 	_crown_crystal.position.y = GLASS_BASE + GLASS_HEIGHT + 1.55 + sin(_t * 1.3) * 0.12
 	_crown_crystal.rotation.y = floor(_t * 12.0) / 12.0 * 0.6
@@ -173,114 +153,36 @@ func _process(delta: float) -> void:
 	_hum.pitch_scale = 1.0 + _pulse * 0.03
 
 
-## La trituradora del Pilón (tolva, palanca y rodillos).
-func crusher() -> CrystalCrusher:
-	return _crusher
+## El Tragón: se come los cristales y le manda su maná.
+func glutton() -> CrystalGlutton:
+	return _glutton
 
 
-## Pantalla de carga: un fragmento de cada tamaño vuela a la boca (sin entregar nada).
+## Pantalla de carga: el Tragón se come un fragmento de cada tamaño (sin entregar nada).
 func warm_up() -> void:
-	if _player == null:
-		_player = get_tree().get_first_node_in_group(&"player") as Node3D
-	for type: ShardType in ShardPool.ALL_TYPES:
-		_mesh_for(type)
-		launch_mote(type, _crusher.hopper_mouth(), null, true)
+	_glutton.warm_up()
+	pour()
+	_splash.restart()
 
 
-## Un cristal sale de la mano y vuela en arco hasta `to`; al llegar se lo da a `target` (la
-## tolva). Con `warm` (pantalla de carga) sólo salpica.
-func launch_mote(
-	type: ShardType,
-	to: Vector3,
-	target: CrystalCrusher,
-	warm: bool = false,
-	from_override: Variant = null
-) -> void:
-	for i: int in MOTES:
-		if _mote_t[i] < 0.0:
-			var cam: Camera3D = get_viewport().get_camera_3d()
-			if _player == null:
-				_player = get_tree().get_first_node_in_group(&"player") as Node3D
-			var from: Vector3 = _player.global_position + Vector3.UP * 1.1
-			if cam:
-				from = cam.global_position + cam.global_basis * Vector3(0.0, -0.5, -1.6)
-			if from_override is Vector3:
-				from = from_override
-			else:
-				# Salen en abanico de las manos, no todos del mismo punto.
-				from += (
-					cam.global_basis.x * _mote_rng.randf_range(-0.35, 0.35) if cam else Vector3.ZERO
-				)
-			_mote_from[i] = from
-			_mote_t[i] = 0.0
-			_mote_type[i] = type
-			_mote_warm[i] = warm
-			_mote_to[i] = to
-			_mote_target[i] = target
-			# Cada uno cae en un punto distinto del borde de la tolva, con su arco y su giro.
-			var land_a: float = _mote_rng.randf() * TAU
-			_mote_land[i] = (
-				to + Vector3(cos(land_a), 0.0, sin(land_a)) * _mote_rng.randf_range(0.2, 0.55)
-			)
-			var side: Vector3 = (to - from).cross(Vector3.UP).normalized()
-			_mote_ctrl[i] = (
-				(from + _mote_land[i]) * 0.5
-				+ Vector3.UP * _mote_rng.randf_range(1.2, 2.8)
-				+ side * _mote_rng.randf_range(-1.4, 1.4)
-			)
-			_mote_spin[i] = Vector3(
-				_mote_rng.randf_range(-9, 9),
-				_mote_rng.randf_range(-12, 12),
-				_mote_rng.randf_range(-6, 6)
-			)
-			_mote_dur[i] = _mote_rng.randf_range(0.75, 1.05)
-			var mote: MeshInstance3D = _motes[i]
-			mote.mesh = _mesh_for(type)
-			mote.global_position = from
-			mote.visible = true
-			# Sin estela: tan cerca de la cámara se vería como una tabla blanca.
-			return
-	# Sin huecos (muchísimos a la vez): cae directamente en la tolva.
-	if target:
-		target.add_to_hopper(type)
+## Empieza a caer maná del tubo del Tragón (se ve el chorro dentro del vidrio un momento).
+func pour() -> void:
+	_pour_t = 0.35
 
 
-func _update_motes(delta: float) -> void:
-	_drop_gap = maxf(0.0, _drop_gap - delta)
-	for i: int in MOTES:
-		if _mote_t[i] < 0.0:
-			continue
-		# Dos fases: vuelo en arco hasta el borde (0..1) y caída al fondo de la tolva (1..1,3).
-		_mote_t[i] += delta / _mote_dur[i]
-		var mote: MeshInstance3D = _motes[i]
-		var t: float = _mote_t[i]
-		if t <= 1.0:
-			var k: float = t
-			var from: Vector3 = _mote_from[i]
-			var a: Vector3 = from.lerp(_mote_ctrl[i], k)
-			var b: Vector3 = _mote_ctrl[i].lerp(_mote_land[i], k)
-			mote.global_position = a.lerp(b, k)
-			mote.rotation = _mote_spin[i] * k
-			# Sale pequeño de la mano (pegado a la cámara se vería enorme) y crece al alejarse.
-			mote.scale = Vector3.ONE * lerpf(0.2, 1.0, smoothstep(0.0, 0.5, k))
-		else:
-			# Resbala hacia el centro de la tolva y se hunde.
-			var d: float = clampf((t - 1.0) / 0.3, 0.0, 1.0)
-			var sink: Vector3 = _mote_to[i] + Vector3.DOWN * 0.6
-			mote.global_position = _mote_land[i].lerp(sink, d * d)
-			mote.rotation = _mote_spin[i] * (1.0 + d * 0.3)
-			mote.scale = Vector3.ONE * lerpf(1.0, 0.5, d)
-		if t >= 1.3:
-			_mote_t[i] = -1.0
-			mote.visible = false
-			_mote_trails[i].stop()
-			if _mote_warm[i]:
-				_splash.restart()
-			elif _mote_target[i]:
-				_mote_target[i].add_to_hopper(_mote_type[i])
+func _update_pour(delta: float) -> void:
+	_pour_t = maxf(0.0, _pour_t - delta)
+	var low: float = GLASS_BASE + GLASS_HEIGHT * _shown_fill
+	var tall: float = POUR_AT.y - low
+	_pour.visible = _pour_t > 0.0 and tall > 0.05
+	if not _pour.visible:
+		return
+	var thick: float = smoothstep(0.0, 0.15, _pour_t) * (0.9 + 0.2 * sin(_t * 31.0))
+	_pour.position = Vector3(POUR_AT.x, low + tall * 0.5, POUR_AT.z)
+	_pour.scale = Vector3(thick, tall, thick)
 
 
-## Entra en el Pilón el maná de un cristal triturado.
+## Entra en el Pilón el maná de un cristal digerido.
 func receive_mana(type: ShardType) -> void:
 	# El maná (con la Pureza) se calcula en un solo sitio: GameState.shard_value. El Pilón suma
 	# el valor del fragmento sin Pureza (la esencia que perdió el cristal).
@@ -291,7 +193,7 @@ func receive_mana(type: ShardType) -> void:
 	var step: int = DROP_LADDER[mini(_chain, DROP_LADDER.size() - 1)]
 	_chain += 1
 	_chain_timer = 0.6
-	# Con la trituradora a tope llegan muchas gotas: una nota cada poco, no un muro de sonido.
+	# Con el Tragón a tope llegan muchas gotas: una nota cada poco, no un muro de sonido.
 	if _drop_gap <= 0.0:
 		_drop_gap = 0.09
 		_drop_player.pitch_scale = pow(2.0, float(step) / 12.0) * type.pickup_pitch / 1.0
@@ -319,12 +221,6 @@ func _update_marks(ratio: float) -> void:
 	for i: int in MARKS.size():
 		if mark_reached(ratio, i):
 			_mark_rings[i].material_override = _mark_lit_mat
-
-
-func _mesh_for(type: ShardType) -> ArrayMesh:
-	if not _mote_meshes.has(type):
-		_mote_meshes[type] = CrystalClusterBuilder.build_shard_mesh(type, 99)
-	return _mote_meshes[type]
 
 
 func _toon() -> ShaderMaterial:
@@ -412,50 +308,23 @@ func _build_crown() -> void:
 	add_child(_light)
 
 
-func _build_motes() -> void:
-	var mat := ShaderMaterial.new()
-	mat.shader = SHARD_SHADER
-	var ramp := Gradient.new()
-	ramp.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
-	ramp.offsets = PackedFloat32Array([0.0, 0.2, 0.45, 0.7, 0.88])
-	ramp.colors = PackedColorArray(
-		[
-			Color(1.4, 1.8, 2.0),
-			Color("#7fe3ff"),
-			Color("#ff7ad9"),
-			Color("#a36bff"),
-			Color(0.4, 0.31, 0.68, 0.4),
-		]
-	)
-	for i: int in MOTES:
-		var mote := MeshInstance3D.new()
-		mote.name = "Mote%d" % i
-		mote.top_level = true
-		mote.material_override = mat
-		mote.visible = false
-		mote.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mote.set_instance_shader_parameter("spawn_flash", 0.0)
-		mote.set_instance_shader_parameter("glint_seed", float(i) / float(MOTES))
-		add_child(mote)
-		var trail := SpellTrail.new()
-		trail.length_sec = 0.16
-		# Pegada a la cámara al salir: se estrecha como la de los hechizos.
-		trail.near_depth = 0.7
-		trail.max_scale = 6.0
-		mote.add_child(trail)
-		trail.set_ramp(ramp)
-		_motes.append(mote)
-		_mote_trails.append(trail)
-		_mote_t.append(-1.0)
-		_mote_from.append(Vector3.ZERO)
-		_mote_type.append(null)
-		_mote_warm.append(false)
-		_mote_to.append(Vector3.ZERO)
-		_mote_ctrl.append(Vector3.ZERO)
-		_mote_land.append(Vector3.ZERO)
-		_mote_spin.append(Vector3.ZERO)
-		_mote_dur.append(1.0)
-		_mote_target.append(null)
+func _build_pour() -> void:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.08
+	mesh.bottom_radius = 0.13
+	mesh.height = 1.0
+	mesh.radial_segments = 10
+	mesh.rings = 1
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(1.25, 0.62, 1.1)
+	_pour = MeshInstance3D.new()
+	_pour.name = "Pour"
+	_pour.mesh = mesh
+	_pour.material_override = mat
+	_pour.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_pour.visible = false
+	add_child(_pour)
 
 
 func _build_fx() -> void:

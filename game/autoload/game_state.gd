@@ -242,15 +242,15 @@ func collect_shard(type: ShardType, at: Vector3) -> bool:
 	return true
 
 
-## Envío directo (mejora): el fragmento recogido vuela solo a la tolva de la trituradora en vez
-## de a la bolsa. Devuelve false si no hay trituradora.
+## Envío directo (mejora): el fragmento recogido vuela solo a la boca del Tragón en vez
+## de a la bolsa. Devuelve false si no está.
 func send_direct(type: ShardType, at: Vector3) -> bool:
-	var crusher: CrystalCrusher = (
-		get_tree().get_first_node_in_group(&"crystal_crusher") as CrystalCrusher
+	var glutton: CrystalGlutton = (
+		get_tree().get_first_node_in_group(&"crystal_glutton") as CrystalGlutton
 	)
-	if crusher == null:
+	if glutton == null:
 		return false
-	crusher.receive_direct(type, at)
+	glutton.receive_direct(type, at)
 	progression.stats.count(STAT_SHARDS)
 	Events.shard_collected.emit(type, 0, at)
 	return true

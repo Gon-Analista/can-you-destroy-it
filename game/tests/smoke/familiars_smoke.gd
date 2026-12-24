@@ -1,7 +1,7 @@
 extends SceneTree
 ## Familiares: sin la mejora no hay jaula ni familiares; con "Familiar" nivel 2 aparecen la jaula y
-## dos recolectores que recogen los fragmentos sueltos del suelo, los echan a la tolva y tiran de
-## la palanca (la trituradora da maná); el Familiar hechicero lanza chispas de verdad que quitan
+## dos recolectores que recogen los fragmentos sueltos del suelo y se los llevan al Tragón
+## (que da maná); el Familiar hechicero lanza chispas de verdad que quitan
 ## esencia sin tocar la racha del mago; los que se compran con el Grimorio abierto aparecen al
 ## cerrarlo, delante del mago; y al volver a cargar la escena siguen ahí (salen de las
 ## mejoras compradas). No toca la partida guardada.
@@ -33,7 +33,7 @@ func _initialize() -> void:
 	_check(VariantCast.to_int(flock.call(&"active_count", 0)) == 2, "dos recolectores")
 	_check(nest.visible, "la jaula aparece")
 	# Fragmentos sueltos por el suelo, lejos del jugador: dos viajes llenos (uno por recolector) y
-	# tres más, que quedan por debajo de `lever_at` y hay que triturar igual.
+	# tres más.
 	var per_trip: int = mini(
 		6, VariantCast.to_int(load("res://data/familiars/collector.tres").get(&"carry"))
 	)
@@ -46,51 +46,28 @@ func _initialize() -> void:
 		var p := Vector3(rng.randf_range(-26.0, -14.0), 1.5, rng.randf_range(46.0, 54.0))
 		pool.call(&"spawn", p, Vector3.UP, shard_type, 1, 0.2)
 	var mana0: int = VariantCast.to_int(prog.get(&"mana"))
-	var crusher: Node3D = current_scene.get_tree().get_first_node_in_group(&"crystal_crusher")
+	var glutton: Node3D = current_scene.get_tree().get_first_node_in_group(&"crystal_glutton")
 	var t: float = 0.0
-	var max_hopper: int = 0
+	var max_queued: int = 0
 	while t < 90.0:
 		await process_frame
 		t += current_scene.get_process_delta_time()
-		max_hopper = maxi(max_hopper, VariantCast.to_int(crusher.call(&"queued_count")))
-		if (
-			VariantCast.to_int(flock.get(&"pulls")) >= 1
-			and VariantCast.to_int(prog.get(&"mana")) > mana0
-		):
-			break
-	_check(
-		VariantCast.to_int(flock.get(&"dropped")) >= 6,
-		"echan fragmentos a la tolva (%d)" % flock.get(&"dropped")
-	)
-	_check(max_hopper >= 6, "la tolva los recibe (%d)" % max_hopper)
-	_check(VariantCast.to_int(flock.get(&"pulls")) >= 1, "tiran de la palanca")
-	_check(
-		VariantCast.to_int(prog.get(&"mana")) > mana0,
-		"la trituradora da maná (%d)" % prog.get(&"mana")
-	)
-	print("  recolección en %.1f s" % t)
-	# Los que sobran (menos de `lever_at`) también se trituran cuando ya no queda nada que
-	# recoger: no se quedan en la tolva para siempre.
-	t = 0.0
-	while t < 90.0:
-		await process_frame
-		t += current_scene.get_process_delta_time()
+		max_queued = maxi(max_queued, VariantCast.to_int(glutton.call(&"queued_count")))
 		if (
 			VariantCast.to_int(flock.get(&"dropped")) >= loose
-			and VariantCast.to_int(crusher.call(&"queued_count")) == 0
-			and not VariantCast.to_bool(crusher.call(&"is_busy"))
+			and not VariantCast.to_bool(glutton.call(&"is_busy"))
 		):
 			break
+	print("  recolección en %.1f s" % t)
 	_check(
 		VariantCast.to_int(flock.get(&"dropped")) >= loose,
-		"recogen los %d (%d)" % [loose, flock.get(&"dropped")]
+		"le llevan los %d al Tragón (%d)" % [loose, flock.get(&"dropped")]
 	)
+	_check(max_queued >= 1, "el Tragón los recibe (%d a la vez)" % max_queued)
+	_check(not VariantCast.to_bool(glutton.call(&"is_busy")), "y se los acaba todos, solo")
 	_check(
-		(
-			VariantCast.to_int(crusher.call(&"queued_count")) == 0
-			and VariantCast.to_int(flock.get(&"pulls")) >= 2
-		),
-		"y trituran los últimos aunque sean pocos (%d tirones)" % flock.get(&"pulls")
+		VariantCast.to_int(prog.get(&"mana")) >= mana0 + loose,
+		"el Tragón da maná (%d)" % prog.get(&"mana")
 	)
 	# Comprado con el Grimorio abierto: aparece al cerrarlo, delante del mago.
 	events.emit_signal(&"grimoire_opened")

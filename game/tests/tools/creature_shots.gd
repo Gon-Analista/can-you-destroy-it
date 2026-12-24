@@ -13,7 +13,7 @@ const TURNS: Dictionary[String, float] = {"frente": 25.0, "lado": 90.0, "detras"
 ## Estaciones: dónde ponerse y hacia dónde mirar (giro e inclinación en grados).
 const VALLEY: Dictionary[String, PackedFloat32Array] = {
 	"nido": [-5.5, 78.5, 135.0, 5.0],
-	"trituradora": [-7.5, 69.5, 170.0, 2.0],
+	"tragon": [-7.5, 69.5, 170.0, 2.0],
 	"santuario": [14.0, 69.0, -115.0, 4.0],
 	"casucha": [-5.0, 82.0, -155.0, 4.0],
 	"aldea": [60.0, 60.0, -120.0, 3.0],

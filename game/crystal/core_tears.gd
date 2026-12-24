@@ -5,7 +5,7 @@ extends Node3D
 ## flotan a media altura latiendo como un corazón (luz, halo HD, motas y su latido) y hay que
 ## recogerlas: con F (el Jugador apunta con `target`), con la Telequinesis o, con el Ojo del
 ## Núcleo, solas desde lejos. Los familiares no las ven. Al recogerlas van directas al contador
-## (`GameState.collect_tear`), no a la bolsa ni a la trituradora.
+## (`GameState.collect_tear`), no a la bolsa ni al Tragón.
 ## Antes de excavar (`apply`) aplica también los nodos del Núcleo: Fractura del Corazón (más daño
 ## de los combinados) y Corazón Vidente (más golpes resonantes en el Corazón).
 ## Pool fijo: nada se instancia durante el juego.

@@ -3,8 +3,8 @@ extends Node3D
 ## Los familiares del mago (GDD 4.3, 7 y 8): la Jaula de Familiares junto al Pilón y un pool fijo
 ## de familiares (4 recolectores y 2 hechiceros) que se activan según las mejoras compradas
 ## (`familiar_count`, `familiar_caster`). Como salen de la progresión, al cargar la partida
-## vuelven solos. Reparte el trabajo (qué fragmento va a buscar cada uno, quién tira de la
-## palanca) y pone las voces sin saturar: cada sonido tiene su hueco mínimo.
+## vuelven solos. Reparte el trabajo (qué fragmento va a buscar cada uno) y pone las voces sin
+## saturar: cada sonido tiene su hueco mínimo.
 
 enum Voice { HOOT, CHIRP, FLAP, GRAB, CAST, SUMMON }
 
@@ -39,7 +39,7 @@ const VOICE_DB: PackedFloat32Array = [-4.0, -8.0, -10.0, -9.0, -6.0, 0.0]
 const VOICE_PLAYERS: int = 5
 const C_HINT := Color("#c9b8ff")
 
-var crusher: CrystalCrusher
+var glutton: CrystalGlutton
 var shards: ShardPool
 var crystal: MotherCrystal
 var nest: FamiliarNest
@@ -49,10 +49,8 @@ var toon: ShaderMaterial
 var shard_material: ShaderMaterial
 ## Contadores (tests y depuración).
 var dropped: int = 0
-var pulls: int = 0
 
 var _familiars: Array[Familiar] = []
-var _lever_by: Familiar
 var _player: Node3D
 var _voices: Array[AudioStreamPlayer3D] = []
 var _voice_next: int = 0
@@ -71,7 +69,7 @@ var _pending_announce: bool = false
 func _ready() -> void:
 	add_to_group(&"familiar_flock")
 	_rng.seed = 91
-	crusher = get_tree().get_first_node_in_group(&"crystal_crusher") as CrystalCrusher
+	glutton = get_tree().get_first_node_in_group(&"crystal_glutton") as CrystalGlutton
 	shards = get_tree().get_first_node_in_group(&"shard_pool") as ShardPool
 	crystal = get_tree().get_first_node_in_group(&"mother_crystal") as MotherCrystal
 	toon = ShaderMaterial.new()
@@ -130,28 +128,10 @@ func shard_mesh(type: ShardType) -> ArrayMesh:
 	return _shard_meshes[type]
 
 
-## Dónde se pone cada familiar sobre la tolva (en corro, para no pisarse).
-func hopper_spot(slot: int) -> Vector3:
+## Dónde se pone cada familiar sobre la boca del Tragón (en corro, para no pisarse).
+func mouth_spot(slot: int) -> Vector3:
 	var a: float = TAU * float(slot) / 4.0 + 0.6
-	return crusher.hopper_mouth() + Vector3(cos(a) * 0.7, 1.2 + 0.15 * float(slot), sin(a) * 0.7)
-
-
-## Un familiar quiere tirar de la palanca: sólo uno a la vez, con la máquina parada y al menos
-## `at_least` cristales en la tolva.
-func wants_lever(f: Familiar, at_least: int) -> bool:
-	if crusher == null or crusher.is_busy():
-		return false
-	if _lever_by != null and _lever_by != f:
-		return false
-	if crusher.queued_count() < maxi(1, at_least):
-		return false
-	_lever_by = f
-	return true
-
-
-func release_lever(f: Familiar) -> void:
-	if _lever_by == f:
-		_lever_by = null
+	return glutton.mouth_position() + Vector3(cos(a) * 0.7, 1.2 + 0.15 * float(slot), sin(a) * 0.7)
 
 
 func player_position() -> Vector3:
@@ -262,7 +242,7 @@ func _sync(announce: bool) -> void:
 		Events.hint.emit(tr("¡FAMILIAR HECHICERO! LANZA CHISPAS AL CRISTAL"), C_HINT)
 	elif had == 0:
 		Events.hint.emit(tr("¡TU PRIMER FAMILIAR! VIVE JUNTO AL PILÓN"), C_HINT)
-		Events.hint.emit(tr("RECOGE FRAGMENTOS Y LOS ECHA A LA TOLVA"), C_HINT)
+		Events.hint.emit(tr("RECOGE FRAGMENTOS Y SE LOS LLEVA AL TRAGÓN"), C_HINT)
 	else:
 		Events.hint.emit(tr("¡OTRO FAMILIAR! YA SON %d") % active_count(0), C_HINT)
 

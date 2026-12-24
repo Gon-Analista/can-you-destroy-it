@@ -8,7 +8,7 @@ extends Node3D
 ## quietos se congelan para no gastar física.
 ## Recoger: el fragmento se vuelve intangible y vuela hacia la mano encogiéndose.
 ## Gravedad (Arcano + Tierra): los fragmentos sueltos giran en espiral hasta un pozo y, al
-## llegar, avisan con `swallowed` (quien abrió el pozo decide si van a la bolsa o a la tolva).
+## llegar, avisan con `swallowed` (quien abrió el pozo decide si van a la bolsa o al Tragón).
 ## Vórtice (nodo hito): igual, pero hacia `vortex_target` (el mago, que se mueve) y avisan con
 ## `vortexed`. Lo que gira (pozo o vórtice) no está suelto: no lo cogen los familiares.
 
@@ -136,7 +136,7 @@ func _ready() -> void:
 		body.add_to_group(&"shards")
 		body.set_meta(&"shard_index", i)
 		body.collision_layer = SHARD_LAYER
-		body.collision_mask = 1 | (1 << 1) | SHARD_LAYER
+		body.collision_mask = 1 | (1 << 1) | CrystalGlutton.BODY_LAYER | SHARD_LAYER
 		body.contact_monitor = true
 		body.max_contacts_reported = 1
 		body.mass = 0.2

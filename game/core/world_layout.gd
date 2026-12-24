@@ -15,14 +15,16 @@ const CRYSTAL_FOOTPRINT: float = 78.0
 const HUT := Vector3(0.0, 0.0, 109.0)
 ## Dentro de la casucha, mirando a la puerta.
 const PLAYER_START := Vector3(0.0, 0.2, 111.2)
-## El Pilón y su trituradora: al oeste del camino, en un claro libre de los racimos del pie del
-## cristal (antes, en (5, 58), quedaba encajado detrás de uno). Su frente (la trituradora con la
-## palanca, `PYLON_FRONT`) mira al cristal: se llega con la bolsa llena de frente, sin rodearlo.
+## El Pilón y su Tragón: al oeste del camino, en un claro libre de los racimos del pie del
+## cristal (antes, en (5, 58), quedaba encajado detrás de uno). Su frente (la boca del
+## Tragón, `PYLON_FRONT`) mira al cristal: se llega con la bolsa llena de frente, sin rodearlo.
 const PYLON := Vector3(-10.0, 0.0, 92.0)
-## La trituradora, a la derecha del Pilón mirando al cristal (local del Pilón).
-const CRUSHER_LOCAL := Vector3(2.8, 0.0, 0.0)
-## Donde se planta el jugador: delante de la palanca, del lado del cristal (local del Pilón).
-const PYLON_FRONT_LOCAL := Vector3(3.2, 0.0, -3.0)
+## El Tragón, junto al Pilón y girado hacia fuera: enseña la cara a quien llega y el trasero al
+## Pilón (local del Pilón). El tubo de `tools/blender/glutton.py` cuenta con este sitio y este giro.
+const GLUTTON_LOCAL := Vector3(4.7, 0.0, 0.3)
+const GLUTTON_YAW_DEG: float = -52.0
+## Donde se planta el jugador: delante del Tragón, del lado del cristal (local del Pilón).
+const PYLON_FRONT_LOCAL := Vector3(6.6, 0.0, -3.4)
 const SANCTUM := Vector3(21.0, 0.0, 88.5)
 ## La Jaula de Familiares (GDD 4.3): detrás del Pilón, a la vista desde el camino y sin
 ## pisarlo. Aparece al comprar el primer familiar.
@@ -34,7 +36,7 @@ static func pylon_yaw() -> float:
 	return atan2(PYLON.x, PYLON.z)
 
 
-## Un punto local del Pilón (`CRUSHER_LOCAL`, `PYLON_FRONT_LOCAL`...) en el mundo.
+## Un punto local del Pilón (`GLUTTON_LOCAL`, `PYLON_FRONT_LOCAL`...) en el mundo.
 static func pylon_point(local: Vector3) -> Vector3:
 	return PYLON + Basis(Vector3.UP, pylon_yaw()) * local
 

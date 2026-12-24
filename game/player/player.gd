@@ -139,8 +139,8 @@ func _on_spell_impacted(hit: SpellHit) -> void:
 		refill_flash = 1.0
 
 
-## Gravedad (Arcano + Tierra): un fragmento llegó al pozo. A la bolsa si cabe (o a la tolva con
-## Envío directo); con la bolsa llena, el pozo lo lanza a la tolva igualmente.
+## Gravedad (Arcano + Tierra): un fragmento llegó al pozo. A la bolsa si cabe (o al Tragón con
+## Envío directo); con la bolsa llena, el pozo lo lanza al Tragón igualmente.
 func gravity_collect(index: int) -> void:
 	if _shards == null:
 		return
@@ -439,7 +439,7 @@ func _update_tear_pickup(from: Vector3, forward: Vector3, delta: float) -> bool:
 func _collect(index: int) -> void:
 	var pos: Vector3 = _shards.position_of(index)
 	if GameState.has_direct_send():
-		# Envío directo: el fragmento desaparece del suelo y vuela solo a la tolva.
+		# Envío directo: el fragmento desaparece del suelo y vuela solo al Tragón.
 		var t: ShardType = _shards.collect(index, null)
 		GameState.send_direct(t, pos)
 		if index == _target_shard:

@@ -26,16 +26,14 @@ enum Role { COLLECTOR, CASTER }
 @export_group("Recolector")
 ## Fragmentos que carga por viaje (más uno por nivel de alas, hasta Familiar.MAX_CARRY).
 @export var carry: int = 3
-## Sólo busca fragmentos a esta distancia de la tolva (m): el claro entero.
+## Sólo busca fragmentos a esta distancia del Tragón (m): el claro entero.
 @export var search_radius: float = 120.0
 ## Tras coger uno, busca otro cerca de él (m) si aún le cabe.
 @export var chain_radius: float = 12.0
 ## Segundos sobre el fragmento al cogerlo.
 @export var grab_sec: float = 0.3
-## Segundos entre cristal y cristal al soltarlos en la tolva.
+## Segundos entre cristal y cristal al soltarlos en su boca.
 @export var drop_gap_sec: float = 0.16
-## Con al menos estos cristales en la tolva (y la trituradora parada), tira de la palanca.
-@export var lever_at: int = 6
 ## Descanso en la jaula entre búsquedas sin éxito (s).
 @export var rest_sec: float = 1.2
 

@@ -1,7 +1,8 @@
 extends SceneTree
 ## Tutorial del principio: se sale de la casucha y se llega al cristal; la chispita de cada mano no
-## hace nada ("clink"), juntar las manos hace 1 de daño y suelta un pedacito, se recoge, se tritura,
-## se compran Potencia y la primera mejora de Bola de Fuego, y se recomienda ampliar la bolsa.
+## hace nada ("clink"), juntar las manos hace 1 de daño y suelta un pedacito, se recoge,
+## se le da al Tragón, se compran Potencia y la primera mejora de Bola de Fuego, y se recomienda
+## ampliar la bolsa.
 ## Ningún paso repite cómo se pulsa F (lo enseña el aviso de la mira, que se
 ## retira cuando ya se sabe) y la guía de objetivos apunta adonde toca en cada paso.
 ## godot --headless --path game --script res://tests/smoke/tutorial_smoke.gd
@@ -121,19 +122,18 @@ func _initialize() -> void:
 	if idx >= 0:
 		player.call(&"_collect", idx)
 	await process_frame
-	_check(VariantCast.to_int(tut.get(&"step")) == 6, "recogido: a la trituradora")
-	_check_no_f(tut, "trituradora")
+	_check(VariantCast.to_int(tut.get(&"step")) == 6, "recogido: al Tragón")
+	_check_no_f(tut, "Tragón")
 	await create_timer(0.5).timeout
 	_check(
-		VariantCast.to_int(guide.get(&"wanted")) == Guidance.Kind.CRUSHER,
-		"la guía lleva a la trituradora"
+		VariantCast.to_int(guide.get(&"wanted")) == Guidance.Kind.GLUTTON, "la guía lleva al Tragón"
 	)
-	# Triturar (equivale a entregar).
+	# Darle de comer (equivale a entregar).
 	while VariantCast.to_int(prog.call(&"bag_count")) > 0:
 		gs.call(&"take_for_delivery")
 	gs.call(&"deliver", 1)
 	await process_frame
-	_check(VariantCast.to_int(tut.get(&"step")) == 7, "triturado: juntar maná")
+	_check(VariantCast.to_int(tut.get(&"step")) == 7, "entregado: juntar maná")
 	gs.call(&"deliver", 2)
 	await process_frame
 	_check(VariantCast.to_int(tut.get(&"step")) == 8, "con 3 de maná: a mirar al cielo")
@@ -226,43 +226,30 @@ func _check_rules() -> void:
 	_check(Guidance.pick(s) == Guidance.Kind.SHARD, "regla: recoger -> fragmento")
 	s.phase = Guidance.Phase.CRUSH
 	s.bag = 1
-	_check(Guidance.pick(s) == Guidance.Kind.CRUSHER, "regla: triturar -> trituradora")
+	_check(Guidance.pick(s) == Guidance.Kind.GLUTTON, "regla: entregar -> Tragón")
 	s.phase = Guidance.Phase.BUY
 	_check(Guidance.pick(s) == Guidance.Kind.NONE, "regla: comprar -> el cielo, sin marcador")
-	_check(Guidance.is_urgent(Guidance.Kind.CRUSHER, s), "regla: en el tutorial todo es urgente")
+	_check(Guidance.is_urgent(Guidance.Kind.GLUTTON, s), "regla: en el tutorial todo es urgente")
 	s.phase = Guidance.Phase.DONE
 	s.bag = 5
-	_check(Guidance.pick(s) == Guidance.Kind.CRUSHER, "regla: bolsa llena -> trituradora")
-	_check(Guidance.is_urgent(Guidance.Kind.CRUSHER, s), "regla: bolsa llena es urgente")
+	_check(Guidance.pick(s) == Guidance.Kind.GLUTTON, "regla: bolsa llena -> Tragón")
+	_check(Guidance.is_urgent(Guidance.Kind.GLUTTON, s), "regla: bolsa llena es urgente")
 	s.bag = 2
 	s.pickup_learned = true
 	_check(Guidance.pick(s) == Guidance.Kind.NONE, "regla: con fragmentos cerca, sigue a lo suyo")
 	s.pickup_learned = false
 	_check(Guidance.pick(s) == Guidance.Kind.SHARD, "regla: si aún no sabe, a los fragmentos")
 	s.shard_near = false
-	_check(Guidance.pick(s) == Guidance.Kind.CRUSHER, "regla: sin nada cerca, a triturar")
-	_check(not Guidance.is_urgent(Guidance.Kind.CRUSHER, s), "regla: y sin prisa (discreto)")
+	_check(Guidance.pick(s) == Guidance.Kind.GLUTTON, "regla: sin nada cerca, al Tragón")
+	_check(not Guidance.is_urgent(Guidance.Kind.GLUTTON, s), "regla: y sin prisa (discreto)")
 	s.bag = 0
-	s.hopper = 3
-	_check(Guidance.pick(s) == Guidance.Kind.CRUSHER, "regla: tolva sin palanca -> trituradora")
-	_check(Guidance.is_urgent(Guidance.Kind.CRUSHER, s), "regla: la palanca olvidada es urgente")
-	s.auto_lever = true
-	_check(Guidance.pick(s) == Guidance.Kind.NONE, "regla: con recolectores, la palanca es suya")
-	s.auto_lever = false
+	_check(Guidance.pick(s) == Guidance.Kind.NONE, "regla: sin cristales, nada")
 	s.direct_send = true
 	s.shard_near = true
 	s.pickup_learned = true
 	_check(Guidance.pick(s) == Guidance.Kind.NONE, "regla: envío directo y recogiendo, nada")
 	s.shard_near = false
-	_check(
-		Guidance.pick(s) == Guidance.Kind.CRUSHER, "regla: envío directo sin nada cerca: palanca"
-	)
-	s.direct_send = false
-	s.pickup_learned = false
-	s.crushing = true
-	_check(Guidance.pick(s) == Guidance.Kind.NONE, "regla: triturando, nada")
-	s.crushing = false
-	s.hopper = 0
+	_check(Guidance.pick(s) == Guidance.Kind.NONE, "regla: envío directo sin nada cerca, nada")
 	s.bag = 9
 	s.direct_send = true
 	s.shard_near = true

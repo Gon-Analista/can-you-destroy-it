@@ -4,7 +4,7 @@ extends Node3D
 ## delante del mago: un agujero violeta que gira dentro de tres círculos arcanos (uno en el
 ## suelo), con un remolino de motas que caen hacia él. Todos los fragmentos sueltos del valle
 ## giran en espiral hasta el centro (`ShardPool.gravity_pull`) y, al llegar, van a la bolsa si
-## caben; si no, a la tolva de la trituradora. Al cerrarse, implosión con destello.
+## caben; si no, a la boca del Tragón. Al cerrarse, implosión con destello.
 ## Todo se crea una vez (capa de magia HD); el pozo se reutiliza.
 
 ## Tamaño del agujero (escala del orbe) y de los círculos (m).
@@ -155,7 +155,7 @@ func _collapse() -> void:
 		Events.hint.emit(tr("+%d FRAGMENTOS DEL POZO") % swallowed_count, Color("#ffd27a"))
 
 
-## Un fragmento llegó al centro: a la bolsa o a la tolva (lo decide el mago).
+## Un fragmento llegó al centro: a la bolsa o al Tragón (lo decide el mago).
 func _on_swallowed(index: int) -> void:
 	if not active and _t > _sec + 0.5:
 		return

@@ -371,7 +371,7 @@ func _setup_autoplay() -> void:
 			# --milestone=s: a los s segundos se entrega justo lo que falta para la siguiente marca.
 			get_tree().create_timer(float(a.get_slice("=", 1))).timeout.connect(_demo_next_mark)
 		elif a.begins_with("--tutorial-step="):
-			# --tutorial-step=N (con --tutorial): empieza en ese paso (5 recoger, 6 triturar...).
+			# --tutorial-step=N (con --tutorial): empieza en ese paso (5 recoger, 6 dar de comer...).
 			get_tree().create_timer(0.4).timeout.connect(
 				_hud.tutorial.jump_to.bind(int(a.get_slice("=", 1)))
 			)
@@ -531,20 +531,13 @@ func _setup_autoplay() -> void:
 			get_tree().create_timer(3.4).timeout.connect(book.close)
 	for a: String in args:
 		if a.begins_with("--feed="):
-			# --feed=s: mantiene F junto a la trituradora s segundos y luego tira de la palanca.
-			CrystalCrusher.demo_input = true
+			# --feed=s: a los s segundos, un toque de F junto al Tragón.
+			CrystalGlutton.demo_input = true
 			var secs: float = float(a.get_slice("=", 1))
-			get_tree().create_timer(3.0).timeout.connect(
-				func() -> void: Input.action_press(&"interact")
-			)
-			get_tree().create_timer(3.0 + secs).timeout.connect(
-				func() -> void: Input.action_release(&"interact")
-			)
-			get_tree().create_timer(4.6 + secs).timeout.connect(
+			get_tree().create_timer(secs).timeout.connect(
 				func() -> void:
 					Input.action_press(&"interact")
-					await get_tree().process_frame
-					await get_tree().process_frame
+					await get_tree().create_timer(0.1).timeout
 					Input.action_release(&"interact")
 			)
 	if args.has("--no-cast"):

@@ -2,7 +2,7 @@ extends SceneTree
 ## El Arcano (GDD 5.1 y 5.2): niveles hasta 10 con ecos que crecen, sus mejoras, la versión
 ## fantasma de los hechizos, y en la escena: un disparo suelto deja ecos que golpean otra vez,
 ## la Resonancia Arcana hace resonante el golpe siguiente (y no se puede encadenar) y la
-## Gravedad se traga todos los fragmentos sueltos (a la bolsa o a la tolva).
+## Gravedad se traga todos los fragmentos sueltos (a la bolsa o al Tragón).
 ## godot --headless --path game --script res://tests/smoke/arcane_smoke.gd
 
 var _ok: bool = true
@@ -124,7 +124,7 @@ func _scene_checks(gs: Node) -> void:
 	caster.call(&"try_cast", 1)
 	await create_timer(1.6).timeout
 	_check(impacts[2] > res_before, "durante la Resonancia los golpes son resonantes")
-	# 3. Gravedad: fragmentos sueltos alrededor; todos acaban en la bolsa o camino de la tolva.
+	# 3. Gravedad: fragmentos sueltos alrededor; todos acaban en la bolsa o camino del Tragón.
 	await create_timer(4.0).timeout
 	var pool: Node3D = main.get_node(^"WorldView/WorldViewport").find_child("Shards", true, false)
 	_check(pool != null, "hay pool de fragmentos")

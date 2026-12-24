@@ -4,7 +4,7 @@ extends Node3D
 ## Pilón -> Vórtice"). Con `vortex` inscrito, un remolino de maná gira alrededor del mago: cada
 ## `vortex_interval_sec` atrapa el fragmento suelto más cercano dentro de `vortex_radius` (que ya
 ## haya caído y que no vaya a buscar un familiar) y lo sube en espiral hasta el mago
-## (`ShardPool.vortex_pull`); al llegar va a la tolva por el envío directo, como lo que se recoge
+## (`ShardPool.vortex_pull`); al llegar va al Tragón por el envío directo, como lo que se recoge
 ## (`Player.gravity_collect`). Las Lágrimas del Núcleo no son fragmentos del pool: el Vórtice no
 ## las toca (se recogen a mano, como pide el GDD 6.1).
 ##
@@ -166,7 +166,7 @@ func _catch_shards(radius: float, delta: float) -> void:
 			_in_flight += 1
 
 
-## Un fragmento terminó la espiral: a la tolva (o a la bolsa) como lo que recoge el mago.
+## Un fragmento terminó la espiral: al Tragón (o a la bolsa) como lo que recoge el mago.
 func _on_vortexed(index: int) -> void:
 	_in_flight = maxi(0, _in_flight - 1)
 	caught_total += 1
@@ -188,7 +188,7 @@ func _on_upgrade_bought(id: StringName, _level: int) -> void:
 	_awake_seen = true
 	AudioDirector.play_sfx(AWAKEN_SFX, -2.0)
 	_activity = 1.0
-	Events.hint.emit(tr("¡VÓRTICE! LOS FRAGMENTOS SUELTOS VUELAN SOLOS A LA TOLVA"), C_CYAN)
+	Events.hint.emit(tr("¡VÓRTICE! LOS FRAGMENTOS SUELTOS VUELAN SOLOS AL TRAGÓN"), C_CYAN)
 
 
 func _set_visible(on: bool) -> void:
