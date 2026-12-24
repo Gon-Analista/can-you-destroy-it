@@ -26,9 +26,14 @@ sólo spamear").
   cambian, y la rejilla que se guarda en la partida es la misma.
 - **Reserva**: lanzar gasta y vuelve sola (4 por segundo, el triple si se deja de lanzar 1 s). Un hechizo suelto
   cuesta de 3 a 7, un combinado de 14 a 48, una triple hasta 69, y más desde el nivel 5 (x1,1 a x2 en el 12; la tabla
-  llega al 15). Un golpe resonante devuelve la mitad. Se ve en una barra abajo en el centro: enseña lo que costará lo
-  que se está cargando y se sacude en rojo si no llega. Se llama Reserva porque «maná» ya es la moneda del Grimorio.
-  La recarga propia de cada hechizo sigue igual.
+  llega al 15). Un golpe resonante devuelve la mitad. Se ve en el panel del mago. Se llama Reserva porque «maná» ya es
+  la moneda del Grimorio. La recarga propia de cada hechizo sigue igual.
+- **Panel del mago** arriba a la izquierda (`WizardPanel`; pedido del equipo: "un HUD con tu personaje, nivel de mago,
+  maná"): retrato con su nivel de mago, el rango con lo que falta para el siguiente y la Reserva como un tubo de maná
+  líquido, que enseña lo que costará lo que se está cargando. Al lanzar, el maná sale volando hacia las manos; al
+  descansar, vuelve en chispas; si no llega, el panel se sacude en rojo. El mago respira, parpadea, y sus ojos toman el
+  color del hechizo que se carga; la túnica y el marco cambian con el rango. El retrato sale de
+  `tools/make_wizard_portrait.py`. La barra del Pilón pasa debajo.
 - **Dos mejoras nuevas** en la página del Mago: Reserva (100 a 300) y Caudal (4 a 10 por segundo).
 - **Ascensión y Apoteosis** multiplican menos (x1,3 a x1,5 y x2, y su premio de carga baja a x2,6 y x3,2): con los
   números de antes, una sola se saltaba todas las capas.
@@ -36,7 +41,7 @@ sólo spamear").
 - El rayo del Pilón busca un sitio que pueda romper. El número de daño sale apagado si a la capa le falta nivel.
 - **Ritmo** (`tools/balance_sim.py`, que ya cuenta dureza y Reserva): jugador normal, de 74 a 126 min; eficiente, de 51
   a 93. Ningún hueco de más de 180 s entre compras.
-- Capturas: `docs/capturas/reserva_carga.png`, `reserva_vacia.png` y `capa_dura.png`.
+- Capturas: `docs/capturas/panel_mago.png`, `panel_mago_rangos.png` y `capa_dura.png`.
 - **Cómo se probó:** las 36 pruebas de `tests/smoke` (nueva: `hardness_reserve_smoke`); sólo falla
   `grimoire_click_smoke`, con las mismas 3 comprobaciones que en `main`. Se taladró además con nivel 3 desde 45 puntos
   alrededor del cristal: todos acaban rebotando. Siete pruebas daban por hecho que cualquier golpe rompía cualquier

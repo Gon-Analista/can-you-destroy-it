@@ -71,8 +71,6 @@ var _discovery_title: Label
 var _discovery_name: Label
 var _discovery_time: float = 0.0
 var _loop: HudLoop
-## El rango del mago, bajo el Pilón.
-var _rank_badge: RankBadge
 var _grimoire: Grimoire
 var _book: SpellBook
 var _floaters: Array[Label] = []
@@ -184,10 +182,6 @@ func _ready() -> void:
 	rune_screen = RuneScreen.new()
 	rune_screen.name = "RuneScreen"
 	add_child(rune_screen)
-	_rank_badge = RankBadge.new()
-	_rank_badge.name = "RankBadge"
-	_rank_badge.position = Vector2(8, 42)
-	_loop.add_child(_rank_badge)
 	rank_ceremony = RankCeremony.new()
 	rank_ceremony.name = "RankCeremony"
 	add_child(rank_ceremony)
@@ -516,7 +510,6 @@ func _process(delta: float) -> void:
 	var hide_top: bool = _loop.intro or mirror_screen.is_open or rune_screen.is_open
 	_essence.visible = not hide_top
 	_essence_title.visible = not hide_top
-	_rank_badge.visible = not _loop.intro
 	_update_menu_hint(captured and not menu.is_open(), delta)
 	if _caster:
 		_crosshair.charge = _caster.charge_ratio()

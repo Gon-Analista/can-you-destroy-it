@@ -158,12 +158,44 @@ func _check_casting() -> void:
 	var full: float = reserve.value
 	caster.call(&"_cast_single", 0)
 	_check(reserve.value < full, "lanzar de verdad baja la Reserva a %.1f" % reserve.value)
+	await _check_panel(caster, reserve)
 	reserve.value = 0.0
 	caster.call(&"_starve", 5.0)
 	await process_frame
 	_check(_starved.size() == 1, "sin Reserva se avisa")
 	_gs.call(&"emit_all")
 	_check(is_equal_approx(reserve.ratio(), 1.0), "al cargar partida empieza llena")
+
+
+## El panel del mago: la Reserva en números y el retrato que se enciende al cargar.
+func _check_panel(caster: Node, reserve: ManaReserve) -> void:
+	var loop: Node = current_scene.get_node(^"HUDLayer/Hud/Loop")
+	loop.set(&"intro", true)
+	var panel: Control = loop.get_node(^"Wizard")
+	_check(not panel.visible, "dentro de la casucha el panel no se ve")
+	loop.set(&"intro", false)
+	_check(panel.visible, "y fuera sí")
+	reserve.fill()
+	await create_timer(1.0).timeout
+	var value: Label = panel.get(&"_value")
+	_check(value.text == "100 / 100", "enseña la Reserva (%s)" % value.text)
+	caster.call(&"set_debug_level", 4)
+	caster.set(&"_cooldown", PackedFloat32Array([0.0, 0.0]))
+	var portrait: Node = panel.get_node(^"Portrait")
+	_check(VariantCast.to_bool(caster.call(&"try_begin_combine")), "se juntan las manos")
+	await create_timer(0.3).timeout
+	_check(
+		VariantCast.to_float(portrait.get(&"charge")) > 0.5, "al cargar se le encienden los ojos"
+	)
+	reserve.fill()
+	caster.call(&"try_release_combine")
+	await create_timer(0.1).timeout
+	var ages: PackedFloat32Array = panel.get(&"_age")
+	var flying: int = 0
+	for age: float in ages:
+		flying += 1 if age > 0.0 else 0
+	caster.call(&"set_debug_level", 0)
+	_check(flying > 0, "al lanzar, el maná sale volando (%d motas)" % flying)
 
 
 func _check(cond: bool, what: String) -> void:
