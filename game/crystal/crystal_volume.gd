@@ -157,11 +157,17 @@ func is_solid(p: Vector3) -> bool:
 ## Metros que hay que erosionar en el centro de un cráter de `radius` para arrancar `goal` de
 ## esencia. Ajuste en seco: la esencia sale de las celdas que dejan de estar llenas, así que hay
 ## que probar cuánto quitaría (y apretar más si se queda corto) antes de excavar.
-func amount_for(goal: float, center: Vector3, radius: float, allowed: int) -> float:
+func amount_for(
+	goal: float,
+	center: Vector3,
+	radius: float,
+	allowed: int,
+	grip: PackedFloat32Array = PackedFloat32Array()
+) -> float:
 	var amount: float = radius * 0.2
 	var stride: int = 2 if radius > cell * 5.0 else 1
 	for attempt: int in 3:
-		var dry: float = carve(center, radius, amount, allowed, false, stride)["essence"]
+		var dry: float = carve(center, radius, amount, allowed, false, stride, grip)["essence"]
 		if dry >= goal * 0.8 and dry <= goal * 1.25:
 			break
 		amount *= clampf(goal / maxf(dry, goal * 0.25), 0.25, 4.0)
@@ -222,9 +228,21 @@ func highest_solid(from_y: float, allowed: int) -> Vector3:
 ## densidad de su capa: la misma cuenta con la que se repartió el 1.000.000.
 ## Con `apply` = false sólo calcula cuánto quitaría (para ajustar `amount` antes); con
 ## `stride` > 1 lo estima mirando una de cada `stride` celdas por eje (cráteres grandes).
+## `grip`: cuánto muerde en cada capa (0..1; vacío = igual en todas). El cráter se aplana al
+## llegar a una capa más dura en vez de atravesarla.
 func carve(
-	center: Vector3, radius: float, amount: float, allowed: int, apply: bool = true, stride: int = 1
+	center: Vector3,
+	radius: float,
+	amount: float,
+	allowed: int,
+	apply: bool = true,
+	stride: int = 1,
+	grip: PackedFloat32Array = PackedFloat32Array()
 ) -> Dictionary:
+	if grip.size() != layer_density.size():
+		grip = PackedFloat32Array()
+		grip.resize(layer_density.size())
+		grip.fill(1.0)
 	var by_layer := PackedFloat32Array()
 	by_layer.resize(layer_density.size())
 	var touched: Dictionary[int, bool] = {}
@@ -298,7 +316,7 @@ func carve(
 						layer -= 1
 				if (allowed >> layer) & 1 == 0:
 					continue
-				var nv: float = old + amount * (1.0 - d2 * inv_r2)
+				var nv: float = old + amount * grip[layer] * (1.0 - d2 * inv_r2)
 				var lost: float = (
 					clampf(0.5 - old * inv_cell, 0.0, 1.0) - clampf(0.5 - nv * inv_cell, 0.0, 1.0)
 				)

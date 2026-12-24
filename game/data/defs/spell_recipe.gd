@@ -110,6 +110,9 @@ enum Delivery { FRONT, SKY, RAIN, LANCE, BEAM, GROUND, MAGNET, GRAVITY, RESONANC
 @export var nova_sec: float = 0.0
 
 @export_group("Carga")
+## Lo que gasta de la Reserva al soltarla (por `BalanceConfig.mana_cost_by_level`). Sin tenerlo,
+## las manos no se juntan.
+@export var mana_cost: float = 30.0
 ## Tiempo manteniendo las dos manos juntas hasta la carga completa (s).
 @export var charge_sec: float = 0.7
 ## Potencia si se suelta nada más juntar las manos (con carga completa es 1).

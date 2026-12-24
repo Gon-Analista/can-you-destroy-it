@@ -265,7 +265,7 @@ func _bounce_target(hit: SpellHit) -> Dictionary:
 		var rn: Vector3 = r["normal"]
 		if at.y < Valley.ground_height(at.x, at.z) + 0.3 or rn.dot(n) < 0.2:
 			continue
-		if _yields(crystal, at, rn):
+		if _yields(crystal, at, rn, hit.level):
 			return r
 	# Cerca de la base o en caras que miran abajo los rayos se pierden: otro punto de la cara
 	# visible, buscado desde un lado del impacto y por encima del suelo hacia el eje del cristal.
@@ -282,7 +282,7 @@ func _bounce_target(hit: SpellHit) -> Dictionary:
 			continue
 		var at: Vector3 = r["position"]
 		var normal: Vector3 = r["normal"]
-		if at.distance_to(hit.position) > 1.5 and _yields(crystal, at, normal):
+		if at.distance_to(hit.position) > 1.5 and _yields(crystal, at, normal, hit.level):
 			r["collider"] = crystal.get_node(^"Body")
 			return r
 	return {}
@@ -290,11 +290,11 @@ func _bounce_target(hit: SpellHit) -> Dictionary:
 
 ## True si la capa del cristal en `at` cede ante un golpe suelto (el Corazón sólo ante combinados;
 ## el Núcleo, ante nada).
-static func _yields(crystal: MotherCrystal, at: Vector3, normal: Vector3) -> bool:
+static func _yields(crystal: MotherCrystal, at: Vector3, normal: Vector3, level: int) -> bool:
 	var n: Vector3 = (crystal.global_basis.inverse() * normal).normalized()
 	var layer: int = crystal.volume.layer_at(crystal.to_local(at) - n * 0.35)
 	var def: CrystalLayerDef = GameState.LAYERS[clampi(layer, 0, GameState.LAYERS.size() - 1)]
-	return not def.immune and not def.needs_combo
+	return def.bite(level) > 0.0 and not def.needs_combo
 
 
 ## Perforación: un túnel detrás del impacto, por la dirección de vuelo, que arranca esa parte del
@@ -316,7 +316,7 @@ func _pierce(hit: SpellHit) -> void:
 	# lo suyo o hasta el doble de fondo.
 	for k: int in steps * 2:
 		var p: Vector3 = hit.position + dir * (0.7 + PIERCE_STEP * float(k + 1))
-		var got: float = crystal.dig(p, -dir, each, hit.recipe != null, hit.size)
+		var got: float = crystal.dig_for(hit, p, -dir, each)
 		if got < 0.0:
 			break
 		if got <= 0.0:

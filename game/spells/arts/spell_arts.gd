@@ -92,6 +92,11 @@ func cooldown_ratio(i: int) -> float:
 	return clampf(_cooldown[i] / maxf(DEFS[i].cooldown_sec, 0.01), 0.0, 1.0)
 
 
+## Lo que gasta de la Reserva: como mucho la barra entera, para que recién aprendida se pueda usar.
+func cost_of(d: ArtDef) -> float:
+	return 0.0 if free_cast else minf(d.mana_cost, GameState.reserve.max_value)
+
+
 ## Nivel (1..15) de un Arte: el de la Potencia de su elemento.
 func level_of(d: ArtDef) -> int:
 	return caster.element_level(d.element)
@@ -152,10 +157,10 @@ func try_begin(i: int, by_input: bool = false) -> bool:
 func _charge(d: ArtDef) -> bool:
 	if free_cast:
 		return true
-	var reserve: Object = GameState.get(&"reserve")
-	if reserve == null:
+	if GameState.reserve.spend(cost_of(d)):
 		return true
-	return VariantCast.to_bool(reserve.call(&"spend", d.mana_cost))
+	Events.reserve_empty.emit(cost_of(d))
+	return false
 
 
 ## Termina la canalización en curso y la suelta.
@@ -277,7 +282,7 @@ static func is_crystal(collider: Object) -> bool:
 func dig(a: SpellArt, at: Vector3, normal: Vector3, share: float) -> void:
 	var c: MotherCrystal = crystal()
 	if c:
-		c.dig(at, normal, maxf(1.0, full_damage(a.def, a.level) * share), true)
+		c.dig(at, normal, maxf(1.0, full_damage(a.def, a.level) * share), true, 1.0, a.level)
 
 
 ## Lo mismo, con el resultado de `aim` o `cast_ray` (puede venir vacío).

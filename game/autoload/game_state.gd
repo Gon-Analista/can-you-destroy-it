@@ -15,6 +15,9 @@ const UPGRADES: Array[UpgradeNode] = [
 	# Nodo hito de la Resonancia: los resonantes parten facetas enteras (FacetBreaker).
 	preload("res://data/upgrades/facet_break.tres"),
 	preload("res://data/upgrades/telekinesis.tres"),
+	# La Reserva: cuánto maná de lanzar cabe y lo deprisa que vuelve (ManaReserve).
+	preload("res://data/upgrades/reserve.tres"),
+	preload("res://data/upgrades/reserve_flow.tres"),
 	preload("res://data/upgrades/fireball_power.tres"),
 	preload("res://data/upgrades/awaken_frost.tres"),
 	preload("res://data/upgrades/frost_power.tres"),
@@ -84,6 +87,13 @@ const STAT_DELIVERIES: StringName = &"deliveries"
 var progression: Progression = Progression.new(BALANCE.total_essence)
 ## Lo que sobrevive a cada partida (modo Renacer). `reset()` no lo toca.
 var legacy := Legacy.new()
+## Con lo que se lanzan los hechizos (no es la moneda: ver ManaReserve).
+var reserve := ManaReserve.new(
+	BALANCE.reserve_max,
+	BALANCE.reserve_flow,
+	BALANCE.reserve_rest_delay_sec,
+	BALANCE.reserve_rest_mult
+)
 ## Esencia que guarda el Núcleo (el último 1 %): ningún golpe baja de aquí; sólo la Gran
 ## Convergencia la rompe (ver EndingDirector).
 var core_floor: int:
@@ -128,6 +138,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if not get_tree().paused:
+		reserve.tick(delta)
 	if not _menu_open and not progression.game_complete and not get_tree().paused:
 		# Tiempo real (sin hit-stop ni la velocidad de depuración).
 		var real: float = delta / maxf(Engine.time_scale, 0.01)
@@ -300,6 +312,7 @@ func register_recipe_cast(recipe: SpellRecipe) -> bool:
 func buy_upgrade(node: UpgradeNode) -> bool:
 	if not progression.buy_upgrade(node):
 		return false
+	_refresh_reserve()
 	Events.upgrade_bought.emit(node.id, progression.get_level(node.id))
 	Events.mana_changed.emit(progression.mana)
 	Events.bag_changed.emit(progression.bag_count(), bag_capacity())
@@ -309,6 +322,13 @@ func buy_upgrade(node: UpgradeNode) -> bool:
 		Events.grand_convergence_unlocked.emit()
 	_check_rank()
 	return true
+
+
+## Pone la Reserva al día con las mejoras compradas.
+func _refresh_reserve() -> void:
+	reserve.resize(
+		stat(&"reserve_max", BALANCE.reserve_max), stat(&"reserve_flow", BALANCE.reserve_flow)
+	)
 
 
 ## Mejora más barata que se puede comprar ahora mismo, o null. Los costes en Lágrimas no se
@@ -355,6 +375,8 @@ func reset(inherit: bool = false) -> void:
 
 ## Reenvía todo el estado (tras cargar partida o al abrir una escena).
 func emit_all() -> void:
+	_refresh_reserve()
+	reserve.fill()
 	Events.essence_changed.emit(progression.essence, progression.total_essence)
 	Events.mana_changed.emit(progression.mana)
 	Events.pylon_changed.emit(progression.pylon_progress, progression.pylon_ratio())

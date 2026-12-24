@@ -66,6 +66,9 @@ signal game_completed
 signal spell_cast(tier: SpellTier, hand_side: int)
 @warning_ignore("unused_signal")
 signal spell_ready
+## Se quiso lanzar algo que cuesta `cost` y la Reserva no llega.
+@warning_ignore("unused_signal")
+signal reserve_empty(cost: float)
 @warning_ignore("unused_signal")
 signal spell_combine_started(recipe: SpellRecipe)
 ## Carga por etapas de un combinado (ver ChargeStages): `stage` 0 al empezar (con `total`

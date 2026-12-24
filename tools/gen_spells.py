@@ -279,8 +279,8 @@ ELEMENT_SPECS = {
         "unlock": "awaken_bolt", "chain": 1, "shard_bonus": 0, "circle": c(1.4, 1.3, 0.5, 1),
         "ramp": [(2.4, 2.4, 2.6), (1.8, 1.6, 0.6), (1.0, 0.8, 0.3), (0.5, 0.35, 1.0), (0.15, 0.1, 0.4)],
         "cast": ["sfx_bolt_cast_01", "sfx_bolt_cast_02"], "impact": ["sfx_bolt_impact_01"], "pitch": 1.0,
-        "extra": {"damage_growth": "1.297", "cooldown_growth": "0.95", "apex_damage_mult": "3.47",
-                  "apotheosis_damage_mult": "5.5"},
+        "extra": {"damage_growth": "1.297", "cooldown_growth": "0.95", "apex_damage_mult": "1.465",
+                  "apotheosis_damage_mult": "2.0"},
         "tiers": [
             dict(cooldown_sec=1.35, damage=4, speed=90.0, wobble=0.05, shards_min=1, shards_max=1, impact_particles=26,
                  light_energy=3.0, crack_radius=0.8, shake=0.06, orb_scale=4.0, trail_width=0.1, trail_length=0.06),
@@ -296,8 +296,8 @@ ELEMENT_SPECS = {
         "unlock": "awaken_earth", "chain": 0, "shard_bonus": 1, "circle": c(1.2, 0.8, 0.35, 1),
         "ramp": [(2.0, 1.5, 0.8), (1.2, 0.65, 0.25), (0.6, 0.35, 0.14), (0.3, 0.18, 0.08), (0.12, 0.07, 0.04)],
         "cast": ["sfx_earth_cast_01", "sfx_earth_cast_02"], "impact": ["sfx_earth_impact_01"], "pitch": 0.9,
-        "extra": {"damage_growth": "1.279", "cooldown_growth": "0.97", "apex_damage_mult": "3.52",
-                  "apotheosis_damage_mult": "5.5"},
+        "extra": {"damage_growth": "1.279", "cooldown_growth": "0.97", "apex_damage_mult": "1.485",
+                  "apotheosis_damage_mult": "2.0"},
         "tiers": [
             dict(cooldown_sec=2.8, damage=8, speed=15.0, wobble=0.1, shards_min=1, shards_max=2, impact_particles=30,
                  light_energy=2.0, crack_radius=1.2, shake=0.16, orb_scale=6.0, trail_width=0.3, trail_length=0.25,
@@ -319,7 +319,7 @@ ELEMENT_SPECS = {
         # Cada disparo deja `echoes` ecos fantasma que repiten el golpe en el mismo sitio.
         "echo": ["sfx_arcane_echo_01", "sfx_arcane_echo_02"],
         "extra": {"echo_delay": "0.24", "echo_damage": "0.45", "resonant_bonus": "0.06", "damage_growth": "1.279", "cooldown_growth": "0.97",
-                  "apex_damage_mult": "3.52", "apotheosis_damage_mult": "5.5"},
+                  "apex_damage_mult": "1.485", "apotheosis_damage_mult": "2.0"},
         "tiers": [
             dict(cooldown_sec=2.8, damage=5, speed=34.0, wobble=0.12, shards_min=1, shards_max=1, impact_particles=28,
                  light_energy=3.0, crack_radius=0.9, shake=0.08, orb_scale=4.5, trail_width=0.16, trail_length=0.16,
@@ -342,7 +342,7 @@ ELEMENT_SPECS["wind"] = {
     "ramp": [(2.4, 2.7, 2.6), (1.3, 2.1, 1.8), (0.7, 1.5, 1.3), (0.35, 0.85, 0.8), (0.12, 0.35, 0.35)],
     "cast": ["sfx_wind_cast_01", "sfx_wind_cast_02"], "impact": ["sfx_wind_impact_01"], "pitch": 1.0,
     # Ráfaga: cada golpe barre hacia la mano los fragmentos del suelo cerca del impacto.
-    "extra": {"damage_growth": "1.428", "cooldown_growth": "0.96", "apex_damage_mult": "3.15", "apotheosis_damage_mult": "5.5",
+    "extra": {"damage_growth": "1.428", "cooldown_growth": "0.96", "apex_damage_mult": "1.33", "apotheosis_damage_mult": "2.0",
               "gust_radius": "16.0", "gust_count": "2"},
     "tiers": [
         dict(cooldown_sec=0.9, damage=3, speed=60.0, wobble=0.18, shards_min=1, shards_max=1, impact_particles=22,
@@ -367,7 +367,7 @@ def write_element(eid, spec):
         t.update(color_core=spec["core"], color_glow=spec["glow"], impact_tint=spec["tint"], size="0.2")
         subs.append(tier_block(f"tier_{i + 1}", t, "vis", "ramp"))
     res = [
-        f'id = &"{eid}"', f'display_name = "{spec["display"]}"', f"color = {spec['color']}",
+        f'id = &"{eid}"', f"mana_cost = {ELEMENT_MANA_COSTS[eid]}", f'display_name = "{spec["display"]}"', f"color = {spec['color']}",
         "tiers = Array[ExtResource(\"tier\")]([%s])" % ", ".join(f'SubResource("tier_{i + 1}")' for i in range(len(spec["tiers"]))),
         'hand_visual = ExtResource("vis")', f'power_stat = &"{spec["power"]}"', f'unlock_upgrade = &"{spec["unlock"]}"',
         f"cast_sfx = {sfx_list(spec['cast'], {n: n for n in spec['cast']})}", f"cast_pitch = {spec['pitch']}",
@@ -657,6 +657,18 @@ RECIPES = [
 ]
 
 
+# Lo que gasta cada combinación de la Reserva (SpellRecipe.mana_cost) y cada disparo suelto
+# (ElementDef.mana_cost), a nivel 1. Bola de Fuego, Choque Térmico, Chispa y Escarcha, en su .tres.
+MANA_COSTS = {
+    "ice_lance": 25.0, "thunder": 37.0, "meteor": 48.0, "stalactites": 41.0, "plasma": 39.0,
+    "charged_lance": 34.0, "earthquake": 44.0, "magnetism": 14.0, "echo_fire": 41.0, "echo_ice": 37.0,
+    "orbital_cannon": 48.0, "gravity": 17.0, "resonance": 46.0, "tornado": 41.0, "firestorm": 41.0,
+    "blizzard": 41.0, "tempest": 34.0, "sandstorm": 41.0, "echo_wind": 44.0, "elemental_storm": 69.0,
+    "eruption": 57.0, "star_rain": 57.0, "supernova": 69.0, "thunder_glacier": 57.0,
+}
+ELEMENT_MANA_COSTS = {"bolt": 4.0, "wind": 3.0, "earth": 7.0, "arcane": 7.0}
+
+
 def write_recipe(r):
     ext = {"tier": ("Script", "res://data/defs/spell_tier.gd"),
            "combine": sfx("sfx_spell_combine_01")}
@@ -695,7 +707,7 @@ def write_recipe(r):
         f"freeze_trail = {'true' if r.get('freeze') else 'false'}", f"chain_count = {r.get('chain', 0)}",
         f"beam_sec = {r.get('beam', 0.0)}", f"shard_bonus = {r.get('shard_bonus', 0)}",
         f"circle_color = {c(*r['circle'], 1)}", f"circle_hot = {c(*r['hot'], 1)}",
-        f"charge_sec = {r['charge']}", f"min_power = {r.get('min_power', 0.4)}",
+        f"charge_sec = {r['charge']}", f"mana_cost = {MANA_COSTS[r['id']]}", f"min_power = {r.get('min_power', 0.4)}",
         f"charge_payoff = {r.get('payoff', 1.0)}", f"cooldown_sec = {r['cooldown']}",
         'tier = SubResource("t")', 'visual = ExtResource("vis")', 'combine_sfx = ExtResource("combine")',
         'charge_loop_sfx = ExtResource("loop")',

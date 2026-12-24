@@ -107,6 +107,11 @@ func _process(delta: float) -> void:
 		_pillar.visible = _pillar_t > 0.0
 
 
+## Nivel del rayo (1 a MAX_LEVEL) según lo lleno que esté el Pilón.
+func _bolt_level() -> int:
+	return 1 + roundi(strength() * float(BOLT_ELEMENT.tiers.size() - 1))
+
+
 ## Dispara un rayo del Pilón al Cristal Madre (también para tests y demo). Devuelve dónde da, o
 ## null si no hay cristal a la vista.
 func fire() -> Variant:
@@ -114,7 +119,7 @@ func fire() -> Variant:
 	if crystal == null:
 		return null
 	var from: Vector3 = pylon.crown_position()
-	var target: Dictionary = _pick_target(crystal, from)
+	var target: Dictionary = _pick_target(crystal, from, _bolt_level())
 	if target.is_empty():
 		return null
 	var at: Vector3 = target["position"]
@@ -124,7 +129,8 @@ func fire() -> Variant:
 	hit.element_def = BOLT_ELEMENT
 	hit.element = BOLT_ELEMENT.id
 	var tiers: Array[SpellTier] = BOLT_ELEMENT.tiers
-	hit.tier = tiers[clampi(roundi(k * float(tiers.size() - 1)), 0, tiers.size() - 1)]
+	hit.level = _bolt_level()
+	hit.tier = tiers[hit.level - 1]
 	hit.damage = bolt_damage()
 	hit.size = 1.0 + k * 0.5
 	hit.position = at
@@ -149,7 +155,9 @@ func fire() -> Variant:
 
 
 ## Punto de la cara del cristal que mira al Pilón (a una altura y un ángulo al azar).
-func _pick_target(crystal: MotherCrystal, from: Vector3) -> Dictionary:
+func _pick_target(crystal: MotherCrystal, from: Vector3, level: int) -> Dictionary:
+	var mask: int = CrystalHardness.mask(false, level)
+	var fallback: Dictionary = {}
 	var c: Vector3 = crystal.global_position
 	var base: float = atan2(from.z - c.z, from.x - c.x)
 	for attempt: int in 6:
@@ -157,9 +165,14 @@ func _pick_target(crystal: MotherCrystal, from: Vector3) -> Dictionary:
 		var y: float = _rng.randf_range(3.0, 26.0)
 		var probe := Vector3(c.x + cos(a) * 70.0, y, c.z + sin(a) * 70.0)
 		var surf: Dictionary = crystal.surface_toward(probe)
-		if not surf.is_empty():
+		if surf.is_empty():
+			continue
+		var at: Vector3 = surf["position"]
+		var n: Vector3 = surf["normal"]
+		if (mask >> crystal.layer_under(at, n)) & 1 == 1:
 			return surf
-	return {}
+		fallback = surf  # demasiado duro para el rayo: mejor otro sitio, si lo hay
+	return fallback
 
 
 ## Hito del Pilón: columna de luz, coro y campanas, chispas que suben y un destello del Pilón.

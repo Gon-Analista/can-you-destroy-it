@@ -230,6 +230,7 @@ func _check_game() -> void:
 	# Pausa (menú) a media carga: se deshace sin gastar la recarga.
 	await create_timer(recipe.cooldown_sec + 0.2).timeout
 	stages.clear()
+	_fill_reserve()
 	_check(VariantCast.to_bool(caster.call(&"try_begin_combine")), "y otra vez")
 	await create_timer(dur * 0.3).timeout
 	events.emit_signal(&"menu_opened")
@@ -245,6 +246,12 @@ func _check_game() -> void:
 	var n_before: int = stages.size()
 	await create_timer(dur).timeout
 	_check(stages.size() == n_before, "cancelada, no suena ninguna etapa más")
+
+
+## Tres Bolas de Fuego de nivel 10 seguidas no caben en la Reserva del principio.
+func _fill_reserve() -> void:
+	var reserve: ManaReserve = root.get_node(^"GameState").get(&"reserve")
+	reserve.fill()
 
 
 ## Círculos visibles a plomo sobre `to` (como mucho `top` m por encima): los aros de la columna.

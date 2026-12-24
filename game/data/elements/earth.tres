@@ -83,6 +83,7 @@ trail_ramp = SubResource("ramp")
 [resource]
 script = ExtResource("main")
 id = &"earth"
+mana_cost = 7.0
 display_name = "Tierra"
 color = Color(0.85, 0.62, 0.36, 1)
 tiers = Array[ExtResource("tier")]([SubResource("tier_1"), SubResource("tier_2"), SubResource("tier_3")])
@@ -97,5 +98,5 @@ shard_bonus = 1
 circle_color = Color(1.2, 0.8, 0.35, 1)
 damage_growth = 1.279
 cooldown_growth = 0.97
-apex_damage_mult = 3.52
-apotheosis_damage_mult = 5.5
+apex_damage_mult = 1.485
+apotheosis_damage_mult = 2.0

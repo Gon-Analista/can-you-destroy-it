@@ -70,7 +70,7 @@ func _draw_slot(i: int, at: Vector2) -> void:
 	var d: ArtDef = SpellArts.DEFS[i]
 	var k: float = arts.cooldown_ratio(i)
 	var on: bool = arts.active() != null and arts.active().def == d
-	var ready_now: bool = k <= 0.0
+	var ready_now: bool = k <= 0.0 and GameState.reserve.can_afford(arts.cost_of(d))
 	var frame: Color = d.color if ready_now or on else C_FRAME
 	var box := Rect2(at, Vector2(SLOT, SLOT))
 	draw_rect(box.grow(1.0), C_BACK)

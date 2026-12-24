@@ -349,6 +349,8 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   que el tiempo siempre vuelve a la normalidad tras un hit-stop; `tests/smoke/combine_input_smoke.gd`, la combinación
   con las dos manos (carga la escena principal); `tests/smoke/loop_smoke.gd`, el bucle bolsa -> Pilón -> Grimorio;
   `tests/smoke/localization_smoke.gd`, que todos los idiomas cargan, están completos y conservan los `%d`/`%s`;
+  `tests/smoke/hardness_reserve_smoke.gd`, que cada capa pide más nivel, que un hechizo de nivel 3 no pasa de la
+  Corteza y que lanzar gasta la Reserva (un `SpellHit` en una prueba necesita `level`, o rebota);
   `tests/smoke/combos_smoke.gd`, que cada pareja de elementos tiene combinación y que las diez se lanzan,
   se descubren y dañan el cristal (carga la escena; ~1 min);
   `tests/smoke/spell_levels_smoke.gd`, los niveles 6 a 12 (Ascensión y Apoteosis) y los círculos mágicos;

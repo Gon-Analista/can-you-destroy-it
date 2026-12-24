@@ -45,6 +45,7 @@ func _run() -> void:
 	await _cut(3)
 	await _cancelled(3)
 	await _nuke(caster)
+	_starved(1)
 
 	_progression.load_dict(state_before)
 	root.get_node(^"SaveSystem").call(&"save_game")
@@ -54,6 +55,7 @@ func _run() -> void:
 
 func _begin(i: int) -> bool:
 	_arts.get(&"_cooldown")[i] = 0.0
+	(root.get_node(^"GameState").get(&"reserve") as ManaReserve).fill()
 	return VariantCast.to_bool(_arts.call(&"try_begin", i))
 
 
@@ -191,3 +193,15 @@ func _check(cond: bool, what: String) -> void:
 	if not cond:
 		_ok = false
 		push_error("FALLO: " + what)
+
+
+## Sin Reserva no sale (y no gasta ni recarga); con ella, se la lleva.
+func _starved(i: int) -> void:
+	var reserve: ManaReserve = root.get_node(^"GameState").get(&"reserve")
+	_arts.get(&"_cooldown")[i] = 0.0
+	reserve.value = 10.0
+	_check(not VariantCast.to_bool(_arts.call(&"try_begin", i)), "sin Reserva no sale")
+	_check(is_equal_approx(reserve.value, 10.0), "y no gasta")
+	_check(_begin(i), "con la Reserva llena, sí")
+	_check(reserve.value < 5.0, "y se lleva la barra (quedan %.1f)" % reserve.value)
+	_arts.call(&"cancel")

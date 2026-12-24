@@ -23,6 +23,8 @@ const ASCENDED_LEVEL: int = 6
 @export var color: Color = Color.WHITE
 @export var base_damage: float = 1.0
 @export var cooldown_sec: float = 1.5
+## Lo que gasta de la Reserva cada disparo suelto (por `BalanceConfig.mana_cost_by_level`).
+@export var mana_cost: float = 3.0
 @export var unlock_pylon_ratio: float = 0.0
 ## Niveles de poder del elemento (el índice 0 es el inicial).
 @export var tiers: Array[SpellTier] = []

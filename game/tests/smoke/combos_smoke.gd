@@ -72,12 +72,16 @@ func _initialize() -> void:
 	player.global_position = Vector3(0.0, 0.3, 75.0)
 	player.rotation.y = 0.0
 	(player.get_node(^"Head") as Node3D).rotation.x = deg_to_rad(8.0)
+	# De nivel alto: aquí se mira cada hechizo, no la dureza (hardness_reserve_smoke), y con la
+	# Reserva llena para cada uno.
+	caster.call(&"set_debug_level", 8)
+	var reserve: ManaReserve = gs.get(&"reserve")
 	var shot: int = 0
 	for r: Resource in recipes:
 		if VariantCast.to_bool(r.get(&"is_reaction")):
 			continue
-		# Cada una a otro punto de la Corteza: las que perforan, todas en el mismo sitio, acababan
-		# en el Manto y las de nivel 1 ya no le hacían nada.
+		# Cada una a otro punto: las que perforan, todas en el mismo sitio, acababan en una capa que
+		# ya no cedía.
 		player.rotation.y = deg_to_rad(-15.0 + 1.4 * float(shot))
 		shot += 1
 		var els: Array = r.get(&"elements")
@@ -91,6 +95,7 @@ func _initialize() -> void:
 		hand[0] = idx[0]
 		hand[1] = idx[1]
 		caster.set(&"_cooldown", PackedFloat32Array([0.0, 0.0]))
+		reserve.fill()
 		await process_frame
 		var before: int = VariantCast.to_int(prog.get(&"essence"))
 		var began: bool = caster.call(&"try_begin_combine")

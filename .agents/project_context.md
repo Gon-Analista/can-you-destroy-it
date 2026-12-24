@@ -39,6 +39,7 @@
 | Bolsa | Fragmentos recogidos y aún no entregados, por tipo. | `Progression.bag` |
 | Pilón de Maná | Columna que se llena al entregar. Es la barra de victoria. Nunca baja. | `ManaPylon`, `pylon_progress` |
 | Maná | Moneda gastable para mejoras. | `mana` |
+| Reserva | Con lo que se lanzan los hechizos: cada uno gasta y vuelve sola. No es la moneda. | `ManaReserve`, `GameState.reserve` |
 | Santuario | Torre del mago: lugar físico donde se compran mejoras. Crece visualmente. | `Sanctum` |
 | Grimorio | Árbol de mejoras (7 ramas, ≈ 200 nodos). | `Grimoire`, `UpgradeNode` |
 | Elemento | Chispa, Escarcha, Rayo, Tierra, Arcano. | `Element` |
@@ -366,6 +367,8 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-22 | Bichos y buhitos modelados en Blender con scripts reproducibles (`tools/blender/`) e importados como GLB, en vez de mallas por código en el juego. La animación sigue siendo por código (muelles, párpados, boca con forma «Open»). | Pedido del equipo: rehacer en Blender lo más feo del juego. |
 | 2026-12-22 | Todo el mapa pasa a modelos de Blender por script (`tools/blender/`), cogidos por pieza con `ModelKit`; el código conserva sitios, colliders, luces y animación. El Cristal Madre y la altura del suelo siguen por código. | Pedido del equipo: "todo el mapa a Blender, muebles, casas, todo". El Cristal Madre se excava en vivo: no puede ser una malla fija. |
 | 2026-12-22 | **Los hechizos con materia llevan modelos de Blender** (`SpellModel`, `tools/blender/spells.py`): Meteoro, Bola de Fuego y sus variantes, Terremoto, Erupción, Tierra, Escarcha, Ventisca, lanzas de hielo y Estalactitas, y los impactos de fuego, hielo y roca. Rayo, viento, arcano y plasma siguen siendo sólo luz. | Pedido del equipo: "los hechizos que necesiten 3D también deberías ponerlos con Blender". Lo sólido se veía plano (dibujado en un cuadrado de cara a la cámara); lo que es energía gana con luz y partículas. |
+| 2026-12-24 | **Dureza por capas** (`CrystalLayerDef.hardness/min_level/full_level`, `CrystalHardness`): el daño se divide por la dureza según el nivel del hechizo; Manto desde el 5, Venas desde el 7, Corazón desde el 9. `SpellHit.level` es obligatorio en todo golpe (sin él, vale 1 y rebota en el Manto). La Ascensión y la Apoteosis bajan a x1,33-1,49 y x2, con premio de carga x2,6 / x3,2 (sustituye al "Poder repartido" en los niveles 11 y 12). | Pedido del equipo: con la segunda mejora se atravesaba el cristal. Simulador: jugador normal, de 74 a 126 min. |
+| 2026-12-24 | **Reserva** (`ManaReserve`, `GameState.reserve`): cada lanzamiento gasta (`ElementDef.mana_cost`, `SpellRecipe.mana_cost` por `BalanceConfig.mana_cost_by_level`) y vuelve sola, el triple al descansar. La recarga por hechizo se conserva. No se guarda: al cargar partida empieza llena. | Pedido del equipo: el juego era lanzar sin parar. Descansar pasa a ser una decisión. Se llama Reserva porque «maná» ya es la moneda. |
 
 ## 10. Preguntas abiertas
 

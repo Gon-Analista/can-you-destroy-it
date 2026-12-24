@@ -9,7 +9,12 @@ extends Resource
 @export_range(0.0, 1.0) var from_ratio: float = 0.0
 @export_range(0.0, 1.0) var to_ratio: float = 0.1
 @export var tint: Color = Color.WHITE
+## Dureza: divide el daño de todo lo que la golpea (también de los hechizos al máximo).
 @export var hardness: float = 1.0
+## Nivel de hechizo por debajo del cual los golpes rebotan, y nivel desde el que muerden del todo
+## (entre los dos, cada nivel muerde un poco más). Ver `bite`.
+@export var min_level: int = 1
+@export var full_level: int = 1
 ## Sólo cede ante hechizos combinados (Corazón Cristalino, GDD 6).
 @export var needs_combo: bool = false
 ## No cede ante nada (el Núcleo, hasta la Gran Convergencia).
@@ -45,3 +50,11 @@ extends Resource
 ## Su valor, como parte del daño del golpe (0.5 = la mitad más en Resonantes). Si no llega a uno,
 ## sale uno con esa probabilidad: de media siempre vale lo mismo.
 @export var vein_bonus: float = 0.5
+
+
+## Parte de su daño (0..1) que un hechizo de nivel `level` arranca de esta capa; 0 = rebota.
+func bite(level: int) -> float:
+	if immune or level < min_level:
+		return 0.0
+	var steps: float = float(maxi(full_level - min_level, 0) + 1)
+	return minf(float(level - min_level + 1) / steps, 1.0) / maxf(hardness, 0.01)

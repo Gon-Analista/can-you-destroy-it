@@ -22,6 +22,10 @@ Lee los datos reales del juego (game/data/**.tres) y reproduce las reglas del c�
 - Logística: recoger (Telequinesis en paralelo, Gravedad), bolsa, viaje a la trituradora, echar y triturar
   (Engranajes), Envío directo, viajes al Santuario para comprar.
 - Capas: el Corazón (80-99 %) sólo cede a combinaciones; el Núcleo (último 1 %) es el final.
+- Dureza (`CrystalLayerDef.bite`): cada capa divide el daño por `hardness` y además pide nivel de
+  hechizo: por debajo de `min_level` rebota y hasta `full_level` muerde a medias.
+- Reserva (`ManaReserve`): cada lanzamiento gasta `mana_cost` por su nivel; lanzando entra el caudal y
+  descansando (recoger, viajar) `reserve_rest_mult` veces más. Limita la parte del tiempo que se ataca.
 - Lágrimas del Núcleo (`TearDrops`, `CoreTears`): en el Corazón, los combinados sueltan una con
   probabilidad daño / tear_essence (x1,5 con el Ojo del Núcleo) y la piedad da una cada
   tear_pity_sec de juego como mucho; pagan los nodos del Núcleo (Fractura del Corazón: x daño de los
@@ -247,6 +251,7 @@ class Element:
     unlock: str
     shard_bonus: int = 0
     echo_damage: float = 0.0
+    mana_cost: float = 3.0
     chain_count: int = 0  # Rayo: saltos de cada golpe suelto (mother_crystal.gd receive_hit)
     weaken_mult: float = 1.0  # Escarcha: zona helada (mother_crystal.gd _apply_element)
     weaken_sec: float = 0.0
@@ -285,6 +290,7 @@ class Recipe:
     min_power: float = 0.5
     payoff: float = 1.0
     power_upgrade: str = ""
+    mana_cost: float = 30.0
 
 
 @dataclass
@@ -335,6 +341,7 @@ def load():
             main.get("unlock_upgrade", ""),
             int(main.get("shard_bonus", 0)),
             float(main.get("echo_damage", 0.0)),
+            float(main.get("mana_cost", 3.0)),
             int(main.get("chain_count", 0)),
             float(main.get("weaken_mult", 1.0)),
             float(main.get("weaken_sec", 0.0)),
@@ -381,6 +388,7 @@ def load():
             float(main.get("min_power", 0.5)),
             float(main.get("charge_payoff", 1.0)),
             main.get("power_upgrade", ""),
+            float(main.get("mana_cost", 30.0)),
         )
     # Eco de X (spell_caster.gd _launch_combine, spell_echoes.gd echo_recipe): el daño sale de la
     # receta del eco, la potencia y el tamaño también salvo que no los tenga (entonces los de X), y
@@ -446,6 +454,10 @@ def load():
     balance, _ = parse_tres(DATA / "balance" / "default_balance.tres")
     balance["_resonant_value"] = resonant.value if resonant else 125
     balance["_veins"], _ = parse_tres(DATA / "crystal" / "layer_resonant_veins.tres")
+    balance["_layers"] = [
+        parse_tres(DATA / "crystal" / f"layer_{name}.tres")[0]
+        for name in ("crust", "geode_mantle", "resonant_veins", "crystal_heart")
+    ]
     balance["_familiars"] = {}
     for p in sorted((DATA / "familiars").glob("*.tres")) if (DATA / "familiars").exists() else []:
         main, _ = parse_tres(p)
@@ -569,6 +581,9 @@ class Game:
         self._purity = 1.0
         self._veins = False
         self._heart = False
+        self._layer: dict = {}
+        self._refund = 1.0
+        self._level = 1  # nivel del hechizo que se está midiendo (dureza de la capa)
         self._cache: dict = {}
 
     # -- estadísticas --
@@ -725,6 +740,29 @@ class Game:
         )
         self._veins = 0.45 <= done < 0.8
         self._heart = s.essence / self.total < 0.2
+        self._layer = next(
+            (d for d in self.balance["_layers"] if done < float(d["to_ratio"])), self.balance["_layers"][-1]
+        )
+
+    def bite(self) -> float:
+        """CrystalLayerDef.bite: parte del daño que muerde la capa un hechizo de nivel `_level`."""
+        d = self._layer
+        lo, full = int(d.get("min_level", 1)), int(d.get("full_level", 1))
+        if self._level < lo:
+            return 0.0
+        return min((self._level - lo + 1) / (max(full - lo, 0) + 1), 1.0) / float(d.get("hardness", 1.0))
+
+    def mana_cost(self, base: float, level: int) -> float:
+        """BalanceConfig.mana_cost, con lo que devuelve de media la resonancia (_refund)."""
+        table = self.balance.get("mana_cost_by_level") or [1.0]
+        return base * float(table[max(1, min(level, len(table))) - 1]) * self._refund
+
+    def reserve_share(self, s: State, cost_rate: float) -> float:
+        """Parte del tiempo que se puede atacar gastando `cost_rate` de Reserva por segundo: lanzando
+        entra el caudal y, sin lanzar, `reserve_rest_mult` veces el caudal (ManaReserve)."""
+        flow = self.stat(s, "reserve_flow", float(self.balance.get("reserve_flow", 5.0)))
+        rest = flow * float(self.balance.get("reserve_rest_mult", 3.0))
+        return 1.0 if cost_rate <= flow else rest / (cost_rate - flow + rest)
 
     def pv(self, st: ShardT) -> int:
         """Maná de un fragmento: GameState.shard_value redondea la Pureza pieza a pieza."""
@@ -763,6 +801,10 @@ class Game:
 
     def _dig(self, d: float, tier: Tier, size: float, bonus: int):
         """Un golpe que arranca `d` de esencia y suelta sus fragmentos (MotherCrystal.receive_hit)."""
+        bite = self.bite()
+        if bite <= 0:
+            return ZERO  # rebota
+        d = max(1, gd_round(d * bite))
         if size < 0.6:
             return yadd((d, 0.0, 0.0, 0.0), self.pieces(self.shards[0], 1))  # golpe flojo: una astilla
         if not NEW_SHARDS:
@@ -865,6 +907,7 @@ class Game:
     ):
         """Rendimiento medio de un disparo suelto (SpellCaster._cast_single), con sus ecos."""
         t = self.tier(s, el)
+        self._level = self.level_of(s, el)
         size = self.stat(s, el.size_stat, 1.0) if el.size_stat else 1.0
         dmg = self.harvested(s, self.sized(t.damage, size))
         if dmg <= 0:
@@ -956,6 +999,7 @@ class Game:
         ("frost", x) o ("shatter", x); `temper`: cae sobre una quemadura al rojo; `tap`: de
         toque, sin cargar (el ciclo es sólo la recarga)."""
         dmg, size, cd = self._combo_damage(s, r, tap)
+        self._level = self.recipe_level(s, r)
         charge = 0.0 if tap else self.charge_sec(s, r)
         if size < 0.6:
             res_p = 0.0  # las dos chispitas del tutorial nunca resuenan
@@ -1051,9 +1095,10 @@ class Game:
         return r.charge * (self.stat(s, "staff_focus", 1.0) if len(r.elements) == 3 else 1.0)
 
     def attacks(self, s: State):
-        """Lista de (nombre, esencia/s, maná/s, fragmentos/s, valor/s, sólo_combinación, grupo)."""
+        """Lista de (nombre, esencia/s, maná/s, fragmentos/s, valor/s, sólo_combinación, grupo,
+        Reserva/s)."""
         self._begin(s)
-        key = (tuple(sorted(s.levels.items())), self._veins, self._heart, s.runes)
+        key = (tuple(sorted(s.levels.items())), self._veins, self._heart, self._layer["id"], s.runes)
         if key not in self._cache:
             self._cache[key] = self._attacks(s)
         return self._cache[key]
@@ -1064,6 +1109,7 @@ class Game:
             # Corazón Vidente (CoreTears.apply): los combinados que no resonaban, con esa probabilidad.
             seer = self.stat(s, "heart_resonant_percent", 0.0) / 100
             res_p = res_p + (1.0 - res_p) * seer
+        self._refund = 1.0 - res_p * float(self.balance.get("reserve_resonant_refund", 0.0))
         out = self._attack_list(s, res_p)
         # Resonancia Arcana (spell_caster.gd _start_resonance): un golpe siempre resonante con pulso,
         # y buff_sec s en los que todo golpe del mago es resonante; no se puede repetir hasta
@@ -1090,7 +1136,9 @@ class Game:
             if b0:
                 tot = yadd(tot, b0[1:5], t_rest)
             tot = yadd(ZERO, tot, 1.0 / period)
-            out.append((f"{r.id}[{b1[0] if b1 else '-'}]",) + tot + (True, r.id))
+            cost = self.mana_cost(r.mana_cost, self.recipe_level(s, r))
+            cost += (b1[7] * t_buff if b1 else 0.0) + (b0[7] * t_rest if b0 else 0.0)
+            out.append((f"{r.id}[{b1[0] if b1 else '-'}]",) + tot + (True, r.id, cost / period))
         # Tormenta Elemental (elemental_storm.gd): sólo una a la vez (buff_lockout_sec). Rotación:
         # cargar y soltar la tormenta y, mientras descarga sola, otra combinación. Se prueban las
         # mejores (la logística, que se aplica en rates(), decide cuál sale mejor).
@@ -1107,7 +1155,9 @@ class Game:
                 if b0:
                     tot = yadd(tot, b0[1:5], period - cycle)
                 tot = yadd(ZERO, tot, 1.0 / period)
-                out.append((f"{r.id}[{b0[0] if b0 else '-'}]",) + tot + (True, r.id))
+                cost = self.mana_cost(r.mana_cost, self.recipe_level(s, r))
+                cost += b0[7] * (period - cycle) if b0 else 0.0
+                out.append((f"{r.id}[{b0[0] if b0 else '-'}]",) + tot + (True, r.id, cost / period))
         return out
 
     def _recipe_awake(self, s: State, r: Recipe) -> bool:
@@ -1121,8 +1171,15 @@ class Game:
         heart = self._heart
         out = []
 
-        def add(name, y, rate, combo, group):
-            out.append((name, y[0] * rate, y[1] * rate, y[2] * rate, y[3] * rate, combo, group))
+        def add(name, y, rate, combo, group, cost):
+            # `cost`: Reserva por segundo (los fallos también gastan).
+            out.append((name, y[0] * rate, y[1] * rate, y[2] * rate, y[3] * rate, combo, group, cost))
+
+        def el_cost(el: Element) -> float:
+            return self.mana_cost(el.mana_cost, self.level_of(s, el))
+
+        def r_cost(r: Recipe) -> float:
+            return self.mana_cost(r.mana_cost, self.recipe_level(s, r))
 
         # Lanzamiento continuo: manteniendo, cada mano sale al recargar (sin el tope de clics a mano).
         cap = math.inf if self.stat(s, "autocast", 0.0) > 0.5 else P["max_rate"]
@@ -1132,7 +1189,8 @@ class Game:
 
         awake = [e for e in self.elements.values() if self.awake(s, e)]
         for el in awake:
-            add(el.id, self.single_yield(s, el, res_p), 2.0 * shots(el), False, el.id)
+            rate = 2.0 * shots(el)
+            add(el.id, self.single_yield(s, el, res_p), rate, False, el.id, el_cost(el) * rate / acc)
         # Escarcha en una mano y otro elemento en la otra, a la misma mirilla (mother_crystal.gd
         # _apply_element y _apply_weakness): los golpes del otro hacen x weaken_mult en la zona
         # helada. Con Chispa, Explosión de Vapor (x1,5 y 4 Fragmentos) y cada chispa deja una
@@ -1161,7 +1219,8 @@ class Game:
                         self.single_yield(s, frost, res_p),
                         rf,
                     )
-                add(f"frost+{el.id}", y, 1.0, False, el.id)
+                cost = (el_cost(el) * rx + el_cost(frost) * rf) / acc
+                add(f"frost+{el.id}", y, 1.0, False, el.id, cost)
         # Combinaciones (la carga completa).
         combos = [
             r
@@ -1178,13 +1237,13 @@ class Game:
                 # Choque Térmico seguido en el mismo sitio: cae en la zona quebradiza del anterior.
                 y, cycle = self.cast_yield(s, r, res_p, ("shatter", r.shatter_mult))
             alone[r.id] = (y, cycle)
-            add(r.id, y, acc / cycle, True, r.id)
+            add(r.id, y, acc / cycle, True, r.id, r_cost(r) / cycle)
             if r.payoff < 0.5:
                 # De toque (charge_payoff bajo): juntar y soltar en el acto.
                 ty, tcycle = self.cast_yield(s, r, res_p, tap=True)
                 if r.shatter_mult > 1.0 and tcycle < r.shatter_sec:
                     ty, tcycle = self.cast_yield(s, r, res_p, ("shatter", r.shatter_mult), tap=True)
-                add(f"{r.id}(toque)", ty, acc / tcycle, True, r.id)
+                add(f"{r.id}(toque)", ty, acc / tcycle, True, r.id, r_cost(r) / tcycle)
         spark = self.elements.get("spark")
         spark_ok = spark is not None and self.awake(s, spark) and self.single_yield(s, spark, res_p) != ZERO
         for x in combos:
@@ -1202,18 +1261,14 @@ class Game:
                 else:
                     fy = self.single_yield(s, frost, res_p, fmult, temper=hot)
                     xy, xc = self.cast_yield(s, x, res_p, ("frost", frost.weaken_mult))
-                add(
-                    f"frost->{x.id}",
-                    yadd(fy, xy),
-                    acc / (self.tier(s, frost).cooldown * cdm + xc),
-                    True,
-                    x.id,
-                )
+                cyc = self.tier(s, frost).cooldown * cdm + xc
+                add(f"frost->{x.id}", yadd(fy, xy), acc / cyc, True, x.id, (el_cost(frost) + r_cost(x)) / cyc)
             if spark_ok and not heart and x.effect_el == "frost":
                 # Chispa suelta (deja quemadura) y la combinación de Escarcha encima: Temple.
                 xy, xc = self.cast_yield(s, x, res_p, temper=True)
                 y = yadd(self.single_yield(s, spark, res_p), xy)
-                add(f"spark->{x.id}", y, acc / (self.tier(s, spark).cooldown * cdm + xc), True, x.id)
+                cyc = self.tier(s, spark).cooldown * cdm + xc
+                add(f"spark->{x.id}", y, acc / cyc, True, x.id, (el_cost(spark) + r_cost(x)) / cyc)
         for ts in combos:
             if ts.shatter_mult <= 1.0:
                 continue
@@ -1227,7 +1282,8 @@ class Game:
                 # templa una combinación de Escarcha que llegue antes de 3 s.
                 hot = x.effect_el == "frost" and cd_ts + x.charge < BURN_HOT_SEC
                 xy, xc = self.cast_yield(s, x, res_p, ("shatter", ts.shatter_mult), temper=hot)
-                add(f"{ts.id}->{x.id}", yadd(ty, xy), acc / (tc + xc), True, x.id)
+                cost = (r_cost(ts) + r_cost(x)) / (tc + xc)
+                add(f"{ts.id}->{x.id}", yadd(ty, xy), acc / (tc + xc), True, x.id, cost)
         return out
 
     def feed_time(self, n: float, gears: float) -> float:
@@ -1283,6 +1339,7 @@ class Game:
             dmg = max(1, gd_round(t.damage * float(f.get("damage_mult", 0.6))))
             period = float(f.get("cast_interval", 3.2)) + float(f.get("cast_charge_sec", 0.9))
             res_p = self.stat(s, "resonant_percent", 7.0) / 100
+            self._level = idx + 1
             k = casters * 0.85 / period  # alguno falla
             y = yadd(ZERO, self.hit_yield(dmg, t, 1.0, 0, res_p, vein=None), k)
         return (carry_rate,) + y
@@ -1298,6 +1355,7 @@ class Game:
         hi = float(self.balance.get("pylon_bolt_damage_max", 600))
         dmg = gd_round(lo + (hi - lo) * math.sqrt(s.pylon / self.total))
         bolt = self.elements["bolt"]
+        self._level = 1 + gd_round(math.sqrt(s.pylon / self.total) * (len(bolt.tiers) - 1))
         y = self.hit_yield(dmg, bolt.tiers[0], 1.0, 0, 0.0, vein=None)
         if bolt.chain_count:
             y = yadd(
@@ -1342,7 +1400,7 @@ class Game:
             # El Corazón sólo cede ante combinaciones (mother_crystal.gd _allowed_mask): los golpes
             # de los hechiceros y del rayo del Pilón no llevan receta y rebotan.
             passive = ZERO
-        for name, e, m, n, v, combo, group in attacks:
+        for name, e, m, n, v, combo, group, cost in attacks:
             if heart and not combo:
                 continue
             if n <= 0 or m <= 0:
@@ -1365,7 +1423,8 @@ class Game:
             mine = max(0.0, n - carry_rate)
             manual = max(0.0, mine - tk_rate)
             k = 1.0 / (1.0 + manual * pick + mine * travel + fixed)
-            f = k * P["focus"]
+            # La Reserva: sólo limita si recoger y viajar no dejan ya bastante descanso.
+            f = min(k * P["focus"], self.reserve_share(s, cost))
             out.append((m * f, e * f, v * f, name, group))
         return out
 

@@ -15,11 +15,12 @@ NO HAY FRAGMENTOS CERCA,NO HAY FRAGMENTOS CERCA,NO SHARDS NEARBY
 ¡GEODA! +%d FRAGMENTOS GRANDES,¡GEODA! +%d FRAGMENTOS GRANDES,GEODE! +%d BIG SHARDS
 ¡EN EL OJO! x%d,¡EN EL OJO! x%d,RIGHT IN THE EYE! x%d
 ¡UNA ESTRELLA FUGAZ CAYÓ AL PIE DEL CRISTAL!,¡UNA ESTRELLA FUGAZ CAYÓ AL PIE DEL CRISTAL!,A SHOOTING STAR FELL AT THE FOOT OF THE CRYSTAL!
+%s: DEMASIADO DURO. HACE FALTA UN HECHIZO DE NIVEL %d,%s: DEMASIADO DURO. HACE FALTA UN HECHIZO DE NIVEL %d,%s: TOO HARD. YOU NEED A LEVEL %d SPELL
+¡DEMASIADO DURO!,¡DEMASIADO DURO!,TOO HARD!
 ¡VENA DE %s! DAÑO x%d,¡VENA DE %s! DAÑO x%d,%s VEIN! DAMAGE x%d
 FRAGMENTOS RESONANTES: VALEN x5,FRAGMENTOS RESONANTES: VALEN x5,RESONANT SHARDS: WORTH x5
 ESTA VENA ES DÉBIL A: %s,ESTA VENA ES DÉBIL A: %s,THIS VEIN IS WEAK TO: %s
 ¡FACETA ROTA!  -%s,¡FACETA ROTA!  -%s,FACET BROKEN!  -%s
-¡DEMASIADO DURO!,¡DEMASIADO DURO!,TOO HARD!
 NUEVA CAPA: %s,NUEVA CAPA: %s,NEW LAYER: %s
 ¡EL CRISTAL SE RESQUEBRAJA!,¡EL CRISTAL SE RESQUEBRAJA!,THE CRYSTAL IS CRACKING!
 ROMPE LOS SELLOS DEL NÚCLEO,ROMPE LOS SELLOS DEL NÚCLEO,BREAK THE CORE SEALS
@@ -70,8 +71,8 @@ CONTINUAR,CONTINUAR,CONTINUE
 NUEVA PARTIDA,NUEVA PARTIDA,NEW GAME
 OPCIONES,OPCIONES,OPTIONS
 SALIR,SALIR,QUIT
-CLIC IZQ,CLIC IZQ,
-CLIC DER,CLIC DER,
+CLIC IZQ,CLIC IZQ,L CLICK
+CLIC DER,CLIC DER,R CLICK
 REINICIAR,REINICIAR,RESTART
 DEPURACIÓN,DEPURACIÓN,DEBUG
 ALT+F1 · ESC,ALT+F1 · ESC,ALT+F1 · ESC
@@ -168,7 +169,7 @@ INSCRIBIR  [CLIC],INSCRIBIR  [CLIC],INSCRIBE  [CLICK]
 VE AL ATRIL DEL SANTUARIO,VE AL ATRIL DEL SANTUARIO,GO TO THE SANCTUM LECTERN
 DESCUBRIR LA BOLA DE FUEGO,DESCUBRIR LA BOLA DE FUEGO,DISCOVER THE FIREBALL
 EL PILÓN AL %d %%,EL PILÓN AL %d %%,PYLON AT %d %%
-%s: CON EL CRISTAL AL %d %%,%s: CON EL CRISTAL AL %d %%,
+%s: CON EL CRISTAL AL %d %%,%s: CON EL CRISTAL AL %d %%,%s: WITH THE CRYSTAL AT %d %%
 APOTEOSIS: CON EL CRISTAL AL %d %%,APOTEOSIS: CON EL CRISTAL AL %d %%,APOTHEOSIS: WITH THE CRYSTAL AT %d %%
 ASCENSIÓN: CON EL CRISTAL AL %d %%,ASCENSIÓN: CON EL CRISTAL AL %d %%,ASCENSION: WITH THE CRYSTAL AT %d %%
 MAGO,MAGO,WIZARD
@@ -187,9 +188,9 @@ CONSTELACIÓN DEL VIENTO,CONSTELACIÓN DEL VIENTO,WIND CONSTELLATION
 CONSTELACIÓN DE LA TIERRA,CONSTELACIÓN DE LA TIERRA,EARTH CONSTELLATION
 CONSTELACIÓN DEL ARCANO,CONSTELACIÓN DEL ARCANO,ARCANE CONSTELLATION
 CONSTELACIÓN DEL NÚCLEO,CONSTELACIÓN DEL NÚCLEO,CORE CONSTELLATION
-CATACLISMO,CATACLISMO,
-EXTINCIÓN,EXTINCIÓN,
-FIN DEL MUNDO,FIN DEL MUNDO,
+CATACLISMO,CATACLISMO,CATACLYSM
+EXTINCIÓN,EXTINCIÓN,EXTINCTION
+FIN DEL MUNDO,FIN DEL MUNDO,WORLD'S END
 PALANCA,PALANCA,LEVER
 TRITURADORA,TRITURADORA,CRUSHER
 ¡MEJORA!,¡MEJORA!,UPGRADE!
@@ -266,6 +267,7 @@ SANGRE DE CARICATURA,SANGRE DE CARICATURA,CARTOON GORE
 Q / E: ELEMENTO DE CADA MANO,Q / E: ELEMENTO DE CADA MANO,Q / E: EACH HAND'S ELEMENT
 R / RUEDA: ELEMENTO DEL BÁCULO,R / RUEDA: ELEMENTO DEL BÁCULO,R / WHEEL: STAFF ELEMENT
 B: LIBRO DE COMBINACIONES,B: LIBRO DE COMBINACIONES,B: BOOK OF COMBINATIONS
+"Z / X / C / V: ARTES, CUANDO LAS APRENDAS","Z / X / C / V: ARTES, CUANDO LAS APRENDAS","Z / X / C / V: ARTS, ONCE LEARNED"
 SÍ,SÍ,ON
 NO,NO,OFF
 LÍMITE DE FPS,LÍMITE DE FPS,FPS LIMIT
@@ -320,6 +322,9 @@ Cristal destruido,Cristal destruido,Crystal destroyed
 Partida terminada,Partida terminada,Run finished
 Rapidez,Rapidez,Speed
 ECOS GANADOS,ECOS GANADOS,ECHOES EARNED
+RESERVA PEQUEÑA: ESTE HECHIZO PIDE %d. AMPLÍALA EN EL GRIMORIO,RESERVA PEQUEÑA: ESTE HECHIZO PIDE %d. AMPLÍALA EN EL GRIMORIO,RESERVE TOO SMALL: THIS SPELL NEEDS %d. EXPAND IT IN THE GRIMOIRE
+SIN RESERVA: DEJA DE LANZAR UN MOMENTO Y VUELVE SOLA,SIN RESERVA: DEJA DE LANZAR UN MOMENTO Y VUELVE SOLA,OUT OF RESERVE: STOP CASTING FOR A MOMENT AND IT COMES BACK
+RESERVA,RESERVA,RESERVE
 "¡%s, NIVEL %d!","¡%s, NIVEL %d!","%s, LEVEL %d!"
 %s BORRADA DE SU RANURA,%s BORRADA DE SU RANURA,%s ERASED FROM ITS SLOT
 ¡RANURA NUEVA! YA PUEDES INSCRIBIR %d RUNAS,¡RANURA NUEVA! YA PUEDES INSCRIBIR %d RUNAS,NEW SLOT! YOU CAN NOW INSCRIBE %d RUNES
@@ -422,10 +427,14 @@ LA ALDEA ENCIENDE SUS FAROLES,LA ALDEA ENCIENDE SUS FAROLES,THE VILLAGE LIGHTS I
 NUEVAS BANDERAS EN EL CASTILLO,NUEVAS BANDERAS EN EL CASTILLO,NEW BANNERS ON THE CASTLE
 LOS CAMPANARIOS BRILLAN CON TU MANÁ,LOS CAMPANARIOS BRILLAN CON TU MANÁ,THE BELL TOWERS GLOW WITH YOUR MANA
 TODO EL VALLE CELEBRA TU MANÁ,TODO EL VALLE CELEBRA TU MANÁ,THE WHOLE VALLEY CELEBRATES YOUR MANA
-Constelación,Constelación,
-Corte Dimensional,Corte Dimensional,
-Dragón de Escarcha,Dragón de Escarcha,
-Forja Solar,Forja Solar,
+Constelación,Constelación,Constellation
+CLIC CLAVA ESTRELLAS · CIERRA LA FIGURA EN LA PRIMERA,CLIC CLAVA ESTRELLAS · CIERRA LA FIGURA EN LA PRIMERA,CLICK TO PIN STARS · CLOSE THE SHAPE ON THE FIRST ONE
+Corte Dimensional,Corte Dimensional,Dimensional Cut
+ARRASTRA CON EL CLIC PARA CORTAR EL AIRE,ARRASTRA CON EL CLIC PARA CORTAR EL AIRE,HOLD CLICK AND DRAG TO CUT THE AIR
+Dragón de Escarcha,Dragón de Escarcha,Frost Dragon
+SIGUE TU MIRADA Y MUERDE EL CRISTAL · TUS MANOS SIGUEN LIBRES,SIGUE TU MIRADA Y MUERDE EL CRISTAL · TUS MANOS SIGUEN LIBRES,IT FOLLOWS YOUR GAZE AND BITES THE CRYSTAL · YOUR HANDS STAY FREE
+Forja Solar,Forja Solar,Solar Forge
+CLIC IZQ LO ALIMENTA · CLIC DER LO COMPRIME · Z LO SUELTA,CLIC IZQ LO ALIMENTA · CLIC DER LO COMPRIME · Z LO SUELTA,L CLICK FEEDS IT · R CLICK COMPRESSES IT · Z LETS IT GO
 Babosín,Babosín,Sluggo
 Cíclope saltarín,Cíclope saltarín,Hoppy Cyclops
 Dientón,Dientón,Bucktooth
@@ -643,7 +652,7 @@ Tornado,Tornado,Tornado
 Un tornado que taladra el cristal: abre un túnel hondo y escupe los fragmentos hacia ti.,Un tornado que taladra el cristal: abre un túnel hondo y escupe los fragmentos hacia ti.,A tornado that drills the crystal: it opens a deep tunnel and spits the shards toward you.
 El aire que se junta con el aire empieza a girar... y a cavar.,El aire que se junta con el aire empieza a girar... y a cavar.,Air that meets air starts to spin... and to dig.
 Potencia,Potencia,Power
-"Golpes arcanos más fuertes y más ecos (dos a nivel 3, tres a nivel 6, cuatro a nivel 9). Desde el nivel 6 salen de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","Golpes arcanos más fuertes y más ecos (dos a nivel 3, tres a nivel 6, cuatro a nivel 9). Desde el nivel 6 salen de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).",
+"Golpes arcanos más fuertes y más ecos (dos a nivel 3, tres a nivel 6, cuatro a nivel 9). Desde el nivel 6 salen de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","Golpes arcanos más fuertes y más ecos (dos a nivel 3, tres a nivel 6, cuatro a nivel 9). Desde el nivel 6 salen de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","Stronger arcane hits and more echoes (two at level 3, three at level 6, four at level 9). From level 6 they leave your hand through rune circles. As more of the crystal breaks, Ascension (11), Apotheosis (12) and the three bombs open: Cataclysm (13), Extinction (14) and World's End (15)."
 Destello,Destello,Glimmer
 Doble eco,Doble eco,Double echo
 Prisma,Prisma,Prism
@@ -655,15 +664,15 @@ Singularidad,Singularidad,Singularity
 Arcano primordial,Arcano primordial,Primordial arcane
 Arcano ascendido,Arcano ascendido,Ascended Arcane
 Arcano absoluto,Arcano absoluto,Absolute Arcana
-Cataclismo arcano,Cataclismo arcano,
-Extinción del vacío,Extinción del vacío,
-Fin del Mundo: Arcano,Fin del Mundo: Arcano,
-"Arte (tecla C). El tiempo se frena: clava estrellas en el cristal y únelas. Si cierras la figura, el cielo entero descarga dentro. Sube con la Potencia del Rayo.","Arte (tecla C). El tiempo se frena: clava estrellas en el cristal y únelas. Si cierras la figura, el cielo entero descarga dentro. Sube con la Potencia del Rayo.",
-Sin aprender,Sin aprender,
-Aprendida,Aprendida,
-"Arte (tecla X). El tiempo se para: dibuja cortes en el aire con el ratón. Cuando vuelve a correr, salen uno tras otro y parten el cristal. Sube con la Potencia del Arcano.","Arte (tecla X). El tiempo se para: dibuja cortes en el aire con el ratón. Cuando vuelve a correr, salen uno tras otro y parten el cristal. Sube con la Potencia del Arcano.",
-"Arte (tecla V). Un dragón de hielo persigue tu mirada unos segundos, perfora el cristal a dentelladas y lo congela. Tus manos siguen libres. Sube con la Potencia de la Escarcha.","Arte (tecla V). Un dragón de hielo persigue tu mirada unos segundos, perfora el cristal a dentelladas y lo congela. Tus manos siguen libres. Sube con la Potencia de la Escarcha.",
-"Arte (tecla Z). Forja un sol en lo alto: clic izquierdo lo alimenta, clic derecho lo comprime. Luego baja solo y se hunde en el cristal mientras sigues lanzando. Sube con la Potencia de la Chispa.","Arte (tecla Z). Forja un sol en lo alto: clic izquierdo lo alimenta, clic derecho lo comprime. Luego baja solo y se hunde en el cristal mientras sigues lanzando. Sube con la Potencia de la Chispa.",
+Cataclismo arcano,Cataclismo arcano,Arcane Cataclysm
+Extinción del vacío,Extinción del vacío,Void Extinction
+Fin del Mundo: Arcano,Fin del Mundo: Arcano,World's End: Arcane
+"Arte (tecla C). El tiempo se frena: clava estrellas en el cristal y únelas. Si cierras la figura, el cielo entero descarga dentro. Sube con la Potencia del Rayo.","Arte (tecla C). El tiempo se frena: clava estrellas en el cristal y únelas. Si cierras la figura, el cielo entero descarga dentro. Sube con la Potencia del Rayo.",Art (C key). Time slows down: pin stars on the crystal and link them. Close the shape and the whole sky strikes inside it. Grows with Lightning Power.
+Sin aprender,Sin aprender,Not learned
+Aprendida,Aprendida,Learned
+"Arte (tecla X). El tiempo se para: dibuja cortes en el aire con el ratón. Cuando vuelve a correr, salen uno tras otro y parten el cristal. Sube con la Potencia del Arcano.","Arte (tecla X). El tiempo se para: dibuja cortes en el aire con el ratón. Cuando vuelve a correr, salen uno tras otro y parten el cristal. Sube con la Potencia del Arcano.",Art (X key). Time stops: draw cuts in the air with the mouse. When it flows again they fly out one after another and split the crystal. Grows with Arcane Power.
+"Arte (tecla V). Un dragón de hielo persigue tu mirada unos segundos, perfora el cristal a dentelladas y lo congela. Tus manos siguen libres. Sube con la Potencia de la Escarcha.","Arte (tecla V). Un dragón de hielo persigue tu mirada unos segundos, perfora el cristal a dentelladas y lo congela. Tus manos siguen libres. Sube con la Potencia de la Escarcha.","Art (V key). An ice dragon chases your gaze for a few seconds, biting through the crystal and freezing it. Your hands stay free. Grows with Frost Power."
+"Arte (tecla Z). Forja un sol en lo alto: clic izquierdo lo alimenta, clic derecho lo comprime. Luego baja solo y se hunde en el cristal mientras sigues lanzando. Sube con la Potencia de la Chispa.","Arte (tecla Z). Forja un sol en lo alto: clic izquierdo lo alimenta, clic derecho lo comprime. Luego baja solo y se hunde en el cristal mientras sigues lanzando. Sube con la Potencia de la Chispa.","Art (Z key). Forge a sun up high: left click feeds it, right click compresses it. Then it comes down by itself and sinks into the crystal while you keep casting. Grows with Spark Power."
 Lanzamiento continuo,Lanzamiento continuo,Continuous Casting
 "Mantén pulsado un botón y esa mano lanza sola a su ritmo: tiembla, crepita y no para hasta que sueltas. Con una mano en ráfaga, pulsa la otra y se juntan.","Mantén pulsado un botón y esa mano lanza sola a su ritmo: tiembla, crepita y no para hasta que sueltas. Con una mano en ráfaga, pulsa la otra y se juntan.","Hold a button and that hand casts on its own at its own pace: it trembles, crackles and keeps going until you let go. With one hand in a burst, press the other and they join."
 Clic a clic,Clic a clic,Click by click
@@ -685,7 +694,7 @@ Despertar el Viento,Despertar el Viento,Awaken Wind
 Bolsa de aprendiz,Bolsa de aprendiz,Apprentice's bag
 Una bolsita encantada: llevas más fragmentos en cada viaje al Pilón.,Una bolsita encantada: llevas más fragmentos en cada viaje al Pilón.,A small enchanted bag: carry more shards on each trip to the Pylon.
 caben %d,caben %d,holds %d
-"El rayo golpea más fuerte, sale antes y salta más. Desde el nivel 6 sale de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","El rayo golpea más fuerte, sale antes y salta más. Desde el nivel 6 sale de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).",
+"El rayo golpea más fuerte, sale antes y salta más. Desde el nivel 6 sale de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","El rayo golpea más fuerte, sale antes y salta más. Desde el nivel 6 sale de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","Lightning hits harder, comes out sooner and jumps further. From level 6 it leaves your hand through rune circles. As more of the crystal breaks, Ascension (11), Apotheosis (12) and the three bombs open: Cataclysm (13), Extinction (14) and World's End (15)."
 Chispazo,Chispazo,Zap
 Descarga,Descarga,Discharge
 Relámpago,Relámpago,Flash
@@ -697,9 +706,9 @@ Furia del cielo,Furia del cielo,Fury of the sky
 Juicio,Juicio,Judgment
 Trueno ascendido,Trueno ascendido,Ascended Thunder
 Trueno de los dioses,Trueno de los dioses,Thunder of the Gods
-Cataclismo eléctrico,Cataclismo eléctrico,
-Extinción celeste,Extinción celeste,
-Fin del Mundo: Rayo,Fin del Mundo: Rayo,
+Cataclismo eléctrico,Cataclismo eléctrico,Electric Cataclysm
+Extinción celeste,Extinción celeste,Sky Extinction
+Fin del Mundo: Rayo,Fin del Mundo: Rayo,World's End: Lightning
 Cadencia,Cadencia,Cadence
 Las manos recargan antes: lanzas más a menudo.,Las manos recargan antes: lanzas más a menudo.,Your hands recharge sooner: you cast more often.
 recarga x%.2f,recarga x%.2f,recharge x%.2f
@@ -718,7 +727,7 @@ Doble salto,Doble salto,Double jump
 Un segundo impulso de aire mágico en pleno salto. Llega más alto y cae donde quieras.,Un segundo impulso de aire mágico en pleno salto. Llega más alto y cae donde quieras.,A second burst of magic air mid-jump. Reach higher and land wherever you like.
 Un salto,Un salto,One jump
 Dos saltos,Dos saltos,Two jumps
-"Rocas más grandes y más pesadas. Desde el nivel 6 salen de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","Rocas más grandes y más pesadas. Desde el nivel 6 salen de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).",
+"Rocas más grandes y más pesadas. Desde el nivel 6 salen de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","Rocas más grandes y más pesadas. Desde el nivel 6 salen de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","Bigger, heavier rocks. From level 6 they leave your hand through rune circles. As more of the crystal breaks, Ascension (11), Apotheosis (12) and the three bombs open: Cataclysm (13), Extinction (14) and World's End (15)."
 Guijarro,Guijarro,Pebble
 Piedra,Piedra,Stone
 Roca,Roca,Rock
@@ -731,9 +740,9 @@ Titán,Titán,Titan
 Planeta,Planeta,Planet
 Tierra ascendida,Tierra ascendida,Ascended Earth
 Corazón del mundo,Corazón del mundo,Heart of the World
-Cataclismo tectónico,Cataclismo tectónico,
-Extinción de piedra,Extinción de piedra,
-Fin del Mundo: Tierra,Fin del Mundo: Tierra,
+Cataclismo tectónico,Cataclismo tectónico,Tectonic Cataclysm
+Extinción de piedra,Extinción de piedra,Stone Extinction
+Fin del Mundo: Tierra,Fin del Mundo: Tierra,World's End: Earth
 Rompefacetas,Rompefacetas,Facet Breaker
 "Los golpes resonantes parten una faceta entera: una losa del cristal se desprende de golpe y revienta en una lluvia de fragmentos. En el Corazón sólo la arrancan los combinados, y más pequeña.","Los golpes resonantes parten una faceta entera: una losa del cristal se desprende de golpe y revienta en una lluvia de fragmentos. En el Corazón sólo la arrancan los combinados, y más pequeña.","Resonant hits split a whole facet: a slab of crystal breaks off at once and bursts into a shower of shards. In the Heart only combos tear it off, and smaller."
 losa: la resonancia y %.1f golpes más,losa: la resonancia y %.1f golpes más,slab: the resonance plus %.1f more hits
@@ -752,12 +761,12 @@ Sin hechicero,Sin hechicero,No sorcerer
 Alas ligeras,Alas ligeras,Light wings
 Tus familiares vuelan más deprisa y hacen más viajes a la tolva.,Tus familiares vuelan más deprisa y hacen más viajes a la tolva.,Your familiars fly faster and make more trips to the hopper.
 vuelo x%.1f,vuelo x%.1f,flight x%.1f
-"La bola de fuego arde más. Desde el nivel 6, al cargarla se abren círculos mágicos con runas hacia donde apuntas: uno más por nivel. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","La bola de fuego arde más. Desde el nivel 6, al cargarla se abren círculos mágicos con runas hacia donde apuntas: uno más por nivel. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).",
+"La bola de fuego arde más. Desde el nivel 6, al cargarla se abren círculos mágicos con runas hacia donde apuntas: uno más por nivel. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","La bola de fuego arde más. Desde el nivel 6, al cargarla se abren círculos mágicos con runas hacia donde apuntas: uno más por nivel. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","The fireball burns hotter. From level 6, magic circles with runes open toward your aim while you charge it: one more per level. As more of the crystal breaks, Ascension (11), Apotheosis (12) and the three bombs open: Cataclysm (13), Extinction (14) and World's End (15)."
 daño x%.2f,daño x%.2f,damage x%.2f
 Bola colosal,Bola colosal,Colossal fireball
 "La Bola de Fuego se hincha al salir de las manos: explosión, cráter y fuego mucho más grandes.","La Bola de Fuego se hincha al salir de las manos: explosión, cráter y fuego mucho más grandes.","The Fireball swells as it leaves your hands: a much bigger blast, crater and fire."
 tamaño x%.2f,tamaño x%.2f,size x%.2f
-"La escarcha se endurece: más daño, más rápida y congela más grande. Desde el nivel 6 sale de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","La escarcha se endurece: más daño, más rápida y congela más grande. Desde el nivel 6 sale de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).",
+"La escarcha se endurece: más daño, más rápida y congela más grande. Desde el nivel 6 sale de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","La escarcha se endurece: más daño, más rápida y congela más grande. Desde el nivel 6 sale de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","Frost hardens: more damage, faster and a bigger freeze. From level 6 it leaves your hand through rune circles. As more of the crystal breaks, Ascension (11), Apotheosis (12) and the three bombs open: Cataclysm (13), Extinction (14) and World's End (15)."
 Hielo,Hielo,Ice
 Glaciar,Glaciar,Glacier
 Escarcha eterna,Escarcha eterna,Eternal frost
@@ -768,9 +777,9 @@ Corazón de hielo,Corazón de hielo,Heart of ice
 Era glacial,Era glacial,Ice age
 Invierno ascendido,Invierno ascendido,Ascended Winter
 Invierno eterno,Invierno eterno,Eternal Winter
-Cataclismo glacial,Cataclismo glacial,
-Extinción blanca,Extinción blanca,
-Fin del Mundo: Hielo,Fin del Mundo: Hielo,
+Cataclismo glacial,Cataclismo glacial,Glacial Cataclysm
+Extinción blanca,Extinción blanca,White Extinction
+Fin del Mundo: Hielo,Fin del Mundo: Hielo,World's End: Ice
 Granizo gigante,Granizo gigante,Giant hail
 La escarcha crece en el aire: hiela una zona mucho más grande y arranca más cristal.,La escarcha crece en el aire: hiela una zona mucho más grande y arranca más cristal.,Frost grows in the air: it freezes a much bigger area and tears off more crystal.
 Engranajes,Engranajes,Gears
@@ -794,9 +803,15 @@ Afinas el Pilón de Maná: cada fragmento que entregas te da más maná para gas
 Resonancia del Pilón,Resonancia del Pilón,Pylon Resonance
 "Hito del Pilón: el maná acumulado despierta y dispara rayos al Cristal Madre. Cuanto más lleno esté el Pilón, más fuerte golpea.","Hito del Pilón: el maná acumulado despierta y dispara rayos al Cristal Madre. Cuanto más lleno esté el Pilón, más fuerte golpea.","Pylon milestone: the stored mana awakens and fires bolts at the Mother Crystal. The fuller the Pylon, the harder it strikes."
 un rayo cada %d s,un rayo cada %d s,one bolt every %d s
+Reserva,Reserva,Reserve
+Cabe más maná de lanzar: más hechizos seguidos antes de quedarte seco. Los hechizos más grandes piden una Reserva grande.,Cabe más maná de lanzar: más hechizos seguidos antes de quedarte seco. Los hechizos más grandes piden una Reserva grande.,Room for more casting mana: more spells in a row before you run dry. The biggest spells need a big Reserve.
+%d de Reserva,%d de Reserva,%d Reserve
+Caudal,Caudal,Flow
+"La Reserva se rellena más deprisa, y mucho más si dejas de lanzar un momento.","La Reserva se rellena más deprisa, y mucho más si dejas de lanzar un momento.","The Reserve refills faster, and much faster if you stop casting for a moment."
+%.1f por segundo,%.1f por segundo,%.1f per second
 Más golpes resonantes: triple de daño y el doble de fragmentos.,Más golpes resonantes: triple de daño y el doble de fragmentos.,More resonant hits: triple damage and twice the shards.
 %d %% resonantes,%d %% resonantes,%d %% resonant
-"La chispa arde más: más daño, más rápida y fragmentos más grandes. Desde el nivel 6 sale de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","La chispa arde más: más daño, más rápida y fragmentos más grandes. Desde el nivel 6 sale de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).",
+"La chispa arde más: más daño, más rápida y fragmentos más grandes. Desde el nivel 6 sale de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","La chispa arde más: más daño, más rápida y fragmentos más grandes. Desde el nivel 6 sale de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","The spark burns hotter: more damage, faster and bigger shards. From level 6 it leaves your hand through rune circles. As more of the crystal breaks, Ascension (11), Apotheosis (12) and the three bombs open: Cataclysm (13), Extinction (14) and World's End (15)."
 Chispita,Chispita,Tiny spark
 Llama,Llama,Flame
 Llama mágica,Llama mágica,Magic flame
@@ -807,9 +822,9 @@ Fuego primigenio,Fuego primigenio,Primordial fire
 Sol del mago,Sol del mago,Wizard's sun
 Sol ascendido,Sol ascendido,Ascended Sun
 Sol de la Apoteosis,Sol de la Apoteosis,Apotheosis Sun
-Cataclismo solar,Cataclismo solar,
-Extinción de fuego,Extinción de fuego,
-Fin del Mundo: Fuego,Fin del Mundo: Fuego,
+Cataclismo solar,Cataclismo solar,Solar Cataclysm
+Extinción de fuego,Extinción de fuego,Fire Extinction
+Fin del Mundo: Fuego,Fin del Mundo: Fuego,World's End: Fire
 Chispa enorme,Chispa enorme,Huge spark
 "La chispa sale de la mano como siempre y crece en el aire: estalla más ancha, arranca más cristal y suelta más fragmentos.","La chispa sale de la mano como siempre y crece en el aire: estalla más ancha, arranca más cristal y suelta más fragmentos.","The spark leaves your hand as always and grows in the air: it bursts wider, tears off more crystal and drops more shards."
 Báculo,Báculo,Staff
@@ -826,14 +841,14 @@ Los fragmentos cercanos vuelan solos a tus manos si te cabe alguno.,Los fragment
 atrae a %d m,atrae a %d m,pulls from %d m
 Sin telequinesis,Sin telequinesis,No telekinesis
 Choque profundo,Choque profundo,Deep shock
-"El Choque Térmico golpea más fuerte. Desde el nivel 6, al cargarlo se abren círculos mágicos hacia donde apuntas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","El Choque Térmico golpea más fuerte. Desde el nivel 6, al cargarlo se abren círculos mágicos hacia donde apuntas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).",
+"El Choque Térmico golpea más fuerte. Desde el nivel 6, al cargarlo se abren círculos mágicos hacia donde apuntas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","El Choque Térmico golpea más fuerte. Desde el nivel 6, al cargarlo se abren círculos mágicos hacia donde apuntas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","Thermal Shock hits harder. From level 6, magic circles open toward your aim while you charge it. As more of the crystal breaks, Ascension (11), Apotheosis (12) and the three bombs open: Cataclysm (13), Extinction (14) and World's End (15)."
 Choque descomunal,Choque descomunal,Massive shock
 El Choque Térmico crece al salir: deja quebradiza una zona enorme del cristal.,El Choque Térmico crece al salir: deja quebradiza una zona enorme del cristal.,Thermal Shock grows as it flies: it leaves a huge patch of the crystal brittle.
 Vórtice,Vórtice,Vortex
 Un remolino de maná gira a tu alrededor: aspira en espiral los fragmentos sueltos del claro y los manda solos a la tolva. Las Lágrimas no: ésas las recoges tú.,Un remolino de maná gira a tu alrededor: aspira en espiral los fragmentos sueltos del claro y los manda solos a la tolva. Las Lágrimas no: ésas las recoges tú.,A whirl of mana spins around you: it spirals in the clearing's loose shards and sends them to the hopper on their own. Not the Tears: those you collect yourself.
 aspira a %d m,aspira a %d m,pulls from %d m
 Sin vórtice,Sin vórtice,No vortex
-"Ráfagas más fuertes, más seguidas y que barren más fragmentos. Desde el nivel 6 salen de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","Ráfagas más fuertes, más seguidas y que barren más fragmentos. Desde el nivel 6 salen de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).",
+"Ráfagas más fuertes, más seguidas y que barren más fragmentos. Desde el nivel 6 salen de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","Ráfagas más fuertes, más seguidas y que barren más fragmentos. Desde el nivel 6 salen de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","Stronger, faster gusts that sweep more shards. From level 6 they leave your hand through rune circles. As more of the crystal breaks, Ascension (11), Apotheosis (12) and the three bombs open: Cataclysm (13), Extinction (14) and World's End (15)."
 Brisa,Brisa,Breeze
 Soplo,Soplo,Puff
 Ráfaga,Ráfaga,Gust
@@ -846,6 +861,6 @@ Ciclón,Ciclón,Cyclone
 Tifón,Tifón,Typhoon
 Viento ascendido,Viento ascendido,Ascended Wind
 Aliento divino,Aliento divino,Divine Breath
-Cataclismo de los vientos,Cataclismo de los vientos,
-Extinción del aire,Extinción del aire,
-Fin del Mundo: Viento,Fin del Mundo: Viento,
+Cataclismo de los vientos,Cataclismo de los vientos,Wind Cataclysm
+Extinción del aire,Extinción del aire,Air Extinction
+Fin del Mundo: Viento,Fin del Mundo: Viento,World's End: Wind

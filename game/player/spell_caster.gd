@@ -88,6 +88,9 @@ const BOTH_HANDS: int = 2
 ## La rueda del ratón (o un panel táctil, que manda muchos pasos seguidos) cambia la gema como
 ## mucho una vez cada tanto (ms).
 const WHEEL_STEP_MS: int = 140
+## Cada cuánto se avisa como mucho de que la Reserva no llega (manteniendo un botón se intenta en
+## cada fotograma).
+const STARVED_STEP_MS: int = 700
 
 @export var camera: Camera3D:
 	set(value):
@@ -151,6 +154,7 @@ var _delivery: SpellDelivery
 var _resonance_left: float = 0.0
 var _resonance_lock: float = 0.0
 var _wheel_at: int = -WHEEL_STEP_MS
+var _starved_at: int = -STARVED_STEP_MS
 ## Lanzamiento continuo (nodo hito): mantener un botón lanza esa mano en ráfaga.
 var _auto: AutoCast
 ## El golpe de poder en las manos al soltar un combinado.
@@ -636,9 +640,38 @@ func _resonant_chance(bonus: float = 0.0) -> float:
 	)
 
 
+## Lo que gasta de la Reserva un disparo de la mano `side`.
+func single_cost(side: int) -> float:
+	if debug_no_cooldown:
+		return 0.0
+	return GameState.BALANCE.mana_cost(element_of(side).mana_cost, level_of(side))
+
+
+## Lo que gasta de la Reserva una combinación.
+func recipe_cost(recipe: SpellRecipe) -> float:
+	if debug_no_cooldown or recipe == null:
+		return 0.0
+	return GameState.BALANCE.mana_cost(recipe.mana_cost, charge_level(recipe))
+
+
+## No hay Reserva para lanzar: un "pff" y la barra que se queja, sin repetirse a cada fotograma.
+func _starve(cost: float) -> void:
+	var now: int = Time.get_ticks_msec()
+	if now - _starved_at < STARVED_STEP_MS:
+		return
+	_starved_at = now
+	AudioDirector.play_sfx(FIZZLE_SFX, -9.0, 0.9)
+	Events.reserve_empty.emit(cost)
+
+
 func _cast_single(side: int) -> void:
 	var tier: SpellTier = tier_for(side)
 	var el: ElementDef = element_of(side)
+	var cost: float = single_cost(side)
+	if not GameState.reserve.spend(cost):
+		_buffered[side] = false
+		_starve(cost)
+		return
 	_start_cooldown(side, _cooldown_for(tier))
 	_buffered[side] = false
 	_buffer_time[side] = 0.0
@@ -648,6 +681,8 @@ func _cast_single(side: int) -> void:
 	var hit := SpellHit.new()
 	hit.tier = tier
 	hit.resonant = _rng.randf() < _resonant_chance(el.resonant_bonus)
+	if hit.resonant:
+		GameState.reserve.refund(cost * GameState.BALANCE.reserve_resonant_refund)
 	hit.size = GameState.stat(el.size_stat, 1.0) if el.size_stat != &"" else 1.0
 	var base_damage: int = _delivery.runes.harvested(_sized_damage(tier.damage, hit.size))
 	hit.damage = base_damage * (GameState.BALANCE.resonant_damage_mult if hit.resonant else 1)
@@ -712,6 +747,9 @@ func _begin_combine(by_input: bool = true) -> void:
 			Events.hint.emit(
 				tr("EL CIELO AÚN RUGE: ESPERA %d S") % ceili(storm_lock), Color("#c9b8ff")
 			)
+	if not GameState.reserve.can_afford(recipe_cost(_active_recipe)):
+		_starve(recipe_cost(_active_recipe))
+		return
 	_combining = true
 	_combine_by_input = by_input
 	_combine_time = 0.0
@@ -808,6 +846,9 @@ func _launch_combine() -> void:
 	var charge: float = combine_charge()
 	# El daño va por la última etapa completada (sobre la curva de siempre; ver ChargeStages).
 	var power: float = _stages.power_charge(charge)
+	# Se cobra al soltar (deshacer la carga no cuesta). Al juntar las manos ya se vio que llegaba.
+	var cost: float = minf(recipe_cost(recipe), GameState.reserve.value)
+	GameState.reserve.spend(cost)
 	_combining = false
 	_charge_player.stop()
 	_stage_fx.end()
@@ -835,6 +876,8 @@ func _launch_combine() -> void:
 	hit.resonant = (
 		recipe.delivery == SpellRecipe.Delivery.RESONANCE or _rng.randf() < _resonant_chance()
 	)
+	if hit.resonant and recipe.delivery != SpellRecipe.Delivery.RESONANCE:
+		GameState.reserve.refund(cost * GameState.BALANCE.reserve_resonant_refund)
 	var gem: ElementDef = staff.element(ELEMENTS)
 	var gem_damage: int = _element_tier(gem).damage if gem and recipe.is_triple() else 0
 	# Premio de la carga: cada etapa completada multiplica (los combinados de toque, casi nada).

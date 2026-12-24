@@ -69,7 +69,10 @@ func _initialize() -> void:
 	var spark: Resource = load("res://data/elements/spark.tres")
 	var hit: SpellHit = _vein_hit(crystal, earth)
 	# Un golpe fuerte (625, x2 = 1250): los Resonantes valen un 20 % del daño (vein_bonus), 2 de 125.
-	hit.damage = 625
+	# Por la dureza de las Venas, que se come el resto.
+	var layers: Array = gs.get(&"LAYERS")
+	var veins_def: CrystalLayerDef = layers[2]
+	hit.damage = roundi(625.0 * veins_def.hardness)
 	_check(
 		VariantCast.to_int(veins.call(&"layer_under", hit)) == 2,
 		"el fondo del túnel es la capa de las venas"
@@ -89,7 +92,10 @@ func _initialize() -> void:
 	var res_now: int = shards.call(&"count_of", resonant)
 	crystal.call(&"receive_hit", wrong)
 	_check(wrong.vein == 3 and not wrong.vein_weak, "Chispa en la vena de Tierra: no")
-	_check(wrong.damage == 10, "sin daño extra (%d)" % wrong.damage)
+	_check(
+		wrong.damage == maxi(1, roundi(10.0 / veins_def.hardness)),
+		"sin daño extra (%d)" % wrong.damage
+	)
 	_check(
 		VariantCast.to_int(shards.call(&"count_of", resonant)) == res_now,
 		"sin Fragmentos Resonantes"
@@ -182,6 +188,7 @@ func _vein_hit(crystal: Node3D, element: Resource) -> SpellHit:
 	hit.normal = -dir
 	hit.direction = dir
 	hit.damage = 10
+	hit.level = ElementDef.MAX_LEVEL
 	hit.element = element.get(&"id")
 	hit.element_def = element
 	var tiers: Array = element.get(&"tiers")

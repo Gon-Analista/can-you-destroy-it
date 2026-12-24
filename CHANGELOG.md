@@ -2,6 +2,41 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-24 · Cristal por capas de dureza y Reserva de maná
+
+**Qué cambia** (pedido del equipo: "hay que hacer mucho más difícil romper el cristal, no debería poder hacer un
+agujero de un lado a otro con sólo la segunda mejora" y "hay que hacer un sistema de maná o de cooldown o el juego es
+sólo spamear").
+
+- **Cada capa es más dura que la de fuera** (`CrystalLayerDef.hardness`, `min_level`, `full_level`): por debajo de su
+  nivel mínimo el hechizo rebota y el juego dice cuál hace falta; desde ahí muerde cada vez más hasta su nivel pleno.
+
+  | Capa | Dureza | Empieza a ceder | Muerde del todo |
+  |---|---|---|---|
+  | Corteza | x1 | nivel 1 | nivel 1 |
+  | Manto | x3,5 | nivel 5 | nivel 8 |
+  | Venas | x9 | nivel 7 | nivel 11 |
+  | Corazón | x15 | nivel 9 | nivel 12 |
+
+  Antes, 68 Bolas de Fuego de nivel 3 en el mismo punto atravesaban el cristal entero; ahora rebotan contra el Manto a
+  unos 5 m. El cráter también se aplana contra la capa dura en vez de comérsela por detrás.
+- **Reserva**: lanzar gasta y vuelve sola (4 por segundo, el triple si se deja de lanzar 1 s). Un hechizo suelto
+  cuesta de 3 a 7, un combinado de 14 a 48, una triple hasta 69, y más desde el nivel 5 (x1,1 a x2 en el 12; la tabla
+  llega al 15). Un golpe resonante devuelve la mitad. Se ve en una barra abajo en el centro: enseña lo que costará lo
+  que se está cargando y se sacude en rojo si no llega. Se llama Reserva porque «maná» ya es la moneda del Grimorio.
+  La recarga propia de cada hechizo sigue igual.
+- **Dos mejoras nuevas** en la página del Mago: Reserva (100 a 300) y Caudal (4 a 10 por segundo).
+- **Ascensión y Apoteosis** multiplican menos (x1,3 a x1,5 y x2, y su premio de carga baja a x2,6 y x3,2): con los
+  números de antes, una sola se saltaba todas las capas.
+- El maná por fragmento sube en el Manto y las Venas (hasta x2,8), donde cada golpe arranca menos.
+- El rayo del Pilón busca un sitio que pueda romper. El número de daño sale apagado si a la capa le falta nivel.
+- **Ritmo** (`tools/balance_sim.py`, que ya cuenta dureza y Reserva): jugador normal, de 74 a 126 min; eficiente, de 51
+  a 93. Ningún hueco de más de 180 s entre compras.
+- Capturas: `docs/capturas/reserva_*.png`, `docs/capturas/capa_dura.png`.
+- **Cómo se probó:** las 36 pruebas de `tests/smoke` (nueva: `hardness_reserve_smoke`); sólo falla
+  `grimoire_click_smoke`, con las mismas 3 comprobaciones que en `main`. Siete pruebas dieron por hecho que cualquier
+  golpe rompía cualquier capa y ahora dicen de qué nivel es el suyo. Falta jugarlo a mano de principio a fin.
+
 ## 2026-12-22 · Mapa y hechizos de Blender, juntos en `main`
 
 Se juntan los dos cambios de abajo (PR 34 y 35). No tocaban los mismos archivos del juego: sólo chocaban las notas y se
