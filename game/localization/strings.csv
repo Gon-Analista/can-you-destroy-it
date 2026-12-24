@@ -301,6 +301,9 @@ F / ESC CERRAR,F / ESC CERRAR,F / ESC CLOSE
 o Pilón %s,o Pilón %s,or Pylon %s
 ¡ERES %s!,¡ERES %s!,YOU ARE NOW %s!
 RANGO %d DE %d,RANGO %d DE %d,RANK %d OF %d
+RESERVA,RESERVA,RESERVE
+RESERVA PEQUEÑA: ESTE HECHIZO PIDE %d. AMPLÍALA EN EL GRIMORIO,RESERVA PEQUEÑA: ESTE HECHIZO PIDE %d. AMPLÍALA EN EL GRIMORIO,RESERVE TOO SMALL: THIS SPELL NEEDS %d. EXPAND IT IN THE GRIMOIRE
+SIN RESERVA: DEJA DE LANZAR UN MOMENTO Y VUELVE SOLA,SIN RESERVA: DEJA DE LANZAR UN MOMENTO Y VUELVE SOLA,OUT OF RESERVE: STOP CASTING FOR A MOMENT AND IT COMES BACK
 ALTAR DEL RENACER,ALTAR DEL RENACER,ALTAR OF REBIRTH
 Renacimiento %d · lo que compres aquí se queda para siempre,Renacimiento %d · lo que compres aquí se queda para siempre,Rebirth %d · what you buy here stays forever
 Las mejoras de antes cambiaron: te devolvemos %d Ecos para elegir de nuevo,Las mejoras de antes cambiaron: te devolvemos %d Ecos para elegir de nuevo,The old upgrades changed: here are %d Echoes back to choose again
@@ -315,9 +318,6 @@ Cristal destruido,Cristal destruido,Crystal destroyed
 Partida terminada,Partida terminada,Run finished
 Rapidez,Rapidez,Speed
 ECOS GANADOS,ECOS GANADOS,ECHOES EARNED
-RESERVA PEQUEÑA: ESTE HECHIZO PIDE %d. AMPLÍALA EN EL GRIMORIO,RESERVA PEQUEÑA: ESTE HECHIZO PIDE %d. AMPLÍALA EN EL GRIMORIO,RESERVE TOO SMALL: THIS SPELL NEEDS %d. EXPAND IT IN THE GRIMOIRE
-SIN RESERVA: DEJA DE LANZAR UN MOMENTO Y VUELVE SOLA,SIN RESERVA: DEJA DE LANZAR UN MOMENTO Y VUELVE SOLA,OUT OF RESERVE: STOP CASTING FOR A MOMENT AND IT COMES BACK
-RESERVA,RESERVA,RESERVE
 "¡%s, NIVEL %d!","¡%s, NIVEL %d!","%s, LEVEL %d!"
 %s BORRADA DE SU RANURA,%s BORRADA DE SU RANURA,%s ERASED FROM ITS SLOT
 ¡RANURA NUEVA! YA PUEDES INSCRIBIR %d RUNAS,¡RANURA NUEVA! YA PUEDES INSCRIBIR %d RUNAS,NEW SLOT! YOU CAN NOW INSCRIBE %d RUNES
@@ -724,7 +724,7 @@ Sin familiares,Sin familiares,No familiars
 2 familiares,2 familiares,2 familiars
 3 familiares,3 familiares,3 familiars
 4 familiares,4 familiares,4 familiars
-"Un familiar de fuego revolotea junto al cristal y le lanza chispas él solo, cada una con su círculo mágico.","Un familiar de fuego revolotea junto al cristal y le lanza chispas él solo, cada una con su círculo mágico.","A fire familiar flutters by the crystal and shoots sparks at it on its own, each through its own magic circle."
+Un familiar de fuego revolotea junto al cristal y le lanza chispitas él solo. Apenas lo arañan: romperlo es cosa tuya.,Un familiar de fuego revolotea junto al cristal y le lanza chispitas él solo. Apenas lo arañan: romperlo es cosa tuya.,A fire familiar flutters by the crystal and shoots tiny sparks at it on its own. They barely scratch it: breaking it is up to you.
 Sin hechicero,Sin hechicero,No sorcerer
 1 hechicero,1 hechicero,1 sorcerer
 2 hechiceros,2 hechiceros,2 sorcerers
@@ -768,7 +768,7 @@ Sin levitar,Sin levitar,No levitation
 Pureza,Pureza,Purity
 Afinas el Pilón de Maná: cada fragmento que entregas te da más maná para gastar.,Afinas el Pilón de Maná: cada fragmento que entregas te da más maná para gastar.,You tune the Mana Pylon: every shard you deliver gives you more mana to spend.
 Resonancia del Pilón,Resonancia del Pilón,Pylon Resonance
-"Hito del Pilón: el maná acumulado despierta y dispara rayos al Cristal Madre. Cuanto más lleno esté el Pilón, más fuerte golpea.","Hito del Pilón: el maná acumulado despierta y dispara rayos al Cristal Madre. Cuanto más lleno esté el Pilón, más fuerte golpea.","Pylon milestone: the stored mana awakens and fires bolts at the Mother Crystal. The fuller the Pylon, the harder it strikes."
+"Hito del Pilón: el maná acumulado despierta y dispara rayos al Cristal Madre. Son vistosos pero muy flojos, aunque crecen un poco con el Pilón.","Hito del Pilón: el maná acumulado despierta y dispara rayos al Cristal Madre. Son vistosos pero muy flojos, aunque crecen un poco con el Pilón.","Pylon milestone: the stored mana awakens and fires bolts at the Mother Crystal. They look great but are very weak, though they grow a little with the Pylon."
 un rayo cada %d s,un rayo cada %d s,one bolt every %d s
 Reserva,Reserva,Reserve
 Cabe más maná de lanzar: más hechizos seguidos antes de quedarte seco. Los hechizos más grandes piden una Reserva grande.,Cabe más maná de lanzar: más hechizos seguidos antes de quedarte seco. Los hechizos más grandes piden una Reserva grande.,Room for more casting mana: more spells in a row before you run dry. The biggest spells need a big Reserve.

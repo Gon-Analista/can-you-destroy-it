@@ -1338,14 +1338,14 @@ class Game:
         return (carry_rate,) + y
 
     def pylon_bolt_rates(self, s: State) -> tuple[float, float, float, float]:
-        """Resonancia del Pilón: un rayo cada `pylon_bolt_sec` s con daño de 25 a 600 según lo lleno
+        """Resonancia del Pilón: un rayo cada `pylon_bolt_sec` s con daño de 2 a 30 según lo lleno
         que se vea el Pilón (raíz del progreso, ManaPylon.display_fill). Lleva el elemento Rayo
         (pylon_resonance.gd), así que salta como un Rayo suelto (chain_count)."""
         every = self.stat(s, "pylon_bolt_sec", 0.0)
         if every <= 0:
             return ZERO
-        lo = float(self.balance.get("pylon_bolt_damage_min", 25))
-        hi = float(self.balance.get("pylon_bolt_damage_max", 600))
+        lo = float(self.balance.get("pylon_bolt_damage_min", 2))
+        hi = float(self.balance.get("pylon_bolt_damage_max", 30))
         dmg = gd_round(lo + (hi - lo) * math.sqrt(s.pylon / self.total))
         bolt = self.elements["bolt"]
         self._level = 1 + gd_round(math.sqrt(s.pylon / self.total) * (len(bolt.tiers) - 1))
