@@ -2,6 +2,18 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-24 · Cristal duro, Artes, constelaciones, bichitos y cielo, juntos en `main`
+
+**Qué cambia:** entran a la vez los PR 37 a 41 (las siete entradas de abajo). Sólo chocaban estas notas y
+`project_context.md`; se conservan todas las entradas.
+
+- **Cómo se probó:** las 38 pruebas de `tests/smoke` con todo junto, todas bien (`grimoire_click_smoke` necesita ventana:
+  `xvfb-run`). Partidas guardadas con el `main` anterior, al 35 y al 80 % de cristal roto: cargan con su cristal, su maná y
+  sus mejoras, y se pueden acabar. Capturas de día y de noche.
+- **Problema conocido, de antes:** con la CPU saturada y muchos golpes enormes seguidos, `CrystalVolume.mesh_chunk` puede
+  dar "Out of bounds get index" en un hilo. También pasa en el `main` anterior.
+- **Pendiente:** jugarlo a mano y medir los FPS con una tarjeta gráfica real y en la Steam Deck.
+
 ## 2026-12-24 · Cielo, nubes y noche estrellada nuevos
 
 **Qué cambia** (pedido del equipo: "las nubes, el cielo y la noche estrellada hay que mejorarlas más").
