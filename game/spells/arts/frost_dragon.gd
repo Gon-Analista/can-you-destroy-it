@@ -32,7 +32,7 @@ const CLIMB_TURN: float = 2.2
 const BITES_SHARE: float = 0.65
 const END_SHARE: float = 0.35
 ## Con el tiempo cumplido, lo máximo que tarda en llegar a su último blanco.
-const DIVE_MAX: float = 2.0
+const DIVE_MAX: float = 3.0
 const FADE_SEC: float = 0.7
 
 var flying: bool = false
@@ -201,10 +201,13 @@ func _steer(delta: float) -> void:
 	if to.length() > 1.0:
 		var want: Vector3 = to.normalized()
 		var angle: float = _dir.angle_to(want)
-		# Cerca del blanco no gira en seco: pasa de largo y vuelve.
-		var turn: float = TURN * (0.45 if to.length() < 14.0 and angle > 1.2 else 1.0)
+		# Cerca del blanco gira más cerrado (si no, uno a pocos metros lo orbitaría sin tocarlo);
+		# si ya lo ha pasado, sigue de largo y vuelve.
+		var turn: float = TURN * lerpf(2.2, 1.0, clampf(to.length() / 45.0, 0.0, 1.0))
+		if to.length() < 9.0 and angle > 1.2:
+			turn = TURN * 0.45
 		if _dive >= 0.0:
-			turn = TURN * 3.0
+			turn = TURN * 5.0
 		elif _climb > 0.0:
 			turn = TURN * CLIMB_TURN
 		if angle > 0.001:
