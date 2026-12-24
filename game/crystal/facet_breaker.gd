@@ -237,7 +237,7 @@ func _react(
 			at + gb * Vector3(edge.x, 0.0, edge.y), gn, crack_worth * 0.5, 1.5, layer
 		)
 	_break_player.global_position = at
-	_break_player.stream = BREAK_SFX[_rng.randi() % BREAK_SFX.size()]
+	_break_player.stream = SoundTakes.of(BREAK_SFX[_rng.randi() % BREAK_SFX.size()])
 	_break_player.pitch_scale = _rng.randf_range(0.94, 1.04)
 	_break_player.play()
 	var cam: Camera3D = get_viewport().get_camera_3d()

@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/amb_plasma_loop.ogg-c800289c4b8172c13847b1100
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

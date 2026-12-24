@@ -1,16 +1,22 @@
-[gd_resource type="Resource" script_class="SpellRecipe" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="SpellRecipe" format=3]
 
 [ext_resource type="Script" path="res://data/defs/spell_recipe.gd" id="1"]
 [ext_resource type="Script" path="res://data/defs/spell_tier.gd" id="2"]
 [ext_resource type="Resource" path="res://data/spells/vfx_thermal_shock.tres" id="3"]
-[ext_resource type="AudioStream" path="res://audio/sfx/sfx_spell_combine_01.ogg" id="4"]
-[ext_resource type="AudioStream" path="res://audio/sfx/sfx_fireball_charge_loop.ogg" id="5"]
-[ext_resource type="AudioStream" path="res://audio/sfx/sfx_fireball_cast_01.ogg" id="6"]
-[ext_resource type="AudioStream" path="res://audio/sfx/sfx_fireball_cast_02.ogg" id="7"]
-[ext_resource type="AudioStream" path="res://audio/sfx/sfx_fireball_cast_03.ogg" id="8"]
-[ext_resource type="AudioStream" path="res://audio/sfx/sfx_steam_burst_01.ogg" id="9"]
-[ext_resource type="AudioStream" path="res://audio/sfx/sfx_frost_impact_01.ogg" id="10"]
-[ext_resource type="AudioStream" path="res://audio/sfx/sfx_frost_impact_02.ogg" id="11"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_charge_thermal_shock_start_01.ogg" id="sfx_charge_thermal_shock_start_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_charge_thermal_shock_ring_01.ogg" id="sfx_charge_thermal_shock_ring_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_charge_thermal_shock_ring_02.ogg" id="sfx_charge_thermal_shock_ring_02"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_charge_thermal_shock_ring_03.ogg" id="sfx_charge_thermal_shock_ring_03"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_charge_thermal_shock_ring_04.ogg" id="sfx_charge_thermal_shock_ring_04"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_charge_thermal_shock_ring_05.ogg" id="sfx_charge_thermal_shock_ring_05"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_charge_thermal_shock_full_01.ogg" id="sfx_charge_thermal_shock_full_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/amb_charge_thermal_shock_loop.ogg" id="amb_charge_thermal_shock_loop"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_thermal_shock_cast_01.ogg" id="sfx_thermal_shock_cast_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_thermal_shock_cast_02.ogg" id="sfx_thermal_shock_cast_02"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_thermal_shock_cast_03.ogg" id="sfx_thermal_shock_cast_03"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_thermal_shock_impact_01.ogg" id="sfx_thermal_shock_impact_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_thermal_shock_impact_02.ogg" id="sfx_thermal_shock_impact_02"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_thermal_shock_impact_03.ogg" id="sfx_thermal_shock_impact_03"]
 
 [sub_resource type="Gradient" id="ramp_fire"]
 offsets = PackedFloat32Array(0, 0.2, 0.45, 0.72, 1)
@@ -39,7 +45,7 @@ trail_ramp = SubResource("ramp_fire")
 trail_width = 1.1
 trail_length = 0.4
 trail_smoke = 0.6
-flight_sfx = ExtResource("5")
+flight_sfx = ExtResource("amb_charge_thermal_shock_loop")
 
 [resource]
 script = ExtResource("1")
@@ -66,7 +72,9 @@ charge_payoff = 0.0
 cooldown_sec = 2.0
 tier = SubResource("fireball_tier")
 visual = ExtResource("3")
-combine_sfx = ExtResource("4")
-charge_loop_sfx = ExtResource("5")
-cast_sfx = Array[AudioStream]([ExtResource("6"), ExtResource("7"), ExtResource("8")])
-impact_sfx = Array[AudioStream]([ExtResource("9"), ExtResource("10"), ExtResource("11")])
+combine_sfx = ExtResource("sfx_charge_thermal_shock_start_01")
+charge_ring_sfx = Array[AudioStream]([ExtResource("sfx_charge_thermal_shock_ring_01"), ExtResource("sfx_charge_thermal_shock_ring_02"), ExtResource("sfx_charge_thermal_shock_ring_03"), ExtResource("sfx_charge_thermal_shock_ring_04"), ExtResource("sfx_charge_thermal_shock_ring_05")])
+charge_full_sfx = ExtResource("sfx_charge_thermal_shock_full_01")
+charge_loop_sfx = ExtResource("amb_charge_thermal_shock_loop")
+cast_sfx = Array[AudioStream]([ExtResource("sfx_thermal_shock_cast_01"), ExtResource("sfx_thermal_shock_cast_02"), ExtResource("sfx_thermal_shock_cast_03")])
+impact_sfx = Array[AudioStream]([ExtResource("sfx_thermal_shock_impact_01"), ExtResource("sfx_thermal_shock_impact_02"), ExtResource("sfx_thermal_shock_impact_03")])

@@ -413,7 +413,7 @@ func _flash_cloud(at: Vector3, amount: float) -> void:
 
 
 func _play(stream: AudioStream, db: float, pitch: float) -> void:
-	_accent.stream = stream
+	_accent.stream = SoundTakes.of(stream)
 	_accent.volume_db = db
 	_accent.pitch_scale = pitch
 	_accent.global_position = global_position

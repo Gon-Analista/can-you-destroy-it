@@ -174,11 +174,7 @@ func _ready() -> void:
 
 
 func _setup_audio() -> void:
-	_clink_random = AudioStreamRandomizer.new()
-	for s: AudioStream in CLINK_STREAMS:
-		_clink_random.add_stream(-1, s)
-	_clink_random.random_pitch = 1.12
-	_clink_random.random_volume_offset_db = 3.0
+	_clink_random = SoundTakes.pool(CLINK_STREAMS, 1.12, 3.0)
 	for i: int in clink_players:
 		var p := AudioStreamPlayer3D.new()
 		p.bus = &"SFX"
@@ -187,10 +183,7 @@ func _setup_audio() -> void:
 		p.max_db = -2.0
 		add_child(p)
 		_clinks.append(p)
-	var pickup := AudioStreamRandomizer.new()
-	for s: AudioStream in PICKUP_SFX:
-		pickup.add_stream(-1, s)
-	pickup.random_pitch = 1.05
+	var pickup := SoundTakes.pool(PICKUP_SFX, 1.05)
 	_pickup_player = AudioStreamPlayer.new()
 	_pickup_player.bus = &"SFX"
 	_pickup_player.stream = pickup

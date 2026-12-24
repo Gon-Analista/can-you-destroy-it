@@ -85,7 +85,7 @@ func _ready() -> void:
 		var snd := AudioStreamPlayer3D.new()
 		snd.name = "Gather%d" % i
 		snd.bus = &"SFX"
-		snd.stream = GATHER_SFX
+		snd.stream = SoundTakes.of(GATHER_SFX)
 		snd.unit_size = 25.0
 		add_child(snd)
 		_sounds.append(snd)

@@ -98,9 +98,7 @@ Todos estos números viven en recursos de datos (`.tres`), nunca hardcodeados (v
 | `CHANGELOG.md` | Registro de cada push a `main`. |
 | `CREDITS.md` | Licencias de fuentes y recursos de terceros. |
 | `tools/music_synth.py` | Compone y sintetiza la música por capas (`python3 tools/music_synth.py [--preview RUTA]`, requiere numpy, scipy y ffmpeg). |
-| `tools/sfx_fireball.py` | Sonidos de la Bola de Fuego y de descubrir una combinación (`python3 tools/sfx_fireball.py`). |
-| `tools/sfx_synth.py` | Sintetiza todos los SFX del prototipo (`python3 tools/sfx_synth.py`, requiere numpy, scipy y ffmpeg). |
-| `tools/sfx_loop.py` | SFX del bucle: gota de maná, zumbido del Pilón, bolsa llena, compra, Grimorio, interfaz y telequinesis. |
+| `tools/sfx/` | Todos los efectos de sonido, a partir de grabaciones CC0 (`python3 tools/sfx/sources.py` y `python3 tools/sfx/build.py`; requiere numpy, scipy, soundfile y ffmpeg). |
 | `tools/godot/make_spark_element.gd` | Volcado inicial de `data/elements/spark.tres`. |
 | `tools/blender/` | Manos 3D del mago: modelo, huesos, piel, poses y animaciones con Blender (`make_hands.py`). El modelo editable queda en `art_source/blender/wizard_hand.blend`. También los bichos y todo el mapa (`hut`, `sanctum`, `machines`, `land`, `crystals`). |
 | `docs/capturas/` | Capturas y GIF del prototipo. |
@@ -153,8 +151,8 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
 - **Música** (`audio/music/`): tema del valle en La mayor, 96 BPM, 56 compases (2 min 20 s) con forma de canción
   (intro, estribillo, aventura en F#m, puente, clímax, coda), en 5 capas sincronizadas (una por rango) con
   `AudioDirector.play_music` / `set_music_layers`. En debug, la tecla M suma capas.
-- **Audio** (`audio/sfx/`): 20 OGG sintetizados (tink ×4, fragmentos, chispa, campanitas, acorde resonante,
-  ambiente del valle y zumbido del cristal en bucle).
+- **Audio** (`audio/sfx/`): unos 1200 OGG mezclados con grabaciones reales CC0 (`tools/sfx/`). Cada una de las 26 combinaciones
+  carga, sale y golpea con sonidos propios; el resto tiene varias tomas que `SoundTakes` reparte sin repetir.
 - **Debug** (sólo builds de desarrollo): teclas 1-5 cambian el nivel de la chispa; modo demo para grabar:
   `godot --path game -- --autoplay --tier=N` (añadir `--report` para imprimir draw calls y física;
   `--combo [--hold=s]` para lanzar Bolas de Fuego; `--delay=s` para esperar antes de empezar).
@@ -198,7 +196,7 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
 - **Elementos por mano** (Q / E): Chispa y Escarcha (`data/elements/`); combinaciones Bola de Fuego y Choque
   Térmico (`data/spells/recipe_*.tres`); efecto de cada elemento en el cristal (`MotherCrystal._apply_element`).
 - **Movimiento**: correr (Shift), saltar (Espacio), pasos y aterrizaje. **Día y noche** (`world/day_night.gd`) con
-  paisaje sonoro (`tools/sfx_ambience.py`). **Arranque**: título ligero (`title/`, sin mundo 3D) que carga el
+  paisaje sonoro. **Arranque**: título ligero (`title/`, sin mundo 3D) que carga el
   juego en otro hilo (`SceneFlow`); **pantalla de carga** con barra, etapas y consejos (`LoadingCover`) mientras se
   talla el cristal en hilos (`CrystalPrebuild`) y se precalientan efectos (`Main._warm_up`).
 
@@ -379,6 +377,8 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-24 | Lo que pega solo al cristal (Familiar hechicero, rayo de la Resonancia del Pilón) es casi adorno: 5 % de una Chispa y de 2 a 30 de daño, y mejoras más baratas. | Pedido del equipo: el cristal lo rompe el mago con sus hechizos, no los ayudantes. |
 | 2026-12-24 | Bichos y buhitos tallados en caras planas (`kit.chisel`, `kit.facet`) y con la pintura del valle (`art_paint`) en `critter_toon.gdshader`; paleta del proyecto y cristales que les brotan. | Pedido del equipo: lisos y brillantes parecían de otro juego. |
 | 2026-12-24 | **Cielo nuevo**: los cúmulos se esculpen fuera del juego como volúmenes y se guarda la luz que les llega desde seis lados (`tools/sky_clouds.py` -> `world/sky/`); el sol o la luna los iluminan a cualquier hora por el precio de dos lecturas de textura. `CrystalClouds` pasa de mallas low-poly a carteles con esas mismas nubes. La noche usa la nebulosa del Grimorio (`ui/sky/nebula.webp`) con una Vía Láctea. | Pedido del equipo: "las nubes, el cielo y la noche estrellada hay que mejorarlas más". Nubes volumétricas en tiempo real se descartaron por coste en Steam Deck; un cielo sólo de ruido se veía borroso. |
+| 2026-12-24 | **Sonidos nuevos con grabaciones reales** (`tools/sfx/`, `SoundTakes`): sustituyen a los sintetizados con `tools/sfx_*.py`. Sonidos propios por combinación (`SpellRecipe.charge_ring_sfx`, `charge_full_sfx`) y tomas alternativas `_b`, `_c`... | La carga sonaba igual con los 26 hechizos y cansaba. Las fuentes son todas CC0 (se puede vender sin citar) y se bajan de npm con versión y huella fijas. Sin voces de IA. La música no cambia. |
+| 2026-12-24 | **Escenario de las Artes** (`ArtStage`): el cielo, la luz del valle, la cámara lenta y los remates de las Artes son de un solo nodo con sus pools (`enter`, `leave`, `finale`, `rain`, `split`). Ningún otro hechizo lo usa. | Pedido del equipo: las Artes tienen que ser las más espectaculares con diferencia; si otro hechizo usa lo mismo, dejan de serlo. |
 
 ## 10. Preguntas abiertas
 

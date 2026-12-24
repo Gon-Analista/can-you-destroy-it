@@ -477,7 +477,7 @@ func _update_sounds(delta: float) -> void:
 	p.global_position = (
 		player.global_position + Vector3(cos(a) * dist, _rng.randf_range(6.0, 12.0), sin(a) * dist)
 	)
-	p.stream = stream
+	p.stream = SoundTakes.of(stream)
 	p.volume_db = volume
 	p.pitch_scale = _rng.randf_range(0.93, 1.07)
 	p.play()

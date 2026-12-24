@@ -77,10 +77,7 @@ func _ready() -> void:
 	var mesh: ArrayMesh = ModelKit.mesh(MODEL, &"Tear")
 	var mat := ShaderMaterial.new()
 	mat.shader = TEAR_SHADER
-	_beat_random = AudioStreamRandomizer.new()
-	for s: AudioStream in BEAT_SFX:
-		_beat_random.add_stream(-1, s)
-	_beat_random.random_pitch = 1.04
+	_beat_random = SoundTakes.pool(BEAT_SFX, 1.04)
 	for i: int in MAX_TEARS:
 		_build_slot(i, mesh, mat)
 	for i: int in BURSTS:

@@ -359,10 +359,7 @@ func _build_audio() -> void:
 	_hum.volume_db = -60.0
 	add_child(_hum)
 	_hum.position = _orb.position
-	_peel_random = AudioStreamRandomizer.new()
-	for s: AudioStream in PEEL_SFX:
-		_peel_random.add_stream(-1, s)
-	_peel_random.random_pitch = 1.15
+	_peel_random = SoundTakes.pool(PEEL_SFX, 1.15)
 	_peel_player = AudioStreamPlayer3D.new()
 	_peel_player.bus = &"SFX"
 	_peel_player.stream = _peel_random
@@ -370,10 +367,7 @@ func _build_audio() -> void:
 	_peel_player.max_polyphony = 3
 	_peel_player.top_level = true
 	add_child(_peel_player)
-	var bounces := AudioStreamRandomizer.new()
-	for s: AudioStream in BOUNCE_SFX:
-		bounces.add_stream(-1, s)
-	bounces.random_pitch = 1.05
+	var bounces := SoundTakes.pool(BOUNCE_SFX, 1.05)
 	_bounce_player = AudioStreamPlayer3D.new()
 	_bounce_player.bus = &"SFX"
 	_bounce_player.stream = bounces

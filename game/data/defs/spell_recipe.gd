@@ -137,8 +137,14 @@ enum Delivery { FRONT, SKY, RAIN, LANCE, BEAM, GROUND, MAGNET, GRAVITY, RESONANC
 @export var visual: SpellVisualDef
 
 @export_group("Sonido")
+## Empieza la carga (las dos manos se juntan).
 @export var combine_sfx: AudioStream
-## Bucle mientras se carga (sube de tono y volumen con la carga).
+## Un golpe por círculo mágico de la carga, de menos a más: el último es el de justo antes de la
+## potencia completa (con menos etapas se usan los últimos, ver `ChargeFeedback`).
+@export var charge_ring_sfx: Array[AudioStream] = []
+## La última etapa: potencia completa.
+@export var charge_full_sfx: AudioStream
+## Bucle mientras se carga (sube de tono y volumen con la carga). Es también el vuelo del orbe.
 @export var charge_loop_sfx: AudioStream
 @export var cast_sfx: Array[AudioStream] = []
 @export var impact_sfx: Array[AudioStream] = []

@@ -270,11 +270,7 @@ func _sync(announce: bool) -> void:
 func _build_audio() -> void:
 	var sets: Array[Array] = [HOOT_SFX, CHIRP_SFX, FLAP_SFX, GRAB_SFX, CAST_SFX, [SUMMON_SFX]]
 	for streams: Array in sets:
-		var r := AudioStreamRandomizer.new()
-		for s: AudioStream in streams:
-			r.add_stream(-1, s)
-		r.random_pitch = 1.1
-		r.random_volume_offset_db = 2.0
+		var r := SoundTakes.pool(streams, 1.1, 2.0)
 		_voice_streams.append(r)
 		_voice_last.append(-100.0)
 	for i: int in VOICE_PLAYERS:

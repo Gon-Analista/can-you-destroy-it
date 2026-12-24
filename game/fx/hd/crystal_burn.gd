@@ -8,7 +8,7 @@ signal burned(damage: int, at: Vector3)
 
 const SLOTS: int = 6
 const FLAMES_PER_SLOT: int = 3
-const CRACKLE_SFX: AudioStream = preload("res://audio/sfx/sfx_fireball_charge_loop.ogg")
+const CRACKLE_SFX: AudioStream = preload("res://audio/sfx/amb_fire_crackle_loop.ogg")
 
 var _roots: Array[Node3D] = []
 var _flames: Array[Array] = []

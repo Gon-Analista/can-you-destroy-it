@@ -2,6 +2,58 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-24 · Todos los sonidos, nuevos y con grabaciones reales
+
+**Qué cambia** (pedido del equipo: "quiero que los sonidos sean épicos, de buena calidad y que no se vuelvan
+repetitivos; el de cargar un hechizo cuando van saliendo los círculos mágicos es muy repetitivo").
+
+- **Cada hechizo suena a sí mismo.** Las 26 combinaciones tienen su propio inicio de carga, un golpe distinto por cada
+  círculo mágico (cinco, cada uno mayor que el anterior), su acorde de potencia completa, su bucle, tres lanzamientos y tres
+  impactos. Antes todas compartían las mismas cuatro campanas y el mismo acorde.
+- **Nada suena dos veces igual** (`fx/sound_takes.gd`): los sonidos frecuentes tienen de 2 a 5 tomas que se reparten sin
+  repetir la última. Lo usan `AudioDirector.play_sfx` y todos los reproductores 3D. Se cargan de fondo al arrancar.
+- **Las cuatro Artes (X, Z, C, V), las que más impresionan** (pedido del equipo): cada una con entrada propia
+  (`ArtDef.begin_sfx`) y un final propio con orquesta, coro y trueno, en vez de compartir la bomba (Constelación no tenía
+  final). Su golpe grande suena unos 4 dB por encima de la media de los combinados y dura casi el triple; el valle se calla justo antes
+  (Forja Solar y Constelación) y la música baja al máximo (`AudioDirector.heaviness`). Van al compás de sus
+  animaciones nuevas (PR 46): la pantalla que se parte, la figura que se desploma y el picado del dragón tienen su sonido. Con
+  nivel 13 o más, la bomba suena 8 dB por debajo para no tapar el final.
+- **Todo lo demás, rehecho**: cristal, fragmentos, trituradora, Pilón, Lágrimas, runas, báculo, Artes (el dragón ruge con
+  osos y leones), bichos, familiares, pájaros, valle de día y de noche, casucha, menús, rangos (cada uno con más orquesta) y
+  final.
+- **De dónde salen**: grabaciones reales CC0 (ver `CREDITS.md`) cortadas y mezcladas con `tools/sfx/`. Sin voces de IA. La
+  música y los volúmenes de serie no cambian; cada sonido nuevo tiene la sonoridad del que sustituye.
+- Se borran los 25 `tools/sfx_*.py` del prototipo; el tema del Núcleo que hacía uno de ellos pasa a
+  `tools/music_tension.py` (sale idéntico).
+- `audio/sfx` pasa de 11 a unos 42 MB.
+- **Cómo se probó:** `sounds_smoke` (nuevo) y otras 38 de `tests/smoke`, todas bien. Duración, ataque, sonoridad y graves medidos en los archivos.
+- **Pendiente:** escucharlo en una partida. Se ha comprobado midiendo y con espectrogramas, no de oído.
+
+## 2026-12-24 · Las Artes, muy por encima de los demás hechizos
+
+**Qué cambia** (pedido del equipo: "los hechizos que utilizas con las teclas deben ser los más espectaculares con
+diferencia"). Sólo cambia lo que se ve: el daño, el maná y las recargas son los mismos.
+
+- **Escenario común** (`ArtStage`): con cualquier Arte cambia el cielo entero y se refleja en el cristal (vacío
+  resquebrajado, eclipse, noche estrellada o aurora), el valle se oscurece y las llamas de las manos se recogen. El
+  último golpe es un remate propio: cámara lenta, cúpula, nueve columnas de luz, trozos enormes volando y una lluvia de
+  brasas, estrellas o hielo.
+- **Corte Dimensional**: cada corte deja abierta una grieta al vacío. Cuando han llegado todos, el mundo se para y la
+  pantalla se parte por tus trazos; después estalla todo a la vez.
+- **Forja Solar**: nace como una brasa y crece hasta llenar media pantalla, con discos de plasma, llamaradas y cola de fuego
+  al caer.
+- **Constelación**: la figura que dibujas aparece también gigante sobre el cristal; al cerrarla se enciende, se ata a la
+  tuya y se desploma encima.
+- **Dragón de Escarcha**: más grande, con alas de aurora y estelas. Se despide subiendo, abre un sello, se tira en picado
+  y deja una corona de púas de hielo.
+- Tiempos nuevos: el Corte espera 0,62 s con la pantalla partida; la figura del cielo tarda 0,6 s en caer; el dragón sube
+  hasta 2 s antes del picado.
+- Los destellos respetan "Destellos" de las opciones, y el temblor, el suyo.
+- **Cómo se probó:** las 38 pruebas de `tests/smoke`, todas bien (`arts_smoke` comprueba además que el cielo se abre y que
+  todo se recoge al acabar); el daño de las cuatro a nivel 8, medido antes y después, sale parecido; grabadas en partida a
+  nivel 8 y 10. Capturas en `docs/capturas/arte_*`.
+- **Pendiente:** jugarlo a mano y medir los FPS con una tarjeta gráfica real y en la Steam Deck: el remate llena la pantalla.
+
 ## 2026-12-24 · Sonidos y música más bajos de serie
 
 **Qué cambia** (pedido del equipo: "bájale al volumen de los sonidos por defecto").

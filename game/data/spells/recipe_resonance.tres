@@ -2,11 +2,21 @@
 
 [ext_resource type="Script" path="res://data/defs/spell_recipe.gd" id="main"]
 [ext_resource type="Script" path="res://data/defs/spell_tier.gd" id="tier"]
-[ext_resource type="AudioStream" path="res://audio/sfx/sfx_spell_combine_01.ogg" id="combine"]
 [ext_resource type="Resource" path="res://data/spells/vfx_resonance.tres" id="vis"]
-[ext_resource type="AudioStream" path="res://audio/sfx/amb_arcane_charge_loop.ogg" id="loop"]
-[ext_resource type="AudioStream" path="res://audio/sfx/sfx_resonance_01.ogg" id="sfx_resonance_01"]
-[ext_resource type="AudioStream" path="res://audio/sfx/sfx_arcane_impact_01.ogg" id="sfx_arcane_impact_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_charge_resonance_start_01.ogg" id="sfx_charge_resonance_start_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_charge_resonance_ring_01.ogg" id="sfx_charge_resonance_ring_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_charge_resonance_ring_02.ogg" id="sfx_charge_resonance_ring_02"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_charge_resonance_ring_03.ogg" id="sfx_charge_resonance_ring_03"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_charge_resonance_ring_04.ogg" id="sfx_charge_resonance_ring_04"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_charge_resonance_ring_05.ogg" id="sfx_charge_resonance_ring_05"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_charge_resonance_full_01.ogg" id="sfx_charge_resonance_full_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/amb_charge_resonance_loop.ogg" id="amb_charge_resonance_loop"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_resonance_cast_01.ogg" id="sfx_resonance_cast_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_resonance_cast_02.ogg" id="sfx_resonance_cast_02"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_resonance_cast_03.ogg" id="sfx_resonance_cast_03"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_resonance_impact_01.ogg" id="sfx_resonance_impact_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_resonance_impact_02.ogg" id="sfx_resonance_impact_02"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_resonance_impact_03.ogg" id="sfx_resonance_impact_03"]
 
 [sub_resource type="Gradient" id="ramp"]
 offsets = PackedFloat32Array(0, 0.2, 0.45, 0.72, 1)
@@ -33,7 +43,7 @@ size = 0.5
 cooldown_sec = 2.5
 visual = ExtResource("vis")
 trail_ramp = SubResource("ramp")
-flight_sfx = ExtResource("loop")
+flight_sfx = ExtResource("amb_charge_resonance_loop")
 
 [resource]
 script = ExtResource("main")
@@ -68,9 +78,11 @@ charge_payoff = 0.0
 cooldown_sec = 2.5
 tier = SubResource("t")
 visual = ExtResource("vis")
-combine_sfx = ExtResource("combine")
-charge_loop_sfx = ExtResource("loop")
-cast_sfx = Array[AudioStream]([ExtResource("sfx_resonance_01")])
-impact_sfx = Array[AudioStream]([ExtResource("sfx_arcane_impact_01")])
+combine_sfx = ExtResource("sfx_charge_resonance_start_01")
+charge_ring_sfx = Array[AudioStream]([ExtResource("sfx_charge_resonance_ring_01"), ExtResource("sfx_charge_resonance_ring_02"), ExtResource("sfx_charge_resonance_ring_03"), ExtResource("sfx_charge_resonance_ring_04"), ExtResource("sfx_charge_resonance_ring_05")])
+charge_full_sfx = ExtResource("sfx_charge_resonance_full_01")
+charge_loop_sfx = ExtResource("amb_charge_resonance_loop")
+cast_sfx = Array[AudioStream]([ExtResource("sfx_resonance_cast_01"), ExtResource("sfx_resonance_cast_02"), ExtResource("sfx_resonance_cast_03")])
+impact_sfx = Array[AudioStream]([ExtResource("sfx_resonance_impact_01"), ExtResource("sfx_resonance_impact_02"), ExtResource("sfx_resonance_impact_03")])
 buff_sec = 5.0
 buff_lockout_sec = 8.0

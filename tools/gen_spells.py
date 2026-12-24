@@ -269,6 +269,24 @@ def write_resource(path, script_class, script_path, sub_blocks, res_lines, ext_p
     path.write_text("\n".join(text), encoding="utf-8")
 
 
+def recipe_sounds(r):
+    """Los sonidos propios de cada combinación (`tools/sfx/spells.py`): cómo empieza la carga, sus
+    cinco círculos, la potencia completa, el bucle, tres lanzamientos y tres impactos."""
+    i = r["id"]
+    own = {
+        "combine_sfx": f"sfx_charge_{i}_start_01",
+        "charge_ring_sfx": [f"sfx_charge_{i}_ring_{k:02d}" for k in range(1, 6)],
+        "charge_full_sfx": f"sfx_charge_{i}_full_01",
+        "charge_loop_sfx": f"amb_charge_{i}_loop",
+        "cast_sfx": [f"sfx_{i}_cast_{k:02d}" for k in range(1, 4)],
+        # `own_impact`: el hechizo hace sonar su golpe él mismo (el Meteoro, al caer).
+        "impact_sfx": [] if r.get("own_impact") else [f"sfx_{i}_impact_{k:02d}" for k in range(1, 4)],
+    }
+    if r.get("echo_sfx"):
+        own["echo_sfx"] = r["echo_sfx"]
+    return own
+
+
 def sfx(name):
     return ("AudioStream", f"res://audio/sfx/{name}.ogg")
 
@@ -387,8 +405,7 @@ RECIPES = [
          description="Una lanza de hielo que perfora un túnel hondo en el cristal y deja sus paredes congeladas.",
          riddle="El frío que se junta con el frío no rompe: atraviesa.",
          dmg=1.6, pierce=7.0, freeze=True, charge=0.8, cooldown=2.2, visual="vfx_ice_lance",
-         circle=(0.6, 0.9, 1.4), hot=(1.2, 1.4, 1.6), cast=["sfx_ice_lance_01"], impact=["sfx_frost_impact_01", "sfx_frost_impact_02"],
-         loop="sfx_fireball_charge_loop",
+         circle=(0.6, 0.9, 1.4), hot=(1.2, 1.4, 1.6),
          tier=dict(damage=5, speed=70.0, wobble=0.0, shards_min=2, shards_max=3, impact_particles=40, light_energy=4.0,
                    crack_radius=1.2, shake=0.18, orb_scale=6.0, trail_width=0.5, trail_length=0.3,
                    core=(0.9, 1, 1), glow=(0.45, 0.85, 1), tint=(0.7, 0.95, 1),
@@ -397,8 +414,7 @@ RECIPES = [
          description="Abre círculos en el cielo sobre el blanco y descarga un rayo colosal que salta a su alrededor.",
          riddle="Dos chispas del cielo, si las sostienes, llaman a su madre.",
          dmg=1.5, chain=4, sky_height=46.0, fall=0.12, sky_circles=3, charge=1.1, cooldown=3.0, visual="vfx_thunder",
-         circle=(1.5, 1.4, 0.6), hot=(1.8, 1.8, 1.6), cast=["sfx_thunder_01"], impact=["sfx_bolt_impact_01"],
-         loop="amb_storm_charge_loop",
+         circle=(1.5, 1.4, 0.6), hot=(1.8, 1.8, 1.6),
          tier=dict(damage=8, speed=400.0, wobble=0.0, shards_min=3, shards_max=5, impact_particles=60, light_energy=8.0,
                    crack_radius=2.2, shake=0.45, orb_scale=10.0, trail_width=1.6, trail_length=0.12,
                    core=(1, 1, 0.9), glow=(1, 0.85, 0.4), tint=(1, 0.95, 0.6),
@@ -408,9 +424,9 @@ RECIPES = [
                      "abre un cráter enorme.",
          riddle="El fuego solo vuela. Dale un cuerpo de piedra y caerá del cielo.",
          dmg=7.07, area=3.0, area_hits=7, burn=5.0, sky_height=70.0, fall=1.4, sky_circles=4, charge=1.4, cooldown=4.0,
-         visual="vfx_meteor", circle=(1.6, 0.7, 0.25), hot=(1.9, 1.5, 0.9), cast=["sfx_meteor_fall_01"],
+         visual="vfx_meteor", circle=(1.6, 0.7, 0.25), hot=(1.9, 1.5, 0.9),
          # Sin sonido de impacto en la receta: el estruendo lo pone MeteorRock (uno solo, no dos).
-         impact=[], loop="amb_sky_charge_loop",
+         own_impact=True,
          tier=dict(damage=10, speed=60.0, wobble=0.0, shards_min=4, shards_max=6, shard_scale=1.4, impact_particles=90,
                    light_energy=4.0, crack_radius=3.0, shake=0.6, orb_scale=58.0, trail_width=11.0, trail_length=0.7,
                    trail_smoke=1.0, core=(1, 0.9, 0.6), glow=(1, 0.4, 0.1), tint=(1, 0.6, 0.25),
@@ -419,8 +435,7 @@ RECIPES = [
          description="Un círculo en el cielo y del cielo cae una lluvia de estalactitas de hielo sobre toda la zona.",
          riddle="La piedra pesa, el hielo corta. Juntos, llueven.",
          dmg=7.74, rain=14, rain_radius=5.0, sky_height=32.0, sky_circles=2, charge=1.0, cooldown=3.2,
-         visual="vfx_stalactite", circle=(0.7, 0.8, 1.5), hot=(1.3, 1.4, 1.7), cast=["sfx_ice_lance_01"],
-         impact=["sfx_frost_impact_01", "sfx_frost_impact_02"], loop="amb_sky_charge_loop",
+         visual="vfx_stalactite", circle=(0.7, 0.8, 1.5), hot=(1.3, 1.4, 1.7),
          tier=dict(damage=3, speed=45.0, wobble=0.0, shards_min=1, shards_max=2, impact_particles=24, light_energy=2.5,
                    crack_radius=1.0, shake=0.08, orb_scale=4.5, trail_width=0.35, trail_length=0.2,
                    core=(0.9, 0.95, 1), glow=(0.55, 0.65, 1), tint=(0.8, 0.85, 1),
@@ -429,7 +444,6 @@ RECIPES = [
          description="Un haz continuo de plasma que sigue tu mirilla durante un segundo y medio: barre el cristal.",
          riddle="El fuego que no se apaga y el rayo que no se va: mantenlos y no sueltes la mirada.",
          dmg=7.42, beam=1.6, charge=0.9, cooldown=3.4, visual="vfx_plasma", circle=(1.5, 0.5, 1.4), hot=(1.8, 1.4, 1.8),
-         cast=["sfx_bolt_cast_01"], impact=["sfx_bolt_impact_01"], loop="amb_storm_charge_loop",
          tier=dict(damage=4, speed=200.0, wobble=0.0, shards_min=1, shards_max=1, impact_particles=18, light_energy=3.0,
                    crack_radius=0.9, shake=0.05, orb_scale=6.0, trail_width=0.3, trail_length=0.1,
                    core=(1, 0.9, 1), glow=(1, 0.4, 0.9), tint=(1, 0.6, 1),
@@ -438,8 +452,7 @@ RECIPES = [
          description="Hielo cargado de rayo: perfora muy hondo, salta en chispas por el túnel y suelta fragmentos mayores.",
          riddle="Si el hielo atraviesa, ¿qué hará con un rayo dentro?",
          dmg=2.9, pierce=11.0, chain=2, shard_bonus=1, charge=1.0, cooldown=2.8, visual="vfx_charged_lance",
-         circle=(0.8, 1.4, 1.2), hot=(1.5, 1.7, 1.5), cast=["sfx_ice_lance_01", "sfx_bolt_cast_02"],
-         impact=["sfx_bolt_impact_01"], loop="amb_storm_charge_loop",
+         circle=(0.8, 1.4, 1.2), hot=(1.5, 1.7, 1.5),
          tier=dict(damage=6, speed=90.0, wobble=0.0, shards_min=2, shards_max=3, impact_particles=44, light_energy=5.0,
                    crack_radius=1.3, shake=0.22, orb_scale=7.0, trail_width=0.6, trail_length=0.3,
                    core=(1, 1, 0.9), glow=(0.6, 0.95, 1), tint=(0.85, 1, 0.8),
@@ -448,7 +461,7 @@ RECIPES = [
          description="Golpeas el suelo: brota un peñasco que rueda hasta el cristal y revienta su base.",
          riddle="Piedra contra piedra no vuela: hace temblar.",
          dmg=6.38, area=3.5, area_hits=8, charge=1.2, cooldown=3.6, visual="vfx_quake", circle=(1.3, 0.9, 0.4),
-         hot=(1.7, 1.4, 0.9), cast=["sfx_quake_01"], impact=["sfx_earth_impact_01"], loop="amb_sky_charge_loop",
+         hot=(1.7, 1.4, 0.9),
          tier=dict(damage=8, speed=26.0, wobble=0.0, shards_min=3, shards_max=5, shard_scale=1.3, impact_particles=60,
                    light_energy=3.0, crack_radius=2.4, shake=0.5, orb_scale=9.0, trail_width=0.7, trail_length=0.4,
                    trail_smoke=1.0, core=(1, 0.9, 0.7), glow=(0.9, 0.6, 0.25), tint=(0.95, 0.75, 0.45),
@@ -459,7 +472,6 @@ RECIPES = [
          riddle="El rayo empuja, la tierra atrae. ¿Y si primero atraen el cristal... y luego lo empujan?",
          dmg=6.6, slabs=7, slab_sec=0.7, chain=1, shard_bonus=1, charge=1.1, cooldown=3.4, visual="vfx_magnet",
          circle=(1.4, 0.5, 0.5), hot=(0.7, 0.8, 1.6),
-         cast=["sfx_bolt_cast_02"], impact=["sfx_earth_impact_01"], loop="amb_storm_charge_loop",
          tier=dict(damage=7, speed=60.0, wobble=0.0, shards_min=2, shards_max=4, shard_scale=1.2, impact_particles=46,
                    light_energy=3.5, crack_radius=1.7, shake=0.3, orb_scale=8.0, trail_width=0.7, trail_length=0.35,
                    core=(1, 1, 1), glow=(0.6, 0.6, 1), tint=(0.8, 0.8, 1),
@@ -471,8 +483,7 @@ RECIPES = [
                      "estallar donde mires.",
          riddle="Lo arcano no crea: repite. Pídele que repita tu primer fuego.",
          dmg=4.25, echo_of="fireball", echo_count=2, echo_delay=0.32, echo_damage=0.6, charge=0.9, cooldown=3.0,
-         visual="vfx_echo_fire", circle=(1.5, 0.6, 1.8), hot=(2.0, 1.5, 2.0), cast=["sfx_echo_cast_01"],
-         impact=["sfx_arcane_impact_01"], loop="amb_arcane_charge_loop", flight="sfx_fireball_charge_loop",
+         visual="vfx_echo_fire", circle=(1.5, 0.6, 1.8), hot=(2.0, 1.5, 2.0),
          echo_sfx=["sfx_arcane_echo_01", "sfx_arcane_echo_02"],
          tier=dict(damage=5, speed=20.0, wobble=0.04, shards_min=2, shards_max=3, shard_scale=1.3, impact_particles=60,
                    light_energy=3.0, crack_radius=1.8, shake=0.3, orb_scale=8.0, trail_width=1.1, trail_length=0.4,
@@ -483,8 +494,7 @@ RECIPES = [
                      "congela por dentro.",
          riddle="Lo que atraviesa una vez, ¿por qué no tres? Pregúntale al eco del frío.",
          dmg=3.58, echo_of="ice_lance", echo_count=2, echo_delay=0.3, echo_damage=0.6, charge=0.9, cooldown=2.8,
-         visual="vfx_echo_ice", circle=(0.9, 0.7, 1.8), hot=(1.6, 1.5, 2.2), cast=["sfx_echo_cast_01"],
-         impact=["sfx_arcane_impact_01"], loop="amb_arcane_charge_loop", flight="sfx_fireball_charge_loop",
+         visual="vfx_echo_ice", circle=(0.9, 0.7, 1.8), hot=(1.6, 1.5, 2.2),
          echo_sfx=["sfx_arcane_echo_01", "sfx_arcane_echo_02"],
          tier=dict(damage=5, speed=70.0, wobble=0.0, shards_min=2, shards_max=3, impact_particles=40, light_energy=4.0,
                    crack_radius=1.2, shake=0.18, orb_scale=6.0, trail_width=0.5, trail_length=0.3,
@@ -497,8 +507,7 @@ RECIPES = [
                      "cae sobre él y lo arrasa todo alrededor.",
          riddle="Lo arcano mira desde muy arriba; el rayo sólo necesita que alguien le diga dónde.",
          dmg=5.6, area=3.5, area_hits=6, sky_height=46.0, fall=0.45, sky_circles=3, charge=1.3, cooldown=4.0,
-         visual="vfx_orbital_cannon", circle=(0.8, 1.2, 1.9), hot=(1.9, 2.2, 2.6), cast=["sfx_thunder_01"],
-         impact=["sfx_bolt_impact_01"], loop="amb_storm_charge_loop",
+         visual="vfx_orbital_cannon", circle=(0.8, 1.2, 1.9), hot=(1.9, 2.2, 2.6),
          tier=dict(damage=8, speed=400.0, wobble=0.0, shards_min=3, shards_max=5, impact_particles=70, light_energy=8.0,
                    crack_radius=2.6, shake=0.6, orb_scale=10.0, trail_width=1.6, trail_length=0.12,
                    core=(0.95, 1, 1), glow=(0.5, 0.8, 1), tint=(0.8, 0.92, 1),
@@ -508,7 +517,7 @@ RECIPES = [
                      "espiral hacia él. Lo que no quepa en la bolsa va derecho a la tolva.",
          riddle="La piedra siempre cae. Con lo arcano, cae hacia ti... desde todo el valle.",
          dmg=0.0, gravity=2.5, charge=0.8, cooldown=5.0, visual="vfx_gravity", circle=(1.2, 0.4, 1.8),
-         hot=(1.9, 1.2, 2.3), cast=["sfx_gravity_01"], impact=["sfx_arcane_impact_01"], loop="amb_arcane_charge_loop",
+         hot=(1.9, 1.2, 2.3),
          tier=dict(damage=1, speed=40.0, wobble=0.0, shards_min=0, shards_max=0, impact_particles=10, light_energy=3.0,
                    crack_radius=0.6, shake=0.1, orb_scale=12.0, trail_width=0.3, trail_length=0.2,
                    core=(1, 0.9, 1), glow=(0.7, 0.3, 1), tint=(0.85, 0.5, 1),
@@ -518,8 +527,7 @@ RECIPES = [
                      "segundos, cada golpe que des es resonante.",
          riddle="Lo puro con lo puro ni quema ni corta: hace cantar al cristal.",
          dmg=1.8, area=2.5, area_hits=6, chain=6, buff=5.0, lockout=8.0, charge=1.2, cooldown=2.5,
-         visual="vfx_resonance", circle=(1.4, 0.7, 1.9), hot=(2.2, 1.8, 2.4), cast=["sfx_resonance_01"],
-         impact=["sfx_arcane_impact_01"], loop="amb_arcane_charge_loop",
+         visual="vfx_resonance", circle=(1.4, 0.7, 1.9), hot=(2.2, 1.8, 2.4),
          tier=dict(damage=6, speed=80.0, wobble=0.0, shards_min=3, shards_max=5, impact_particles=70, light_energy=5.0,
                    crack_radius=1.3, shake=0.4, orb_scale=7.0, trail_width=0.8, trail_length=0.3,
                    core=(1, 0.95, 1), glow=(0.85, 0.5, 1), tint=(0.95, 0.7, 1),
@@ -532,8 +540,7 @@ RECIPES = [
                      " aire abren tajos enormes alrededor de la boca.",
          riddle="El aire que se junta con el aire empieza a girar... y a cavar.",
          dmg=4.5, pierce=9.0, cuts=3, cut_length=16.0, shard_bonus=1, charge=1.1, cooldown=3.0, visual="vfx_tornado",
-         circle=(0.8, 1.5, 1.2), hot=(1.5, 1.9, 1.7), cast=["sfx_tornado_01"], impact=["sfx_wind_impact_01"],
-         loop="amb_wind_charge_loop",
+         circle=(0.8, 1.5, 1.2), hot=(1.5, 1.9, 1.7),
          tier=dict(damage=6, speed=55.0, wobble=0.0, shards_min=3, shards_max=4, shard_scale=1.2, impact_particles=50,
                    light_energy=2.5, crack_radius=1.6, shake=0.3, orb_scale=9.0, trail_width=0.9, trail_length=0.35,
                    core=(0.95, 1, 0.97), glow=(0.5, 0.95, 0.8), tint=(0.75, 1, 0.9),
@@ -542,8 +549,7 @@ RECIPES = [
          description="El viento aviva la chispa: un remolino de llamas que estalla en una zona ancha y la deja ardiendo.",
          riddle="Sopla sobre una chispa y verás qué le pasa.",
          dmg=6.6, area=4.5, area_hits=7, burn=4.0, charge=1.0, cooldown=3.2, visual="vfx_firestorm",
-         circle=(1.6, 1.0, 0.4), hot=(1.9, 1.6, 1.0), cast=["sfx_tornado_01"], impact=["sfx_wind_impact_01"],
-         loop="amb_wind_charge_loop", flight="sfx_fireball_charge_loop",
+         circle=(1.6, 1.0, 0.4), hot=(1.9, 1.6, 1.0),
          tier=dict(damage=6, speed=26.0, wobble=0.05, shards_min=2, shards_max=4, shard_scale=1.2, impact_particles=70,
                    light_energy=3.5, crack_radius=2.2, shake=0.35, orb_scale=9.0, trail_width=1.2, trail_length=0.45,
                    trail_smoke=0.6, core=(1, 0.95, 0.75), glow=(1, 0.5, 0.15), tint=(1, 0.7, 0.35),
@@ -552,8 +558,7 @@ RECIPES = [
          description="Un círculo en el cielo y una ventisca de esquirlas de hielo que barre toda la zona y la congela.",
          riddle="El frío quieto corta. El frío que sopla... cubre todo.",
          dmg=7.4, rain=18, rain_radius=6.5, sky_height=28.0, sky_circles=2, freeze=True, charge=1.0, cooldown=3.2,
-         visual="vfx_blizzard", circle=(0.8, 1.2, 1.6), hot=(1.5, 1.7, 1.9), cast=["sfx_wind_cast_02"],
-         impact=["sfx_frost_impact_01", "sfx_frost_impact_02"], loop="amb_wind_charge_loop",
+         visual="vfx_blizzard", circle=(0.8, 1.2, 1.6), hot=(1.5, 1.7, 1.9),
          tier=dict(damage=2, speed=50.0, wobble=0.0, shards_min=1, shards_max=1, impact_particles=18, light_energy=2.0,
                    crack_radius=0.8, shake=0.06, orb_scale=3.5, trail_width=0.25, trail_length=0.25,
                    core=(0.95, 1, 1), glow=(0.6, 0.85, 1), tint=(0.85, 0.95, 1),
@@ -562,8 +567,7 @@ RECIPES = [
          description="Una tempestad en miniatura: una lluvia de relámpagos sobre el blanco, cada uno salta a otro punto.",
          riddle="El rayo solo cae una vez. Con viento, no para de caer.",
          dmg=5.6, rain=10, rain_radius=4.5, chain=1, sky_height=36.0, sky_circles=2, charge=0.9, cooldown=2.6,
-         visual="vfx_tempest", circle=(1.2, 1.6, 0.8), hot=(1.8, 1.9, 1.4), cast=["sfx_thunder_01"],
-         impact=["sfx_bolt_impact_01"], loop="amb_storm_charge_loop",
+         visual="vfx_tempest", circle=(1.2, 1.6, 0.8), hot=(1.8, 1.9, 1.4),
          tier=dict(damage=3, speed=300.0, wobble=0.0, shards_min=1, shards_max=2, impact_particles=24, light_energy=5.0,
                    crack_radius=1.0, shake=0.1, orb_scale=5.0, trail_width=0.4, trail_length=0.1,
                    core=(1, 1, 0.9), glow=(0.7, 1, 0.6), tint=(0.85, 1, 0.75),
@@ -572,8 +576,7 @@ RECIPES = [
          description="Un chorro de arena que lija el cristal mientras lo sigues con la mirilla; arranca fragmentos grandes.",
          riddle="La piedra no vuela... salvo que la muelas en arena y soples.",
          dmg=7.0, beam=1.8, shard_bonus=1, charge=1.0, cooldown=3.4, visual="vfx_sandstorm",
-         circle=(1.4, 1.1, 0.6), hot=(1.8, 1.6, 1.1), cast=["sfx_tornado_01"], impact=["sfx_earth_impact_01"],
-         loop="amb_wind_charge_loop",
+         circle=(1.4, 1.1, 0.6), hot=(1.8, 1.6, 1.1),
          tier=dict(damage=4, speed=200.0, wobble=0.0, shards_min=1, shards_max=2, shard_scale=1.2, impact_particles=22,
                    light_energy=2.0, crack_radius=1.0, shake=0.08, orb_scale=6.0, trail_width=0.5, trail_length=0.15,
                    trail_smoke=0.8, core=(1, 0.95, 0.8), glow=(0.95, 0.75, 0.4), tint=(1, 0.85, 0.6),
@@ -582,8 +585,7 @@ RECIPES = [
          description="Un Tornado y dos ecos fantasma que taladran detrás de él, cada uno donde mires.",
          riddle="Lo arcano repite. ¿Qué pasa si repite un remolino?",
          dmg=3.6, echo_of="tornado", echo_count=2, echo_delay=0.3, echo_damage=0.6, pierce=9.0, charge=1.1,
-         cooldown=3.2, visual="vfx_echo_wind", circle=(1.0, 1.0, 1.8), hot=(1.6, 1.7, 2.2), cast=["sfx_echo_cast_01"],
-         impact=["sfx_wind_impact_01"], loop="amb_arcane_charge_loop", echo_sfx=["sfx_arcane_echo_01", "sfx_arcane_echo_02"],
+         cooldown=3.2, visual="vfx_echo_wind", circle=(1.0, 1.0, 1.8), hot=(1.6, 1.7, 2.2), echo_sfx=["sfx_arcane_echo_01", "sfx_arcane_echo_02"],
          tier=dict(damage=6, speed=55.0, wobble=0.0, shards_min=2, shards_max=3, impact_particles=44, light_energy=3.0,
                    crack_radius=1.4, shake=0.25, orb_scale=8.0, trail_width=0.8, trail_length=0.35,
                    core=(0.95, 0.95, 1), glow=(0.65, 0.7, 1), tint=(0.85, 0.85, 1),
@@ -597,8 +599,7 @@ RECIPES = [
          riddle="Fuego, hielo y rayo no caben en dos manos. Con un tercero, el cielo entero se enfada.",
          dmg=39.6, chain=2, burn=3.0, storm=9.0, storm_interval=1.0, storm_radius=7.0, lockout=13.0,
          sky_height=30.0, sky_circles=3, charge=1.6, cooldown=3.0, visual="vfx_elemental_storm",
-         circle=(1.3, 1.1, 1.9), hot=(2.2, 2.2, 2.5), cast=["sfx_storm_strike_01"],
-         impact=["sfx_storm_strike_01", "sfx_storm_strike_02", "sfx_storm_strike_03"], loop="amb_storm_charge_loop",
+         circle=(1.3, 1.1, 1.9), hot=(2.2, 2.2, 2.5),
          staff=True,
          tier=dict(damage=8, speed=60.0, wobble=0.0, shards_min=2, shards_max=3, impact_particles=50, light_energy=6.0,
                    crack_radius=1.6, shake=0.3, orb_scale=9.0, trail_width=0.8, trail_length=0.3,
@@ -610,7 +611,7 @@ RECIPES = [
          riddle="El hielo pesa si le das piedra. Y si además le das un rayo, cae tronando.",
          dmg=1.65, area=3.5, area_hits=8, chain=6, pierce=9.0, freeze=True, shard_bonus=1, sky_height=62.0, fall=1.1,
          sky_circles=4, charge=1.6, cooldown=4.0, visual="vfx_thunder_glacier", circle=(0.8, 1.2, 1.8),
-         hot=(1.9, 2.0, 2.2), cast=["sfx_meteor_fall_01"], impact=["sfx_glacier_crash_01"], loop="amb_sky_charge_loop",
+         hot=(1.9, 2.0, 2.2),
          staff=True,
          tier=dict(damage=12, speed=60.0, wobble=0.0, shards_min=4, shards_max=6, shard_scale=1.4, impact_particles=90,
                    light_energy=6.0, crack_radius=3.0, shake=0.6, orb_scale=24.0, trail_width=4.0, trail_length=0.6,
@@ -621,8 +622,7 @@ RECIPES = [
                      "revienta en una explosión enorme que deja el cristal ardiendo.",
          riddle="El fuego quema, la piedra pesa y lo arcano amplifica. Junta los tres y nace una estrella... que muere.",
          dmg=6.66, area=6.0, area_hits=12, burn=4.0, nova=0.9, charge=1.8, cooldown=4.5, visual="vfx_supernova",
-         circle=(1.9, 1.3, 0.8), hot=(2.6, 2.4, 2.0), cast=["sfx_echo_cast_01"], impact=["sfx_nova_blast_01"],
-         loop="amb_arcane_charge_loop", staff=True,
+         circle=(1.9, 1.3, 0.8), hot=(2.6, 2.4, 2.0), staff=True,
          tier=dict(damage=12, speed=30.0, wobble=0.02, shards_min=5, shards_max=7, shard_scale=1.5, impact_particles=120,
                    light_energy=8.0, crack_radius=3.6, shake=0.8, orb_scale=14.0, trail_width=1.4, trail_length=0.5,
                    trail_smoke=0.3, core=(1, 1, 0.95), glow=(1, 0.7, 0.4), tint=(1, 0.8, 0.6),
@@ -632,8 +632,7 @@ RECIPES = [
                      "quemadura de luz.",
          riddle="Dos veces lo arcano, y una chispa para encenderlo. Pide un deseo antes de mirar arriba.",
          dmg=7.26, rain=12, rain_radius=7.0, strike="spark", burn=2.0, sky_height=46.0, sky_circles=3, charge=1.5,
-         cooldown=3.8, visual="vfx_star_rain", circle=(1.8, 0.9, 1.6), hot=(2.4, 2.1, 2.2), cast=["sfx_star_rain_01"],
-         impact=["sfx_arcane_impact_01"], loop="amb_arcane_charge_loop", staff=True,
+         cooldown=3.8, visual="vfx_star_rain", circle=(1.8, 0.9, 1.6), hot=(2.4, 2.1, 2.2), staff=True,
          tier=dict(damage=4, speed=55.0, wobble=0.0, shards_min=1, shards_max=2, impact_particles=30, light_energy=3.0,
                    crack_radius=1.0, shake=0.08, orb_scale=7.0, trail_width=1.0, trail_length=0.5,
                    core=(1, 0.95, 0.9), glow=(1, 0.55, 0.85), tint=(1, 0.8, 0.9),
@@ -643,8 +642,7 @@ RECIPES = [
                      "que lo deja ardiendo y suelta fragmentos más grandes.",
          riddle="Piedra contra piedra hace temblar. ¿Y si en la grieta cae una chispa?",
          dmg=3.63, area=4.5, area_hits=10, burn=6.0, shard_bonus=1, charge=1.5, cooldown=4.0, visual="vfx_eruption",
-         circle=(1.8, 0.8, 0.3), hot=(2.2, 1.6, 0.8), cast=["sfx_quake_01"], impact=["sfx_eruption_01"],
-         loop="amb_sky_charge_loop", staff=True,
+         circle=(1.8, 0.8, 0.3), hot=(2.2, 1.6, 0.8), staff=True,
          tier=dict(damage=10, speed=26.0, wobble=0.0, shards_min=4, shards_max=6, shard_scale=1.4, impact_particles=90,
                    light_energy=5.0, crack_radius=3.0, shake=0.6, orb_scale=12.0, trail_width=1.8, trail_length=0.5,
                    trail_smoke=1.0, core=(1, 0.85, 0.5), glow=(1, 0.4, 0.1), tint=(1, 0.6, 0.25),
@@ -673,8 +671,7 @@ ELEMENT_MANA_COSTS = {"bolt": 4.0, "wind": 3.0, "earth": 7.0, "arcane": 7.0}
 
 
 def write_recipe(r):
-    ext = {"tier": ("Script", "res://data/defs/spell_tier.gd"),
-           "combine": sfx("sfx_spell_combine_01")}
+    ext = {"tier": ("Script", "res://data/defs/spell_tier.gd")}
     res = [f'id = &"{r["id"]}"', f'display_name = "{r["name"]}"',
            "elements = Array[StringName]([%s])" % ", ".join(f'&"{e}"' for e in r["elements"]),
            f'description = "{r["description"]}"', f'riddle = "{r["riddle"]}"']
@@ -685,11 +682,10 @@ def write_recipe(r):
                        {})
         return
     ext["vis"] = ("Resource", f"res://data/spells/{r['visual']}.tres")
-    ext["loop"] = sfx(r["loop"])
-    if r.get("flight"):
-        ext["flight"] = sfx(r["flight"])
-    for n in r["cast"] + r["impact"] + r.get("echo_sfx", []):
-        ext[n] = sfx(n)
+    sounds = recipe_sounds(r)
+    for v in sounds.values():
+        for n in v if isinstance(v, list) else [v]:
+            ext[n] = sfx(n)
     t = dict(r["tier"])
     subs.append(ramp_block("ramp", t.pop("ramp")))
     core, glow, tint = t.pop("core"), t.pop("glow"), t.pop("tint")
@@ -698,7 +694,7 @@ def write_recipe(r):
     lines = [f'[sub_resource type="Resource" id="t"]', 'script = ExtResource("tier")']
     for k, v in t.items():
         lines.append(f"{k} = {v}")
-    lines += ['visual = ExtResource("vis")', 'trail_ramp = SubResource("ramp")', 'flight_sfx = ExtResource("%s")' % ("flight" if r.get("flight") else "loop")]
+    lines += ['visual = ExtResource("vis")', 'trail_ramp = SubResource("ramp")', 'flight_sfx = ExtResource("%s")' % sounds["charge_loop_sfx"]]
     subs.append("\n".join(lines))
     res += [
         f"delivery = {r['delivery']}", f"damage_multiplier = {r['dmg']}",
@@ -708,21 +704,21 @@ def write_recipe(r):
         f"sky_circles = {r.get('sky_circles', 3)}", f"rain_count = {r.get('rain', 0)}",
         f"rain_radius = {r.get('rain_radius', 4.0)}", f"pierce_depth = {r.get('pierce', 0.0)}",
         f"freeze_trail = {'true' if r.get('freeze') else 'false'}", f"chain_count = {r.get('chain', 0)}",
-        f"cut_count = {r.get('cuts', 0)}", f"cut_length = {r.get('cut_length', 0.0)}",
-        f"slab_count = {r.get('slabs', 0)}", f"slab_sec = {r.get('slab_sec', 0.0)}",
         f"beam_sec = {r.get('beam', 0.0)}", f"shard_bonus = {r.get('shard_bonus', 0)}",
         f"circle_color = {c(*r['circle'], 1)}", f"circle_hot = {c(*r['hot'], 1)}",
         f"charge_sec = {r['charge']}", f"mana_cost = {MANA_COSTS[r['id']]}", f"min_power = {r.get('min_power', 0.4)}",
         f"charge_payoff = {r.get('payoff', 1.0)}", f"cooldown_sec = {r['cooldown']}",
-        'tier = SubResource("t")', 'visual = ExtResource("vis")', 'combine_sfx = ExtResource("combine")',
-        'charge_loop_sfx = ExtResource("loop")',
-        f"cast_sfx = {sfx_list(r['cast'], {n: n for n in r['cast']})}",
-        f"impact_sfx = {sfx_list(r['impact'], {n: n for n in r['impact']})}",
+        'tier = SubResource("t")', 'visual = ExtResource("vis")',
     ]
+    res += [f"{k} = {sfx_list(v, {n: n for n in v})}" if isinstance(v, list) else f'{k} = ExtResource("{v}")'
+            for k, v in sounds.items()]
     if r.get("echo_of"):
         res += [f'echo_of = &"{r["echo_of"]}"', f"echo_count = {r['echo_count']}",
-                f"echo_delay = {r['echo_delay']}", f"echo_damage = {r['echo_damage']}",
-                f"echo_sfx = {sfx_list(r['echo_sfx'], {n: n for n in r['echo_sfx']})}"]
+                f"echo_delay = {r['echo_delay']}", f"echo_damage = {r['echo_damage']}"]
+    if r.get("cuts"):
+        res += [f"cut_count = {r['cuts']}", f"cut_length = {r['cut_length']}"]
+    if r.get("slabs"):
+        res += [f"slab_count = {r['slabs']}", f"slab_sec = {r['slab_sec']}"]
     if r.get("buff"):
         res += [f"buff_sec = {r['buff']}", f"buff_lockout_sec = {r['lockout']}"]
     if r.get("gravity"):

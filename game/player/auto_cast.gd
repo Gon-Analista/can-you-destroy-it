@@ -57,10 +57,7 @@ func _ready() -> void:
 	_loop.stream = LOOP_SFX  # bucle activado en la importación
 	_loop.volume_db = LOOP_DB.x
 	add_child(_loop)
-	_pulse_random = AudioStreamRandomizer.new()
-	for s: AudioStream in PULSE_SFX:
-		_pulse_random.add_stream(-1, s)
-	_pulse_random.random_pitch = 1.1
+	_pulse_random = SoundTakes.pool(PULSE_SFX, 1.1)
 	Events.spell_cast.connect(_on_spell_cast)
 	Events.spell_combine_started.connect(func(_r: SpellRecipe) -> void: _disarm())
 	Events.menu_opened.connect(clear)

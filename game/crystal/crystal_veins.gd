@@ -13,7 +13,7 @@ extends Node
 ## el hash del shader en GDScript (doble precisión) no casaría píxel a píxel.
 
 const SECTORS: int = 5
-## Una nota por vena (pentatónica de La), ver tools/sfx_veins.py.
+## Una nota por vena (pentatónica de La), ver tools/sfx/world.py.
 const CHIMES: Array[AudioStream] = [
 	preload("res://audio/sfx/sfx_vein_chime_01.ogg"),
 	preload("res://audio/sfx/sfx_vein_chime_02.ogg"),
@@ -173,7 +173,7 @@ func _chime(hit: SpellHit) -> void:
 	if _now - _last_chime < 0.12 and hit.minor:
 		return
 	_last_chime = _now
-	_player.stream = CHIMES[hit.vein % CHIMES.size()]
+	_player.stream = SoundTakes.of(CHIMES[hit.vein % CHIMES.size()])
 	_player.global_position = hit.position
 	_player.pitch_scale = _rng.randf_range(0.985, 1.015)
 	_player.volume_db = -10.0 if hit.minor else -2.0

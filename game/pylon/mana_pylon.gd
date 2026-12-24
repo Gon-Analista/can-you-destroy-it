@@ -509,10 +509,7 @@ func _build_audio() -> void:
 	_hum.position.y = 3.0
 	_hum.autoplay = true
 	add_child(_hum)
-	_drop_random = AudioStreamRandomizer.new()
-	for s: AudioStream in DROP_SFX:
-		_drop_random.add_stream(-1, s)
-	_drop_random.random_pitch = 1.0
+	_drop_random = SoundTakes.pool(DROP_SFX, 1.0)
 	_drop_player = AudioStreamPlayer3D.new()
 	_drop_player.bus = &"SFX"
 	_drop_player.stream = _drop_random

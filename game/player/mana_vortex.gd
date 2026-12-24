@@ -83,10 +83,7 @@ func _ready() -> void:
 	_loop.stream = LOOP_SFX  # bucle activado en la importación
 	_loop.volume_db = LOOP_DB.x
 	add_child(_loop)
-	_catch_random = AudioStreamRandomizer.new()
-	for s: AudioStream in CATCH_SFX:
-		_catch_random.add_stream(-1, s)
-	_catch_random.random_pitch = 1.03
+	_catch_random = SoundTakes.pool(CATCH_SFX, 1.03)
 	_catch_player = AudioStreamPlayer.new()
 	_catch_player.name = "Catch"
 	_catch_player.bus = &"SFX"
