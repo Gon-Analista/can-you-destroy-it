@@ -585,6 +585,10 @@ func dig(
 	var center: Vector3 = p - n * radius * 0.25
 	var amount: float = volume.amount_for(goal, center, radius, allowed, grip)
 	var hole: Dictionary = volume.carve(center, radius, amount, allowed, true, 1, grip)
+	# Sólo quedaba una piel sobre otra capa que aguanta: el golpe rebota contra la de detrás.
+	if is_zero_approx(VariantCast.to_float(hole["essence"])) and (allowed >> (layer + 1)) & 1 == 0:
+		_hit_layer = layer + 1
+		return -1.0
 	return apply_carve(hole, center, radius, damage)
 
 
@@ -675,11 +679,6 @@ func add_crack(at: Vector3, radius: float) -> void:
 	_cracks[_crack_index] = Vector4(at.x, at.y, at.z, radius)
 	_crack_index = (_crack_index + 1) % MAX_CRACKS
 	_material.set_shader_parameter("cracks", _cracks)
-
-
-## Para CoreReveal: borra las geodas abiertas que quedaban (ver CrystalGeodes.clear_all).
-func clear_geodes() -> void:
-	_geodes.clear_all()
 
 
 ## Para CrystalGeodes: un sonido de acento del cristal.

@@ -11,8 +11,8 @@ la erosiona en cada golpe y rehace la malla de los trozos tocados. Este script d
 
 - `sdf`: distancia firmada a la superficie (negativa dentro), en metros, por punto de la rejilla.
   Incluye las geodas: bolsas huecas tapizadas de amatista en el Manto Geódico.
-- `depth`: profundidad de cada punto bajo la superficie original (sin geodas), por transformada
-  de distancia euclídea. Decide la capa: Corteza, Manto Geódico, Venas, Corazón y Núcleo.
+- `depth`: profundidad de cada punto bajo la superficie original (sin geodas ni el suelo), por
+  transformada de distancia euclídea. Decide la capa: Corteza, Manto Geódico, Venas, Corazón y Núcleo.
 - La esencia por m3 de cada capa, para que cada capa reparta su parte de 1.000.000 (GDD 6).
 
 Formato (little endian): cabecera de texto JSON de una línea terminada en "\\n" y después dos
@@ -34,6 +34,8 @@ OUT = ROOT / "game" / "crystal" / "data" / "crystal_volume.bin"
 # Tamaño de la celda (m). Crece con el cristal (antes 1,0 a escala 2,65625) para que la rejilla y los
 # trozos de malla sean los mismos: el cristal grande es una copia a escala, igual de barato.
 H = 1.25
+# Cuánto cristal se supone bajo el suelo al medir la profundidad (m): más que lo hondo del Corazón.
+UNDERGROUND = 60.0
 CHUNK = 16  # celdas por lado de cada trozo de malla
 # Escala de la forma de abajo (diseñada a 1): con 3,3203125 la punta principal mide ~210 m (antes
 # 2,65625 y ~168 m, 2,125 y ~135 m, y 1,7 y ~107 m; pedido del equipo: otra vez un 25 % más en todo).
@@ -153,6 +155,17 @@ def place_geodes(p, depth):
     return geodes
 
 
+def buried_depth(inside):
+    """Profundidad sin contar el suelo como superficie: el cristal sigue hacia abajo. Contándolo, los
+    primeros metros sobre el suelo eran Corteza y se cruzaba el cristal entero por debajo del Manto."""
+    solid = inside.copy()
+    foot = int(np.argmax(inside.any(axis=(0, 2))))  # primera fila con cristal
+    solid[:, :foot, :] = inside[:, foot : foot + 1, :]
+    under = math.ceil(UNDERGROUND / H)
+    solid = np.pad(solid, ((0, 0), (under, 0), (0, 0)), mode="edge")
+    return ndimage.distance_transform_edt(solid)[:, under:, :] * H - H * 0.5
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--info", action="store_true")
@@ -163,6 +176,7 @@ def main() -> None:
     depth = ndimage.distance_transform_edt(inside) * H
     depth = np.where(inside, np.maximum(depth - H * 0.5, -sdf), 0.0)
     geodes = place_geodes(p, depth)
+    depth = np.where(inside, np.maximum(buried_depth(inside), -sdf), 0.0)
     for g in geodes:
         c, r = np.array(g["center"]), g["radius"]
         hole = r - np.linalg.norm(p - c, axis=-1)

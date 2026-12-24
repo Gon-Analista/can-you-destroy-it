@@ -626,7 +626,7 @@ func _apply_clear() -> void:
 	if cur.size() == res.size():
 		_volume.sdf = res
 	# Las geodas abiertas que quedaban se van con el resto del cristal.
-	_crystal.clear_geodes()
+	(_crystal.get_node(^"Geodes") as CrystalGeodes).clear_all()
 	for gi: int in _volume.geodes.size():
 		GameState.progression.geodes[gi] = 2
 	var glints: GPUParticles3D = _crystal.get_node_or_null(^"Arcs/AmbientGlints") as GPUParticles3D

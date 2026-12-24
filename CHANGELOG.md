@@ -20,6 +20,10 @@ sólo spamear").
 
   Antes, 68 Bolas de Fuego de nivel 3 en el mismo punto atravesaban el cristal entero; ahora rebotan contra el Manto a
   unos 5 m. El cráter también se aplana contra la capa dura en vez de comérsela por detrás.
+- **A ras de suelo ya no hay atajo:** al hornear el volumen, el suelo contaba como superficie y los primeros 4 m sobre
+  él eran Corteza, así que disparando de pie se cruzaba el cristal entero por debajo del Manto (60 m con 41 golpes de
+  nivel 3). Ahora las capas siguen hasta el suelo (`tools/crystal_volume.py`, `buried_depth`); la forma y las geodas no
+  cambian, y la rejilla que se guarda en la partida es la misma.
 - **Reserva**: lanzar gasta y vuelve sola (4 por segundo, el triple si se deja de lanzar 1 s). Un hechizo suelto
   cuesta de 3 a 7, un combinado de 14 a 48, una triple hasta 69, y más desde el nivel 5 (x1,1 a x2 en el 12; la tabla
   llega al 15). Un golpe resonante devuelve la mitad. Se ve en una barra abajo en el centro: enseña lo que costará lo
@@ -32,10 +36,11 @@ sólo spamear").
 - El rayo del Pilón busca un sitio que pueda romper. El número de daño sale apagado si a la capa le falta nivel.
 - **Ritmo** (`tools/balance_sim.py`, que ya cuenta dureza y Reserva): jugador normal, de 74 a 126 min; eficiente, de 51
   a 93. Ningún hueco de más de 180 s entre compras.
-- Capturas: `docs/capturas/reserva_*.png`, `docs/capturas/capa_dura.png`.
+- Capturas: `docs/capturas/reserva_carga.png`, `reserva_vacia.png` y `capa_dura.png`.
 - **Cómo se probó:** las 36 pruebas de `tests/smoke` (nueva: `hardness_reserve_smoke`); sólo falla
-  `grimoire_click_smoke`, con las mismas 3 comprobaciones que en `main`. Siete pruebas dieron por hecho que cualquier
-  golpe rompía cualquier capa y ahora dicen de qué nivel es el suyo. Falta jugarlo a mano de principio a fin.
+  `grimoire_click_smoke`, con las mismas 3 comprobaciones que en `main`. Se taladró además con nivel 3 desde 45 puntos
+  alrededor del cristal: todos acaban rebotando. Siete pruebas daban por hecho que cualquier golpe rompía cualquier
+  capa y ahora dicen de qué nivel es el suyo. Falta jugarlo a mano de principio a fin.
 
 ## 2026-12-22 · Mapa y hechizos de Blender, juntos en `main`
 
