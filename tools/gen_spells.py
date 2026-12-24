@@ -514,7 +514,7 @@ RECIPES = [
                    ramp=[(2.8, 2.9, 3.0), (1.6, 2.2, 2.8), (0.8, 1.3, 2.2), (0.4, 0.5, 1.4), (0.12, 0.1, 0.5)])),
     dict(id="gravity", min_power=1.0, payoff=0.0, name="Gravedad", elements=["arcane", "earth"], delivery=7,
          description="Utilidad: abre un pozo de gravedad delante de ti y todos los fragmentos sueltos del valle vuelan en "
-                     "espiral hacia él. Lo que no quepa en la bolsa va derecho a la tolva.",
+                     "espiral hacia él. Lo que no quepa en la bolsa va derecho al Tragón.",
          riddle="La piedra siempre cae. Con lo arcano, cae hacia ti... desde todo el valle.",
          dmg=0.0, gravity=2.5, charge=0.8, cooldown=5.0, visual="vfx_gravity", circle=(1.2, 0.4, 1.8),
          hot=(1.9, 1.2, 2.3),

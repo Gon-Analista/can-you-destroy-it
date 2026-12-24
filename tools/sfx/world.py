@@ -1,4 +1,4 @@
-"""El resto del juego: elementos sueltos, cristal, máquinas, bichos, valle, menús, Artes y final."""
+"""El resto del juego: elementos sueltos, cristal, Pilón y Tragón, bichos, valle, menús, Artes y final."""
 from elements import *  # noqa: F403
 from spells import _chordhit, _falling, _starfall, _thunder, _twister, away, launch, play, strike
 
@@ -835,48 +835,117 @@ def _(r, i):
     return m.add(boom(r, 1.0), 2.1, -1).add(_chordhit(r, "horn", (-12, 0, 4, 7, 12), 3.6, 0.02), 2.1, -2).add(_chordhit(r, "bell", (12, 16, 19, 24), 3.5, 0.06), 2.12, -8).add(choir(r, 12, 3.8) * np.linspace(1, 0, int(3.8 * SR))[:, None], 2.1, -7).done("valley", -10, 1.4, 1.6)
 
 
-@sfx("sfx_hopper_clink", 3, 3, mono=True)
-def _(r, i):
-    m = Mix(1.2).add(hit(pick(r, PLATE), 3 + i), 0, -10, 0, 350).add(tuned(pick(r, GLASS_BIG[:5]), (12, 16, 19)[i]), 0.01, -1)
-    return m.add(grains(r, GLASS[:10], 0.6, 18, (0, 8), (-16, -2), lambda t: 1 - t, 0.12), 0.05, -2).done("room", -13, 1.1, 0.3)
+# =================================================================== el Tragón
+# Come, digiere y suelta maná. Un ruido por tamaño de cristal, cada vez más gordo y más tonto.
+# La voz del Tragón: un hámster enorme. Todo sale de un gatito (oga/cat-1) subido de tono: "iiip".
+def _eek(r, k, dur, a=-2.0, b=3.0):
+    """Chillidito de `dur` s que se desliza de `a` a `b` semitonos; `k`, lo agudo (0 = hámster gordo)."""
+    ratio = 2 ** ((k + 5 + (a + b) / 2) / 12)
+    x = src("oga/cat-1", r.uniform(0.16, 0.3), min(0.55, dur * ratio + 0.03), k + 5)
+    return fade(lp(bend(x, a, b), 6500), 0.012, min(0.09, dur / 2))
 
 
-@sfx("sfx_crunch", 4, 3, mono=True)
-def _(r, i):
-    m = Mix(1.0).add(hit(pick(r, ICE), r.uniform(-5, 0), 0.8), 0, -2)
-    for j in range(4):
-        m.add(hit(pick(r, GLASS_BIG + STONE), r.uniform(-7, 2)), 0.05 * j + r.uniform(0, 0.03), -3 - j)
-    return m.add(hit(pick(r, METAL), -8), 0, -6).add(sub(120, 55, 0.3, 0.03, 0.08), 0, -4).done("room", -16, 1.5, 0.2)
-
-
-@bed("amb_crusher_loop", 4, 0.5, mono=True)
-def _(r, d):
-    m = Mix(d).add(tile(src("oga/sawing-2", 0.5, 4.0, -10), d), 0, -8).add(rumble(r, d, 35, 200), 0, -4)
-    for j in range(int(d / 0.5) + 1):  # biela y engranajes: 2 vueltas por segundo
-        m.add(hit("kit/mechanical-ratchet-heavy", -7), 0.5 * j, -4).add(hit(pick(r, METAL), -12), 0.5 * j + 0.25, -9 - r.uniform(0, 3)).add(sub(70, 45, 0.2, 0.03, 0.06), 0.5 * j, -5)
+def _nibble(r, n, rate, k, slow=1.0):
+    """Roer: `n` mordisquitos rápidos; con `slow` > 1 se va frenando porque ya no le cabe más."""
+    m, t = Mix(n / rate * slow + 0.3), 0.0
+    for j in range(n):
+        x = hit(f"oga/eat-{pick(r, (2, 4))}", k + r.uniform(-1.5, 1.5) + (2 if j % 2 else 0), 0.09)
+        m.add(decay(x, 0.03, 0.02), t, r.uniform(-3, 0)).add(decay(hit(pick(r, ICE), k + 4, 0.1), 0.02), t, -11)
+        t += (1 + (slow - 1) * 2 * j / n) / rate * r.uniform(0.92, 1.08)
     return m.x
 
 
-@sfx("sfx_lever_pull", 1, 2)
-def _(r, i):
-    m = Mix(1.6).add(src("rpg/creak2", 0, None, -4), 0, -5).add(hit("kit/mechanical-ratchet-heavy", -5), 0.12, -3).add(hit("kit/mechanical-lock-heavy", -6), 0.5, -1)
-    return m.add(hit(pick(r, PLATE), -8), 0.82, -3).add(hit(pick(r, METAL), -7), 0.82, -5).done("room", -12, 1.4, 0.4)
+def _gulp(r, k):
+    """Glup: el bocado baja y hace pop."""
+    m = Mix(0.5).add(bend(hit("oga/drink-4", 3 + k), 2, -4), 0, 0)
+    return m.add(bend(hit("kit/pop-medium-bubble", k), -3, 5), 0.1, -3).x
 
 
-@sfx("sfx_machine_start", 1, 2)
-def _(r, i):
-    m = Mix(1.6).add(swell(bend(src("sci/spaceEngineLow_000", 0, 1.6), -12, 0), 1.0), 0, 0)
-    t = 0.0
-    for j in range(7):  # arranca y se acelera
-        m.add(hit("kit/mechanical-ratchet-heavy", -9 + j), t, -5).add(hit(pick(r, METAL), -9), t, -10)
-        t += 0.3 * 0.82**j
-    return m.done("room", -13, 1.4, 0.3)
+@sfx("sfx_glutton_eat_splinter", 1, 4, mono=True)
+def _(r, i):  # ñic
+    m = Mix(0.3).add(_nibble(r, 1, 18, 8), 0, -2).add(hit("kit/pop-small-bubble", r.uniform(3, 8)), 0.05, -3)
+    return m.add(_eek(r, 9 + r.uniform(-1, 2), 0.09, 0, 4), 0.05, -7).done("room", -20, 1.2, 0.1)
 
 
-@sfx("sfx_steam_release", 1, 3)
-def _(r, i):
-    m = Mix(2.6).add(fade(src("oga/spray-2", 0.2, None, r.uniform(-6, -2)), 0.01, 0.9), 0, 0).add(hit("oga/hiss-4", -6), 0, -5)
-    return m.add(hit("kit/mechanical-latch-heavy", -3), 0, -6).done("room", -13, 1.1, 0.8)
+@sfx("sfx_glutton_eat_shard", 1, 4, mono=True)
+def _(r, i):  # ñic-ñic-ñic, glup
+    m = Mix(0.55).add(_nibble(r, 3, 17, 6 + r.uniform(-1, 1)), 0, 0)
+    return m.add(_gulp(r, 5 + r.uniform(-1, 2)), 0.18, -4).done("room", -18, 1.3, 0.12)
+
+
+@sfx("sfx_glutton_eat_chunk", 1, 4, mono=True)
+def _(r, i):  # roe deprisa, "¡mm!" y glup
+    k = r.uniform(-1, 1.5)
+    m = Mix(0.95).add(_nibble(r, 6, 17, 4 + k), 0, 0).add(_eek(r, 5 + k, 0.16, -1, 3), 0.36, -4)
+    return m.add(_gulp(r, 2 + k), 0.52, -1).done("room", -17, 1.4, 0.18)
+
+
+@sfx("sfx_glutton_eat_resonant", 1, 3, mono=True)
+def _(r, i):  # le resuena en los mofletes: campanitas y un hipo
+    m = Mix(1.6).add(_nibble(r, 4, 17, 6), 0, -1).add(_gulp(r, 3), 0.24, -2)
+    for j, n in enumerate((12, 16, 19, 24)):
+        m.add(play(r, "chime", n, 1.1), 0.18 + 0.07 * j, -8 + j)
+    return m.add(_eek(r, 10 + r.uniform(-1, 1), 0.1, -4, 7), 0.68, -3).done("hall", -15, 1.2, 0.45)
+
+
+@sfx("sfx_glutton_eat_block", 1, 4, mono=True)
+def _(r, i):  # ¡pop! al moflete, roe con la boca llena, "mmmm" y GLUP
+    k = r.uniform(-1, 1)
+    m = Mix(1.5).add(hit("kit/pop-large-in", -1 + k), 0, 0).add(sub(170, 80, 0.2, 0.03, 0.07), 0, -5)
+    m.add(_nibble(r, 11, 18, 0 + k, 1.2), 0.1, 0, hi=5500)
+    m.add(tremolo(_eek(r, -1 + k, 0.4, -2, 3), 18, 0.5, r), 0.42, -3, hi=2600)
+    return m.add(_gulp(r, -4 + k), 0.9, 2).done("room", -14, 1.5, 0.3)
+
+
+@sfx("sfx_glutton_eat_boulder", 1, 3, mono=True)
+def _(r, i):  # no le cabe: se estira, ¡POP!, roe sin parar, traga con esfuerzo y suspira contento
+    k = r.uniform(-0.8, 0.8)
+    m = Mix(2.6).add(src("bb/091-slide-whistle", 0.1, 0.5, -3 + k), 0, -9).add(_eek(r, 2 + k, 0.24, -3, 5), 0.02, -5)
+    m.add(hit("kit/pop-large-in", -5 + k), 0.24, 1).add(sub(130, 48, 0.4, 0.05, 0.14, 1.4), 0.24, -1)
+    m.add(_nibble(r, 17, 19, -2 + k, 1.25), 0.36, 0, hi=5000)
+    m.add(tremolo(_eek(r, -3 + k, 0.5, 2, -1), 20, 0.6, r), 0.7, -3, hi=2200)
+    m.add(src("bb/092-slide-whistle", 0.1, 0.5, -5 + k), 1.42, -8).add(_gulp(r, -8 + k), 1.62, 3)
+    return m.add(_eek(r, 4 + k, 0.34, 4, -2), 2.0, -4).done("hall", -15, 1.6, 0.5)
+
+
+@sfx("sfx_glutton_open", 1, 4, mono=True)
+def _(r, i):  # ¡iip, iiip!
+    k = r.uniform(-1, 1.5)
+    m = Mix(0.75).add(hit("kit/pop-small-bubble", 2 + k), 0, -8).add(_eek(r, 3 + k, 0.12, -1, 3), 0.02, -2)
+    return m.add(_eek(r, 5 + k, 0.24, -3, 4), 0.2, 0).done("room", -17, 1.2, 0.2)
+
+
+@sfx("sfx_glutton_burp", 3, 3, mono=True)
+def _(r, i):  # eructito de peluche; cuanto más ha comido, más largo, y se le escapa una risita
+    k = (10, 6, 2)[i] + r.uniform(-1, 1)
+    m = Mix((0.6, 1.1, 2.1)[i]).add(bend(src("sp/misc_burp", 0, None, k), 1.5, -2.5), 0.02, 0, hi=4500)
+    m.add(hit("kit/pop-large-out", k - 2), 0, -6)
+    t = (0.3, 0.42, 0.75)[i]
+    for j in range((1, 2, 4)[i]):
+        m.add(_eek(r, 8 - j + r.uniform(-0.5, 0.5), 0.1, 3, -1), t + 0.14 * j, -5 - j)
+    if i == 2:
+        for j in range(3):
+            m.add(play(r, "chime", 19 + pick(r, PENTA), 0.9), 0.8 + 0.12 * j, -13)
+    return m.done(("room", "room", "hall")[i], (-18, -16, -13)[i], 1.3, (0.12, 0.2, 0.5)[i])
+
+
+@sfx("sfx_glutton_squirt", 3, 4, mono=True)
+def _(r, i):  # el maná sale por la ventosa: plip, plup y chorrito de burbujas
+    m = Mix((0.35, 0.5, 0.85)[i])
+    for j in range((1, 3, 7)[i]):
+        k = (7, 4, 1)[i] + 1.5 * j + r.uniform(-1, 1)
+        m.add(bend(hit(f"kit/pop-{pick(r, ('small', 'medium'))}-bubble", k), -3, 5), 0.065 * j * r.uniform(0.9, 1.1), -j * 0.8)
+    m.add(hit("bb/160-water-pour", (8, 5, 2)[i], (0.14, 0.25, 0.5)[i]), 0.02, -7)
+    return m.add(hit(f"oga/squish-{pick(r, (1, 4, 5))}", (9, 6, 2)[i]), 0, -7).done("room", -17, 1.3, 0.12)
+
+
+@bed("amb_glutton_belly_loop", 5, 0.6, mono=True)
+def _(r, d):  # tripitas: burbujeo suave y algún "glu"
+    m = Mix(d).add(tile(src("oga/bubbles-1", 0.2, 4.1, -2), d), 0, -2, hi=2600)
+    for j in range(5):
+        at = 0.35 + 0.9 * j + r.uniform(-0.15, 0.15)
+        m.add(bend(hit("kit/pop-medium-bubble", r.uniform(-5, 2)), -2, 4), at, -8, hi=2000)
+    return m.x
 
 
 @sfx("sfx_tear_beat", 2, 2, mono=True)

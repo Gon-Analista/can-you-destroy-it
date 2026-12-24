@@ -47,7 +47,7 @@ Tecnologías ya previstas (validar la versión al integrarlas):
 | Arte pixel | Aseprite (fuentes `.aseprite`) + exportación PNG | Importar con filtro nearest. |
 | Mallas del prototipo | `core/mesh_kit.gd` (prismas, conos, cajas con normales planas y color por vértice) | Corrige el orden de vértices solo. |
 | Bichos y familiares | **Blender** por código (`pip install bpy`): `tools/blender/{kit,critters,owls}.py` -> `critters/models/*.glb`, `familiars/models/*.glb` | Colores, tamaño y ojos salen de los `.tres`: si cambian, volver a ejecutarlo. UV.x = vaivén, UV.y = brillo (`critter_toon.gdshader`). |
-| Mapa (casas, muebles, estaciones, paisaje, cristales sueltos) | **Blender** por código: `tools/blender/{hut,sanctum,machines,land,crystals}.py` (taller común: `forge.py`) -> `*/models/*.glb` | En el juego se cogen por pieza con `ModelKit.add/mesh`. Alfa del color = dibujo de `terrain.gdshader`; UV.y = brillo (`gloss_map` = 1). `plants.glb` y `crystals.glb` se importan sin LOD. Las medidas de los fragmentos salen de `data/shards/*.tres`. Para verlo: `tests/tools/map_shots.gd` y `model_gallery.gd`. |
+| Mapa (casas, muebles, estaciones, paisaje, cristales sueltos) | **Blender** por código: `tools/blender/{hut,sanctum,machines,glutton,land,crystals}.py` (taller común: `forge.py`) -> `*/models/*.glb` | En el juego se cogen por pieza con `ModelKit.add/mesh`. Alfa del color = dibujo de `terrain.gdshader`; UV.y = brillo (`gloss_map` = 1). `plants.glb` y `crystals.glb` se importan sin LOD. Las medidas de los fragmentos salen de `data/shards/*.tres`. Para verlo: `tests/tools/map_shots.gd` y `model_gallery.gd`. |
 | Contorno pixel art | `fx/outline.gdshader`: post-proceso de profundidad + normales | Técnica estándar de "3D pixel art" en Godot 4. |
 | Efectos de sonido (todos) | `tools/sfx/sources.py` (baja las grabaciones CC0) y `tools/sfx/build.py [--only regex] [--out DIR]` -> `game/audio/sfx/*.ogg` | Mezclas de grabaciones reales con semilla fija. `spells.py`: los sonidos de cada combinación; `world.py`: el resto; `elements.py`: fuego, hielo, rayo, roca...; `kit.py`: el taller; `levels.json`: la sonoridad de cada uno. Todo lo que tiene nota, en La mayor. |
 | Elementos y combinaciones | `tools/gen_spells.py` -> `game/data/elements/{bolt,earth,arcane}.tres`, `game/data/spells/{vfx_*,recipe_*}.tres` | Números, textos, colores y sonidos de Rayo, Tierra, Arcano y sus combinaciones; Chispa, Escarcha, Bola de Fuego y Choque Térmico siguen a mano. |
@@ -319,7 +319,7 @@ godot --path game --write-movie /tmp/captura/f.png --fixed-fps 60 --quit-after 1
 - **Simulador de balance**: `python3 tools/balance_sim.py` (añade `--log` para ver cada compra). Lee los `.tres` de
   `game/data/` y juega la partida entera con dos jugadores ("eficiente", cota optimista, y "normal", el que manda
   para las reglas del GDD): daño por nivel, combinaciones, ecos, resonancia, fragmentos por valor del daño, bolsa,
-  telequinesis, viajes a la trituradora y al Santuario. Informa de la duración, el Pilón al final, los huecos
+  telequinesis, viajes al Tragón y al Santuario. Informa de la duración, el Pilón al final, los huecos
   entre compras (y para qué se ahorraba) y una nota; objetivo: 2 a 3 h, algo comprable cada < 60 s la primera
   hora y nunca > 3 min sin mejora. Si cambias una regla de juego que toque la economía (daño, fragmentos,
   logística), cópiala también en el simulador. Para probar números sin tocar los datos: `--tuning archivo.py`.
@@ -361,7 +361,7 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   `tests/smoke/movement_smoke.gd`, el doble salto y la levitación (no toca la partida guardada);
   `tests/smoke/tutorial_smoke.gd`, el tutorial del principio de punta a punta (no toca la partida guardada);
   `tests/smoke/arcane_smoke.gd`, el Arcano, sus ecos, la Gravedad y la Resonancia Arcana;
-  `tests/smoke/familiars_smoke.gd`, los familiares recolectores y hechiceros, la tolva y la palanca;
+  `tests/smoke/familiars_smoke.gd`, los familiares recolectores y hechiceros, y lo que le llevan al Tragón;
   `tests/smoke/veins_pylon_smoke.gd`, las venas, la Pureza, los hitos y el rayo del Pilón;
   `tests/smoke/hand_animator_smoke.gd`, las animaciones y los cambios de estado de las manos 3D;
   `tests/smoke/charge_stages_smoke.gd`, los escalones de carga por nivel, que cada uno suena una vez y que el
@@ -374,8 +374,8 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   `tests/smoke/ranks_smoke.gd`, los rangos (umbrales, ceremonia una vez, capas de música, cifras, Espejo);
   `tests/smoke/critters_smoke.gd`, los bichos: zonas de aparición, tope, reventón por el camino real de la mira,
   que no roban golpes al cristal, el coscorrón sin daño, el Rayo encadenado y la opción sin sangre;
-  `tests/smoke/stations_smoke.gd`, el suelo del Santuario (se sube andando, no se atraviesa) y la palanca de la
-  Trituradora (se elige mirándola con margen, F o clic);
+  `tests/smoke/stations_smoke.gd`, el suelo del Santuario (se sube andando, no se atraviesa) y el Tragón
+  (abre la boca al llegar y come con un toque de F, sin mirarlo);
   `tests/smoke/debug_menu_smoke.gd`, que "comprar todo" del menú de depuración lo deja todo al máximo;
   `tests/smoke/settings_smoke.gd`, que las opciones nuevas (FOV, VSync, FPS, invertir Y...) se guardan y se
   aplican, también en pausa;

@@ -3,16 +3,16 @@ extends Node3D
 ## Un familiar (GDD 4.3 y 7): un buhito mágico modelado en Blender con el shader toon de los
 ## bichos, ojos que brillan, alas que aletean en cuatro poses a 12 fps y una estela
 ## de chispitas con halo en la capa de magia HD. Lo maneja `FamiliarFlock`, que le da la jaula,
-## la trituradora, los fragmentos y el cristal. Vuela en arcos (curvas de Bézier), sin navmesh.
+## el Tragón, los fragmentos y el cristal. Vuela en arcos (curvas de Bézier), sin navmesh.
 ## - Recolector: busca fragmentos sueltos, se lleva hasta `carry` colgando de las garras, vuela a
-##   la tolva de la trituradora y los suelta uno a uno (como el Envío directo:
-##   `CrystalCrusher.receive_direct`). Si se ha juntado bastante, tira de la palanca.
+##   la boca del Tragón y los suelta uno a uno (como el Envío directo:
+##   `CrystalGlutton.receive_direct`).
 ## - Hechicero: revolotea delante del cristal, del lado del mago; cada pocos segundos abre su
 ##   círculo mágico y le lanza una chispa de verdad (`SparkProjectile` -> `receive_hit`).
 
-enum State { HIDDEN, PERCHED, FLYING, GRAB, DROP, LEVER, ORBIT, CHARGE }
+enum State { HIDDEN, PERCHED, FLYING, GRAB, DROP, ORBIT, CHARGE }
 ## Qué hace al terminar un vuelo.
-enum Goal { NONE, SHARD, HOPPER, LEVER, NEST, ORBIT }
+enum Goal { NONE, SHARD, MOUTH, NEST, ORBIT }
 
 const SPARK: ElementDef = preload("res://data/elements/spark.tres")
 const MODELS: Dictionary[StringName, PackedScene] = {
@@ -31,7 +31,7 @@ const CRYSTAL_MASK: int = 1 << 1
 
 var def: FamiliarDef
 var flock: FamiliarFlock
-## Índice dentro de su tipo: su percha y su sitio sobre la tolva.
+## Índice dentro de su tipo: su percha y su sitio sobre el Tragón.
 var slot: int = 0
 var state: State = State.HIDDEN
 ## Fragmentos que lleva en las garras.
@@ -63,7 +63,6 @@ var _target_pos := Vector3.ZERO
 var _face_dir := Vector3.FORWARD
 var _bank: float = 0.0
 var _appear: float = 1.0
-var _tug: float = 0.0
 ## Hechicero.
 var _circles: MagicCircles
 var _projectiles: Array[SparkProjectile] = []
@@ -163,7 +162,6 @@ func warm_up(at: Vector3) -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_timer -= delta
-	_tug = maxf(0.0, _tug - delta * 3.0)
 	if _appear < 1.0:
 		_appear = minf(1.0, _appear + delta * 2.2)
 		var k: float = _appear
@@ -177,8 +175,6 @@ func _process(delta: float) -> void:
 			_update_grab(delta)
 		State.DROP:
 			_update_drop(delta)
-		State.LEVER:
-			_update_lever(delta)
 		State.ORBIT:
 			_update_orbit(delta)
 		State.CHARGE:
@@ -225,12 +221,9 @@ func _arrive() -> void:
 	match _goal:
 		Goal.SHARD:
 			_arrive_shard()
-		Goal.HOPPER:
+		Goal.MOUTH:
 			state = State.DROP
 			_timer = 0.25
-		Goal.LEVER:
-			state = State.LEVER
-			_timer = 2.5
 		Goal.NEST:
 			_perch_now()
 		Goal.ORBIT:
@@ -275,13 +268,13 @@ func _update_pose(delta: float) -> void:
 				deg = GLIDE_DEG + (4.0 if int(frame / 3.0) % 2 == 0 else 0.0)
 	_wing_r.rotation = Vector3(0.0, -deg_to_rad(sweep), deg_to_rad(deg))
 	_wing_l.rotation = Vector3(0.0, deg_to_rad(sweep), -deg_to_rad(deg))
-	# Flota un poco con cada aletazo y al tirar de la palanca da un tirón hacia abajo.
+	# Flota un poco con cada aletazo.
 	var bob: float = 0.0
 	if state != State.PERCHED:
 		bob = (0.05 if frame % 4 < 2 else -0.03) * def.size * 2.0
 	else:
 		bob = 0.02 if int(frame / 8.0) % 2 == 0 else 0.0
-	_model.position.y = bob - _tug * 0.4
+	_model.position.y = bob
 	# El halo es tenue (más en vuelo, casi nada en la percha): si no, tiñe el cuerpo y el búho
 	# se lee como una mancha azul.
 	var glow: float = 0.06 if state == State.PERCHED else 0.11
@@ -310,10 +303,7 @@ func _update_perched() -> void:
 	if _timer > 0.0:
 		return
 	_timer = def.rest_sec
-	if not _seek(global_position, def.search_radius):
-		# Nada más que recoger: tritura lo que haya en la tolva, aunque sea poco (si no, unos
-		# pocos cristales se quedarían ahí para siempre sin dar maná).
-		_maybe_lever(1)
+	_seek(global_position, def.search_radius)
 
 
 ## Busca el fragmento suelto más cercano a `center` y vuela hacia él. False si no hay.
@@ -369,17 +359,17 @@ func _update_grab(delta: float) -> void:
 func _next_after_shard() -> void:
 	if carried.size() < capacity() and _seek(global_position, def.chain_radius):
 		return
-	if not carried.is_empty() and flock.crusher:
-		_fly(flock.hopper_spot(slot), Goal.HOPPER)
+	if not carried.is_empty() and flock.glutton:
+		_fly(flock.mouth_spot(slot), Goal.MOUTH)
 	elif not _seek(global_position, def.search_radius):
 		_fly(flock.nest.perch(slot), Goal.NEST)
 
 
-## Sobre la tolva: suelta los cristales uno a uno (vuelan en arco y tintinean al caer).
+## Sobre el Tragón: suelta los cristales uno a uno (vuelan en arco hasta su boca).
 func _update_drop(delta: float) -> void:
-	var over: Vector3 = flock.hopper_spot(slot)
+	var over: Vector3 = flock.mouth_spot(slot)
 	global_position = global_position.lerp(over, 1.0 - exp(-delta * 6.0))
-	_face_dir = (flock.crusher.hopper_mouth() - global_position) * Vector3(1, 0, 1)
+	_face_dir = (flock.glutton.mouth_position() - global_position) * Vector3(1, 0, 1)
 	if _face_dir.length_squared() < 0.001:
 		_face_dir = Vector3.FORWARD
 	_face_dir = _face_dir.normalized()
@@ -387,48 +377,14 @@ func _update_drop(delta: float) -> void:
 		return
 	if carried.is_empty():
 		flock.voice(FamiliarFlock.Voice.CHIRP, global_position)
-		if not _maybe_lever():
-			_next_after_shard()
+		_next_after_shard()
 		return
 	_timer = def.drop_gap_sec
 	var from: Vector3 = _carry_meshes[carried.size() - 1].global_position
 	var type: ShardType = carried.pop_back()
 	_update_carry_meshes()
-	flock.crusher.receive_direct(type, from)
+	flock.glutton.receive_direct(type, from)
 	flock.dropped += 1
-
-
-## Si en la tolva hay bastante (`at_least`; por defecto `def.lever_at`) y nadie la está
-## usando, va a tirar de la palanca.
-func _maybe_lever(at_least: int = -1) -> bool:
-	if not flock.wants_lever(self, def.lever_at if at_least < 0 else at_least):
-		return false
-	_fly(flock.crusher.lever_tip() + Vector3(0.0, 0.25, 0.0), Goal.LEVER)
-	return true
-
-
-func _update_lever(delta: float) -> void:
-	var tip: Vector3 = flock.crusher.lever_tip() + Vector3(0.0, 0.25, 0.0)
-	global_position = global_position.lerp(tip, 1.0 - exp(-delta * 10.0))
-	if _tug > 0.0:
-		# Ya tiró: espera a que acabe el tirón.
-		if _tug < 0.35:
-			_leave_lever()
-		return
-	if flock.crusher.pull_lever():
-		_tug = 1.0
-		flock.voice(FamiliarFlock.Voice.CHIRP, global_position)
-		_burst.restart()
-		flock.pulls += 1
-		return
-	if flock.crusher.is_busy() or _timer <= 0.0 or flock.crusher.hopper_count() == 0:
-		_leave_lever()
-
-
-func _leave_lever() -> void:
-	flock.release_lever(self)
-	if not _seek(global_position, def.search_radius):
-		_fly(flock.nest.perch(slot), Goal.NEST)
 
 
 func _drop_all_claims() -> void:
@@ -437,7 +393,6 @@ func _drop_all_claims() -> void:
 		var i: int = flock.claim_index(self)
 		if i >= 0:
 			flock.claims[i] = -1
-		flock.release_lever(self)
 
 
 ## Los fragmentos que lleva cuelgan de las garras.

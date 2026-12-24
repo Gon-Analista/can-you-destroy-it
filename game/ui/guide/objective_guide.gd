@@ -1,19 +1,18 @@
 class_name ObjectiveGuide
 extends Control
 ## Guía de objetivos: dice adónde ir sin repetir instrucciones (pedido del jugador: "mejor que te
-## guíe donde debes"). Sustituye a los marcadores sueltos del HUD hacia la trituradora y el
+## guíe donde debes"). Sustituye a los marcadores sueltos del HUD hacia el Tragón y el
 ## Santuario.
 ## - Sobre el objetivo, un rombo de cristal que gira, con los metros debajo y, si es urgente o
 ##   acaba de aparecer, su nombre encima. Fuera de la pantalla, una flecha en el borde con los
 ##   metros.
 ## - En el mundo (capa de magia HD, `GuideTrail`): columna de luz sobre el objetivo y estela de
-##   destellos por el suelo, sólo para lo urgente (tutorial, bolsa llena, mejora nueva, palanca).
+##   destellos por el suelo, sólo para lo urgente (tutorial, bolsa llena, mejora nueva).
 ## - Se desvanece al acercarse y desaparece al llegar (con un destello de sonido).
 ## Qué objetivo toca lo decide `Guidance.pick` (reglas puras, probadas en tutorial_smoke).
 
 const DEF: GuidanceDef = preload("res://data/ui/guidance.tres")
 const ARRIVE_SFX: AudioStream = preload("res://audio/sfx/sfx_guide_arrive_01.ogg")
-const NEW_SFX: AudioStream = preload("res://audio/sfx/sfx_guide_new_01.ogg")
 const C_SHADOW := Color("#14183a")
 const C_CYAN := Color("#a5dae5")
 const C_GOLD := Color("#ffd27a")
@@ -76,7 +75,6 @@ var _dist_named: bool = false
 var _top: float = TOP
 ## Placa oscura detrás de la flecha del borde y su texto.
 var _plate := Rect2()
-var _tag_lever: bool = false
 var _arrived: bool = false
 var _shard: int = -1
 var _shard_scan: float = 0.0
@@ -90,10 +88,9 @@ var _tears: CoreTears
 var _tear: int = -1
 ## La Gran Convergencia (para llevar al Núcleo cuando está armada).
 var _final: GrandConvergence
-var _crusher: CrystalCrusher
+var _glutton: CrystalGlutton
 var _sanctum: Sanctum
 var _tutorial: Tutorial
-var _flock: FamiliarFlock
 ## El libro abierto es el Grimorio. El Libro de Hechizos y el Espejo del Archimago también emiten
 ## `grimoire_opened`, pero no enseñan mejoras: abrirlos no las da por vistas.
 var _in_grimoire: bool = false
@@ -182,14 +179,12 @@ func _find_nodes() -> bool:
 		_player = tree.get_first_node_in_group(&"player") as Node3D
 	if _pool == null:
 		_pool = tree.get_first_node_in_group(&"shard_pool") as ShardPool
-	if _crusher == null:
-		_crusher = tree.get_first_node_in_group(&"crystal_crusher") as CrystalCrusher
+	if _glutton == null:
+		_glutton = tree.get_first_node_in_group(&"crystal_glutton") as CrystalGlutton
 	if _sanctum == null:
 		_sanctum = tree.get_first_node_in_group(&"sanctum") as Sanctum
 	if _tutorial == null:
 		_tutorial = tree.get_first_node_in_group(&"tutorial") as Tutorial
-	if _flock == null:
-		_flock = tree.get_first_node_in_group(&"familiar_flock") as FamiliarFlock
 	if _tears == null:
 		_tears = tree.get_first_node_in_group(&"core_tears") as CoreTears
 	if _final == null:
@@ -217,10 +212,6 @@ func _process(delta: float) -> void:
 		goal = _goal_alpha(at)
 		if wanted == kind:
 			_alpha = move_toward(_alpha, goal, delta * 4.0)
-	var lever: bool = _sit.bag == 0 and _sit.hopper > 0
-	if lever != _tag_lever:
-		_tag_lever = lever
-		_refresh_tag()
 	_pop = maxf(0.0, _pop - delta * 4.0)
 	_tag_t = maxf(0.0, _tag_t - delta)
 	_check_arrival(goal)
@@ -235,10 +226,8 @@ func _fill_situation(at: Vector3, delta: float) -> void:
 	_sit.bag = prog.bag_count()
 	_sit.capacity = GameState.bag_capacity()
 	_sit.direct_send = GameState.has_direct_send()
-	_sit.hopper = (_crusher.hopper_count() + _crusher.queued_count()) if _crusher else 0
-	_sit.crushing = _crusher != null and _crusher.is_busy()
+	_sit.eating = _glutton != null and _glutton.is_busy()
 	_sit.pickup_learned = prog.times(&"pickup") >= DEF.pickup_learn
-	_sit.auto_lever = _flock != null and _flock.active_count(FamiliarDef.Role.COLLECTOR) > 0
 	# Fragmento suelto más cercano: se mantiene el elegido mientras siga ahí (sin saltos) y cada
 	# poco se mira si hay otro bastante más cerca.
 	_shard_scan -= delta
@@ -271,30 +260,19 @@ func _fill_situation(at: Vector3, delta: float) -> void:
 
 
 func _switch_to(k: int) -> void:
-	var was: int = kind
 	kind = k
 	_arrived = false
 	_dist_m = -1
 	_pop = 1.0
 	_tag_t = DEF.tag_sec
 	_refresh_tag()
-	# Sonido sólo para lo que no tiene ya el suyo (la bolsa llena suena en el HUD;
-	# el tutorial suena al cumplir cada paso): olvidarse de la palanca.
-	if (
-		was != Guidance.Kind.NONE
-		and k == Guidance.Kind.CRUSHER
-		and _sit.phase == Guidance.Phase.DONE
-		and not _sit.bag_full()
-		and _sit.bag == 0
-	):
-		AudioDirector.play_sfx(NEW_SFX, -6.0, 1.12)
 
 
 func _refresh_tag() -> void:
 	_dist_m = -1
 	match kind:
-		Guidance.Kind.CRUSHER:
-			_tag.text = tr("PALANCA") if _tag_lever else tr("TRITURADORA")
+		Guidance.Kind.GLUTTON:
+			_tag.text = tr("TRAGÓN")
 		Guidance.Kind.SANCTUM:
 			_tag.text = tr("¡MEJORA!")
 		Guidance.Kind.CRYSTAL:
@@ -313,9 +291,9 @@ func _target_of(k: int) -> Vector3:
 		Guidance.Kind.SHARD:
 			if _shard >= 0 and _pool:
 				at = _pool.position_of(_shard)
-		Guidance.Kind.CRUSHER:
-			if _crusher:
-				at = _crusher.marker_position()
+		Guidance.Kind.GLUTTON:
+			if _glutton:
+				at = _glutton.marker_position()
 		Guidance.Kind.SANCTUM:
 			if _sanctum:
 				at = _sanctum.marker_position() + Vector3.UP * 0.5
@@ -340,8 +318,8 @@ func _goal_alpha(at: Vector3) -> float:
 	match kind:
 		Guidance.Kind.SHARD, Guidance.Kind.TEAR:
 			return smoothstep(1.8, 4.5, d)
-		Guidance.Kind.CRUSHER:
-			if _crusher and _crusher.player_in_range():
+		Guidance.Kind.GLUTTON:
+			if _glutton and _glutton.player_in_range():
 				return 0.0
 		Guidance.Kind.SANCTUM:
 			if _sanctum and _sanctum.player_in_range():
@@ -360,7 +338,7 @@ func _goal_alpha(at: Vector3) -> float:
 
 ## Al llegar a un objetivo urgente, un destello de sonido (una vez por objetivo).
 func _check_arrival(goal: float) -> void:
-	var stations: bool = kind == Guidance.Kind.CRUSHER or kind == Guidance.Kind.SANCTUM
+	var stations: bool = kind == Guidance.Kind.GLUTTON or kind == Guidance.Kind.SANCTUM
 	if not stations:
 		return
 	if goal <= 0.0 and _alpha > 0.2 and not _arrived and _urgent:
@@ -374,7 +352,7 @@ func _color() -> Color:
 	match kind:
 		Guidance.Kind.SHARD:
 			return C_CYAN
-		Guidance.Kind.CRUSHER:
+		Guidance.Kind.GLUTTON:
 			return C_GOLD if _sit.bag_full() else C_PINK
 		Guidance.Kind.SANCTUM:
 			return C_GOLD

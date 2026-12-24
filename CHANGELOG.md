@@ -2,6 +2,42 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-24 · El Tragón: un bicho gordo se come los cristales
+
+**Qué cambia** (pedido del equipo: "mejorar drásticamente la entrega de cristales... un bicho gigante gordo y gracioso que
+haga distintos ruidos según el tamaño del cristal, que tenga un absorbedor en el trasero y saque un líquido mágico que
+llega al contenedor", y "que abra la boca con un sonidito cuando te acercas").
+
+- **La trituradora y su palanca desaparecen.** En su sitio está el **Tragón** (`pylon/crystal_glutton.gd`, cuerpo en
+  `glutton_body.gd`, modelo de `tools/blender/glutton.py`), de unos 4 m, girado para enseñar la cara a quien llega.
+- **Rediseñado tras verlo** (pedido del equipo: "es muy feo y que abra la boca así me perturba", "los dientes atraviesan
+  el sprite"): ahora es una bola blandita tipo hámster, con ojazos brillantes, orejas redondas y mofletes que se le
+  hinchan al masticar. Ni dientes ni cabeza partida. Los cristales entran siempre de frente.
+- **Abre la boca con toda la cara** (pedido del equipo: "no se le deforma la cara ni se le mueve la nariz, sólo cambia su
+  boca a un hoyo"): la sonrisa se abre, baja la mandíbula, sube el hocico con la nariz y se estiran los mofletes y los
+  ojos. La piel se deforma en `glutton_face.gdshaderinc`; `GluttonBody._bend` mueve lo demás con la misma cuenta.
+- **Voz de hámster** (pedido del equipo): chilliditos, roer a mordisquitos, mofletes que hacen pop y una risita tras el
+  eructo. El trasero suelta burbujas en vez de pedorretas.
+- **Entregar es un toque de F** a menos de 6,5 m, sin mirarlo y sin mantener la tecla: toda la bolsa sale volando a su
+  boca. La primera bolsa (15) sale en 0,9 s (antes, 2,7 s y aún había que tirar de la palanca)
+  y la más grande (150) en 3,2 s (antes, casi 15 s).
+- **Abre la boquita con un "¡iip, iiip!"** cuando te acercas (9 m) y te sigue con los ojos.
+- **Cada cristal conserva su tamaño** de la mano a la panza, que es transparente: se amontonan, se empujan y se deshacen.
+- **Un ruido por tamaño**, de un "ñic" con la astilla a un "¡pop!" con la boca llena con el pedrusco; al acabar, eructa según lo comido.
+- **La ventosa del trasero** suelta el maná: cada cristal es un bulto que recorre el tubo (`mana_hose.gd`) y cae dentro
+  del Pilón. El maná se cobra al llegar.
+- Es sólido para el mago, pero los hechizos lo atraviesan: no tapa los disparos al cristal.
+- Los **familiares**, el **Envío directo**, el **Vórtice** y la **Gravedad** le dan de comer directamente; ya nadie tira
+  de nada. La mejora Engranajes pasa a ser **Buen apetito** (mismo coste y mismos valores; se conserva lo comprado).
+- Guía, tutorial, rótulos y textos (español e inglés, "Gulper") hablan del Tragón.
+- **Balance** (`tools/balance_sim.py`): la partida del jugador normal queda igual (117,0 -> 117,2 min).
+
+**Capturas**: `docs/capturas/tragon.gif`, `tragon_boca.jpg`, `tragon_panza.jpg`, `tragon_tubo.jpg`.
+
+**Cómo se probó:** las 39 de `tests/smoke` bien. `loop_smoke` mide la entrega y `stations_smoke` comprueba que abre la boca,
+  que come de espaldas y por los lados, que es sólido y que el pedrusco no encoge. Capturas en el valle real.
+**Pendiente:** escuchar los sonidos en una partida; se han medido, no oído.
+
 ## 2026-12-24 · Todos los sonidos, nuevos y con grabaciones reales
 
 **Qué cambia** (pedido del equipo: "quiero que los sonidos sean épicos, de buena calidad y que no se vuelvan

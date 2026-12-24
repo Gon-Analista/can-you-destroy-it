@@ -1,6 +1,6 @@
 class_name StationLabels
 extends Control
-## Nombres de las estaciones del valle (Pilón, Trituradora, Santuario, Mesa de Runas, Espejo,
+## Nombres de las estaciones del valle (Pilón, Tragón, Santuario, Mesa de Runas, Espejo,
 ## Vitrina, Jaula): al acercarse se lee qué es cada cosa sin tener que tocarla. Debajo del nombre,
 ## una línea con para qué sirve mientras el jugador no la ha usado nunca (`Progression.times`),
 ## sólo en la que queda más cerca de la mira; luego sólo el nombre. Si se pisan, las lejanas suben.
@@ -22,8 +22,8 @@ const SIDE: float = 6.0
 ## Para qué sirve cada estación (en el orden de `bind_world`).
 # i18n
 const HELP: PackedStringArray = [
-	"SE LLENA CON EL MANÁ QUE TRITURAS",
-	"ECHA LOS CRISTALES Y TIRA DE LA PALANCA",
+	"SE LLENA CON EL MANÁ DEL TRAGÓN",
+	"DALE CRISTALES: LOS DIGIERE Y LOS VUELVE MANÁ",
 	"EL GRIMORIO: TUS MEJORAS, ESCRITAS EN EL CIELO",
 	"INSCRIBE RUNAS EN TUS HECHIZOS",
 	"TU RANGO Y TUS HAZAÑAS",
@@ -67,10 +67,10 @@ func bind_world(world: Node) -> void:
 	var pylon := world.get_node_or_null(^"ManaPylon") as ManaPylon
 	if pylon:
 		var top := func() -> Vector3: return pylon.mouth_position() + Vector3.UP * 1.4
-		add(pylon, top, "PILÓN DE MANÁ", HELP[0], &"lever")
-	var crusher := world.get_node_or_null(^"ManaPylon/Crusher") as CrystalCrusher
-	if crusher:
-		add(crusher, crusher.marker_position, "TRITURADORA", HELP[1], &"lever")
+		add(pylon, top, "PILÓN DE MANÁ", HELP[0], &"feed")
+	var glutton := world.get_node_or_null(^"ManaPylon/Glutton") as CrystalGlutton
+	if glutton:
+		add(glutton, glutton.marker_position, "TRAGÓN", HELP[1], &"feed")
 	var sanctum := world.get_node_or_null(^"Sanctum") as Sanctum
 	if sanctum:
 		add(sanctum, sanctum.marker_position, "SANTUARIO", HELP[2], &"grimoire")

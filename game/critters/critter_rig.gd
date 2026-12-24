@@ -76,7 +76,7 @@ func _load(def: CritterDef) -> void:
 	mouth_pos = _find(model, "MouthAt").position
 	height = _find(model, "Top").position.y
 	model.free()
-	pupil = _pupil_mesh(def.iris_color)
+	pupil = pupil_mesh(def.iris_color)
 	var s: float = def.size
 	match def.shape:
 		CritterDef.Shape.BLOB:
@@ -107,7 +107,7 @@ static func _part(model: Node, part: NodePath) -> ArrayMesh:
 
 
 ## Casquete abombado: negro en el centro, iris de color (más claro abajo) y borde oscuro.
-static func _pupil_mesh(iris: Color) -> ArrayMesh:
+static func pupil_mesh(iris: Color) -> ArrayMesh:
 	var radii: PackedFloat32Array = [0.0, 0.3, 0.52, PUPIL_HOLE, PUPIL_HOLE + 0.02, 0.91, 0.93, 1.0]
 	var sides: int = 24
 	var st := SurfaceTool.new()

@@ -3,7 +3,7 @@ extends SceneTree
 ## - Lanzamiento continuo: mantener un botón lanza esa mano una y otra vez y para al soltar; sin
 ##   el nodo, sólo el primer clic. Dos clics a la vez siguen combinando y, con una mano en ráfaga,
 ##   pulsar la otra junta las manos (sin disparo suelto de por medio); "clic para cargar" igual.
-## - Vórtice: aspira los fragmentos sueltos y los manda a la tolva; no toca las Lágrimas del
+## - Vórtice: aspira los fragmentos sueltos y los manda al Tragón; no toca las Lágrimas del
 ##   Núcleo ni lo que ya va a buscar un familiar.
 ## - Rompefacetas: un golpe resonante arranca mucho más cristal (y esencia) con el nodo; nunca
 ##   por debajo del 99 % (Núcleo) y en el Corazón un golpe suelto no parte faceta.
@@ -159,7 +159,7 @@ func _vortex(gs: Node, world: Node) -> void:
 	var tears: Node = crystal.get_node(^"CoreTears")
 	var player: Node3D = world.get_node(^"Player")
 	var vortex: Node = player.get_node(^"ManaVortex")
-	var crusher: Node = world.get_tree().get_first_node_in_group(&"crystal_crusher")
+	var glutton: Node = world.get_tree().get_first_node_in_group(&"crystal_glutton")
 	var flock: Node = world.get_tree().get_first_node_in_group(&"familiar_flock")
 	var shard_t: ShardType = load("res://data/shards/shard.tres")
 	# Lejos del cristal y de lo que ha soltado: fragmentos sueltos alrededor y una Lágrima.
@@ -187,7 +187,9 @@ func _vortex(gs: Node, world: Node) -> void:
 	flock.set(&"claims", PackedInt32Array([claimed]))
 	prog.upgrade_levels[&"direct_send"] = 1
 	prog.upgrade_levels[&"vortex"] = 1
-	var hopper0: int = VariantCast.to_int(crusher.call(&"queued_count"))
+	# Los que ya digirió más los que aún tiene dentro.
+	var digested: Array[int] = [-VariantCast.to_int(glutton.call(&"queued_count"))]
+	glutton.connect(&"digested", func(_type: ShardType) -> void: digested[0] += 1)
 	var caught0: int = vortex.get(&"caught_total")
 	await _wait(7.0)
 	var caught: int = VariantCast.to_int(vortex.get(&"caught_total")) - caught0
@@ -196,8 +198,8 @@ func _vortex(gs: Node, world: Node) -> void:
 		VariantCast.to_bool(shards.call(&"is_loose", claimed)),
 		"el que va a buscar un familiar sigue en el suelo"
 	)
-	var sent: int = VariantCast.to_int(crusher.call(&"queued_count")) - hopper0
-	_check(sent == caught, "y van a la tolva (%d)" % sent)
+	var sent: int = VariantCast.to_int(glutton.call(&"queued_count")) + digested[0]
+	_check(sent == caught, "y van al Tragón (%d)" % sent)
 	_check(
 		VariantCast.to_int(tears.call(&"loose_count")) == 1,
 		"la Lágrima sigue ahí (la recoge el mago)"

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Estaciones: se sube andando al suelo del Santuario (no se atraviesa) y el atril es sólido;
-## la palanca de la Trituradora se puede tirar sin apuntarla al milímetro (mirando cerca de ella
-## o desde su lado). No toca la partida guardada.
+## el Tragón abre la boca al acercarse y come con un toque de F, sin mirarlo y por cualquier lado.
+## No toca la partida guardada.
 ## godot --headless --path game --script res://tests/smoke/stations_smoke.gd
 
 const PLAYER_PATH: NodePath = ^"WorldView/WorldViewport/Player"
@@ -26,7 +26,7 @@ func _initialize() -> void:
 	var player: CharacterBody3D = main.get_node(PLAYER_PATH)
 	var sanctum: Node3D = main.get_node(SANCTUM_PATH)
 	await _walk_into_sanctum(main, player, sanctum)
-	await _crusher_lever(main)
+	await _feed_glutton(main)
 	print("stations_smoke: ", "OK" if _ok else "FALLO")
 	quit(0 if _ok else 1)
 
@@ -63,56 +63,67 @@ func _walk_into_sanctum(main: Node, player: CharacterBody3D, sanctum: Node3D) ->
 	_check(player.is_on_floor(), "en el suelo, no cayendo")
 
 
-func _crusher_lever(main: Node) -> void:
-	var crusher: Node3D = main.get_tree().get_first_node_in_group(&"crystal_crusher")
-	_check(crusher != null, "hay Trituradora")
-	if crusher == null:
+func _feed_glutton(main: Node) -> void:
+	var glutton: Node3D = main.get_tree().get_first_node_in_group(&"crystal_glutton")
+	_check(glutton != null, "hay Tragón")
+	if glutton == null:
 		return
-	var lever: Vector3 = crusher.call(&"lever_tip")
-	var hopper: Vector3 = crusher.call(&"hopper_mouth")
-	# Desde el lado de la palanca, mirando un poco al lado de la manivela (a ~0,6 m).
-	var side: Vector3 = lever - hopper
-	side.y = 0.0
-	side = side.normalized()
-	var stand: Vector3 = lever + side * 2.0
-	stand.y = Valley.ground_height(stand.x, stand.z) + 0.2
-	var miss: Vector3 = lever + side.cross(Vector3.UP) * 0.4
-	main.call(&"debug_teleport", stand, miss)
-	for i: int in 10:
-		await physics_frame
-	_check(
-		VariantCast.to_bool(crusher.call(&"lever_targeted")),
-		"la palanca se elige sin clavar la mira"
-	)
-	# Con cristales en la tolva, un clic mirándola tira de ella (y no lanza un hechizo).
-	crusher.call(&"add_to_hopper", load("res://data/shards/shard.tres"))
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	crusher.get_script().set(&"demo_input", true)
-	var click := InputEventAction.new()
-	click.action = &"cast_left"
-	click.pressed = true
-	root.push_input(click)
-	await process_frame
-	_check(VariantCast.to_bool(crusher.call(&"is_busy")), "un clic en la palanca tritura")
-	click = click.duplicate()
-	click.pressed = false
-	root.push_input(click)
-	crusher.get_script().set(&"demo_input", false)
-	for i: int in 400:
+	var body: Node3D = glutton.get_node(^"Body")
+	var brain: GDScript = glutton.get_script()
+	var prog: Progression = root.get_node(^"GameState").get(&"progression")
+	var front: Vector3 = -glutton.global_basis.z
+	# De lejos tiene la boca cerrada; al llegar la abre, aunque no se traiga nada.
+	_stand(main, glutton.global_position + front * 20.0, glutton.global_position)
+	await _wait_sec(main, 3.5)
+	_check(VariantCast.to_float(body.get(&"mouth_open")) < 0.01, "de lejos, la boca cerrada")
+	_stand(main, glutton.global_position + front * 7.5, glutton.global_position)
+	await _wait_sec(main, 0.4)
+	_check(VariantCast.to_float(body.get(&"mouth_open")) > 0.2, "al acercarte abre la boca")
+	# Es sólido: andando contra él no se atraviesa.
+	var player: CharacterBody3D = main.get_node(PLAYER_PATH)
+	Input.action_press(&"move_forward")
+	await _wait_sec(main, 2.0)
+	Input.action_release(&"move_forward")
+	var gap: Vector3 = player.global_position - glutton.global_position
+	gap.y = 0.0
+	_check(gap.length() > 1.9 and gap.length() < 3.0, "es sólido (a %.1f m)" % gap.length())
+	# De espaldas a él y por cualquier lado, un toque de F basta.
+	brain.set(&"demo_input", true)
+	for side: float in [0.0, 80.0, -80.0]:
+		for id: StringName in [&"splinter", &"boulder"]:
+			prog.collect_shard(id)
+		var dir: Vector3 = front.rotated(Vector3.UP, deg_to_rad(side))
+		var stand: Vector3 = glutton.global_position + dir * 5.0
+		_stand(main, stand, stand + dir * 10.0)
+		await _wait_sec(main, 0.2)
+		Input.action_press(&"interact")
 		await process_frame
-		if not VariantCast.to_bool(crusher.call(&"is_busy")):
-			break
-	# Mirando a la tolva desde lejos, la tolva sigue siendo la tolva.
-	var front: Vector3 = hopper + (hopper - lever).normalized() * 2.5
-	front = crusher.global_position + (front - crusher.global_position).limit_length(3.0)
-	front.y = Valley.ground_height(front.x, front.z) + 0.2
-	main.call(&"debug_teleport", front, hopper + Vector3.UP * 0.6)
-	for i: int in 10:
-		await physics_frame
-	_check(
-		not VariantCast.to_bool(crusher.call(&"lever_targeted")),
-		"mirando la tolva no se elige la palanca"
-	)
+		await process_frame
+		Input.action_release(&"interact")
+		await _wait_sec(main, 0.6)
+		_check(prog.bag_count() == 0, "come sin que lo mires (a %.0f grados)" % side)
+	brain.set(&"demo_input", false)
+	# El pedrusco se ve con el mismo tamaño dentro de la panza que en el suelo.
+	var biggest: float = 0.0
+	for m: Node in glutton.get_children():
+		var mi := m as MeshInstance3D
+		if mi and mi.visible and mi.name.begins_with("Morsel"):
+			biggest = maxf(biggest, mi.scale.x)
+	_check(biggest > 0.95, "los cristales no encogen al comérselos (escala %.2f)" % biggest)
+	await _wait_sec(main, 4.0)
+	_check(not VariantCast.to_bool(glutton.call(&"is_busy")), "y lo digiere todo")
+
+
+func _stand(main: Node, at: Vector3, look: Vector3) -> void:
+	at.y = Valley.ground_height(at.x, at.z) + 0.2
+	main.call(&"debug_teleport", at, look + Vector3.UP * 1.6)
+
+
+func _wait_sec(main: Node, sec: float) -> void:
+	var t: float = 0.0
+	while t < sec:
+		await process_frame
+		t += main.get_process_delta_time()
 
 
 func _check(cond: bool, what: String) -> void:

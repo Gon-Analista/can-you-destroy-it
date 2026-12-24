@@ -143,7 +143,7 @@ static func harvest_damage(prog: Progression) -> float:
 	return def_of_kind(RuneDef.Kind.HARVEST).damage_at(lv) if lv > 0 else 1.0
 
 
-## Cosecha inscrita: multiplicador del maná de cada fragmento triturado (1 = sin Cosecha).
+## Cosecha inscrita: multiplicador del maná de cada fragmento digerido (1 = sin Cosecha).
 static func harvest_value(prog: Progression) -> float:
 	var lv: int = active_level(prog, RuneDef.Kind.HARVEST)
 	return def_of_kind(RuneDef.Kind.HARVEST).value_at(lv) if lv > 0 else 1.0

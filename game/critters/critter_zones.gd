@@ -1,7 +1,7 @@
 class_name CritterZones
 extends RefCounted
 ## Dónde pueden estar los bichos: en la hierba del claro, nunca en el cristal, los caminos, la
-## explanada, los edificios (Pilón, trituradora, Santuario, Espejo del Archimago, casucha, jaula
+## explanada, los edificios (Pilón, Tragón, Santuario, Espejo del Archimago, casucha, jaula
 ## de familiares). Las mismas reglas que `ValleyDetails._free` (donde se planta la hierba),
 ## sacadas de `WorldLayout`.
 
@@ -21,9 +21,9 @@ static func is_free(x: float, z: float, margin: float) -> bool:
 	var pylon := Vector2(WorldLayout.PYLON.x, WorldLayout.PYLON.z)
 	if p.distance_to(pylon) < 3.0 + margin:
 		return false
-	# La trituradora y la explanada delante de ella.
-	var crusher: Vector3 = WorldLayout.pylon_point(WorldLayout.CRUSHER_LOCAL)
-	if p.distance_to(Vector2(crusher.x, crusher.z)) < 2.4 + margin:
+	# El Tragón y la explanada delante de él.
+	var glutton: Vector3 = WorldLayout.pylon_point(WorldLayout.GLUTTON_LOCAL)
+	if p.distance_to(Vector2(glutton.x, glutton.z)) < 2.8 + margin:
 		return false
 	var yard: Vector3 = WorldLayout.pylon_point(Vector3(2.4, 0.0, -1.4))
 	if p.distance_to(Vector2(yard.x, yard.z)) < 3.6 + margin:

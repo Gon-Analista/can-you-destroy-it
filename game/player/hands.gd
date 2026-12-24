@@ -425,7 +425,7 @@ func is_combining() -> bool:
 	return _combining
 
 
-## Al echar un cristal a la tolva: las manos se alternan dando un pequeño lanzamiento.
+## Al lanzarle un cristal al Tragón: las manos se alternan dando un pequeño lanzamiento.
 func play_toss() -> void:
 	_toss_side = 1 - _toss_side
 	_kick_vel[_toss_side] = 9.0
