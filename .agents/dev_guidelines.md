@@ -61,6 +61,7 @@ Tecnologías ya previstas (validar la versión al integrarlas):
 | SFX de los bichos | `tools/sfx_critters.py` (boing, chillidos, splorch, bocina, coscorrón) | Semillas fijas. |
 | SFX de Lágrimas, final, báculo y rangos | `tools/sfx_tears.py`, `sfx_finale.py`, `sfx_staff.py`, `sfx_ranks.py` | Semillas fijas. |
 | SFX de runas y nodos hito | `tools/sfx_runes.py`, `tools/sfx_milestones.py` | Semillas fijas; los bucles se importan con `loop=true`. |
+| Retrato del mago (HUD) | `tools/make_wizard_portrait.py` | Pixel art procedural; claves de material y tono que `WizardPortrait` pinta por rango. |
 | Sprite del báculo | `tools/make_staff_sprite.py` | Pixel art procedural. |
 | SFX de familiares | `tools/sfx_familiars.py` (ululatos, píos, aleteo, recoger, invocar) | Semillas fijas. |
 | SFX de movimiento | `tools/sfx_move.py` (doble salto, levitación en bucle, carga agotada) | Semillas fijas. |
