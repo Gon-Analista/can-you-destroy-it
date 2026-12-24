@@ -18,7 +18,7 @@ las entradas de abajo (Artes, ayudantes flojos, capas duras y Reserva).
   (mejoras, combinaciones, cristal roto) y el precio.
 - **Se compra en cualquier sitio**, ya no sólo en el atril (que sigue abriendo el cielo). Para volver a lo de antes:
   `grimoire_buy_anywhere` apagado en `data/balance/default_balance.tres`. El tutorial pide pulsar Tab.
-- Las mejoras de recoger, triturar y familiares pasan del Mago a **El Búho**. Costes, requisitos y efectos, iguales.
+- Las mejoras de recoger, triturar y familiares pasan del Mago a **El Búho**. Requisitos y efectos, iguales.
 - También con teclado: WASD o flechas para moverse, Espacio o Intro para inscribir.
 - Con el cielo delante, el valle y la magia no se dibujan; cerrado, el cielo no cuesta nada.
 - Herramientas: `tools/sky_art.py` (nebulosa y figuras), `tools/sfx_sky.py` (cinco sonidos),
@@ -29,8 +29,10 @@ las entradas de abajo (Artes, ayudantes flojos, capas duras y Reserva).
   miraron en capturas y la entrada, la compra y el giro en vídeo dentro del juego.
 - **Pendiente:** jugarlo a mano y medir los FPS con una tarjeta gráfica real (aquí se dibuja por software); probar a
   1280x800.
-- **Ritmo, por decidir:** sin viajes al atril, el simulador (`SANCTUM_EXTRA` a 0) baja la partida de 122 a 83 min
-  (jugador normal) y de 99 a 64 (eficiente). O se suben costes, o se acepta, o se vuelve a comprar sólo en el atril.
+- **Costes más altos:** sin viajes al atril la partida se acortaba de 122 a 83 min (simulador, jugador normal), así que
+  suben los precios en maná: hasta 35, igual; los de 100 a 3.000, unas 3 veces; de 20.000 a 60.000, cerca del doble; los
+  últimos niveles, entre 1,25 y 1,6 veces. Los despertares, las Artes y el Núcleo no cambian. Queda en 117 min (normal) y
+  91 (eficiente, antes 99). La espera más larga entre compras pasa de 205 a 276 s.
 
 ## 2026-12-24 · Sólo el agujero negro absorbe: Magnetismo, Viento y Tornado nuevos
 
