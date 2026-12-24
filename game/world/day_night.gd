@@ -388,7 +388,9 @@ func _apply_clouds(k: Array, sun_to: Vector3) -> void:
 	var tint: Color = k[4]
 	var mid: Color = k[2]
 	# Con el sol bajo, la sombra tira al violeta de arriba para que lo dorado resalte.
-	var shade: Color = mid.lerp(k[3], 0.4).lerp(k[1], 0.6 * _sun_glow(sun_to.y))
+	var low: Color = k[3]
+	var high: Color = k[1]
+	var shade: Color = mid.lerp(low, 0.4).lerp(high, 0.6 * _sun_glow(sun_to.y))
 	var lit: Color = shade.lerp(tint * (CLOUD_SUN if by_sun else CLOUD_MOON), 0.2 + 0.8 * power)
 	var sun_color: Color = k[5]
 	var rim: Color = sun_color if by_sun else _moon.light_color * 0.35
