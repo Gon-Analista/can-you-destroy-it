@@ -51,14 +51,13 @@ class Situation:
 ## Adónde guiar ahora.
 static func pick(s: Situation) -> int:
 	match s.phase:
-		Phase.DOOR:
+		# Se compra mirando al cielo (Tab), en cualquier sitio: no hay adónde ir.
+		Phase.DOOR, Phase.BUY:
 			return Kind.NONE
 		Phase.CAST:
 			return Kind.CRYSTAL
 		Phase.PICKUP:
 			return Kind.SHARD if s.shard_near else Kind.CRYSTAL
-		Phase.BUY:
-			return Kind.SANCTUM
 		Phase.CRUSH:
 			if s.bag > 0 or s.hopper > 0 or s.crushing:
 				return Kind.CRUSHER

@@ -655,13 +655,14 @@ func warm_up(at: Vector3) -> void:
 func _build_materials() -> void:
 	body_material = ShaderMaterial.new()
 	body_material.shader = SHADER
-	body_material.set_shader_parameter("self_light", 0.32)
+	body_material.set_shader_parameter("self_light", 0.16)
 	sclera_material = ShaderMaterial.new()
 	sclera_material.shader = SHADER
 	sclera_material.set_shader_parameter("use_vertex_color", false)
 	sclera_material.set_shader_parameter("uv_data", false)
-	sclera_material.set_shader_parameter("albedo", Color("#fbfbff"))
-	sclera_material.set_shader_parameter("self_light", 0.6)
+	sclera_material.set_shader_parameter("albedo", Color("#efe4cc"))
+	sclera_material.set_shader_parameter("self_light", 0.34)
+	sclera_material.set_shader_parameter("paint", 0.35)
 	sclera_material.set_shader_parameter("bands", 2.0)
 	sclera_material.set_shader_parameter("rim", 0.0)
 	pupil_material = StandardMaterial3D.new()

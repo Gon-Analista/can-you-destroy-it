@@ -1,126 +1,70 @@
 class_name Grimoire
 extends Control
-## El Grimorio de Constelaciones (GDD 4.3 y 7): un libro que se abre a pantalla. A la izquierda,
-## un cielo nocturno donde cada mejora es una estrella de la constelación (más grande y brillante
-## con cada nivel; dorada y latiendo si se puede comprar). A la derecha, la página de pergamino de
-## la estrella elegida, que se escribe sola: qué hace, cómo está ahora y cómo quedará, el coste y
-## el botón INSCRIBIR. Se compra sólo junto al atril del Santuario; con Tab se puede consultar en
-## cualquier sitio.
-## Cada mejora es un medallón con su icono (dorado y latiendo si se puede comprar, cian si está
-## completa, apagado con candado si le falta algo) y sus niveles en pips debajo. Al pasar el ratón
-## por encima sale una ficha (`GrimoireTooltip`) con qué hace, ahora y siguiente, y el coste.
-## Todo se dibuja a píxel entero con las fuentes pixel del HUD.
+## El Grimorio de Constelaciones (GDD 4.3 y 7). Al abrirlo (Tab en cualquier sitio, o F en el
+## atril) el mago levanta la cabeza, la noche cae sobre el valle y aparece el cielo: cada rama de
+## mejoras es una constelación con su figura (`StarChart`), un árbol que nace abajo y se abre
+## estrella a estrella. La Potencia de cada elemento es el tronco, con una estrella por nivel.
+##
+## Al señalar una estrella, la ficha de la derecha (`StarCard`) dice qué es, qué cambia y cuánto
+## cuesta; con otro clic (o el botón) se inscribe: la luz corre por la rama y despierta a las
+## siguientes. Aquí van los textos, la entrada y la compra; el cielo lo dibuja `SkyDome`.
 
-const OPEN_SFX: AudioStream = preload("res://audio/sfx/sfx_book_open_01.ogg")
-const CLOSE_SFX: AudioStream = preload("res://audio/sfx/sfx_book_close_01.ogg")
 const TICK_SFX: AudioStream = preload("res://audio/sfx/sfx_ui_tick_01.ogg")
 const DENY_SFX: AudioStream = preload("res://audio/sfx/sfx_ui_deny_01.ogg")
 const BUY_SFX: AudioStream = preload("res://audio/sfx/sfx_upgrade_buy_01.ogg")
 const TEAR_BUY_SFX: AudioStream = preload("res://audio/sfx/sfx_tear_spend_01.ogg")
+const OPEN_SFX: AudioStream = preload("res://audio/sfx/sfx_sky_open_01.ogg")
+const CLOSE_SFX: AudioStream = preload("res://audio/sfx/sfx_sky_close_01.ogg")
+const TURN_SFX: AudioStream = preload("res://audio/sfx/sfx_sky_turn_01.ogg")
+const WAKE_SFX: AudioStream = preload("res://audio/sfx/sfx_sky_wake_01.ogg")
+const PAD_SFX: AudioStream = preload("res://audio/sfx/amb_sky_loop.ogg")
+## Pentatónica de La (semitonos): cada estrella inscrita del tronco suena una nota más arriba.
+const PENTA: PackedInt32Array = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33]
 
-const BOOK := Rect2i(70, 34, 500, 292)
-const LEFT_PAGE := Rect2i(80, 42, 236, 276)
-const RIGHT_PAGE := Rect2i(324, 42, 236, 276)
-## Última página: los nodos finales, pagados con Lágrimas del Núcleo (GDD 6.1). Se abre al llegar
-## al Corazón Cristalino; la Gran Convergencia sólo aparece con el Núcleo expuesto.
-const CORE_PAGE: StringName = &"core"
-## Páginas del Grimorio: una constelación por elemento (y la del Mago, con lo general).
-## [id del elemento ("" = Mago), nombre, color del título, cielo, cielo profundo, se abre con
-## el Pilón al...].
-# i18n
-const PAGES: Array[Array] = [
-	[&"", "MAGO", "#ffd27a", "#1b2a6b", "#141c4d", 0.0],
-	[&"spark", "CHISPA", "#ff9a3a", "#3a1840", "#26102e", 0.0],
-	[&"frost", "ESCARCHA", "#a5dae5", "#14305a", "#0d2042", 0.1],
-	[&"bolt", "RAYO", "#ffe66b", "#2a2450", "#1b1838", 0.25],
-	[&"wind", "VIENTO", "#9ff0d0", "#163a3a", "#0e2828", 0.35],
-	[&"earth", "TIERRA", "#c9a26b", "#2e2a24", "#1f1c18", 0.5],
-	[&"arcane", "ARCANO", "#c79bff", "#24164a", "#170e33", 0.75],
-	# [&"staff", "BÁCULO", ...]: apagada con el báculo (StaffCombos.ENABLED).
-	[CORE_PAGE, "NÚCLEO", "#ff7ad9", "#1e0c33", "#12061f", 0.8],
-]
-# i18n
-const PAGE_TITLES: PackedStringArray = [
-	"CONSTELACIÓN DEL MAGO",
-	"CONSTELACIÓN DE LA CHISPA",
-	"CONSTELACIÓN DE LA ESCARCHA",
-	"CONSTELACIÓN DEL RAYO",
-	"CONSTELACIÓN DEL VIENTO",
-	"CONSTELACIÓN DE LA TIERRA",
-	"CONSTELACIÓN DEL ARCANO",
-	"CONSTELACIÓN DEL NÚCLEO",
-]
-const TAB_W: int = 26
+const CORE_PAGE: StringName = StarChart.CORE_PAGE
+const PAGES: Array[Array] = StarChart.PAGES
+const OPEN_SEC: float = 1.15
+const CLOSE_SEC: float = 0.5
 const SMALL: int = UiFonts.SMALL
-const LINE: int = UiFonts.LINE
-## Primera línea de la descripción de la página derecha (debajo, AHORA y SIGUIENTE se colocan
-## según las líneas que ocupe).
-const DESC_Y: int = 106
-## Medallón de cada mejora: lado en píxeles (icono de 8x8 a x2 más el marco) y radio para el ratón.
-const MEDAL: int = 20
-const MEDAL_HIT: float = 12.0
-## El nombre va debajo del medallón y de sus pips.
-const LABEL_DY: int = 16
-
-const C_INK := Color("#2a1d4a")
-const C_INK_SOFT := Color("#6a5a86")
-const C_PAGE := Color("#f1e8d8")
-const C_PAGE_SHADE := Color("#e0d2bb")
-const C_PAGE_EDGE := Color("#c9b693")
-const C_SKY := Color("#1b2a6b")
-const C_SKY_DEEP := Color("#141c4d")
-const C_COVER := Color("#3b2a7a")
-const C_COVER_DARK := Color("#24184f")
-const C_GOLD := Color("#d8a23a")
-const C_GOLD_LIGHT := Color("#ffd27a")
-const C_CYAN := Color("#c9f6ff")
-const C_DIM := Color("#8a95c9")
-const C_LOCKED := Color("#4a4f80")
+const CARD_AT := Vector2(436, 40)
+## Fila de constelaciones, abajo a la derecha (el árbol llega hasta el borde de abajo).
+const NAV_Y: float = 330.0
+const NAV_STEP: float = 21.0
+const C_TEXT := Color("#f2f6ff")
+const C_SOFT := Color("#aab4e6")
+const C_GOLD := Color("#ffd27a")
 const C_PINK := Color("#ff7ad9")
-const C_RED := Color("#c8423a")
-const C_SHADOW := Color("#14183a")
-const C_TEAR := Color("#8a4fe0")
-
-## Iconos (ver GrimoireIcons): los usan también el Libro de Combinaciones y el HUD.
-const ICONS: Dictionary[StringName, PackedStringArray] = GrimoireIcons.ICONS
-const PAGE_ICONS: Array[PackedStringArray] = GrimoireIcons.PAGE_ICONS
-const LOCK_ICON: PackedStringArray = GrimoireIcons.LOCK_ICON
-const MANA_ICON: PackedStringArray = GrimoireIcons.MANA_ICON
+const C_TEAR := Color("#b98aff")
+const C_ASLEEP := Color("#7f8ac6")
+const C_SHADOW := Color("#070a1e")
 
 var is_open: bool = false
+## Se inscribe lejos del atril (`BalanceConfig.grimoire_buy_anywhere`).
+var buy_anywhere: bool = GameState.BALANCE.grimoire_buy_anywhere
 
 var _at_sanctum: bool = false
-var _selected: int = 0
 var _page: int = 0
+## Estrella elegida, en la lista de la constelación abierta.
+var _star: int = 0
 var _open_t: float = 0.0
 var _closing: bool = false
 var _t: float = 0.0
-var _dust: PackedVector3Array = PackedVector3Array()
-var _content: Control
-var _title: Label
-var _page_title: Label
-var _level: Label
-var _desc: Label
-var _now: Label
-var _next: Label
-var _cost: Label
-var _button: Label
-var _footer: Label
-var _mana: Label
-var _star_labels: Array[Label] = []
-var _tooltip: GrimoireTooltip
-## Mejora bajo el ratón (-1: ninguna): su ficha flota junto al medallón.
-var _hover: int = -1
-var _write_t: float = 1.0
-var _write_speed: float = 4.0
-var _deny_t: float = 0.0
-var _flash_t: PackedFloat32Array = PackedFloat32Array()
+var _sky: SkyDome
+var _card: StarCard
+var _over: Control
+var _pad: AudioStreamPlayer
 var _shown_mana: float = 0.0
-## Partículas 2D propias (píxeles dorados al inscribir): pos, vel, vida.
-var _parts_pos: PackedVector2Array = PackedVector2Array()
-var _parts_vel: PackedVector2Array = PackedVector2Array()
-var _parts_life: PackedFloat32Array = PackedFloat32Array()
-var _parts_col: PackedColorArray = PackedColorArray()
+## Textos ya traducidos de la página abierta (se rehacen al cambiar algo, no cada fotograma).
+var _names: PackedStringArray = []
+var _states: PackedInt32Array = []
+var _ready_count: PackedInt32Array = []
+var _score: String = ""
+## Sitio que ya ocupa cada nombre pintado en este fotograma.
+var _taken: Array[Rect2] = []
+## Aviso grande al inscribir.
+var _cheer: String = ""
+var _cheer_t: float = 0.0
+var _cheer_y: float = 56.0
 
 
 func _ready() -> void:
@@ -128,48 +72,30 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_flash_t.resize(GameState.UPGRADES.size())
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 4
-	for i: int in 70:
-		_dust.append(
-			Vector3(rng.randi_range(4, LEFT_PAGE.size.x - 4), rng.randi_range(18, 260), rng.randf())
-		)
-	_content = Control.new()
-	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_content.size = Vector2(640, 360)
-	add_child(_content)
-	_title = _label("", SMALL, C_GOLD_LIGHT, Rect2(80, 62, 236, LINE), 1, true)
-	for i: int in GameState.UPGRADES.size():
-		var p: Vector2i = GameState.UPGRADES[i].star_pos + LEFT_PAGE.position
-		_star_labels.append(_label("", SMALL, C_DIM, Rect2(p.x - 60, p.y + LABEL_DY, 120, LINE), 1))
-	var rx: int = RIGHT_PAGE.position.x
-	var ry: int = RIGHT_PAGE.position.y
-	_page_title = _label("", UiFonts.HEAD, C_INK, Rect2(rx + 46, ry + 12, 184, 14), 0, true)
-	_level = _label("", SMALL, C_INK_SOFT, Rect2(rx + 46, ry + 28, 184, LINE), 0)
-	_desc = _label("", SMALL, C_INK, Rect2(rx + 12, DESC_Y, 212, LINE * 5), 0)
-	UiFonts.paragraph(_desc)
-	_now = _label("", SMALL, C_INK_SOFT, Rect2(rx + 12, ry + 124, 212, LINE), 0)
-	UiFonts.paragraph(_now)
-	_next = _label("", SMALL, Color("#7a3fae"), Rect2(rx + 12, ry + 138, 212, LINE), 0)
-	UiFonts.paragraph(_next)
-	_cost = _label("", UiFonts.HEAD, C_INK, Rect2(rx + 36, ry + 179, 160, 14), 0, true)
-	_button = _label("", SMALL, C_INK, Rect2(rx + 14, ry + 213, 208, LINE), 1, true)
-	_mana = _label("", SMALL, C_GOLD_LIGHT, Rect2(rx + 106, ry - 11, 120, LINE), 2, true)
-	_footer = _label(_footer_text(), SMALL, C_CYAN, Rect2(10, 329, 620, LINE), 1, true)
-	# La ficha flotante va la última: por encima de los nombres y de la página derecha.
-	_tooltip = GrimoireTooltip.new()
-	_content.add_child(_tooltip)
+	_sky = SkyDome.new()
+	_sky.name = "Sky"
+	add_child(_sky)
+	_over = Control.new()
+	_over.name = "Labels"
+	_over.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_over.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_over.draw.connect(_draw_over)
+	add_child(_over)
+	_card = StarCard.new()
+	_card.name = "Card"
+	_card.position = CARD_AT
+	add_child(_card)
+	_pad = AudioStreamPlayer.new()
+	_pad.name = "SkyPad"
+	_pad.bus = &"Ambience"
+	_pad.stream = PAD_SFX  # bucle activado en la importación
+	add_child(_pad)
 	Events.grimoire_requested.connect(open)
 	Events.grimoire_page_requested.connect(open_at)
 	Events.mana_changed.connect(func(_m: int) -> void: _refresh())
 	Events.tears_changed.connect(func(_n: int) -> void: _refresh())
-	Events.locale_changed.connect(func() -> void: _footer.text = _footer_text())
+	Events.locale_changed.connect(_refresh)
 	set_process(false)
-
-
-func _footer_text() -> String:
-	return tr("Q/E ELEMENTO  ·  W/S ESTRELLA  ·  CLIC O ESPACIO: INSCRIBIR  ·  TAB / ESC CERRAR")
 
 
 func open(at_sanctum: bool) -> void:
@@ -177,72 +103,121 @@ func open(at_sanctum: bool) -> void:
 		_at_sanctum = at_sanctum or _at_sanctum
 		_refresh()
 		return
+	var from_scratch: bool = not is_open
 	is_open = true
 	_closing = false
 	_at_sanctum = at_sanctum
 	visible = true
-	_open_t = 0.0
 	_shown_mana = GameState.progression.mana
-	# Abre por la mejora más barata que se pueda comprar (o la primera sin completar).
+	_cheer_t = 0.0
+	# Mira a la mejora más barata que se pueda comprar (o a la última constelación que se miró).
 	var best: UpgradeNode = GameState.cheapest_affordable()
 	if best:
-		_selected = GameState.UPGRADES.find(best)
-	_page = _page_of(GameState.UPGRADES[_selected])
-	_write_t = 0.0
-	_write_speed = 2.5
+		_page = StarChart.page_of(best)
+	if from_scratch:
+		_open_t = 0.0
+		_sky.look_at_page(_page, true)
+	else:
+		_sky.look_at_page(_page)
+	_sky.sync(false)
+	_sky.set_open(_ease(_open_t))
+	_sky.set_live(true)
+	_star = _best_star()
+	if best:
+		_star = _star_of(GameState.UPGRADES.find(best))
+	_sky.pointed = _star
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	AudioDirector.play_sfx(OPEN_SFX, -4.0)
+	AudioDirector.play_sfx(OPEN_SFX, -3.0)
+	AudioDirector.muffle_music(true, OPEN_SEC)
+	_pad.volume_db = -50.0
+	_pad.play()
+	Events.stargaze_changed.emit(true, OPEN_SEC * 0.8)
 	Events.grimoire_opened.emit()
-	_refresh()
+	_refresh(true)
 	set_process(true)
 
 
-## Abre el libro (para comprar) directamente por la página `page_id` (la Vitrina del Báculo).
+## Abre el cielo directamente por la constelación `page_id` (la Vitrina del Báculo).
 func open_at(page_id: StringName) -> void:
 	open(true)
 	for i: int in PAGES.size():
-		if PAGES[i][0] == page_id and i != _page:
+		if PAGES[i][0] == page_id:
 			_page = i
-			var nodes: Array[int] = _page_nodes()
-			if not nodes.is_empty():
-				_selected = nodes[0]
-			_refresh()
-			return
+			_star = _best_star()
+			_sky.look_at_page(_page, _open_t < 0.1)
+			_sky.pointed = _star
+			_refresh(true)
 
 
 func close() -> void:
 	if not is_open or _closing:
 		return
 	_closing = true
-	_set_hover(-1)
-	AudioDirector.play_sfx(CLOSE_SFX, -6.0)
+	Events.sky_covered.emit(false)
+	Events.stargaze_changed.emit(false, CLOSE_SEC)
+	AudioDirector.play_sfx(CLOSE_SFX, -5.0)
+	AudioDirector.muffle_music(false, CLOSE_SEC)
+
+
+## Pantalla de carga: el cielo dibujado unos fotogramas detrás, para compilar sus sombreadores antes
+## de jugar (la primera vez que se pulsa Tab no da tirón).
+func warm_up() -> void:
+	_sky.warm_up()
+
+
+func can_inscribe() -> bool:
+	return _at_sanctum or buy_anywhere
+
+
+# --- Entrada --------------------------------------------------------------------------------
 
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		var hover: int = _star_at((event as InputEventMouseMotion).position)
-		_set_hover(hover)
-		if hover >= 0 and hover != _selected:
-			select(hover)
+		var at: Vector2 = (event as InputEventMouseMotion).position
+		_sky.mouse = ((at / size) * 2.0 - Vector2.ONE).clampf(-1.0, 1.0)
+		_point_at(at)
 	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 		var mb: InputEventMouseButton = event
-		if mb.button_index != MOUSE_BUTTON_LEFT:
-			return
-		var tab: int = _tab_at(mb.position)
-		var star: int = _star_at(mb.position)
-		if tab >= 0:
-			open_page(tab)
-		elif star >= 0:
-			select(star)
-		elif _button_rect().has_point(mb.position - _ofs()):
-			try_buy()
+		match mb.button_index:
+			MOUSE_BUTTON_LEFT:
+				_click(mb.position)
+			MOUSE_BUTTON_WHEEL_UP:
+				open_page(wrapi(_page - 1, 0, PAGES.size()))
+			MOUSE_BUTTON_WHEEL_DOWN:
+				open_page(wrapi(_page + 1, 0, PAGES.size()))
 		accept_event()
 
 
+func _point_at(at: Vector2) -> void:
+	if _closing or _sky.turning() > 0.5 or _card_rect().has_point(at):
+		return
+	var star: int = _sky.star_at(at)
+	if star >= 0 and star != _star:
+		_choose(star)
+
+
+func _click(at: Vector2) -> void:
+	if _closing:
+		return
+	var nav: int = _nav_at(at)
+	if nav >= 0:
+		open_page(nav)
+	elif _card.button_rect().has_point(at):
+		try_buy()
+	elif _sky.turning() <= 0.5 and not _card_rect().has_point(at):
+		var star: int = _sky.star_at(at)
+		if star >= 0:
+			if star != _star:
+				_choose(star)
+			try_buy()
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_open:
+	if not is_open or _closing:
 		if event.is_action_pressed(&"open_grimoire"):
 			var sanctum: Sanctum = get_tree().get_first_node_in_group(&"sanctum") as Sanctum
+			GameState.progression.learn(&"sky")
 			open(sanctum != null and sanctum.player_in_range())
 			get_viewport().set_input_as_handled()
 		return
@@ -253,12 +228,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	):
 		close()
 	elif event.is_action_pressed(&"ui_up") or event.is_action_pressed(&"move_forward"):
-		_step_star(-1)
+		_step_star(Vector2.UP)
 	elif event.is_action_pressed(&"ui_down") or event.is_action_pressed(&"move_back"):
-		_step_star(1)
-	elif event.is_action_pressed(&"cycle_element_left") or event.is_action_pressed(&"ui_left"):
+		_step_star(Vector2.DOWN)
+	elif event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"move_left"):
+		_step_star(Vector2.LEFT)
+	elif event.is_action_pressed(&"ui_right") or event.is_action_pressed(&"move_right"):
+		_step_star(Vector2.RIGHT)
+	elif event.is_action_pressed(&"cycle_element_left"):
 		open_page(wrapi(_page - 1, 0, PAGES.size()))
-	elif event.is_action_pressed(&"cycle_element_right") or event.is_action_pressed(&"ui_right"):
+	elif event.is_action_pressed(&"cycle_element_right"):
 		open_page(wrapi(_page + 1, 0, PAGES.size()))
 	elif event.is_action_pressed(&"ui_accept"):
 		try_buy()
@@ -267,647 +246,387 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-## Abre la constelación de un elemento (pasa la página con su aleteo).
+## Gira el cielo hasta la constelación `page`.
 func open_page(page: int) -> void:
-	if page == _page:
+	if page == _page or _closing:
 		return
 	_page = page
-	_set_hover(-1)
-	var nodes: Array[int] = _page_nodes()
-	if not nodes.is_empty():
-		_selected = nodes[0]
-	_write_t = 0.0
-	_write_speed = 4.0
-	AudioDirector.play_sfx(OPEN_SFX, -10.0, 1.25)
-	_refresh()
+	_sky.look_at_page(page)
+	_star = _best_star()
+	_sky.pointed = _star
+	AudioDirector.play_sfx(TURN_SFX, -7.0, randf_range(0.95, 1.05))
+	_refresh(true)
 
 
-## Ficha flotante de la mejora `i` bajo el ratón (-1 la quita).
-func _set_hover(i: int) -> void:
-	_hover = i
-	if i < 0 or _page_locked():
-		_hover = -1
-		_tooltip.hide_tip()
-		return
-	_show_tooltip()
-
-
-func _show_tooltip() -> void:
-	var node: UpgradeNode = GameState.UPGRADES[_hover]
-	var center := Vector2(node.star_pos + LEFT_PAGE.position)
-	_tooltip.show_for(node, center, Color(str(PAGES[_page][2])))
-
-
-## Mejora bajo el ratón (para pruebas y capturas).
-func hovered() -> int:
-	return _hover
-
-
-## Índices (en GameState.UPGRADES) de las estrellas de la página abierta.
-func _page_nodes() -> Array[int]:
-	var out: Array[int] = []
-	var el: StringName = PAGES[_page][0]
-	for i: int in GameState.UPGRADES.size():
-		var n: UpgradeNode = GameState.UPGRADES[i]
-		if n.element == el and GameState.progression.is_revealed(n):
-			out.append(i)
-	return out
-
-
-func _page_of(node: UpgradeNode) -> int:
-	for i: int in PAGES.size():
-		if PAGES[i][0] == node.element:
-			return i
-	return 0
-
-
-func _page_locked() -> bool:
-	return _page_sealed(_page) or _page_nodes().is_empty()
-
-
-## La página del Núcleo duerme hasta llegar al Corazón Cristalino (o tener alguna Lágrima).
-func _page_sealed(page: int) -> bool:
-	var prog: Progression = GameState.progression
-	if PAGES[page][0] == CORE_PAGE:
-		return prog.deepest_layer < TearDrops.HEART_LAYER and prog.tears_total == 0
-	return not _has_nodes(page)
-
-
-func _step_star(dir: int) -> void:
-	var nodes: Array[int] = _page_nodes()
-	if nodes.is_empty():
-		return
-	var at: int = maxi(nodes.find(_selected), 0)
-	select(nodes[wrapi(at + dir, 0, nodes.size())])
-
-
-## Elige una estrella (con sonido y la página que se reescribe).
+## Elige una mejora por su índice en `GameState.UPGRADES` (gira hasta su constelación).
 func select(i: int) -> void:
-	if not GameState.progression.is_revealed(GameState.UPGRADES[i]):
+	var node: UpgradeNode = GameState.UPGRADES[i]
+	if not GameState.progression.is_revealed(node):
 		return
-	_selected = i
-	_write_t = 0.0
-	_write_speed = 5.0
-	AudioDirector.play_sfx(TICK_SFX, -6.0)
-	_refresh()
+	open_page(StarChart.page_of(node))
+	_choose(_star_of(i))
+
+
+## La mejora elegida (null: la raíz de la constelación).
+func selected_node() -> UpgradeNode:
+	return _stars()[_star].node
+
+
+func _choose(star: int) -> void:
+	_star = star
+	_sky.pointed = star
+	AudioDirector.play_sfx(TICK_SFX, -8.0, randf_range(0.96, 1.06))
+	_refresh(true)
+
+
+## La estrella visible más cercana hacia `dir`.
+func _step_star(dir: Vector2) -> void:
+	var stars: Array[StarChart.Star] = _stars()
+	var best: int = -1
+	var best_d: float = INF
+	for i: int in stars.size():
+		if i == _star or not _shown(i):
+			continue
+		var d: Vector2 = stars[i].pos - stars[_star].pos
+		var along: float = d.dot(dir)
+		if along <= 2.0:
+			continue
+		var cost: float = along + absf(d.dot(dir.orthogonal())) * 2.2
+		if cost < best_d:
+			best = i
+			best_d = cost
+	if best >= 0:
+		_choose(best)
 
 
 func try_buy() -> void:
-	if _page_locked():
-		_deny_t = 0.35
+	var s: StarChart.Star = _stars()[_star]
+	var can_buy: bool = StarChart.state_of(s, GameState.progression) == StarChart.State.READY
+	if (
+		s.node == null
+		or not can_buy
+		or not can_inscribe()
+		or StarChart.is_sealed(_page, GameState.progression)
+	):
+		_card.deny()
 		AudioDirector.play_sfx(DENY_SFX, -2.0)
 		return
-	var node: UpgradeNode = GameState.UPGRADES[_selected]
-	var block: StringName = GameState.progression.purchase_block(node)
-	if block != &"" or not _at_sanctum:
-		_deny_t = 0.35
-		AudioDirector.play_sfx(DENY_SFX, -2.0)
+	var sleeping: int = _count(StarChart.State.ASLEEP)
+	if not GameState.buy_upgrade(s.node):
 		return
-	if not GameState.buy_upgrade(node):
-		return
-	# Suave y con una pizca de variación: se oye muchas veces seguidas.
+	var level: int = GameState.progression.get_level(s.node.id)
+	var full: bool = level >= s.node.get_max_level()
 	AudioDirector.play_sfx(BUY_SFX, -5.0, randf_range(0.97, 1.03))
-	if node.pays_with_tears():
+	var note: int = PENTA[mini(level - 1, PENTA.size() - 1)]
+	AudioDirector.play_sfx(WAKE_SFX, -4.0, pow(2.0, float(note) / 12.0 - 1.0))
+	if s.node.pays_with_tears():
 		AudioDirector.play_sfx(TEAR_BUY_SFX, -2.0)
-	_flash_t[_selected] = 1.0
-	_write_t = 0.0
-	_write_speed = 1.6
-	var star: Vector2 = Vector2(node.star_pos + LEFT_PAGE.position)
-	_burst(star, 26, [C_GOLD_LIGHT, C_PINK, C_CYAN])
-	_burst(_button_rect().get_center(), 18, [C_GOLD_LIGHT, C_GOLD])
-	var lvl: int = GameState.progression.get_level(node.id)
-	var title: String = tr("¡%s %s!") % [tr(node.display_name).to_upper(), _roman(lvl)]
-	if lvl < node.level_names.size() and node.level_names[lvl] != "":
-		# Mejoras que cambian la forma del hechizo: se anuncia la forma nueva.
-		title = tr("¡%s!") % tr(node.level_names[lvl]).to_upper()
-	Events.hint.emit(title, C_GOLD_LIGHT)
-	_refresh()
+	_sky.sync(true)
+	var opened: bool = _count(StarChart.State.ASLEEP) < sleeping
+	_sky.celebrate(_star, full or opened or s.node.needed_ratio(level - 1) > 0.0)
+	_cheer = tr("¡%s!") % _bought_name(s, level)
+	_cheer_t = 1.0
+	# Arriba, salvo que la estrella esté ahí: que no la tape.
+	_cheer_y = 56.0 if _sky.screen_of(_star).y > 130.0 else 170.0
+	# En el tronco se pasa a la estrella siguiente: seguir subiendo es seguir pulsando.
+	if s.is_trunk() and not full:
+		_star += 1
+		_sky.pointed = _star
+	_refresh(true)
 
 
-func _process(delta: float) -> void:
+## Lo que se acaba de ganar: la forma nueva del hechizo o la mejora y su nivel.
+func _bought_name(s: StarChart.Star, level: int) -> String:
+	var n: UpgradeNode = s.node
+	if s.is_trunk():
+		return tr(n.level_names[level]).to_upper()
+	var text: String = tr(n.display_name).to_upper()
+	return text if n.get_max_level() == 1 else "%s %d" % [text, level]
+
+
+# --- Estado ---------------------------------------------------------------------------------
+
+
+func _stars() -> Array[StarChart.Star]:
+	return _sky.constellations[_page].stars
+
+
+func _shown(i: int) -> bool:
+	var s: StarChart.Star = _stars()[i]
+	return s.node == null or GameState.progression.is_revealed(s.node)
+
+
+func _count(state: int) -> int:
+	var n: int = 0
+	for s: StarChart.Star in _stars():
+		n += int(StarChart.state_of(s, GameState.progression) == state)
+	return n
+
+
+## La estrella de la constelación abierta que toca comprar de la mejora `index`.
+func _star_of(index: int) -> int:
+	var stars: Array[StarChart.Star] = _stars()
+	var last: int = 0
+	for i: int in stars.size():
+		if stars[i].index != index:
+			continue
+		last = i
+		if StarChart.state_of(stars[i], GameState.progression) != StarChart.State.LIT:
+			return i
+	return last
+
+
+## La primera que se puede inscribir; si no, la primera a la que ya se llega.
+func _best_star() -> int:
+	var stars: Array[StarChart.Star] = _stars()
+	for want: int in [StarChart.State.READY, StarChart.State.OPEN]:
+		for i: int in stars.size():
+			if StarChart.state_of(stars[i], GameState.progression) == want:
+				return i
+	return 0
+
+
+func _refresh(fresh: bool = false) -> void:
+	if not is_open:
+		return
+	var prog: Progression = GameState.progression
+	_sky.sync(true)
+	_card.show_star(_stars()[_star], _page, can_inscribe(), fresh)
+	var sealed: bool = StarChart.is_sealed(_page, prog)
+	_names.clear()
+	_states.clear()
+	for s: StarChart.Star in _stars():
+		_states.append(StarChart.State.ASLEEP if sealed else StarChart.state_of(s, prog))
+		if s.node == null:
+			_names.append("")
+		elif s.is_trunk():
+			_names.append(tr(s.node.level_names[s.level + 1]).to_upper())
+		else:
+			_names.append(tr(s.node.display_name).to_upper())
+	var t: Vector2i = StarChart.tally(_stars(), prog)
+	_score = tr("%d DE %d ESTRELLAS") % [t.x, t.y]
+	_ready_count.clear()
+	for page: int in PAGES.size():
+		var n: int = 0
+		for s: StarChart.Star in _sky.constellations[page].stars:
+			n += int(StarChart.state_of(s, prog) == StarChart.State.READY and s.node != null)
+		_ready_count.append(0 if StarChart.is_sealed(page, prog) else n)
+
+
+# --- Fotograma ------------------------------------------------------------------------------
+
+
+static func _ease(t: float) -> float:
+	return t * t * (3.0 - 2.0 * t)
+
+
+func _process(raw: float) -> void:
+	var delta: float = raw / maxf(Engine.time_scale, 0.01)
 	_t += delta
 	if _closing:
-		_open_t = maxf(0.0, _open_t - delta * 6.0)
+		_open_t = maxf(0.0, _open_t - delta / CLOSE_SEC)
 		if _open_t <= 0.0:
-			is_open = false
-			_closing = false
-			visible = false
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-			Events.grimoire_closed.emit()
-			set_process(false)
+			_finish_close()
 			return
-	else:
-		_open_t = minf(1.0, _open_t + delta * 5.0)
-	_write_t = minf(1.0, _write_t + delta * _write_speed)
-	_desc.visible_ratio = _write_t
-	_deny_t = maxf(0.0, _deny_t - delta)
-	for i: int in _flash_t.size():
-		_flash_t[i] = maxf(0.0, _flash_t[i] - delta * 1.5)
+	elif _open_t < 1.0:
+		_open_t = minf(1.0, _open_t + delta / OPEN_SEC)
+		if _open_t >= 1.0:
+			Events.sky_covered.emit(true)
+	_pad.volume_db = lerpf(-50.0, -12.0, sqrt(_open_t))
+	_sky.set_open(_ease(_open_t))
+	_sky.tick(delta)
+	_card.tick(delta)
+	_cheer_t = maxf(0.0, _cheer_t - delta * 0.6)
 	var target: float = GameState.progression.mana
 	_shown_mana = lerpf(_shown_mana, target, 1.0 - exp(-delta * 12.0))
 	if absf(_shown_mana - target) < 0.5:
 		_shown_mana = target
-	if PAGES[_page][0] == CORE_PAGE:
-		_mana.text = tr("LÁGRIMAS  %d") % GameState.progression.tears
-	else:
-		_mana.text = tr("MANÁ  %s") % Hud.format_int(roundi(_shown_mana))
-	_update_particles(delta)
-	_content.position = _ofs()
-	# El coste tiembla en rojo si no se puede inscribir.
-	var shake: float = sin(_deny_t * 70.0) * 3.0 * (_deny_t / 0.35)
-	_cost.position.x = RIGHT_PAGE.position.x + 36 + roundi(shake)
-	queue_redraw()
+	# Las letras llegan cuando el cielo ya está; al girar, la ficha espera a que se pare.
+	var ink: float = smoothstep(0.7, 1.0, _open_t)
+	_over.modulate.a = ink
+	_card.modulate.a = ink * (1.0 - _sky.turning() * 0.85)
+	_over.queue_redraw()
 
 
-## Desplazamiento del libro mientras se abre o se cierra: sube desde abajo a píxel entero.
-func _ofs() -> Vector2:
-	var k: float = 1.0 - pow(1.0 - _open_t, 3.0)
-	return Vector2(0, roundi((1.0 - k) * 260.0))
+func _finish_close() -> void:
+	is_open = false
+	_closing = false
+	visible = false
+	_sky.set_live(false)
+	_pad.stop()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Events.grimoire_closed.emit()
+	set_process(false)
 
 
-func _refresh() -> void:
-	if not is_open:
-		return
-	if _hover >= 0:
-		_show_tooltip()
-	var prog: Progression = GameState.progression
-	var page: Array = PAGES[_page]
-	_title.text = tr(PAGE_TITLES[_page])
-	_title.add_theme_color_override(&"font_color", Color(str(page[2])))
-	for i: int in GameState.UPGRADES.size():
-		var n: UpgradeNode = GameState.UPGRADES[i]
-		var lvl: int = prog.get_level(n.id)
-		var label: Label = _star_labels[i]
-		label.visible = n.element == page[0] and prog.is_revealed(n) and not _page_locked()
-		var block: StringName = prog.purchase_block(n)
-		# Con candado sólo el icono: el nombre sale en la ficha al pasar el ratón.
-		label.text = tr(n.display_name).to_upper() if block != &"locked" else ""
-		var c: Color = C_DIM
-		if block == &"max":
-			c = C_CYAN
-		elif block == &"":
-			c = C_GOLD_LIGHT
-		elif block == &"locked":
-			c = C_LOCKED
-		elif lvl > 0:
-			c = Color("#c79bff")
-		label.add_theme_color_override(&"font_color", c)
-		_place_star_label(label, n)
-	if _page_locked():
-		_page_title.text = tr(str(page[1]))
-		_level.text = tr("ELEMENTO DORMIDO")
-		_desc.text = (
-			tr("Su constelación aún no brilla. Despertará cuando el Pilón de Maná llegue al %d %%.")
-			% roundi(VariantCast.to_float(page[5]) * 100.0)
-		)
-		if page[0] == CORE_PAGE:
-			_level.text = tr("PÁGINA SELLADA")
-			_desc.text = tr(
-				(
-					"Late muy dentro del Cristal Madre. Excava hasta el Corazón Cristalino: allí lloran"
-					+ " las Lágrimas del Núcleo que abren esta página."
-				)
-			)
-		_now.text = ""
-		_next.text = ""
-		_cost.text = ""
-		_button.text = tr("SELLADO")
-		_button.add_theme_color_override(&"font_color", C_INK_SOFT)
-		return
-	var node: UpgradeNode = GameState.UPGRADES[_selected]
-	var level: int = prog.get_level(node.id)
-	var max_level: int = node.get_max_level()
-	var block_sel: StringName = prog.purchase_block(node)
-	_page_title.text = tr(node.display_name).to_upper()
-	_level.text = tr("NIVEL %d DE %d") % [level, max_level]
-	_desc.text = tr(node.description)
-	_now.text = tr("AHORA: %s") % tr(node.describe_level(level))
-	if level < max_level:
-		_next.text = tr("SIGUIENTE: %s") % tr(node.describe_level(level + 1))
-	else:
-		_next.text = ""
-	_layout_texts()
-	if level < max_level:
-		var cost: int = node.cost_for_level(level)
-		_cost.text = Hud.format_int(cost)
-		var ok: bool = (prog.tears if node.pays_with_tears() else prog.mana) >= cost
-		_cost.add_theme_color_override(&"font_color", C_INK if ok else C_RED)
-	else:
-		_cost.text = ""
-	match block_sel:
-		&"max":
-			_button.text = tr("¡CONSTELACIÓN COMPLETA!")
-		&"locked":
-			_button.text = tr("NECESITA: %s") % _prereq_names(node)
-		&"apex":
-			_button.text = apex_text(node, level)
-		&"mana":
-			_button.text = (
-				tr("TE FALTAN %s DE MANÁ") % Hud.format_int(node.cost_for_level(level) - prog.mana)
-			)
-		&"tears":
-			var missing: int = node.cost_for_level(level) - prog.tears
-			_button.text = (
-				tr("TE FALTA 1 LÁGRIMA") if missing == 1 else tr("TE FALTAN %d LÁGRIMAS") % missing
-			)
-		_:
-			_button.text = (
-				tr("INSCRIBIR  [CLIC]") if _at_sanctum else tr("VE AL ATRIL DEL SANTUARIO")
-			)
-	var can_buy: bool = block_sel == &"" and _at_sanctum
-	_button.add_theme_color_override(&"font_color", C_INK if can_buy else C_INK_SOFT)
-
-
-## Nombre centrado bajo su estrella, pero entero dentro de la página del cielo.
-func _place_star_label(label: Label, node: UpgradeNode) -> void:
-	var w: float = UiFonts.BODY.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL).x
-	var cx: float = node.star_pos.x + LEFT_PAGE.position.x
-	var lo: float = LEFT_PAGE.position.x + 4.0
-	var hi: float = LEFT_PAGE.end.x - 4.0 - w
-	label.size.x = w
-	label.position.x = roundf(clampf(cx - w * 0.5, lo, hi))
-	# Al pie de la página no cabe debajo: el nombre va encima del medallón.
-	var below: int = node.star_pos.y + LABEL_DY
-	if below + LINE > LEFT_PAGE.size.y - 2:
-		below = node.star_pos.y - MEDAL / 2 - LINE - 1
-	label.position.y = LEFT_PAGE.position.y + below
-
-
-## La descripción ocupa las líneas que necesite; AHORA y SIGUIENTE van justo debajo.
-func _layout_texts() -> void:
-	var pitch: int = UiFonts.PITCH
-	var y: int = DESC_Y + _desc.get_line_count() * pitch + 5
-	_desc.size.y = _desc.get_line_count() * pitch
-	for l: Label in [_now, _next]:
-		l.position.y = y
-		l.size.y = LINE
-		y += l.get_line_count() * pitch + 1
-
-
-func _prereq_names(node: UpgradeNode) -> String:
-	var names: PackedStringArray = []
-	for req: StringName in node.prerequisites:
-		if String(req).begins_with("recipe:"):
-			names.append(tr("DESCUBRIR LA BOLA DE FUEGO"))
-		elif String(req).begins_with("pylon:"):
-			names.append(
-				tr("EL PILÓN AL %d %%") % roundi(float(String(req).get_slice(":", 1)) * 100.0)
-			)
-		for n: UpgradeNode in GameState.UPGRADES:
-			if n.id == req:
-				names.append(tr(n.display_name).to_upper())
-	return ", ".join(names)
-
-
-func _star_at(p: Vector2) -> int:
-	var local: Vector2 = p - _ofs()
-	for i: int in _page_nodes():
-		var d: Vector2 = (
-			(local - Vector2(GameState.UPGRADES[i].star_pos + LEFT_PAGE.position)).abs()
-		)
-		if d.x <= MEDAL_HIT and d.y <= MEDAL_HIT + 3.0:
-			return i
-	return -1
-
-
-## Pestaña bajo el puntero (o -1).
-func _tab_at(p: Vector2) -> int:
-	var local: Vector2 = p - _ofs()
-	for i: int in PAGES.size():
-		if _tab_rect(i).has_point(local):
-			return i
-	return -1
-
-
-func _tab_rect(i: int) -> Rect2:
-	return Rect2(LEFT_PAGE.position.x + 4 + i * (TAB_W + 2), LEFT_PAGE.position.y + 2, TAB_W, 14)
+func _card_rect() -> Rect2:
+	return Rect2(CARD_AT, Vector2(StarCard.W, _card.button_rect().end.y - CARD_AT.y + StarCard.PAD))
 
 
 func _button_rect() -> Rect2:
-	return Rect2(RIGHT_PAGE.position.x + 14, RIGHT_PAGE.position.y + 208, 208, 22)
+	return _card.button_rect()
 
 
-func _draw() -> void:
-	var o: Vector2 = _ofs()
-	# Velo sobre el valle (tramado, como el resto de transparencias pixel art).
-	var veil: float = _open_t * 0.6
-	draw_rect(Rect2(Vector2.ZERO, size), Color(C_SHADOW, veil))
-	# Tapas de cuero con esquinas de oro.
-	var book := Rect2(Vector2(BOOK.position) + o, Vector2(BOOK.size))
-	draw_rect(book.grow(2), C_SHADOW)
-	draw_rect(book, C_COVER_DARK)
-	draw_rect(book.grow(-2), C_COVER)
-	for corner: Vector2 in [
-		book.position,
-		book.position + Vector2(book.size.x - 10, 0),
-		book.position + Vector2(0, book.size.y - 10),
-		book.end - Vector2(10, 10)
-	]:
-		draw_rect(Rect2(corner, Vector2(10, 10)), C_GOLD)
-		draw_rect(Rect2(corner + Vector2(3, 3), Vector2(4, 4)), C_GOLD_LIGHT)
-	_draw_left_page(o)
-	_draw_right_page(o)
-	# Lomo.
-	draw_rect(Rect2(Vector2(316, 40) + o, Vector2(8, 280)), C_COVER_DARK)
-	draw_rect(Rect2(Vector2(319, 40) + o, Vector2(2, 280)), C_GOLD)
-	for i: int in _parts_pos.size():
-		if _parts_life[i] > 0.0:
-			draw_rect(Rect2(_parts_pos[i].round() + o, Vector2(2, 2)), _parts_col[i])
+## Sitio de la constelación `i` en la fila de abajo.
+func _nav_rect(i: int) -> Rect2:
+	var mid: float = CARD_AT.x + StarCard.W * 0.5
+	var x: float = mid + (float(i) - float(PAGES.size() - 1) * 0.5) * NAV_STEP
+	return Rect2(roundf(x) - 10.0, NAV_Y - 10.0, 20.0, 20.0)
 
 
-func _draw_left_page(o: Vector2) -> void:
-	var page_def: Array = PAGES[_page]
-	var sky := Color(str(page_def[3]))
-	var deep := Color(str(page_def[4]))
-	var page := Rect2(Vector2(LEFT_PAGE.position) + o, Vector2(LEFT_PAGE.size))
-	draw_rect(page, sky)
-	# Franja más profunda abajo, separada con tramado de 1 px.
-	var deep_y: float = page.position.y + 200.0
-	draw_rect(Rect2(page.position.x, deep_y, page.size.x, page.end.y - deep_y), deep)
-	for x: int in range(0, int(page.size.x), 2):
-		draw_rect(Rect2(page.position.x + x + 0.0, deep_y - 1.0, 1, 1), deep)
-	# Polvo de estrellas que titila.
-	var step: float = floor(_t * 6.0)
-	for d: Vector3 in _dust:
-		var on: bool = fmod(d.z * 13.0 + step * 0.37, 1.0) > 0.25
-		if on and d.y > 20.0:
-			draw_rect(Rect2(page.position + Vector2(d.x, d.y), Vector2(1, 1)), Color(C_CYAN, 0.75))
-	_draw_tabs(o)
-	if _page_locked():
-		# Elemento dormido: un sello grande en el centro.
-		_draw_icon(GrimoireIcons.LOCK_ICON, page.get_center() - Vector2(16, 24), 4, C_LOCKED)
-		return
-	# Trazos de la constelación: punteados; dorados entre estrellas ya despiertas.
-	var prog: Progression = GameState.progression
-	var nodes: Array[int] = _page_nodes()
-	for k: int in nodes.size():
-		if nodes.size() < 2 or (nodes.size() == 2 and k == 1):
-			break
-		var na: UpgradeNode = GameState.UPGRADES[nodes[k]]
-		var nb: UpgradeNode = GameState.UPGRADES[nodes[(k + 1) % nodes.size()]]
-		var a := Vector2(na.star_pos + LEFT_PAGE.position) + o
-		var b := Vector2(nb.star_pos + LEFT_PAGE.position) + o
-		var lit: bool = prog.get_level(na.id) > 0 and prog.get_level(nb.id) > 0
-		var n: int = int(a.distance_to(b) / 3.0)
-		for j: int in n:
-			if j % 2 == 0:
-				var p: Vector2 = a.lerp(b, float(j) / float(n)).round()
-				draw_rect(Rect2(p, Vector2(1, 1)), C_GOLD if lit else C_LOCKED)
-	for i: int in nodes:
-		_draw_star(i, Vector2(GameState.UPGRADES[i].star_pos + LEFT_PAGE.position) + o)
-
-
-## Pestañas de los elementos, arriba de la página: la abierta, unida a la página.
-func _draw_tabs(o: Vector2) -> void:
+func _nav_at(p: Vector2) -> int:
 	for i: int in PAGES.size():
-		var r := Rect2(_tab_rect(i).position + o, _tab_rect(i).size)
-		var col := Color(str(PAGES[i][2]))
-		var open_tab: bool = i == _page
-		var empty: bool = _page_sealed(i)
-		draw_rect(r.grow(1), C_SHADOW)
-		draw_rect(r, Color(str(PAGES[i][3])) if open_tab else C_COVER_DARK)
-		if open_tab:
-			draw_rect(Rect2(r.position + Vector2(0, r.size.y - 2), Vector2(r.size.x, 2)), col)
-		var icon: PackedStringArray = (
-			GrimoireIcons.LOCK_ICON if empty else GrimoireIcons.PAGE_ICONS[i]
-		)
-		var ic: Color = col if not empty else C_LOCKED
-		if not open_tab and not empty:
-			ic = col.darkened(0.35)
-		_draw_icon(icon, r.position + Vector2(r.size.x * 0.5 - 4, 3), 1, ic)
+		if _nav_rect(i).has_point(p):
+			return i
+	return -1
 
 
-func _has_nodes(page: int) -> bool:
-	for n: UpgradeNode in GameState.UPGRADES:
-		if n.element == PAGES[page][0]:
-			return true
-	return false
+# --- Textos ---------------------------------------------------------------------------------
 
 
-## Medallón de una mejora: marco del color de su estado, icono del color de la constelación y
-## pips de nivel debajo.
-func _draw_star(i: int, c: Vector2) -> void:
-	var node: UpgradeNode = GameState.UPGRADES[i]
-	var prog: Progression = GameState.progression
-	var level: int = prog.get_level(node.id)
-	var max_level: int = node.get_max_level()
-	var block: StringName = prog.purchase_block(node)
-	var accent := Color(str(PAGES[_page][2]))
-	var frame: Color = C_DIM
-	var icon_col: Color = accent.darkened(0.35)
-	var plate: Color = C_SKY_DEEP
-	if block == &"max":
-		frame = C_CYAN
-		icon_col = accent
-	elif block == &"":
-		frame = C_GOLD_LIGHT if fmod(_t, 0.8) < 0.5 else C_GOLD
-		icon_col = accent.lightened(0.15)
-		plate = C_COVER
-	elif block == &"locked":
-		frame = C_LOCKED
-		icon_col = C_LOCKED
-	elif level > 0:
-		frame = Color("#c79bff")
-	var flash: float = _flash_t[i]
-	var half: int = MEDAL / 2
-	var box := Rect2(c - Vector2(half, half), Vector2(MEDAL, MEDAL))
-	if flash > 0.0:
-		frame = frame.lerp(Color.WHITE, flash)
-		box = box.grow(roundi(flash * 3.0))
-	draw_rect(box.grow(1), C_SHADOW)
-	draw_rect(box, frame)
-	draw_rect(box.grow(-1), plate)
-	if i == _hover:
-		draw_rect(box.grow(-1), Color(frame, 0.25))
-	_draw_icon(GrimoireIcons.icon_for(node), c - Vector2(8, 8), 2, icon_col)
-	if block == &"locked":
-		# Le falta algo: candado pequeño en la esquina (el icono sigue diciendo qué es).
-		var lock_at: Vector2 = box.position + Vector2(box.size.x - 5, box.size.y - 5)
-		draw_rect(Rect2(lock_at - Vector2(1, 1), Vector2(9, 8)), C_SHADOW)
-		_draw_icon(GrimoireIcons.LOCK_ICON, lock_at, 1, C_DIM)
-	# Se puede comprar: una gota de maná (o Lágrima) pequeña en la esquina.
-	if block == &"":
-		var drop: PackedStringArray = (
-			GrimoireIcons.TEAR_ICON if node.pays_with_tears() else GrimoireIcons.MANA_ICON
-		)
-		var corner: Vector2 = box.position + Vector2(box.size.x - 5, -3)
-		draw_rect(Rect2(corner - Vector2(1, 1), Vector2(9, 9)), C_SHADOW)
-		_draw_icon(drop, corner, 1, C_TEAR if node.pays_with_tears() else C_PINK)
-	# Pips de nivel bajo el medallón (2x2 con 1 px de hueco).
-	if max_level > 1:
-		var pw: int = max_level * 3 - 1
-		var px0: float = c.x - floorf(pw * 0.5)
-		for k: int in max_level:
-			var pip := Rect2(px0 + k * 3, c.y + half + 2, 2, 2)
-			var pip_on: Color = C_GOLD_LIGHT if node.is_apotheosis_purchase(k) else C_PINK
-			draw_rect(pip, pip_on if k < level else C_LOCKED)
-	if node.id == GameState.GRAND_CONVERGENCE and level == 0:
-		# El hito final: cinco rayos de los colores de los elementos que giran y laten.
-		for k: int in 5:
-			var a: float = floor(_t * 6.0) * TAU / 48.0 + TAU * float(k) / 5.0
-			var ray: float = half + 10.0 + fmod(_t * 2.0, 1.0) * 4.0
-			for j: int in range(half + 4, roundi(ray), 2):
-				var p := (c + Vector2(cos(a), sin(a)) * float(j)).round()
-				draw_rect(Rect2(p, Vector2(1, 1)), Color(str(PAGES[k + 1][2])))
-	# Anillo giratorio del medallón elegido (8 puntos que avanzan a 8 fps).
-	if i == _selected:
-		var rr: float = half + 6.0
-		var rot: float = floor(_t * 8.0) * TAU / 32.0
-		for k: int in 8:
-			var a: float = rot + TAU * float(k) / 8.0
-			var dot := Rect2((c + Vector2(cos(a), sin(a)) * rr).round(), Vector2(2, 2))
-			# El anillo pasa por detrás de los nombres: un punto encima de una letra la cambia.
-			if not _over_label(dot):
-				draw_rect(dot, C_GOLD_LIGHT)
-	# Destello expansivo al inscribir.
-	if flash > 0.0:
-		var rr2: float = (1.0 - flash) * 28.0 + half
-		for k: int in 16:
-			var a: float = TAU * float(k) / 16.0
-			draw_rect(
-				Rect2((c + Vector2(cos(a), sin(a)) * rr2).round(), Vector2(1, 1)),
-				Color(C_GOLD_LIGHT, flash)
-			)
-
-
-## ¿Pisa este rectángulo (coordenadas de dibujo) el nombre de alguna estrella de la página?
-func _over_label(r: Rect2) -> bool:
-	var o: Vector2 = _ofs()
-	for l: Label in _star_labels:
-		var box := Rect2(l.position + o, l.size)
-		if not l.visible or l.text == "" or not box.intersects(r):
-			continue
-		# Sólo el ancho del texto (centrado en su caja), no la caja entera.
-		var font: Font = l.get_theme_font(&"font")
-		var fs: int = l.get_theme_font_size(&"font_size")
-		var pad: float = (
-			(font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x - box.size.x) * 0.5
-		)
-		box = box.grow_individual(pad, 0, pad, 0)
-		if box.intersects(r):
-			return true
-	return false
-
-
-func _draw_right_page(o: Vector2) -> void:
-	var page := Rect2(Vector2(RIGHT_PAGE.position) + o, Vector2(RIGHT_PAGE.size))
-	draw_rect(page, C_PAGE)
-	draw_rect(Rect2(page.position, Vector2(4, page.size.y)), C_PAGE_SHADE)
-	draw_rect(
-		Rect2(page.position + Vector2(0, page.size.y - 3), Vector2(page.size.x, 3)), C_PAGE_EDGE
+func _draw_over() -> void:
+	var accent: Color = StarChart.color_of(_page)
+	var calm: float = 1.0 - _sky.turning()
+	# Nombre de la constelación, arriba a la izquierda.
+	var title: String = tr(str(PAGES[_page][4]))
+	_print(UiFonts.TITLE, UiFonts.BIG, title, Vector2(14, 8), Color(accent.lightened(0.3), calm))
+	_print(
+		UiFonts.BOLD,
+		SMALL,
+		"%s  ·  %s" % [tr(str(PAGES[_page][1])), _score],
+		Vector2(15, 34),
+		Color(C_SOFT, calm)
 	)
-	if _page_locked():
-		var lock_at: Vector2 = page.position + Vector2(10, 8)
-		draw_rect(Rect2(lock_at - Vector2(2, 2), Vector2(32, 32)), C_PAGE_EDGE)
-		draw_rect(Rect2(lock_at, Vector2(28, 28)), C_COVER_DARK)
-		_draw_icon(
-			GrimoireIcons.PAGE_ICONS[_page], lock_at + Vector2(2, 2), 3, Color(str(PAGES[_page][2]))
-		)
-		return
-	var node: UpgradeNode = GameState.UPGRADES[_selected]
-	var prog: Progression = GameState.progression
-	var level: int = prog.get_level(node.id)
-	var max_level: int = node.get_max_level()
-	# Icono de la rama en un medallón.
-	var icon_at: Vector2 = page.position + Vector2(10, 8)
-	draw_rect(Rect2(icon_at - Vector2(2, 2), Vector2(32, 32)), C_GOLD)
-	draw_rect(Rect2(icon_at, Vector2(28, 28)), C_SKY)
-	_draw_icon(GrimoireIcons.icon_for(node), icon_at + Vector2(2, 2), 3, C_GOLD_LIGHT)
-	# Pips de nivel.
-	for k: int in max_level:
-		var p: Vector2 = page.position + Vector2(46 + k * 9, 44)
-		draw_rect(Rect2(p, Vector2(7, 5)), C_INK_SOFT)
-		draw_rect(Rect2(p + Vector2(1, 1), Vector2(5, 3)), C_PINK if k < level else C_PAGE)
-	# Separador ornamental.
-	for x: int in range(12, 224, 4):
-		draw_rect(Rect2(page.position + Vector2(x, 56), Vector2(2, 1)), C_PAGE_EDGE)
-	# Coste con la gota de maná.
-	if level < max_level:
-		var cost_at: Vector2 = page.position + Vector2(14, 178)
-		if node.pays_with_tears():
-			_draw_icon(GrimoireIcons.TEAR_ICON, cost_at, 2, C_TEAR)
-		else:
-			_draw_icon(GrimoireIcons.MANA_ICON, cost_at, 2, C_PINK)
-	# Botón.
-	var b := Rect2(_button_rect().position + o, _button_rect().size)
-	var block: StringName = prog.purchase_block(node)
-	var can_buy: bool = block == &"" and _at_sanctum
-	var face: Color = C_GOLD_LIGHT if can_buy else C_PAGE_SHADE
-	if can_buy and fmod(_t, 1.0) < 0.5:
-		face = C_GOLD_LIGHT.lightened(0.15)
-	draw_rect(b.grow(1), C_INK if can_buy else C_PAGE_EDGE)
-	draw_rect(b, face)
-	draw_rect(
-		Rect2(b.position + Vector2(0, b.size.y - 2), Vector2(b.size.x, 2)),
-		C_GOLD if can_buy else C_PAGE_EDGE
+	_draw_funds()
+	if calm > 0.02:
+		_draw_names(calm)
+	_draw_nav()
+	_draw_cheer()
+
+
+func _draw_funds() -> void:
+	var tears: bool = PAGES[_page][0] == CORE_PAGE
+	var text: String = (
+		str(GameState.progression.tears) if tears else Hud.format_int(roundi(_shown_mana))
 	)
+	var w: float = StarCard._width(UiFonts.TITLE, text, UiFonts.HEAD)
+	var x: float = CARD_AT.x + StarCard.W - w
+	_print(UiFonts.TITLE, UiFonts.HEAD, text, Vector2(x, 18), C_TEXT)
+	var icon: PackedStringArray = GrimoireIcons.TEAR_ICON if tears else GrimoireIcons.MANA_ICON
+	StarCard.draw_icon(_over, icon, Vector2(x - 13, 21), 1, C_TEAR if tears else C_PINK)
+	var label: String = tr("LÁGRIMAS") if tears else tr("MANÁ")
+	var lw: float = StarCard._width(UiFonts.BOLD, label)
+	_print(UiFonts.BOLD, SMALL, label, Vector2(x - 19 - lw, 20), C_SOFT)
 
 
-func _draw_icon(rows: PackedStringArray, at: Vector2, px: int, col: Color) -> void:
-	var hi: Color = col.lightened(0.5)
-	for y: int in rows.size():
-		var row: String = rows[y]
-		for x: int in row.length():
-			var ch: String = row[x]
-			if ch == ".":
+## Nombres junto a sus estrellas: las mejoras de las ramas siempre; del tronco, sólo la que toca
+## y la señalada (catorce nombres a la vez no se leen).
+func _draw_names(calm: float) -> void:
+	var stars: Array[StarChart.Star] = _stars()
+	_taken.clear()
+	for trunk: bool in [false, true]:
+		for i: int in stars.size():
+			var s: StarChart.Star = stars[i]
+			if s.node == null or s.is_trunk() != trunk or not _shown(i):
 				continue
-			draw_rect(
-				Rect2(at + Vector2(x * px, y * px), Vector2(px, px)), hi if ch == "+" else col
+			var st: int = _states[i]
+			var next: bool = st == StarChart.State.READY or st == StarChart.State.OPEN
+			if trunk and i != _star and not next:
+				continue
+			var spot: Vector2 = _name_spot(i, trunk)
+			_print(UiFonts.BOLD, SMALL, _names[i], spot, Color(_name_color(i, st), calm))
+
+
+func _name_color(i: int, state: int) -> Color:
+	if i == _star:
+		return C_TEXT
+	match state:
+		StarChart.State.READY:
+			return C_GOLD
+		StarChart.State.LIT:
+			return StarChart.color_of(_page).lightened(0.35)
+		StarChart.State.ASLEEP:
+			return C_ASLEEP
+	return C_SOFT
+
+
+## Dónde va el nombre de la estrella `i` (esquina de arriba): debajo del medallón; en el tronco, al
+## lado que no tape otro nombre.
+func _name_spot(i: int, trunk: bool) -> Vector2:
+	var at: Vector2 = _sky.screen_of(i)
+	var w: float = StarCard._width(UiFonts.BOLD, _names[i])
+	var last_x: float = CARD_AT.x - 6.0 - w
+	if not trunk:
+		var under := Vector2(clampf(at.x - w * 0.5, 4.0, last_x), minf(at.y + 19.0, 346.0))
+		_taken.append(Rect2(under, Vector2(w, 13)))
+		return under
+	var right := Vector2(clampf(at.x + 15.0, 4.0, last_x), at.y - 7.0)
+	var left := Vector2(clampf(at.x - 15.0 - w, 4.0, last_x), at.y - 7.0)
+	var first: Vector2 = right if _stars()[i].pos.x >= StarChart.CANVAS.x * 0.5 else left
+	for spot: Vector2 in [first, left if first == right else right]:
+		var box := Rect2(spot, Vector2(w, 13))
+		if not _taken.any(func(r: Rect2) -> bool: return r.intersects(box)):
+			_taken.append(box)
+			return spot
+	return first
+
+
+func _draw_nav() -> void:
+	var prog: Progression = GameState.progression
+	for i: int in PAGES.size():
+		var r: Rect2 = _nav_rect(i)
+		var c: Vector2 = r.get_center()
+		var here: bool = i == _page
+		var col: Color = StarChart.color_of(i)
+		var sealed: bool = StarChart.is_sealed(i, prog)
+		_over.draw_circle(c, 9.0, Color(C_SHADOW, 0.72))
+		_over.draw_arc(c, 9.0, 0.0, TAU, 28, Color(col, 1.0 if here else 0.3), 1.0)
+		if here:
+			_over.draw_arc(c, 11.0, 0.0, TAU, 32, Color(col, 0.45), 1.0)
+		var icon: PackedStringArray = (
+			GrimoireIcons.LOCK_ICON if sealed else GrimoireIcons.PAGE_ICONS[i]
+		)
+		StarCard.draw_icon(_over, icon, c - Vector2(4, 4), 1, col if here else Color(col, 0.65))
+		if _ready_count[i] > 0:
+			# Cuántas estrellas esperan ahí.
+			var b: Vector2 = c + Vector2(6, -9)
+			var pulse: float = 0.5 + 0.5 * sin(_t * 4.2)
+			_over.draw_circle(b, 5.0 + pulse * 0.6, C_GOLD)
+			var n: String = str(_ready_count[i])
+			var w: float = StarCard._width(UiFonts.BOLD, n)
+			var at := Vector2(roundf(b.x - w * 0.5), roundf(b.y + 4.0))
+			_over.draw_string(
+				UiFonts.BOLD, at, n, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL, Color("#2a1d4a")
 			)
-
-
-func _burst(at: Vector2, n: int, colors: Array[Color]) -> void:
-	for k: int in n:
-		var a: float = randf() * TAU
-		_parts_pos.append(at)
-		_parts_vel.append(Vector2(cos(a), sin(a)) * randf_range(40.0, 120.0) + Vector2(0, -40))
-		_parts_life.append(randf_range(0.4, 0.9))
-		_parts_col.append(colors[k % colors.size()])
-
-
-func _update_particles(delta: float) -> void:
-	var i: int = 0
-	while i < _parts_pos.size():
-		_parts_life[i] -= delta
-		if _parts_life[i] <= 0.0:
-			_parts_pos.remove_at(i)
-			_parts_vel.remove_at(i)
-			_parts_life.remove_at(i)
-			_parts_col.remove_at(i)
-			continue
-		_parts_vel[i] += Vector2(0, 160.0) * delta
-		_parts_pos[i] += _parts_vel[i] * delta
-		i += 1
-
-
-static func _roman(n: int) -> String:
-	var numerals: PackedStringArray = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
-	return numerals[clampi(n, 0, numerals.size() - 1)]
-
-
-func _label(
-	text: String, font_size: int, color: Color, r: Rect2, align: int, bold: bool = false
-) -> Label:
-	var l := Label.new()
-	l.text = tr(text)
-	l.horizontal_alignment = align as HorizontalAlignment
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var head: bool = font_size >= UiFonts.HEAD
-	l.add_theme_font_override(
-		&"font", (UiFonts.TITLE if head else UiFonts.BOLD) if bold else UiFonts.BODY
+	var left: float = _nav_rect(0).position.x - 9.0
+	var right: float = _nav_rect(PAGES.size() - 1).end.x + 3.0
+	_print(UiFonts.BOLD, SMALL, "Q", Vector2(left, NAV_Y - 7), C_SOFT)
+	_print(UiFonts.BOLD, SMALL, "E", Vector2(right, NAV_Y - 7), C_SOFT)
+	var help: String = tr("CLIC: INSCRIBIR  ·  TAB: VOLVER")
+	var hw: float = StarCard._width(UiFonts.BODY, help)
+	_print(
+		UiFonts.BODY,
+		SMALL,
+		help,
+		Vector2(CARD_AT.x + (StarCard.W - hw) * 0.5, NAV_Y + 14),
+		Color(C_SOFT, 0.8)
 	)
-	l.add_theme_font_size_override(&"font_size", font_size)
-	l.add_theme_color_override(&"font_color", color)
-	l.position = r.position
-	l.size = r.size
-	_content.add_child(l)
-	return l
 
 
-## Por qué espera el último tramo de una Potencia: la Ascensión o la Apoteosis, con el cristal
-## a cierta fracción (lo usa también la ficha, `GrimoireTooltip`).
-static func apex_text(node: UpgradeNode, level: int) -> String:
-	var pct: int = roundi(node.needed_ratio(level) * 100.0)
-	if node.is_apotheosis_purchase(level):
-		return node.tr("APOTEOSIS: CON EL CRISTAL AL %d %%") % pct
-	return node.tr("ASCENSIÓN: CON EL CRISTAL AL %d %%") % pct
+func _draw_cheer() -> void:
+	if _cheer_t <= 0.0:
+		return
+	var a: float = clampf(_cheer_t * 3.0, 0.0, 1.0)
+	var w: float = StarCard._width(UiFonts.TITLE, _cheer, UiFonts.BIG)
+	var rise: float = roundf(pow(1.0 - _cheer_t, 2.0) * 10.0)
+	var at := Vector2(maxf(6.0, SkyDome.CENTER.x - w * 0.5), _cheer_y - rise)
+	_print(UiFonts.TITLE, UiFonts.BIG, _cheer, at, Color(C_GOLD, a))
+
+
+## Texto con contorno en `at` (esquina de arriba), a píxel entero.
+func _print(font: Font, px: int, text: String, at: Vector2, col: Color) -> void:
+	var base := (at + Vector2(0, font.get_ascent(px))).round()
+	var edge := Color(C_SHADOW, col.a * 0.9)
+	var fat: int = UiFonts.OUTLINE * (2 if px == UiFonts.BIG else 1)
+	_over.draw_string_outline(font, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, fat, edge)
+	_over.draw_string(font, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)

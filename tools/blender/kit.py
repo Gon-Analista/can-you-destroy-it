@@ -259,6 +259,98 @@ def _evaluated(ob) -> Geo:
     return g
 
 
+def chisel(g: Geo, planes, hard=0.75, wear=0.2, seed=1) -> Geo:
+    """Talla la pieza en unas `planes` caras planas, como madera o piedra trabajada a gubia: agrupa
+    los triángulos por hacia dónde miran, lleva cada vértice a los planos que toca (así las aristas
+    salen rectas) y aclara los cantos, gastados. `hard`: 0 = normales suaves, 1 = caras planas."""
+    f = np.array([(t[0], t[i], t[i + 1]) for t in g.f for i in range(1, len(t) - 1)])
+    # Todos los triángulos hacia fuera, que es como los deja `normals`.
+    smooth = normals(g)
+    p = g.v[f]
+    nn = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0])
+    area = np.linalg.norm(nn, axis=1)
+    ok = area > 1e-10
+    f, p, nn, area = f[ok], p[ok], nn[ok], area[ok]
+    nn = nn / area[:, None]
+    nn *= np.where(np.einsum("ij,ij->i", nn, smooth[f].sum(axis=1)) < 0, -1.0, 1.0)[:, None]
+    mid = p.mean(axis=1)
+    reach = np.sqrt(area.sum() * 0.5 / planes)
+    rng = np.random.default_rng(seed)
+    pick = rng.choice(len(f), planes, replace=False, p=area / area.sum())
+    cn, cp = nn[pick], mid[pick]
+    for _ in range(14):
+        cost = 2.2 * (1.0 - nn @ cn.T) + ((mid[:, None] - cp[None]) ** 2).sum(axis=2) / reach**2 * 0.35
+        own = cost.argmin(axis=1)
+        for k in range(planes):
+            m = own == k
+            if m.any():
+                s = (nn[m] * area[m, None]).sum(axis=0)
+                cn[k] = s / max(np.linalg.norm(s), 1e-9)
+                cp[k] = np.average(mid[m], axis=0, weights=area[m])
+    touch = [set() for _ in g.v]
+    for t, k in zip(f, own):
+        for i in t:
+            touch[i].add(int(k))
+    v = g.v.copy()
+    edge = np.zeros(len(v))
+    for i, ks in enumerate(touch):
+        if not ks:
+            continue
+        ks = list(ks)
+        a = cn[ks]
+        lim = 0.04
+        x = np.linalg.solve(a.T @ a + np.eye(3) * lim, a.T @ (a * cp[ks]).sum(axis=1) + lim * g.v[i])
+        step = x - g.v[i]
+        far = np.linalg.norm(step)
+        # En lo fino (puntas, faldones) se tocan planos opuestos: ahí casi no se mueve.
+        room = reach * (0.35 if (a @ a.T).min() > 0.0 else 0.05)
+        v[i] = g.v[i] + step * min(1.0, room / max(far, 1e-9))
+        if len(ks) > 1:
+            out = a.mean(axis=0)
+            # Sólo los cantos que sobresalen (los pliegues los oscurece `shade`).
+            if ((cp[ks] - v[i]) @ out).mean() < 0:
+                edge[i] = np.clip((1.0 - (a @ a.T).min()) * 2.2, 0.0, 1.0)
+    slot, idx, on, faces = {}, [], [], []
+    for t, k in zip(f, own):
+        q = []
+        for i in t:
+            key = (int(i), int(k))
+            if key not in slot:
+                slot[key] = len(idx)
+                idx.append(int(i))
+                on.append(smooth[i] * (1.0 - hard) + cn[k] * hard)
+            q.append(slot[key])
+        faces.append(q)
+    o = Geo(v[idx], faces)
+    o.n = np.array(on)
+    o.n /= np.linalg.norm(o.n, axis=1)[:, None]
+    o.c = g.c[idx] * (1.0 + edge[idx, None] * wear) + edge[idx, None] * wear * 0.12
+    o.gloss, o.sway, o.pat = g.gloss[idx], g.sway[idx], g.pat[idx]
+    return o
+
+
+def facet(g: Geo) -> Geo:
+    """Caras planas de verdad, para piezas pequeñas (plumas, mechones, cuernos)."""
+    v, f, n, idx = [], [], [], []
+    ref = g.n if g.n is not None else normals(g)
+    for t in g.f:
+        t = list(t)
+        p = g.v[t]
+        nn = sum(np.cross(p[i] - p[0], p[i + 1] - p[0]) for i in range(1, len(t) - 1))
+        ln = np.linalg.norm(nn)
+        if ln < 1e-12:
+            continue
+        nn = nn / ln * (1.0 if nn @ ref[t].sum(axis=0) >= 0 else -1.0)
+        f.append(range(len(v), len(v) + len(t)))
+        v += list(p)
+        n += [nn] * len(t)
+        idx += t
+    o = Geo(np.array(v), f)
+    o.n = np.array(n)
+    o.c, o.gloss, o.sway, o.pat = g.c[idx], g.gloss[idx], g.sway[idx], g.pat[idx]
+    return o
+
+
 def normals(g: Geo):
     me = _mesh(g)
     n = np.empty(len(me.vertices) * 3)
@@ -310,7 +402,17 @@ def shade(g: Geo, blockers, reach, strength=0.6, rays=40) -> Geo:
 
 def bake_object(name, g: Geo, parent, at=(0, 0, 0), morph=None):
     """Objeto final con color, UV (vaivén, brillo) y normales suaves; `morph` = forma «Open»."""
-    me = _mesh(g, name)
+    if g.n is None:
+        me = _mesh(g, name)
+    else:
+        # Con normales a medida las caras vienen sueltas: se orientan según ellas.
+        faces = []
+        for t in g.f:
+            p = g.v[list(t)]
+            nn = sum(np.cross(p[i] - p[0], p[i + 1] - p[0]) for i in range(1, len(t) - 1))
+            faces.append(tuple(t) if nn @ g.n[list(t)].sum(axis=0) >= 0 else tuple(t[::-1]))
+        me = bpy.data.meshes.new(name)
+        me.from_pydata(to_blender(g.v).tolist(), [], faces)
     ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
     ob.parent = parent

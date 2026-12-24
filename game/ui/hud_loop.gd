@@ -1,6 +1,7 @@
 class_name HudLoop
 extends Control
-## HUD del bucle de juego (GDD 10.2): barra del Pilón arriba con sus marcas, maná y bolsa abajo a
+## HUD del bucle de juego (GDD 10.2): panel del mago arriba a la
+## izquierda con la barra del Pilón debajo, maná y bolsa abajo a
 ## la derecha, avisos en el centro, el aviso de la tecla junto a la mira (entero sólo mientras no
 ## se sabe, ver `Guidance.prompt_mode`) y la guía de objetivos (`ObjectiveGuide`), que dice
 ## adónde ir. Todo reacciona: los números ruedan, la barra destella con cada entrega, la bolsa
@@ -19,7 +20,7 @@ const C_PINK := Color("#ff7ad9")
 const C_VIOLET := Color("#c79bff")
 const C_DEEP := Color("#654fae")
 const C_FRAME := Color("#2a43a7")
-const BAR := Rect2i(8, 17, 152, 8)
+const BAR := Rect2i(8, 72, 152, 8)
 const SMALL: int = UiFonts.SMALL
 const LINE: int = UiFonts.LINE
 ## Altura de la línea del maná (y de su gota).
@@ -39,6 +40,8 @@ var intro: bool = false:
 		if _pylon_title:
 			_pylon_title.visible = not v
 			_pylon_pct.visible = not v
+		if wizard:
+			wizard.visible = not v
 		if _guide:
 			_guide.suppressed = v
 		if stations:
@@ -46,6 +49,8 @@ var intro: bool = false:
 		queue_redraw()
 ## Nombres de las estaciones del valle (ver StationLabels).
 var stations: StationLabels
+## El mago: retrato, rango y Reserva, arriba a la izquierda.
+var wizard: WizardPanel
 var _camera: Camera3D
 var _pylon_title: Label
 var _pylon_pct: Label
@@ -83,8 +88,8 @@ var _t: float = 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_pylon_title = _label("PILÓN DE MANÁ", SMALL, C_CYAN, Rect2(8, 3, 152, LINE), 0)
-	_pylon_pct = _label("", SMALL, C_TEXT, Rect2(8, 29, 152, LINE), 0)
+	_pylon_title = _label("PILÓN DE MANÁ", SMALL, C_CYAN, Rect2(8, 57, 152, LINE), 0)
+	_pylon_pct = _label("", SMALL, C_TEXT, Rect2(8, 57, 152, LINE), 2)
 	_mana = _label("", UiFonts.HEAD, C_TEXT, Rect2(452, MANA_Y, 176, UiFonts.HEAD_LINE), 2, true)
 	_mana_gain = _label("", SMALL, C_PINK, Rect2(452, 302, 176, LINE), 2)
 	_bag = _label("", SMALL, C_TEXT, Rect2(428, 314, 200, LINE), 2)
@@ -108,6 +113,11 @@ func _ready() -> void:
 	stations.suppressed = intro
 	add_child(stations)
 	move_child(stations, 0)
+	wizard = WizardPanel.new()
+	wizard.name = "Wizard"
+	wizard.position = Vector2(6, 5)
+	wizard.visible = not intro
+	add_child(wizard)
 	_tears = TearCounter.new()
 	_tears.name = "Tears"
 	add_child(_tears)
@@ -268,7 +278,7 @@ func _process(delta: float) -> void:
 	var available: bool = _guide.has_new_upgrade()
 	if available and not _had_available and prog.tutorial_step == Tutorial.Step.DONE:
 		AudioDirector.play_sfx(AVAILABLE_SFX, -2.0)
-		_push_hint(tr("¡MEJORA DISPONIBLE EN EL SANTUARIO!"), C_GOLD)
+		_push_hint(tr("¡MEJORA DISPONIBLE!  TAB: MIRA AL CIELO"), C_GOLD)
 	_had_available = available
 	queue_redraw()
 

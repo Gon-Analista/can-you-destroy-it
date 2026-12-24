@@ -138,6 +138,7 @@ trail_length = 0.32
 [resource]
 script = ExtResource("1_yc431")
 id = &"spark"
+mana_cost = 3.0
 display_name = "Chispa"
 color = Color(1, 0.64705884, 0.22745098, 1)
 tiers = Array[ExtResource("2_qc2j2")]([SubResource("tier_1"), SubResource("tier_2"), SubResource("tier_3"), SubResource("tier_4"), SubResource("tier_5")])
@@ -146,5 +147,5 @@ power_stat = &"spark_tier"
 size_stat = &"spark_size"
 damage_growth = 1.429
 cooldown_growth = 0.95
-apex_damage_mult = 3.15
-apotheosis_damage_mult = 5.5
+apex_damage_mult = 1.33
+apotheosis_damage_mult = 2.0

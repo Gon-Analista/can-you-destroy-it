@@ -1,7 +1,7 @@
 class_name CrystalCombos
 extends Node
 ## Lo que hacen en el Cristal Madre las combinaciones y las reacciones: lanzas que perforan,
-## rayos que saltan a otros puntos, el Trueno que baja del cielo, el pulso del Magnetismo y las
+## rayos que saltan a otros puntos, el Trueno que baja del cielo, los tajos del viento y las
 ## reacciones Explosión de Vapor (fuego sobre hielo) y Temple (hielo sobre fuego), que se
 ## descubren al provocarlas.
 
@@ -16,6 +16,7 @@ var _arcs: CrystalArcs
 var _shards: ShardPool
 var _hd_fx: HdImpact
 var _fx: ImpactFx
+var _blades: WindBlades
 var _steam: GPUParticles3D
 var _rng := RandomNumberGenerator.new()
 
@@ -36,6 +37,10 @@ func setup(
 	_steam.emitting = false
 	_steam.lifetime = 2.2
 	add_child(_steam)
+	_blades = WindBlades.new()
+	_blades.name = "WindBlades"
+	add_child(_blades)
+	_blades.setup(crystal, shards)
 
 
 ## Explosión de Vapor: fuego sobre cristal congelado. +50 % de daño, nube de vapor y el doble
@@ -84,7 +89,7 @@ func pierce(hit: SpellHit) -> void:
 	var prev: Vector3 = hit.position
 	for k: int in steps:
 		var p: Vector3 = hit.position + dir * (0.6 + 0.9 * float(k + 1))
-		if _crystal.dig(p, -dir, each, true, hit.size) < 0.0:
+		if _crystal.dig_for(hit, p, -dir, each) < 0.0:
 			break
 		if recipe.chain_count > 0 and k % 3 == 0:
 			_arcs.strike(p, -dir, 0.7, recipe.circle_hot * 1.5)
@@ -116,8 +121,9 @@ func chain(hit: SpellHit, count: int) -> void:
 		var normal: Vector3 = r["normal"]
 		_arcs.bolt_between(hit.position + n * 0.2, p, 0.12, col, 0.4)
 		var worth: float = maxf(1.0, float(hit.damage) * 0.2)
-		if _crystal.dig(p, normal, worth, hit.recipe != null) > 0.0:
-			_shards.spawn_worth(p, normal, worth, 1.0, _crystal.hit_layer())
+		var got: float = _crystal.dig_for(hit, p, normal, worth)
+		if got > 0.0:
+			_shards.spawn_worth(p, normal, got, 1.0, _crystal.hit_layer())
 		_fx.play(p, normal, hit.tier, false, 0.7)
 
 
@@ -196,8 +202,9 @@ func resonance_pulse(hit: SpellHit) -> void:
 				_arcs.bolt_between(center, p, 0.22, col, 0.45)
 				# Sólo suelta fragmentos donde el cristal cede (el Núcleo no da nada gratis).
 				var worth: float = maxf(1.0, float(hit.damage) * 0.1)
-				if _crystal.dig(p, n, worth, true) > 0.0:
-					_shards.spawn_worth(p, n, worth, 1.2, _crystal.hit_layer())
+				var got: float = _crystal.dig_for(hit, p, n, worth)
+				if got > 0.0:
+					_shards.spawn_worth(p, n, got, 1.2, _crystal.hit_layer())
 				_hd_fx.play(p, n, hit.tier, true, false, 0.7)
 		)
 	var cam: Camera3D = get_viewport().get_camera_3d()
@@ -205,14 +212,18 @@ func resonance_pulse(hit: SpellHit) -> void:
 		(cam as CameraRig).add_trauma(0.4)
 
 
-## Magnetismo: rayos desde el mago a su alrededor; aviso si no había nada que atraer.
-func magnet_pulse(at: Vector3, pulled: int) -> void:
-	for k: int in mini(pulled + 4, 12):
-		var a: float = TAU * float(k) / 12.0
-		var to: Vector3 = at + Vector3(cos(a), 0.2, sin(a)) * _rng.randf_range(4.0, 9.0)
-		_arcs.bolt_between(at + Vector3.UP * 0.8, to, 0.08, Color(0.8, 0.9, 2.0), 0.5)
-	if pulled == 0:
-		Events.hint.emit(tr("NO HAY FRAGMENTOS CERCA"), Color("#a5c8ff"))
+## Viento y Tornado: tajos que cruzan el impacto (ver WindBlades). Los dicta la receta o, en un
+## disparo suelto, su elemento.
+func cuts(hit: SpellHit) -> void:
+	var el: ElementDef = hit.element_def
+	if hit.recipe and hit.recipe.cut_count > 0:
+		_blades.cut(hit, hit.recipe.cut_count, hit.recipe.cut_length)
+	elif hit.recipe == null and el and el.cut_count > 0:
+		_blades.cut(hit, el.cut_count, el.cut_length)
+
+
+func warm_up(at: Vector3, normal: Vector3) -> void:
+	_blades.warm_up(at, normal)
 
 
 func _puff(at: Vector3) -> void:

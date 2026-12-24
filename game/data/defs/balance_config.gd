@@ -8,6 +8,9 @@ extends Resource
 @export var hand_capacity: int = 1
 @export var first_upgrade_cost: int = 5
 @export var autosave_interval_sec: float = 30.0
+## Con Tab se inscribe en cualquier sitio. Apagado, el cielo sólo se consulta y hay que ir al
+## atril del Santuario para comprar.
+@export var grimoire_buy_anywhere: bool = true
 
 @export_group("Sensación del golpe")
 ## Si se pulsa durante el enfriamiento, el lanzamiento se guarda este tiempo
@@ -31,20 +34,19 @@ extends Resource
 ## primera Potencia de la Bola de Fuego (minuto 5 a 16 según el simulador), para que se
 ## descubra pronto y como premio visible de esa compra: un círculo que encaja con la carga
 ## completa y avisa de cuándo soltar; luego uno más cada dos niveles, hasta 5 a nivel 10 y 11, y
-## 6 en la Apoteosis (nivel 12).
+## 6 desde la Apoteosis (nivel 12).
 @export var charge_stages_by_level: PackedInt32Array = PackedInt32Array(
-	[0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6]
+	[0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6, 6]
 )
-## Premio de la carga completa según el nivel del combinado (una entrada por nivel, del 1 al 12):
+## Premio de la carga completa según el nivel del combinado (una entrada por nivel, del 1 al 15):
 ## soltar con todas las etapas multiplica el daño por esto (en los combinados que se cargan,
 ## `SpellRecipe.charge_payoff` = 1); cada etapa completada se lleva su parte (geométrica: con 5
 ## etapas y x10, cada círculo que encaja multiplica x1,58). Los de toque (`charge_payoff` 0) no lo
-## tienen: salen casi enteros sin cargar. Sube desde el nivel 6, un poco en cada uno, y se dobla en
-## la Ascensión (11) y otra vez en la Apoteosis (12): ahí, con todo al máximo, tres o cuatro
-## combinados cargados deshacen el cristal.
+## tienen: salen casi enteros sin cargar. Sube desde el nivel 6, un poco en cada uno, y da el
+## salto en las bombas (13 a 15).
 ## Ver `ChargeStages.bonus`.
 @export var full_charge_bonus_by_level: PackedFloat32Array = PackedFloat32Array(
-	[1.0, 1.0, 1.0, 1.0, 1.0, 1.15, 1.35, 1.6, 1.9, 2.2, 4.5, 10.0]
+	[1.0, 1.0, 1.0, 1.0, 1.0, 1.15, 1.35, 1.6, 1.9, 2.2, 2.6, 3.2, 4.5, 6.5, 10.0]
 )
 ## Duración mínima de cada etapa (s): si las etapas no caben en la carga del hechizo, la carga
 ## se alarga y ese tiempo se descuenta de la recarga (el ciclo y el daño por segundo no cambian).
@@ -52,20 +54,36 @@ extends Resource
 ## Recarga mínima tras un combinado cuando se le descuenta el tiempo de más de la carga (s).
 @export var charge_stage_cooldown_floor_sec: float = 0.25
 
+@export_group("Reserva de maná")
+## Con lo que se lanza (`ManaReserve`): tope y lo que se rellena por segundo sin mejoras.
+@export var reserve_max: float = 100.0
+@export var reserve_flow: float = 4.0
+## Tras estos segundos sin lanzar se rellena `reserve_rest_mult` veces más deprisa.
+@export var reserve_rest_delay_sec: float = 1.0
+@export var reserve_rest_mult: float = 3.0
+## Parte del coste que devuelve un golpe resonante.
+@export_range(0.0, 1.0) var reserve_resonant_refund: float = 0.5
+## Coste de cada hechizo (`mana_cost` de ElementDef y SpellRecipe) según su nivel, del 1 al 15.
+@export var mana_cost_by_level: PackedFloat32Array = PackedFloat32Array(
+	[1.0, 1.0, 1.0, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 2.0, 2.3, 2.6, 3.0]
+)
+
 @export_group("Rendimiento del cristal")
 ## Maná de cada fragmento entregado según el Pilón (progreso real, 0-1): tramos lineales entre los
 ## puntos `mana_yield_at` con los multiplicadores `mana_yield_mult` (misma longitud). Sólo el maná,
 ## como la Pureza: el Pilón sigue sumando el valor real del fragmento. Los primeros minutos van
-## a x1 (ya afinados con el tutorial); a la mitad de la partida, cuando la Corteza y el Manto
-## daban poco y se esperaba demasiado entre mejoras, x2; desde el 15 % vuelve a x1 hacia el 30 %,
-## cuando los combinados grandes ya dan maná de sobra (ver `tools/balance_sim.py`).
-@export var mana_yield_at: PackedFloat32Array = PackedFloat32Array([0.0, 0.001, 0.004, 0.15, 0.3])
-@export var mana_yield_mult: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 2.0, 2.0, 1.0])
+## a x1 (ya afinados con el tutorial); a la mitad de la partida, cuando la dureza del
+## Manto y de las Venas deja poca esencia por golpe, hasta x2,8; desde el 30 % baja hacia x1,4 al
+## 60 %, cuando los combinados grandes ya dan maná de sobra (ver `tools/balance_sim.py`).
+@export
+var mana_yield_at: PackedFloat32Array = PackedFloat32Array([0.0, 0.001, 0.004, 0.1, 0.3, 0.6])
+@export var mana_yield_mult: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 2.0, 2.8, 2.6, 1.4])
 
 @export_group("Resonancia del Pilón")
-## Daño del rayo del Pilón con el Pilón casi vacío y lleno (crece con su nivel visible).
-@export var pylon_bolt_damage_min: int = 25
-@export var pylon_bolt_damage_max: int = 600
+## Daño del rayo del Pilón con el Pilón casi vacío y lleno (crece con su nivel visible). Muy bajo a
+## propósito: el cristal lo rompe el mago, no lo que pega solo.
+@export var pylon_bolt_damage_min: int = 2
+@export var pylon_bolt_damage_max: int = 30
 ## Tiempo que el Pilón carga el rayo (brilla y zumba) antes de dispararlo.
 @export var pylon_bolt_charge_sec: float = 0.9
 
@@ -163,6 +181,13 @@ extends Resource
 @export_group("Mesa de Runas")
 ## Pilón (progreso real) al que se abre la Mesa de Runas con su primera ranura (GDD 4.3).
 @export_range(0.0, 1.0) var rune_table_pylon: float = 0.1
+
+
+## Lo que gasta de la Reserva un hechizo de coste `base` a nivel `level`.
+func mana_cost(base: float, level: int) -> float:
+	if mana_cost_by_level.is_empty():
+		return base
+	return base * mana_cost_by_level[clampi(level, 1, mana_cost_by_level.size()) - 1]
 
 
 ## Multiplicador de maná de los fragmentos con el Pilón en `pylon_ratio` (ver `mana_yield_at`).

@@ -2,7 +2,8 @@ class_name SpellDelivery
 extends Node
 ## Cómo llega cada hechizo al cristal (ver SpellRecipe.Delivery), separado de SpellCaster: los
 ## pools de proyectiles, el proyectil desde las manos, lo que cae del cielo (Meteoro, Trueno,
-## Glaciar), la lluvia, el haz de Plasma, la onda del Terremoto, el pozo de Gravedad y las triples
+## Glaciar), la lluvia, el haz de Plasma, la onda del Terremoto, el pozo de Gravedad, las losas del
+## Magnetismo y las triples
 ## del báculo (la Tormenta Elemental y la Supernova). El lanzador decide qué y cuánto; esto, por
 ## dónde y cómo. Lo que sale de las manos lleva además las runas inscritas (RuneCaster).
 
@@ -44,6 +45,7 @@ var _hand_origin: Callable
 var _gravity: GravityWell
 var _storm: ElementalStorm
 var _nova: Supernova
+var _magnet: MagnetSlam
 var _orbital: OrbitalBeam
 var _beam_player: AudioStreamPlayer
 var _rng := RandomNumberGenerator.new()
@@ -79,6 +81,9 @@ func setup(cam: Camera3D, circles: MagicCircles, aim: Callable, hand_origin: Cal
 	_nova.name = "Supernova"
 	add_child(_nova)
 	_nova.circles = _circles
+	_magnet = MagnetSlam.new()
+	_magnet.name = "MagnetSlam"
+	add_child(_magnet)
 	runes = RuneCaster.new()
 	runes.name = "Runes"
 	add_child(runes)
@@ -144,12 +149,6 @@ func deliver(recipe: SpellRecipe, hit: SpellHit, charge: float) -> void:
 			_beam_player.volume_db = -4.0
 			_beam_player.play()
 			set_process(true)
-		SpellRecipe.Delivery.MAGNET:
-			var player: Node = get_tree().get_first_node_in_group(&"player")
-			var n: int = VariantCast.to_int(player.call(&"magnet_pull", 45.0)) if player else 0
-			var c: MotherCrystal = crystal()
-			if c:
-				c.magnet_pulse(camera.global_position - Vector3(0, 1.4, 0), n)
 		SpellRecipe.Delivery.GROUND:
 			hit.speed_mult = _speed_for(GROUND_SPEED, charge)
 			_deliver_ground(hit, charge)
@@ -264,6 +263,7 @@ func _deliver_rain(recipe: SpellRecipe, hit: SpellHit) -> void:
 		sub.damage = each
 		sub.minor = i > 0
 		sub.size = hit.size
+		sub.level = hit.level
 		sub.fx_scale = hit.fx_scale
 		sub.resonant = hit.resonant and i == 0
 		sub.position = r["position"]
@@ -333,6 +333,7 @@ func _process(delta: float) -> void:
 			sub.element = &"spark"
 			sub.minor = true
 			sub.size = _beam_hit.size
+			sub.level = _beam_hit.level
 			sub.damage = maxi(
 				1,
 				roundi(float(_beam_hit.damage) * BEAM_TICK / maxf(_beam_hit.recipe.beam_sec, 0.1))
@@ -367,6 +368,10 @@ func _on_projectile_arrived(projectile: SparkProjectile) -> void:
 		if r and r.delivery == SpellRecipe.Delivery.NOVA and not projectile.hit.minor:
 			# La estrella no estalla al llegar: se contrae y luego revienta (ver Supernova).
 			_nova.ignite(projectile.hit, c, camera)
+			return
+		if r and r.delivery == SpellRecipe.Delivery.MAGNET and not projectile.hit.minor:
+			# La carga imanta el cristal: le arranca losas y se las devuelve (ver MagnetSlam).
+			_magnet.grip(projectile.hit, c, camera)
 			return
 		c.receive_hit(projectile.hit)
 		if r and r.delivery == SpellRecipe.Delivery.RESONANCE:
@@ -406,6 +411,7 @@ func warm_up(target: Vector3, elements: Array[ElementDef], recipes: Array[SpellR
 	_circles.release()
 	_storm.warm_up(target)
 	_nova.warm_up(target, camera)
+	_magnet.warm_up(target)
 	runes.warm_up(target)
 
 

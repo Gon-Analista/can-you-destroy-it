@@ -18,8 +18,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kit import (  # noqa: E402
-    ROOT, Geo, anchor, bake_object, ball, bvh, dark, decimate, export, join, light, mix, new_scene,
-    normals, on_skin, preview, read_tres, rgb, sculpt, shade, spline, sstep, tube,
+    ROOT, Geo, anchor, bake_object, ball, basis, bvh, chisel, dark, decimate, export, facet, join, light, mix,
+    new_scene, normals, on_skin, preview, read_tres, rgb, sculpt, shade, spline, sstep, tube,
 )
 
 DATA = ROOT / "game/data/critters"
@@ -28,9 +28,13 @@ OUT = ROOT / "game/critters/models"
 MOUTH = rgb("#3a1026")
 MOUTH_IN = rgb("#8a2444")
 TONGUE = rgb("#ff6f9a")
-TOOTH = rgb("#fffbea")
+TOOTH = rgb("#f3e6c4")
 BONE = rgb("#f4f1e6")
 SOCKET = rgb("#1d1424")
+# Los cristales del valle: les brotan a todos los que viven al pie del Cristal Madre.
+CRYSTAL_D, CRYSTAL_M, CRYSTAL_L = rgb("#2f5fae"), rgb("#5fb0dc"), rgb("#d4f3fb")
+VIOLET_D, VIOLET_M, VIOLET_L = rgb("#4c35a0"), rgb("#9a74ea"), rgb("#ead9ff")
+MOSS_D, MOSS_L = rgb("#2f7d3a"), rgb("#6cc152")
 
 
 class Model:
@@ -73,6 +77,51 @@ def spot(tree, at, out, r, color, lift=0.25, gloss=0.3):
     return ball(hit, (r, r * lift, r), 5, 9, axis=np.array(n)).paint(color, gloss)
 
 
+def crystal(at, axis, h, r, rng, violet=False) -> Geo:
+    """Punta de cristal de caras planas, como los brotes del valle, hincada en la piel."""
+    at, ax = np.asarray(at, float), np.asarray(axis, float)
+    x, y, z = basis(ax)
+    n, v = 5, []
+    turn = rng.uniform(0, math.tau)
+    wide = rng.uniform(0.85, 1.12, n)
+    for t, k in ((-0.25, 0.8), (0.62, 1.0)):
+        for j in range(n):
+            a = turn + math.tau * j / n
+            up = h * (t + (rng.uniform(-0.1, 0.08) if t > 0 else 0.0))
+            v.append(at + y * up + (x * math.cos(a) + z * math.sin(a)) * r * k * wide[j])
+    v.append(at + y * h + x * r * 0.15)
+    f = [(j, (j + 1) % n, n + (j + 1) % n, n + j) for j in range(n)]
+    f += [(n + j, n + (j + 1) % n, 2 * n) for j in range(n)]
+    g = Geo(v, f)
+    lo, md, hi = (VIOLET_D, VIOLET_M, VIOLET_L) if violet else (CRYSTAL_D, CRYSTAL_M, CRYSTAL_L)
+    g = facet(g)
+    k = np.clip((g.v - at) @ y / h, 0, 1)
+    # Cada cara con su tono, como `shard.gdshader`: las que miran arriba, claras.
+    face = 0.5 + 0.5 * (g.n @ np.array([-0.45, 0.8, -0.4]))
+    g.paint(mix(mix(lo, md, sstep(0.0, 0.6, k)), hi, sstep(0.35, 1.0, k * 0.45 + face * 0.65)), 0.8)
+    return g
+
+
+def cluster(tree, at, out, size, rng, n=4, violet=False):
+    """Racimo de cristales donde un rayo desde fuera (`out`) toca la piel."""
+    from mathutils import Vector
+
+    o = np.asarray(out, float)
+    o = o / np.linalg.norm(o)
+    hit, _, _, _ = tree.ray_cast(Vector(np.asarray(at, float) + o * 3.0), Vector(-o))
+    if hit is None:
+        return []
+    hit = np.array(hit)
+    x, _, z = basis(o)
+    parts = [crystal(hit, o + x * 0.12, size, size * 0.2, rng, violet)]
+    for k in range(n - 1):
+        a = math.tau * (k + rng.uniform(-0.2, 0.2)) / (n - 1)
+        d = x * math.cos(a) + z * math.sin(a)
+        s = size * rng.uniform(0.42, 0.7)
+        parts.append(crystal(hit + d * size * 0.17, o + d * 0.75, s, s * 0.22, rng, violet))
+    return parts
+
+
 # --- Especies --------------------------------------------------------------------------------
 
 
@@ -100,16 +149,19 @@ def gelatin(d, eye):
     c = mix(c, light(d["body_color"], 0.45), sstep(0.5, 1.0, y))
     belly = 1 - sstep(0.6, 1.0, np.hypot(g.v[:, 0] / 0.32, (y - 0.24) / 0.25))
     c = mix(c, d["belly_color"], belly * sstep(0.1, 0.3, -g.v[:, 2]) * 0.85)
-    g.paint(c, 0.95, sstep(0.72, 1.0, y) * 0.9)
-    m.skin = g
+    g.paint(c, 0.35, sstep(0.72, 1.0, y) * 0.9)
+    g = m.skin = chisel(g, 105, 0.7, 0.16)
     tree = bvh(g)
     # Burbujas atrapadas en la gelatina.
     for k in range(11):
         a = rng.uniform(0.7, math.tau - 0.7)
         yy = rng.uniform(0.2, 0.68)
         b = spot(tree, (0, yy, 0), (math.sin(a), 0.1, -math.cos(a)), rng.uniform(0.018, 0.045),
-                 light(d["body_color"], 0.55), 0.35, 1.0)
+                 light(d["body_color"], 0.3), 0.3, 0.3)
         m.extras.append(b)
+    # Cristales tragados que ya asoman.
+    for at, out, s, n in (((0, 0.6, 0), (0.85, 0.8, 0.1), 0.26, 5), ((0, 0.34, 0), (-0.75, 0.5, 0.55), 0.2, 4)):
+        m.extras += cluster(tree, at, out, s, rng, n)
     m.eyes = [((-0.17, 0.62, -0.225), 1.0), ((0.18, 0.6, -0.235), 0.88)]
     m.mouth = {"y": 0.36, "w": 0.145, "h": 0.075, "curl": 0.35}
     m.cheeks = (0.29, 0.4, 0.065)
@@ -153,8 +205,11 @@ def dienton(d, eye):
         da = np.abs((ang - ga + math.pi) % math.tau - math.pi)
         depth = np.maximum(depth, np.exp(-(((yy - gy) / 0.016) ** 2)) * np.clip(1 - (da / gw) ** 2, 0, 1))
     c = mix(c, dark(d["body_color"], 0.45) * np.array([1, 0.8, 0.7]), depth * 0.6)
-    g.paint(c, 0.25)
-    m.skin = g
+    # Musgo en los hombros.
+    moss = sstep(0.8, 0.93, yy + 0.05 * np.sin(ang * 5.0) + 0.03 * np.sin(ang * 11.0 + 1.0))
+    c = mix(c, mix(MOSS_D, MOSS_L, sstep(0.86, 1.0, yy)), moss * 0.9)
+    g.paint(c, 0.0)
+    g = m.skin = chisel(g, 95, 0.75, 0.2)
     leaf = d["accent_color"]
     for k in range(7):
         a = math.tau * k / 7 + 0.35
@@ -180,13 +235,15 @@ def dienton(d, eye):
                 lf = tube([mid[q], mid[q] + ax * L * 0.5, mid[q] + ax * L], [0.01, 0.03, 0.004],
                           4, 5, 0.3, hint=np.cross(side, fwd) + 0.001)
                 lf.paint(mix(leaf, light(leaf, 0.4), lf.along * 0.8), 0.15, t**1.3)
-                m.extras.append(lf)
+                m.extras.append(facet(lf))
+    m.extras += cluster(fine, (0, 0.78, 0), (-1.0, 0.7, -0.05), 0.24, rng, 5)
+    m.extras += cluster(fine, (0, 0.5, 0), (0.6, 0.35, 0.8), 0.17, rng, 4)
     # Brazos y punta de raíz.
     for s in (-1, 1):
         arm = tube([(0.27 * s, 0.5, -0.02), (0.38 * s, 0.45, -0.05), (0.43 * s, 0.35, -0.12),
                     (0.4 * s, 0.29, -0.19)], [0.05, 0.036, 0.03, 0.018], 9, 7)
-        arm.paint(mix(d["body_color"], light(d["belly_color"], 0.1), arm.along), 0.2)
-        m.extras.append(arm)
+        arm.paint(mix(d["body_color"], light(d["belly_color"], 0.1), arm.along), 0.0)
+        m.extras.append(facet(arm))
         for q in (-1, 1):
             t = tube([(0.42 * s, 0.34, -0.13), (0.45 * s, 0.29 + 0.03 * q, -0.18 - 0.02 * q),
                       (0.455 * s, 0.25 + 0.05 * q, -0.21)], [0.02, 0.013, 0.005], 4, 5)
@@ -217,9 +274,9 @@ def pelusin(d, eye):
     # La cara: hocico claro que asoma entre el pelo.
     face = ball((0, 0.45, -0.13), (0.215, 0.19, 0.2), 14, 22)
     face.paint(mix(d["belly_color"], d["body_color"], 0.12), 0.1)
-    m.skin = join([core, face])
+    m.skin = join([core, chisel(face, 40, 0.6, 0.12)])
     rng = np.random.default_rng(12)
-    n = 250
+    n = 120
     for k in range(n):
         y = 1 - 2 * (k + 0.5) / n
         ring = math.sqrt(1 - y * y)
@@ -229,21 +286,22 @@ def pelusin(d, eye):
             continue
         if y < -0.88:
             continue
-        ln = rng.uniform(0.17, 0.25) * (1.25 if y > 0.75 else 1.0)
+        ln = rng.uniform(0.2, 0.29) * (1.25 if y > 0.75 else 1.0)
         # Cae por su peso, se peina hacia atrás y gira en la coronilla.
         side = np.cross(di, UP3)
         comb = np.array([0, -0.85, 0.35]) * (1 - max(y, 0)) + side * 0.35 + rng.normal(size=3) * 0.12
         p0 = c0 + di * 0.25
         p1 = c0 + di * (0.29 + ln * 0.45)
         p2 = p1 + (di * 0.45 + comb * 0.75) * ln * 0.75
-        t = tube([p0, p1, p2], [0.066, 0.056, 0.005], 4, 5, 0.5, hint=di)
+        # Mechones anchos en punta, como las ramas de los abetos del valle.
+        t = tube([p0, p1, p2], [0.085, 0.088, 0.004], 4, 4, 0.42, hint=di)
         tip = light(d["body_color"], 0.28 if k % 4 else 0.5)
         root = mix(d["accent_color"], d["body_color"], 0.25 + 0.3 * rng.random())
         t.paint(mix(root, tip, sstep(0.15, 1.0, t.along)), 0.0, sstep(0.5, 1, t.along) * 0.35)
+        t = facet(t)
         nn = t.v - c0
         nn = nn / np.linalg.norm(nn, axis=1)[:, None]
-        own = normals(t)
-        t.n = nn * 0.8 + own * 0.2
+        t.n = nn * 0.45 + t.n * 0.55
         t.n /= np.linalg.norm(t.n, axis=1)[:, None]
         m.extras.append(t)
     # Orejas redondas y blandas.
@@ -255,6 +313,9 @@ def pelusin(d, eye):
         i = ball(at + np.array([0, -0.005, -0.028]), (0.072, 0.125, 0.034), 7, 10, axis=ax)
         i.paint(light(d["cheek_color"], 0.45), 0.0, sstep(0.72, 0.95, i.v[:, 1]) * 0.6)
         m.extras += [e, i]
+    # Copete de cristales violeta.
+    m.extras += [crystal((x, 0.84, 0.02), (x * 2.2, 1.0, 0.12), h, h * 0.2, rng, True)
+                 for x, h in ((0.0, 0.27), (-0.085, 0.19), (0.08, 0.17))]
     # Rabito.
     m.extras.append(ball((0, 0.42, 0.36), 0.085, 7, 9).paint(light(d["belly_color"], 0.3), 0.0))
     m.eyes = [((-0.105, 0.6, -0.205), 1.0), ((0.105, 0.605, -0.205), 1.0)]
@@ -298,8 +359,8 @@ def babosin(d, eye):
     c = mix(c, d["belly_color"], throat)
     back = np.exp(-((g.v[:, 0] / 0.1) ** 2)) * sstep(0.2, 0.3, y) * sstep(-0.35, -0.1, z)
     c = mix(c, mix(d["body_color"], d["accent_color"], 0.45), back * 0.7)
-    g.paint(c, 0.85, 0.0)
-    m.skin = g
+    g.paint(c, 0.3, 0.0)
+    g = m.skin = chisel(g, 100, 0.7, 0.18)
     tree = bvh(g)
     rng = np.random.default_rng(3)
     for k in range(13):
@@ -307,12 +368,16 @@ def babosin(d, eye):
         s = -1 if k % 2 else 1
         out = np.array([s * rng.uniform(0.25, 1.1), 1.0, 0.0])
         r = rng.uniform(0.035, 0.06) * (1 - 0.45 * k / 13)
-        m.extras.append(spot(tree, (0, 0.2 - 0.12 * max(0, zz), zz), out, r, d["accent_color"], 0.4, 0.8))
+        m.extras.append(spot(tree, (0, 0.2 - 0.12 * max(0, zz), zz), out, r, d["accent_color"], 0.4, 0.2))
+    # La casa a cuestas: una geoda abierta con sus cristales.
+    for at, out, s, n in (((0, 0.3, 0.02), (0.1, 1.0, 0.15), 0.36, 6), ((0, 0.25, 0.3), (-0.15, 1.0, 0.5), 0.22, 4),
+                          ((0, 0.3, -0.12), (-0.55, 1.0, -0.1), 0.2, 4)):
+        m.extras += cluster(tree, at, out, s, rng, n, True)
     m.eyes = [((-0.1, 0.56, -0.5), 1.0), ((0.1, 0.56, -0.5), 0.92)]
     ln = 0.3
     st = tube([(0, -0.05, 0), (0, ln * 0.35, 0), (0, ln * 0.75, 0), (0, ln, 0)],
               [0.06, 0.04, 0.034, 0.05], 8, 8)
-    m.stalk = st.paint(mix(d["body_color"], light(d["body_color"], 0.35), st.along), 0.8)
+    m.stalk = st.paint(mix(d["body_color"], light(d["body_color"], 0.35), st.along), 0.15)
     m.mouth = {"y": 0.4, "w": 0.105, "h": 0.05, "curl": 0.4}
     m.cheeks = (0.145, 0.43, 0.04)
     m.lid = mix(d["body_color"], d["accent_color"], 0.4)
@@ -320,7 +385,7 @@ def babosin(d, eye):
     for s in (-1, 1):
         t = tube([(0.09 * s, 0.31, -0.64), (0.12 * s, 0.27, -0.72), (0.14 * s, 0.27, -0.77)],
                  [0.035, 0.026, 0.024], 5, 7)
-        m.extras.append(t.paint(mix(d["body_color"], d["accent_color"], t.along), 0.8, t.along * 0.4))
+        m.extras.append(t.paint(mix(d["body_color"], d["accent_color"], t.along), 0.15, t.along * 0.4))
     return m
 
 
@@ -345,15 +410,17 @@ def ciclope(d, eye):
     c = mix(c, light(d["body_color"], 0.22), sstep(0.65, 0.95, y))
     belly = 1 - sstep(0.75, 1.0, np.hypot(g.v[:, 0] / 0.26, (y - 0.33) / 0.2))
     c = mix(c, d["belly_color"], belly * sstep(0.12, 0.2, -g.v[:, 2]))
-    g.paint(c, 0.35)
-    m.skin = g
+    g.paint(c, 0.0)
+    g = m.skin = chisel(g, 110, 0.75, 0.2)
     tree = bvh(g)
     rng = np.random.default_rng(21)
     deep = mix(d["body_color"], rgb("#2a43a7"), 0.65)
     for k in range(15):
         a = rng.uniform(1.0, math.tau - 1.0)
         out = np.array([math.sin(a), rng.uniform(-0.1, 1.1), -math.cos(a)])
-        m.extras.append(spot(tree, (0, 0.58, 0), out, rng.uniform(0.025, 0.06), deep, 0.22, 0.4))
+        m.extras.append(spot(tree, (0, 0.58, 0), out, rng.uniform(0.025, 0.06), deep, 0.22, 0.0))
+    for at, out, s, n in (((0, 0.6, 0), (0.95, 0.75, 0.15), 0.25, 5), ((0, 0.6, 0), (-0.3, 0.6, 1.0), 0.24, 5)):
+        m.extras += cluster(tree, at, out, s, rng, n)
     horn = light(d["belly_color"], 0.35)
     for s, k in ((1, 1.0), (-1, 0.72)):
         pts = [(0.15 * s, 0.84, 0.0), (0.225 * s, 0.84 + 0.12 * k, 0.0),
@@ -363,8 +430,8 @@ def ciclope(d, eye):
         ctr = spline(np.array(pts), 17)
         idx = np.clip((t.along * 16).round().astype(int), 0, 16)
         t.v = ctr[idx] + (t.v - ctr[idx]) * (1 + 0.1 * rings * (1 - t.along))[:, None]
-        t.paint(mix(mix(horn, dark(d["belly_color"], 0.45), 0.55 * (1 - rings)), light(horn, 0.6), t.along**2), 0.6)
-        m.extras.append(t)
+        t.paint(mix(mix(horn, dark(d["belly_color"], 0.45), 0.55 * (1 - rings)), light(horn, 0.4), t.along**2), 0.15)
+        m.extras.append(facet(t))
     claw = d["accent_color"]
     for s in (-1, 1):
         for q in (-1, 0, 1):
@@ -431,7 +498,7 @@ def foot_leg(ln, r, fw, fl, col, foot, pad, claws=False) -> Geo:
     c = mix(foot, col, k)
     if not claws:
         c = mix(c, pad, sstep(0.45, 0.8, -g.v[:, 2] / fl) * 0.8)
-    return join([g.paint(c, 0.2)] + toes)
+    return join([chisel(g.paint(c, 0.0), 34, 0.7, 0.15)] + toes)
 
 
 def mouth_geo(tree, y, w, h, curl, base):
@@ -480,8 +547,8 @@ def tongue_geo(w) -> Geo:
 
 def lid_geo(color) -> Geo:
     """Párpado: media cáscara de radio 1 con el polo hacia -Z y un borde grueso (el juego la gira)."""
-    rings, sides, v = 7, 20, []
-    for r_, sgn in ((1.075, 1), (1.02, -1)):
+    rings, sides, v = 5, 12, []
+    for r_, sgn in ((1.11, 1), (1.04, -1)):
         for i in range(rings + 1):
             a = math.pi * 0.5 * (i / rings if sgn > 0 else 1 - i / rings)
             for j in range(sides):
@@ -492,7 +559,7 @@ def lid_geo(color) -> Geo:
          for i in range(n - 1) for j in range(sides)]
     g = Geo(v, f)
     edge = sstep(-0.35, -0.02, g.v[:, 2])
-    return g.paint(mix(color, dark(color, 0.3), edge), 0.4)
+    return facet(g.paint(mix(color, dark(color, 0.3), edge), 0.0))
 
 
 def xray_geo(m: Model, size, radius, height) -> Geo:

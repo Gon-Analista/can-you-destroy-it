@@ -35,6 +35,8 @@ var _crystal: MotherCrystal
 ## Esencia contada y aún no arrancada (> 0) o arrancada de más (< 0).
 var _debt: float = 0.0
 var _at: Vector3 = Vector3.ZERO  # último golpe (local del cristal)
+## Capas que cede el último golpe: sus réplicas no rompen lo que él no puede romper.
+var _allowed: int = 0
 var _shocks: int = 0
 var _top: float = INF  # hasta dónde puede quedar cristal (m, local)
 var _wait: float = 0.0
@@ -58,9 +60,13 @@ func _exit_tree() -> void:
 		_load_task = -1
 
 
-## Un golpe cae en `at` (local): las réplicas que hagan falta salen de ahí.
-func aim(at: Vector3) -> void:
+## Un golpe que cede las capas `allowed` cae en `at` (local): las réplicas que hagan falta salen
+## de ahí.
+func aim(at: Vector3, allowed: int) -> void:
 	_at = at
+	if allowed != _allowed:
+		_allowed = allowed
+		_top = INF  # con otras capas, lo más alto que cede es otro
 	_shocks = 0
 	_wait = maxf(_wait, 0.12)
 
@@ -104,7 +110,7 @@ func _process(delta: float) -> void:
 ## Un derrumbe: el hueco que paga la deuda (hasta `MAX_RADIUS`) en el cristal más cercano.
 func _shock() -> void:
 	var vol: CrystalVolume = _crystal.volume
-	var allowed: int = _crystal.allowed_mask(true)
+	var allowed: int = _allowed if _allowed != 0 else CrystalHardness.mask(true)
 	var p: Vector3 = Vector3.INF
 	var sink: float = 0.0
 	if _shocks >= NEAR_SHOCKS:
@@ -122,7 +128,9 @@ func _shock() -> void:
 		pow(_debt / density / (TAU / 3.0), 1.0 / 3.0), MIN_RADIUS, MAX_RADIUS
 	)
 	_shocks += 1
-	_crystal.aftershock(p + Vector3.DOWN * radius * sink, radius, _shocks <= FULL_FX_SHOCKS)
+	_crystal.aftershock(
+		p + Vector3.DOWN * radius * sink, radius, allowed, _shocks <= FULL_FX_SHOCKS
+	)
 
 
 ## Punto (local) con cristal que ceda más cerca del último golpe: primero alrededor, cada vez

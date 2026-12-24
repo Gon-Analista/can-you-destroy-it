@@ -1,9 +1,9 @@
 extends SceneTree
-## Hechizos hasta nivel 12: los elementos completan sus niveles (daño que sube), las mejoras de
-## Potencia llegan a 12 (la Ascensión y la Apoteosis esperan al cristal casi roto) y los círculos
-## mágicos salen según el nivel (uno por nivel desde el 6 al cargar, seis en la Apoteosis; 1/2/3/4
-## de toque).
-## godot --headless --path game --script res://tests/smoke/spell_levels_smoke.gd
+## Hechizos hasta nivel 15: los elementos completan sus niveles (daño que sube), las mejoras
+## de Potencia llegan a 15 (la Ascensión, la Apoteosis y las tres bombas esperan al cristal) y
+## los círculos mágicos salen según el nivel (uno por nivel desde el 6 al cargar, seis en la
+## Apoteosis; 1/2/3/4 de toque). godot --headless --path game --script
+## res://tests/smoke/spell_levels_smoke.gd
 
 var _ok: bool = true
 
@@ -17,7 +17,7 @@ func _initialize() -> void:
 		var el: Resource = load(path)
 		el.call(&"ensure_levels")
 		var tiers: Array = el.get(&"tiers")
-		_check(tiers.size() == 12, "%s llega a nivel 12" % path.get_file())
+		_check(tiers.size() == 15, "%s llega a nivel 15" % path.get_file())
 		var apex_t: Resource = tiers[10]
 		var top: Resource = tiers[11]
 		_check(
@@ -44,12 +44,22 @@ func _initialize() -> void:
 	]:
 		var node: Resource = load("res://data/upgrades/%s.tres" % id)
 		_check(
-			VariantCast.to_int(node.call(&"get_max_level")) == 11, "%s: 11 compras (nivel 12)" % id
+			VariantCast.to_int(node.call(&"get_max_level")) == 14, "%s: 14 compras (nivel 15)" % id
 		)
 		_check(
 			VariantCast.to_bool(node.call(&"is_apotheosis_purchase", 10)),
-			"%s: la última compra es la Apoteosis" % id
+			"%s: la compra 11 es la Apoteosis" % id
 		)
+		var gates_up: bool = true
+		for lvl: int in range(10, 14):
+			gates_up = (
+				gates_up
+				and (
+					VariantCast.to_float(node.call(&"needed_ratio", lvl))
+					> VariantCast.to_float(node.call(&"needed_ratio", lvl - 1))
+				)
+			)
+		_check(gates_up, "%s: cada nivel desde la Ascensión pide más cristal roto" % id)
 		_check(
 			VariantCast.to_float(node.get(&"apex_destroyed_ratio")) > 0.0,
 			"%s: la Ascensión espera" % id

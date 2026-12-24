@@ -80,6 +80,13 @@ func _add_depth_writer() -> void:
 	_camera.add_child(quad)
 
 
+## Deja de dibujar la magia (algo tapa la pantalla entera) o vuelve a hacerlo.
+func set_drawing(on: bool) -> void:
+	_viewport.render_target_update_mode = (
+		SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+	)
+
+
 ## Copia la cámara del valle después de que se haya movido (sacudida incluida).
 func _process(_delta: float) -> void:
 	if _source == null:

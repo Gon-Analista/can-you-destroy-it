@@ -568,6 +568,7 @@ func _cast() -> void:
 	var tier: SpellTier = tiers[idx]
 	var hit := SpellHit.new()
 	hit.tier = tier
+	hit.level = idx + 1
 	hit.familiar = true
 	hit.by_player = false
 	hit.minor = true

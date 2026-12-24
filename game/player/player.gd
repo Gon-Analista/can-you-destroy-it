@@ -17,6 +17,9 @@ const DOUBLE_JUMP_SFX: AudioStream = preload("res://audio/sfx/sfx_double_jump_01
 const LEVITATE_SFX: AudioStream = preload("res://audio/sfx/amb_levitate_loop.ogg")
 const LEVITATE_EMPTY_SFX: AudioStream = preload("res://audio/sfx/sfx_levitate_empty_01.ogg")
 
+## Hacia dónde mira al abrir el Grimorio (el cielo de las constelaciones).
+const STARGAZE_PITCH_DEG: float = 76.0
+
 @export var walk_speed: float = 4.5
 @export var sprint_speed: float = 8.0
 @export var jump_velocity: float = 5.4
@@ -61,6 +64,9 @@ var _pickup_cooldown: float = 0.0
 var _grab_point: Marker3D
 ## Con el Grimorio abierto el mago no se mueve ni mira.
 var _locked: bool = false
+## Mirada al cielo del Grimorio en marcha (null: ninguna) y la inclinación a la que volver.
+var _gaze_tween: Tween
+var _gaze_pitch: float = 0.0
 var _telekinesis_timer: float = 0.0
 var _coyote: float = 0.0
 var _jump_buffer: float = 0.0
@@ -94,6 +100,7 @@ func _ready() -> void:
 	_steps.random_volume_offset_db = 2.0
 	Events.grimoire_opened.connect(func() -> void: _locked = true)
 	Events.grimoire_closed.connect(func() -> void: _locked = false)
+	Events.stargaze_changed.connect(_stargaze)
 	Events.menu_opened.connect(func() -> void: _locked = true)
 	Events.menu_closed.connect(func() -> void: _locked = false)
 	Events.upgrade_bought.connect(func(_id: StringName, _l: int) -> void: _apply_upgrades(true))
@@ -128,53 +135,12 @@ func _apply_upgrades(celebrate: bool = false) -> void:
 ## Impulso del cristal (mejora): cada golpe que llega al cristal estando en el aire devuelve
 ## carga de levitación. Así se sube hasta la punta golpeando.
 func _on_spell_impacted(hit: SpellHit) -> void:
-	if hit.by_player and hit.element_def and hit.element_def.gust_radius > 0.0 and not hit.echo:
-		_gust(hit)
 	if not hit.by_player or is_on_floor() or levitation_max <= 0.0:
 		return
 	var refill: float = GameState.stat(&"levitation_refill", 0.0)
 	if refill > 0.0:
 		levitation_fuel = minf(levitation_max, levitation_fuel + refill)
 		refill_flash = 1.0
-
-
-## Ráfaga del Viento: barre hacia la mano los fragmentos del suelo cerca del impacto (ver
-## `ElementDef.gust_radius`), mientras quepan en la bolsa (o a la tolva con Envío directo).
-func _gust(hit: SpellHit) -> void:
-	if _shards == null:
-		return
-	var el: ElementDef = hit.element_def
-	var count: int = el.gust_count + floori(maxf(0.0, float(el.tiers.find(hit.tier))) * 0.5)
-	var n: int = 0
-	for k: int in count:
-		if not GameState.has_direct_send() and GameState.is_bag_full():
-			break
-		var i: int = _shards.nearest(hit.position, el.gust_radius)
-		if i < 0:
-			break
-		_collect(i)
-		n += 1
-	if n > 0:
-		AudioDirector.play_sfx(TELEKINESIS_SFX, -10.0, 1.3)
-
-
-## Magnetismo (combinación Tierra + Rayo): atrae los fragmentos del suelo en `radius` mientras
-## quepan en la bolsa (o los manda a la tolva con Envío directo). Devuelve cuántos.
-func magnet_pull(radius: float) -> int:
-	if _shards == null:
-		return 0
-	var n: int = 0
-	for k: int in 40:
-		if not GameState.has_direct_send() and GameState.is_bag_full():
-			break
-		var i: int = _shards.nearest(global_position, radius)
-		if i < 0:
-			break
-		_collect(i)
-		n += 1
-	if n > 0:
-		AudioDirector.play_sfx(TELEKINESIS_SFX, -4.0, 0.8)
-	return n
 
 
 ## Gravedad (Arcano + Tierra): un fragmento llegó al pozo. A la bolsa si cabe (o a la tolva con
@@ -306,13 +272,30 @@ func _unhandled_input(event: InputEvent) -> void:
 		# Debug: maná gratis para probar el Grimorio.
 		GameState.deliver(100)
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		if _locked:
-			return
-		var motion: InputEventMouseMotion = event
-		var sens: float = mouse_sensitivity * Settings.mouse_sensitivity
-		rotate_y(-motion.relative.x * sens)
-		var dy: float = motion.relative.y * (-1.0 if Settings.invert_y else 1.0)
-		_head.rotation.x = clampf(_head.rotation.x - dy * sens, deg_to_rad(-80), deg_to_rad(80))
+		if not _locked:
+			look((event as InputEventMouseMotion).relative)
+
+
+## Gira la mirada con un movimiento de ratón de `relative` píxeles (también la empujan las Artes
+## cuando su cursor llega al borde de la pantalla).
+func look(relative: Vector2) -> void:
+	var sens: float = mouse_sensitivity * Settings.mouse_sensitivity
+	rotate_y(-relative.x * sens)
+	var dy: float = relative.y * (-1.0 if Settings.invert_y else 1.0)
+	_head.rotation.x = clampf(_head.rotation.x - dy * sens, deg_to_rad(-80), deg_to_rad(80))
+
+
+## Abrir el Grimorio: levanta la cabeza al cielo; al cerrarlo, vuelve a mirar donde miraba.
+func _stargaze(on: bool, sec: float) -> void:
+	if _gaze_tween:
+		_gaze_tween.kill()
+	elif on:
+		_gaze_pitch = _head.rotation.x
+	_gaze_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	var to: float = deg_to_rad(STARGAZE_PITCH_DEG) if on else _gaze_pitch
+	_gaze_tween.tween_property(_head, ^"rotation:x", to, sec)
+	if not on:
+		_gaze_tween.tween_callback(func() -> void: _gaze_tween = null)
 
 
 func _physics_process(delta: float) -> void:

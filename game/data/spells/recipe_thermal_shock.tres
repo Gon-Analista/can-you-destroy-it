@@ -60,6 +60,7 @@ burn_sec = 0.0
 burn_damage = 1
 burn_tick_sec = 0.5
 charge_sec = 0.7
+mana_cost = 28.0
 min_power = 0.9
 charge_payoff = 0.0
 cooldown_sec = 2.0

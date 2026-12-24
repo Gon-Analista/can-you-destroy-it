@@ -2,6 +2,194 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-24 · Cristal duro, Artes, constelaciones, bichitos y cielo, juntos en `main`
+
+**Qué cambia:** entran a la vez los PR 37 a 41 (las siete entradas de abajo). Sólo chocaban estas notas y
+`project_context.md`; se conservan todas las entradas.
+
+- **Cómo se probó:** las 38 pruebas de `tests/smoke` con todo junto, todas bien (`grimoire_click_smoke` necesita ventana:
+  `xvfb-run`). Partidas guardadas con el `main` anterior, al 35 y al 80 % de cristal roto: cargan con su cristal, su maná y
+  sus mejoras, y se pueden acabar. Capturas de día y de noche.
+- **Problema conocido, de antes:** con la CPU saturada y muchos golpes enormes seguidos, `CrystalVolume.mesh_chunk` puede
+  dar "Out of bounds get index" en un hilo. También pasa en el `main` anterior.
+- **Pendiente:** jugarlo a mano y medir los FPS con una tarjeta gráfica real y en la Steam Deck.
+
+## 2026-12-24 · Cielo, nubes y noche estrellada nuevos
+
+**Qué cambia** (pedido del equipo: "las nubes, el cielo y la noche estrellada hay que mejorarlas más").
+
+- **Nubes** con volumen: cúmulos esculpidos bola a bola (`tools/sky_clouds.py`) que el sol y la luna iluminan de
+  verdad. De día, blancas con sombra azul; al atardecer, doradas por un lado y violetas por el otro, con el borde
+  encendido si el sol queda detrás; de noche, plateadas. Un banco lejano, cúmulos medios que van más deprisa y cirros altos.
+- **Nubes del cristal** (`CrystalClouds`): dejan de ser rocas grises y usan las mismas nubes; se funden donde lo rozan.
+- **Amanecer y atardecer**: resplandor cálido alrededor del sol bajo y sombra violeta al otro lado.
+- **Noche**: Vía Láctea sobre el castillo con la nebulosa del cielo de constelaciones del Grimorio, estrellas redondas
+  de cuatro colores que titilan (más juntas en la Vía Láctea), luna con mares y cráteres y alguna estrella fugaz.
+- En PIXEL, lo mismo a tres tonos y con trama. Las auroras y el agujero de nubes del final siguen igual.
+- Capturas: `docs/capturas/cielo_*`. Herramienta: `tests/tools/sky_shots.gd`.
+- **Rendimiento** (`world_bench`, versión corta mirando al cielo, sin niebla, dibujando por CPU): 526 -> 547 ms de
+  día y 480 -> 489 ms de noche.
+- **Cómo se probó:** las 35 pruebas de `tests/smoke`; sólo falla `grimoire_click_smoke` (3 comprobaciones, las mismas que ya
+  fallaban en `main`). Visto en PINTADO y en PIXEL, de día, al amanecer, al atardecer, de noche y en el final.
+- **Pendiente:** medirlo con una tarjeta gráfica real y en la Steam Deck.
+
+## 2026-12-24 · El Grimorio se vuelve un cielo de constelaciones
+
+**Qué cambia** (pedido del equipo: "que al apretar TAB mires para arriba y salgan las estrellas, espectaculares, y ese
+sea la rama de mejora, que sea más como un árbol que se va abriendo y quede más claro qué es cada mejora"). Va encima de
+las entradas de abajo (Artes, ayudantes flojos, capas duras y Reserva).
+
+- **Tab: mirar arriba.** El mago levanta la cabeza, la noche cae sobre el valle con el borde hecho jirones y aparece el
+  cielo: nebulosa que se mueve despacio, 2.600 estrellas y nueve constelaciones en anillo. Q y E (o la rueda) lo giran.
+- **Cada rama es una figura:** Mago, Fénix (Chispa), Ciervo (Escarcha), Serpiente (Rayo), Navío (Viento), Tortuga
+  (Tierra), Ojo (Arcano), Corazón (Núcleo) y Búho. La figura se enciende según lo que se lleva inscrito.
+- **Árbol que se abre:** nace en una raíz. La Potencia es el tronco, con una estrella por nivel hasta el 15; las demás
+  son medallones con icono, nombre y un arco por nivel. Al comprar, la luz corre por la rama y despierta a las siguientes.
+- **Ficha fija a la derecha** (`StarCard`): qué hace, antes y después con los números reales del hechizo, lo que falta
+  (mejoras, combinaciones, cristal roto) y el precio.
+- **Se compra en cualquier sitio**, ya no sólo en el atril (que sigue abriendo el cielo). Para volver a lo de antes:
+  `grimoire_buy_anywhere` apagado en `data/balance/default_balance.tres`. El tutorial pide pulsar Tab.
+- Las mejoras de recoger, triturar y familiares pasan del Mago a **El Búho**. Requisitos y efectos, iguales.
+- También con teclado: WASD o flechas para moverse, Espacio o Intro para inscribir.
+- Con el cielo delante, el valle y la magia no se dibujan; cerrado, el cielo no cuesta nada.
+- Herramientas: `tools/sky_art.py` (nebulosa y figuras), `tools/sfx_sky.py` (cinco sonidos),
+  `tests/tools/grimoire_shots.gd` y `grimoire_film.gd`. Textos en inglés.
+- Capturas: `docs/capturas/cielo_*.jpg`.
+- **Cómo se probó:** las 38 pruebas de `tests/smoke` pasan (nueva, `sky_chart_smoke`: cada mejora tiene su estrella y
+  ninguna se pisa; `grimoire_click_smoke`, que fallaba en `main`, rehecha para el cielo). Las nueve constelaciones se
+  miraron en capturas y la entrada, la compra y el giro en vídeo dentro del juego.
+- **Pendiente:** jugarlo a mano y medir los FPS con una tarjeta gráfica real (aquí se dibuja por software); probar a
+  1280x800.
+- **Costes más altos:** sin viajes al atril la partida se acortaba de 122 a 83 min (simulador, jugador normal), así que
+  suben los precios en maná: hasta 35, igual; los de 100 a 3.000, unas 3 veces; de 20.000 a 60.000, cerca del doble; los
+  últimos niveles, entre 1,25 y 1,6 veces. Los despertares, las Artes y el Núcleo no cambian. Queda en 117 min (normal) y
+  91 (eficiente, antes 99). La espera más larga entre compras pasa de 205 a 276 s.
+
+## 2026-12-24 · Sólo el agujero negro absorbe: Magnetismo, Viento y Tornado nuevos
+
+**Qué cambia** (pedido del equipo: "hay varios hechizos que absorben cristales y sólo es útil el que crea un agujero
+negro que absorbe todo, sólo deja ése [...], los otros cámbialos").
+
+- **Gravedad** (Arcano + Tierra) no se toca: es el único hechizo que recoge fragmentos.
+- **Magnetismo** (Tierra + Rayo) ya hace daño: imanta el cristal, le arranca siete losas que flotan girando entre rayos
+  rojos y azules, y se las estampa de vuelta una tras otra; la última es la mayor (`MagnetSlam`). Daño y coste como el
+  Terremoto (gasta 43 en vez de 14, recarga 3,4 s en vez de 6).
+- **Viento:** cada golpe abre un tajo de 8 m que cruza el impacto y arranca un 25 % más (`WindBlades`); ya no barre
+  fragmentos hacia ti.
+- **Tornado** y su Eco: además del túnel, tres tajos de 16 m en estrella alrededor de la boca. Su multiplicador baja
+  (6,2 a 4,5 y 5,0 a 3,6) para que en total peguen casi lo mismo que antes.
+- Las mejoras Telequinesis y Vórtice, que recogen solas, siguen igual: no son hechizos.
+- **Ritmo** (`tools/balance_sim.py`, que ya cuenta las losas y los tajos): jugador normal, unos 122 min (antes 126).
+- **Cómo se probó:** `combos_smoke` comprueba que sólo Gravedad recoge fragmentos y que las siete losas salen y vuelven.
+  Las 37 pruebas de `tests/smoke`: sólo falla `grimoire_click_smoke`, igual que en `main`.
+- Grabación: `tests/tools/spell_shots.gd`. Capturas: `docs/capturas/magnetismo_losas.jpg` y `tornado_tajos.jpg`.
+
+## 2026-12-24 · Artes: hechizos que se hacen con las manos, y niveles hasta el 15
+
+**Qué cambia** (pedido del equipo: "pon 3 niveles más de hechizos para que el nivel máximo sea 15 y sean nukes de
+destrucción masiva" y "hay que hacer hechizos más dinámicos e interesantes, no sólo cargar y soltar"). Va encima de la
+entrada de abajo (capas duras y Reserva).
+
+- **Niveles 13, 14 y 15** para todas las Potencias: Cataclismo, Extinción y Fin del Mundo. Se abren con el cristal al
+  55, 70 y 82 % destruido, cada uno multiplica el daño del anterior por unas 2,5 (`ElementDef.NUKE_GROWTH`) y cargarlos
+  del todo premia con x4,5, x6,5 y x10. Al impactar estalla `NukeBlast`: cúpula, anillo que corre por el valle, columna
+  y hongo del color del elemento.
+- **Artes** (`SpellArts`, `game/spells/arts/`): hechizos aparte, con tecla, recarga y nodo propio en el Grimorio. Suben
+  con la Potencia de su elemento y gastan Reserva (como mucho, la barra entera).
+
+  | Arte | Tecla | Cómo se hace | Recarga |
+  |---|---|---|---|
+  | Forja Solar (Chispa) | Z | Clic izquierdo alimenta un sol en lo alto, el derecho lo comprime; baja solo | 38 s |
+  | Corte Dimensional (Arcano) | X | El tiempo se para; se dibujan de 3 a 10 cortes que luego salen uno tras otro | 40 s |
+  | Constelación (Rayo) | C | A cámara lenta se clavan estrellas; si se cierra la figura, el cielo cae dentro | 32 s |
+  | Dragón de Escarcha (Escarcha) | V | Persigue la mirada, muerde y congela, con las manos libres | 34 s |
+
+- **Tiempo parado** (`HitStop.set_world`): el valle se queda quieto y en gris (`TimeVeil`); manos, magia y HUD siguen en
+  color. Cancelar, abrir un menú o perder el foco lo devuelve siempre.
+- HUD: huecos abajo a la izquierda con icono, tecla y recarga; instrucciones y medidores junto a la mira (`ArtSlots`).
+- Modelos nuevos de Blender (cabeza, anillo y cola del dragón) y 16 sonidos (`tools/sfx_arts.py`). Textos en inglés.
+- **Ritmo** (`tools/balance_sim.py`, que ya cuenta las Artes): jugador normal, unas 2 h 10 min; aprende las Artes entre
+  el minuto 30 y el 70 y llega al nivel 15 en los últimos minutos.
+- Herramientas: `tests/tools/arts_shots.gd` graba las Artes y la bomba; `tests/tools/arts_measure.gd` mide lo que
+  arranca cada una.
+- Capturas: `docs/capturas/arte_*.jpg` y `nuke_15.jpg`.
+- **Cómo se probó:** las 37 pruebas de `tests/smoke` (nueva: `arts_smoke`); sólo falla `grimoire_click_smoke`, con las
+  mismas 3 comprobaciones que en `main`. Cada Arte se midió en el juego a niveles 8, 11, 13 y 15 y se grabó en vídeo.
+- **Pendiente:** jugarlo a mano de principio a fin y medir el rendimiento con una tarjeta gráfica real.
+
+## 2026-12-24 · Lo que pega solo al cristal apenas lo araña
+
+**Qué cambia** (pedido del equipo: "saca esas cosas que le pegan automáticamente al cristal o hacelas muy débiles").
+
+- **Familiar hechicero:** cada chispa hace el 5 % de una Chispa del mago (antes el 220 %): de 1 a 6 de daño según
+  el nivel. Cuesta 350 y 700 (antes 1800 y 3400).
+- **Resonancia del Pilón:** el rayo hace de 2 a 30 de daño (antes de 25 a 600). Cuesta de 1100 a 10000 (antes de 5700
+  a 51000).
+- Las dos siguen por lo que se ve, y sus textos ya dicen que son flojas. Ecos, réplicas y Artes no cambian: salen de
+  un hechizo del mago.
+- Simulador: jugador normal 126 a 128 min, eficiente 93 a 97 min.
+
+## 2026-12-24 · Cristal por capas de dureza y Reserva de maná
+
+**Qué cambia** (pedido del equipo: "hay que hacer mucho más difícil romper el cristal, no debería poder hacer un
+agujero de un lado a otro con sólo la segunda mejora" y "hay que hacer un sistema de maná o de cooldown o el juego es
+sólo spamear").
+
+- **Cada capa es más dura que la de fuera** (`CrystalLayerDef.hardness`, `min_level`, `full_level`): por debajo de su
+  nivel mínimo el hechizo rebota y el juego dice cuál hace falta; desde ahí muerde cada vez más hasta su nivel pleno.
+
+  | Capa | Dureza | Empieza a ceder | Muerde del todo |
+  |---|---|---|---|
+  | Corteza | x1 | nivel 1 | nivel 1 |
+  | Manto | x3,5 | nivel 5 | nivel 8 |
+  | Venas | x9 | nivel 7 | nivel 11 |
+  | Corazón | x15 | nivel 9 | nivel 12 |
+
+  Antes, 68 Bolas de Fuego de nivel 3 en el mismo punto atravesaban el cristal entero; ahora rebotan contra el Manto a
+  unos 5 m. El cráter también se aplana contra la capa dura en vez de comérsela por detrás.
+- **A ras de suelo ya no hay atajo:** al hornear el volumen, el suelo contaba como superficie y los primeros 4 m sobre
+  él eran Corteza, así que disparando de pie se cruzaba el cristal entero por debajo del Manto (60 m con 41 golpes de
+  nivel 3). Ahora las capas siguen hasta el suelo (`tools/crystal_volume.py`, `buried_depth`); la forma y las geodas no
+  cambian, y la rejilla que se guarda en la partida es la misma.
+- **Reserva**: lanzar gasta y vuelve sola (4 por segundo, el triple si se deja de lanzar 1 s). Un hechizo suelto
+  cuesta de 3 a 7, un combinado de 14 a 48, una triple hasta 69, y más desde el nivel 5 (x1,1 a x2 en el 12; la tabla
+  llega al 15). Un golpe resonante devuelve la mitad. Se ve en el panel del mago. Se llama Reserva porque «maná» ya es
+  la moneda del Grimorio. La recarga propia de cada hechizo sigue igual.
+- **Panel del mago** arriba a la izquierda (`WizardPanel`; pedido del equipo: "un HUD con tu personaje, nivel de mago,
+  maná"): retrato con su nivel de mago, el rango con lo que falta para el siguiente y la Reserva como un tubo de maná
+  líquido, que enseña lo que costará lo que se está cargando. Al lanzar, el maná sale volando hacia las manos; al
+  descansar, vuelve en chispas; si no llega, el panel se sacude en rojo. El mago respira, parpadea, y sus ojos toman el
+  color del hechizo que se carga; la túnica y el marco cambian con el rango. El retrato sale de
+  `tools/make_wizard_portrait.py`. La barra del Pilón pasa debajo.
+- **Dos mejoras nuevas** en la página del Mago: Reserva (100 a 300) y Caudal (4 a 10 por segundo).
+- **Ascensión y Apoteosis** multiplican menos (x1,3 a x1,5 y x2, y su premio de carga baja a x2,6 y x3,2): con los
+  números de antes, una sola se saltaba todas las capas.
+- El maná por fragmento sube en el Manto y las Venas (hasta x2,8), donde cada golpe arranca menos.
+- El rayo del Pilón busca un sitio que pueda romper. El número de daño sale apagado si a la capa le falta nivel.
+- **Ritmo** (`tools/balance_sim.py`, que ya cuenta dureza y Reserva): jugador normal, de 74 a 126 min; eficiente, de 51
+  a 93. Ningún hueco de más de 180 s entre compras.
+- Capturas: `docs/capturas/panel_mago.png`, `panel_mago_rangos.png` y `capa_dura.png`.
+- **Cómo se probó:** las 36 pruebas de `tests/smoke` (nueva: `hardness_reserve_smoke`); sólo falla
+  `grimoire_click_smoke`, con las mismas 3 comprobaciones que en `main`. Se taladró además con nivel 3 desde 45 puntos
+  alrededor del cristal: todos acaban rebotando. Siete pruebas daban por hecho que cualquier golpe rompía cualquier
+  capa y ahora dicen de qué nivel es el suyo. Falta jugarlo a mano de principio a fin.
+
+## 2026-12-24 · Los bichitos, con el estilo del valle
+
+**Qué cambia** (pedido del equipo: "los bichitos no parecen mucho del juego, puedes editarlos un poco para que calcen más
+con el estilo artístico"). Son los mismos cinco bichos y los dos buhitos, retocados: antes parecían juguetes de plástico.
+
+- **Tallados:** piel de caras planas con los cantos gastados (`kit.chisel`), mechones y plumas en punta (`kit.facet`).
+- **Pintados como el valle:** manchas, polvo arriba y sombra añil abajo en `critter_toon.gdshader`, pegados al bicho; sin
+  brillo de plástico ni tanta luz propia.
+- **Colores del valle** en `data/critters/*.tres`; ojos algo más pequeños, blanco hueso y con más iris.
+- **Cristales:** les brotan puntas azules, o violeta en Pelusín y Babosín. Dientón lleva musgo.
+- **Arreglo:** las plumas de los buhitos salían de canto; ahora se solapan como tejas.
+- **Igual que antes:** comportamiento, tamaño, golpes y recompensas.
+- **Cómo se probó:** capturas de día, de noche y en movimiento, y las diez pruebas de `tests/smoke` que los usan. `runes_smoke`
+  se cerró una vez con un fallo interno de Godot al correr en paralelo; repetida dos veces, pasa.
+- **Pendiente:** medir el rendimiento con una tarjeta gráfica real (los modelos tienen más vértices).
+
 ## 2026-12-22 · Mapa y hechizos de Blender, juntos en `main`
 
 Se juntan los dos cambios de abajo (PR 34 y 35). No tocaban los mismos archivos del juego: sólo chocaban las notas y se

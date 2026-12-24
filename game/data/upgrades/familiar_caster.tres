@@ -6,11 +6,11 @@
 script = ExtResource("1")
 id = &"familiar_caster"
 display_name = "Familiar hechicero"
-description = "Un familiar de fuego revolotea junto al cristal y le lanza chispas él solo, cada una con su círculo mágico."
+description = "Un familiar de fuego revolotea junto al cristal y le lanza chispitas él solo. Apenas lo arañan: romperlo es cosa tuya."
 branch = 4
-element = &""
-star_pos = Vector2i(184, 134)
-costs = PackedInt32Array(1800, 3400)
+element = &"owl"
+star_pos = Vector2i(278, 54)
+costs = PackedInt32Array(1100, 2200)
 prerequisites = Array[StringName]([&"familiar"])
 stat = &"familiar_caster"
 values = PackedFloat32Array(0, 1, 2)

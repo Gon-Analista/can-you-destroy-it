@@ -29,7 +29,7 @@ var duration: float = 0.7
 var stretch: float = 0.0
 
 
-## Etapas de un combinado de nivel `level` (1..12) según la tabla de balance
+## Etapas de un combinado de nivel `level` (1..15) según la tabla de balance
 ## (`BalanceConfig.charge_stages_by_level`, una entrada por nivel).
 static func count_for_level(level: int, table: PackedInt32Array) -> int:
 	if table.is_empty() or level < 1:

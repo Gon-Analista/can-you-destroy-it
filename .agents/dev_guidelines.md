@@ -61,11 +61,14 @@ Tecnologías ya previstas (validar la versión al integrarlas):
 | SFX de los bichos | `tools/sfx_critters.py` (boing, chillidos, splorch, bocina, coscorrón) | Semillas fijas. |
 | SFX de Lágrimas, final, báculo y rangos | `tools/sfx_tears.py`, `sfx_finale.py`, `sfx_staff.py`, `sfx_ranks.py` | Semillas fijas. |
 | SFX de runas y nodos hito | `tools/sfx_runes.py`, `tools/sfx_milestones.py` | Semillas fijas; los bucles se importan con `loop=true`. |
+| Retrato del mago (HUD) | `tools/make_wizard_portrait.py` | Pixel art procedural; claves de material y tono que `WizardPortrait` pinta por rango. |
 | Sprite del báculo | `tools/make_staff_sprite.py` | Pixel art procedural. |
+| Cielo del Grimorio | `tools/sky_art.py [--only nebula\|figures\|<figura>] [--preview DIR]` -> `game/ui/sky/*.webp`; sonidos, `tools/sfx_sky.py` | Las figuras van en un lienzo de 440x300, el mismo de `UpgradeNode.star_pos` y `StarChart.TRUNKS`. Capturas: `tests/tools/grimoire_shots.gd`. |
 | SFX de familiares | `tools/sfx_familiars.py` (ululatos, píos, aleteo, recoger, invocar) | Semillas fijas. |
 | SFX de movimiento | `tools/sfx_move.py` (doble salto, levitación en bucle, carga agotada) | Semillas fijas. |
 | SFX de la casucha | `tools/sfx_hut.py` (puerta, viento, revelación, ambiente de dentro) | Igual que el resto: semillas fijas. |
 | Música | `tools/music_synth.py` (valle por capas) y `tools/music_title.py` (vals del título) | Mismos instrumentos sintetizados; bucles sin costura. |
+| Cielo (nubes y noche) | `tools/sky_clouds.py` (numpy + scipy) -> `game/world/sky/{clouds_a,clouds_b,night_sky}.webp`; en el juego, `world/sky.gdshader` y `CrystalClouds` | Cada nube guarda la luz desde seis lados; los colores los reparte `DayNight`. `night_sky.webp` sale de la nebulosa del Grimorio (`--nebula`). Para verlo: `tests/tools/sky_shots.gd`. |
 | Cristal destructible | `tools/crystal_volume.py` (numpy + scipy) -> `game/crystal/data/crystal_volume.bin`; en el juego `CrystalVolume` + `CrystalChunks` | La forma, las capas, las geodas y las densidades se cambian en el script y se vuelve a hornear. |
 | Textos e idiomas | `tools/extract_strings.py` -> `game/localization/strings.csv` | Conserva las traducciones; prueba: `localization_smoke.gd`. |
 | Avisos de GDScript | `tools/gd_warnings.py [--summary] [filtros]` | Los del Depurador del editor (vía su LSP); deben ser 0. |
@@ -349,9 +352,14 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   que el tiempo siempre vuelve a la normalidad tras un hit-stop; `tests/smoke/combine_input_smoke.gd`, la combinación
   con las dos manos (carga la escena principal); `tests/smoke/loop_smoke.gd`, el bucle bolsa -> Pilón -> Grimorio;
   `tests/smoke/localization_smoke.gd`, que todos los idiomas cargan, están completos y conservan los `%d`/`%s`;
+  `tests/smoke/hardness_reserve_smoke.gd`, que cada capa pide más nivel, que un hechizo de nivel 3 no pasa de la
+  Corteza y que lanzar gasta la Reserva (un `SpellHit` en una prueba necesita `level`, o rebota);
   `tests/smoke/combos_smoke.gd`, que cada pareja de elementos tiene combinación y que las diez se lanzan,
   se descubren y dañan el cristal (carga la escena; ~1 min);
-  `tests/smoke/spell_levels_smoke.gd`, los niveles 6 a 12 (Ascensión y Apoteosis) y los círculos mágicos;
+  `tests/smoke/spell_levels_smoke.gd`, los niveles 6 a 15 (Ascensión, Apoteosis y bombas) y los círculos mágicos;
+  `tests/smoke/sky_chart_smoke.gd`, que cada mejora tiene su estrella y ninguna se pisa; `grimoire_click_smoke.gd`, el cielo
+  con ratón y Tab (con ventana);
+  `tests/smoke/arts_smoke.gd`, las cuatro Artes de principio a fin (y que sin Reserva no salen);
   `tests/smoke/movement_smoke.gd`, el doble salto y la levitación (no toca la partida guardada);
   `tests/smoke/tutorial_smoke.gd`, el tutorial del principio de punta a punta (no toca la partida guardada);
   `tests/smoke/arcane_smoke.gd`, el Arcano, sus ecos, la Gravedad y la Resonancia Arcana;

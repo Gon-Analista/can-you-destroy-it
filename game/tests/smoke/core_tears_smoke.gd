@@ -246,6 +246,7 @@ func _tunnel_hit(crystal: Node3D, layer: int, recipe: SpellRecipe) -> SpellHit:
 	hit.normal = -dir
 	hit.direction = dir
 	hit.damage = 20
+	hit.level = ElementDef.MAX_LEVEL
 	hit.element = &"spark"
 	hit.element_def = spark if recipe == null else null
 	hit.recipe = recipe

@@ -1,8 +1,8 @@
 class_name RankBadge
 extends Control
-## El rango del mago en el HUD, discreto: su escudo pequeño (x1) y su nombre bajo la barra del
-## Pilón. En la subida de rango (`celebrate`, desde RankCeremony) el escudo destella en blanco, da
-## un salto y suelta unas chispitas; el resto del tiempo no se redibuja.
+## El rango del mago, discreto, dentro de su panel (`WizardPanel`): su escudo pequeño (x1) y su
+## nombre. En la subida de rango (`celebrate`, desde RankCeremony) el escudo destella en blanco,
+## da un salto y suelta unas chispitas; el resto del tiempo no se redibuja.
 
 const C_SHADOW := Color("#14183a")
 const FLASH_SEC: float = 1.4
@@ -42,6 +42,16 @@ func celebrate(rank: int) -> void:
 func show_rank(rank: int) -> void:
 	_rank = rank
 	_refresh()
+
+
+## Rango que enseña ahora (cambia al final de la ceremonia, no antes).
+func shown_rank() -> int:
+	return _rank
+
+
+## Lo que queda del destello de la subida (0..1).
+func flash_amount() -> float:
+	return _flash
 
 
 func _refresh() -> void:

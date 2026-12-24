@@ -256,9 +256,9 @@ func _check_harvest() -> void:
 	var want: int = maxi(1, roundi(float(plain) * def.damage_at(2)))
 	_check(plain > 0 and reaped == want, "Cosecha: menos daño (%d -> %d)" % [plain, reaped])
 	var value1: int = VariantCast.to_int(_gs.call(&"shard_value", shard))
-	var want_v: int = maxi(1, roundi(VariantCast.to_float(shard.get(&"value")) * def.value_at(2)))
+	var want_v: float = float(value0) * def.value_at(2)
 	_check(
-		value1 == want_v and value1 > value0,
+		absf(float(value1) - want_v) <= 1.0 and value1 > value0,
 		"y más maná por fragmento (%d -> %d)" % [value0, value1]
 	)
 

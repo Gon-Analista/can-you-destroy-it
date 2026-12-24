@@ -2,7 +2,7 @@ extends SceneTree
 ## Combinaciones: cada pareja de los seis elementos (21) tiene exactamente una receta lanzable
 ## (las reacciones no se lanzan), los Ecos repiten una receta que existe, y cada combinación
 ## lanzada de verdad contra el cristal se descubre y le quita esencia (salvo las de utilidad:
-## Magnetismo y Gravedad, que atraen fragmentos).
+## Gravedad, que atrae fragmentos).
 ## godot --headless --path game --script res://tests/smoke/combos_smoke.gd
 
 var _ok: bool = true
@@ -72,12 +72,21 @@ func _initialize() -> void:
 	player.global_position = Vector3(0.0, 0.3, 75.0)
 	player.rotation.y = 0.0
 	(player.get_node(^"Head") as Node3D).rotation.x = deg_to_rad(8.0)
+	# De nivel alto: aquí se mira cada hechizo, no la dureza (hardness_reserve_smoke), y con la
+	# Reserva llena para cada uno.
+	caster.call(&"set_debug_level", 8)
+	var reserve: ManaReserve = gs.get(&"reserve")
+	var magnet: Node = caster.get_node(^"Delivery/MagnetSlam")
+	var collected: Array[int] = [0]
+	root.get_node(^"Events").connect(
+		&"shard_collected", func(_t: Resource, _c: int, _at: Vector3) -> void: collected[0] += 1
+	)
 	var shot: int = 0
 	for r: Resource in recipes:
 		if VariantCast.to_bool(r.get(&"is_reaction")):
 			continue
-		# Cada una a otro punto de la Corteza: las que perforan, todas en el mismo sitio, acababan
-		# en el Manto y las de nivel 1 ya no le hacían nada.
+		# Cada una a otro punto: las que perforan, todas en el mismo sitio, acababan en una capa que
+		# ya no cedía.
 		player.rotation.y = deg_to_rad(-15.0 + 1.4 * float(shot))
 		shot += 1
 		var els: Array = r.get(&"elements")
@@ -91,16 +100,17 @@ func _initialize() -> void:
 		hand[0] = idx[0]
 		hand[1] = idx[1]
 		caster.set(&"_cooldown", PackedFloat32Array([0.0, 0.0]))
+		reserve.fill()
 		await process_frame
 		var before: int = VariantCast.to_int(prog.get(&"essence"))
 		var began: bool = caster.call(&"try_begin_combine")
 		_check(began, "%s: se juntan las manos" % r.get(&"id"))
 		await create_timer(VariantCast.to_float(r.get(&"charge_sec")) + 0.2).timeout
 		caster.call(&"try_release_combine")
-		# 6 Magnetismo y 7 Gravedad: utilidad, no dañan.
-		var damages: bool = (
-			VariantCast.to_int(r.get(&"delivery")) < 6 or VariantCast.to_int(r.get(&"delivery")) > 7
-		)
+		# 7, Gravedad: utilidad, no daña, y es la única que recoge fragmentos.
+		var damages: bool = VariantCast.to_int(r.get(&"delivery")) != 7
+		var picked: int = collected[0]
+		var slabs: int = 0
 		# Lo lento (Bola de Fuego) tarda más cuanto más hondo es el túnel: se espera al golpe.
 		var waited: float = 0.0
 		while (
@@ -109,6 +119,12 @@ func _initialize() -> void:
 		):
 			await create_timer(0.2).timeout
 			waited += 0.2
+			slabs = maxi(slabs, VariantCast.to_int(magnet.call(&"flying")))
+		if r.get(&"id") == &"magnetism":
+			_check(slabs == 7, "magnetism: siete losas en el aire (%d)" % slabs)
+			_check(VariantCast.to_int(magnet.call(&"flying")) == 0, "magnetism: vuelven todas")
+		if damages:
+			_check(collected[0] == picked, "%s: no recoge fragmentos" % r.get(&"id"))
 		var found: Array = prog.get(&"discovered_recipes")
 		_check(found.has(r.get(&"id")), "%s: descubierta" % r.get(&"id"))
 		if damages:

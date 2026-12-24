@@ -1,0 +1,209 @@
+extends SceneTree
+## Las Artes (SpellArts): sin aprender no salen; aprendidas, cada una se canaliza, daña el cristal y
+## entra en recarga; el tiempo parado siempre vuelve (también al cancelar con un menú); un golpe de
+## nivel 15 levanta la bomba (NukeBlast).
+## godot --headless --path game --script res://tests/smoke/arts_smoke.gd
+
+var _ok: bool = true
+var _progression: Progression
+var _arts: Node
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	var main: Node = (load("res://main/main.tscn") as PackedScene).instantiate()
+	root.add_child(main)
+	for i: int in 90:
+		await process_frame
+	# Sin tipos de escena: sus scripts usan autoloads, que no existen al compilar un `--script`.
+	var player: Node3D = main.get_node(^"WorldView/WorldViewport/Player")
+	var caster: Node = player.call(&"get_caster")
+	_arts = caster.get(&"arts")
+	_progression = root.get_node(^"GameState").get(&"progression")
+	var state_before: Dictionary = _progression.to_dict()
+	player.global_position = Vector3(-6.0, Valley.ground_height(-6.0, 104.0) + 0.2, 104.0)
+	player.rotation.y = 0.0
+	(player.get_node(^"Head") as Node3D).rotation.x = deg_to_rad(5.0)
+	await _wait(0.3)
+
+	var script: Script = _arts.get_script()
+	var defs: Array = script.get_script_constant_map()["DEFS"]
+	_check(defs.size() == 4, "hay cuatro Artes")
+	for i: int in defs.size():
+		var d: ArtDef = defs[i]
+		_check(d.amount_by_level.size() == ElementDef.MAX_LEVEL, "%s: 15 niveles" % d.id)
+		_progression.upgrade_levels.erase(d.unlock_upgrade)
+		_check(not _begin(i), "%s: sin aprender no sale" % d.id)
+		_progression.upgrade_levels[d.unlock_upgrade] = 1
+	caster.call(&"set_debug_level", 8)
+
+	await _solar(0)
+	await _dragon(1)
+	await _constellation(2)
+	await _cut(3)
+	await _cancelled(3)
+	await _nuke(caster)
+	_starved(1)
+
+	_progression.load_dict(state_before)
+	root.get_node(^"SaveSystem").call(&"save_game")
+	print("arts_smoke: ", "OK" if _ok else "FALLO")
+	quit(0 if _ok else 1)
+
+
+func _begin(i: int) -> bool:
+	_arts.get(&"_cooldown")[i] = 0.0
+	var reserve: ManaReserve = root.get_node(^"GameState").get(&"reserve")
+	reserve.fill()
+	return VariantCast.to_bool(_arts.call(&"try_begin", i))
+
+
+func _art(id: StringName) -> Node:
+	return _arts.call(&"art", id)
+
+
+func _busy() -> bool:
+	return VariantCast.to_bool(_arts.call(&"is_channeling"))
+
+
+func _solar(i: int) -> void:
+	var before: int = _progression.essence
+	var sun: Node = _art(&"solar_forge")
+	_check(_begin(i), "Forja Solar: empieza")
+	sun.call(&"feed", true)
+	await _wait(1.0)
+	sun.call(&"press", true)
+	await _wait(0.6)
+	_check(VariantCast.to_float(sun.get(&"mass")) > 0.3, "el sol crece con el clic izquierdo")
+	_check(VariantCast.to_float(sun.get(&"density")) > 0.2, "y se comprime con el derecho")
+	_arts.call(&"finish")
+	_check(not _busy(), "al soltarlo, las manos quedan libres")
+	_check(not _begin(i), "con un sol bajando no nace otro")
+	await _until(func() -> bool: return VariantCast.to_int(sun.get(&"phase")) == 0, 6.0)
+	_check(_progression.essence < before, "el sol baja solo y daña el cristal")
+	_arts.get(&"_cooldown")[i] = 5.0
+	_check(not VariantCast.to_bool(_arts.call(&"try_begin", i)), "en recarga no sale")
+
+
+func _dragon(i: int) -> void:
+	var before: int = _progression.essence
+	var dragon: Node = _art(&"frost_dragon")
+	_check(_begin(i), "Dragón: sale")
+	await _wait(0.1)
+	_check(not _busy(), "el dragón no ocupa las manos")
+	_check(VariantCast.to_bool(dragon.get(&"flying")), "el dragón vuela")
+	await _until(func() -> bool: return not VariantCast.to_bool(dragon.get(&"flying")), 14.0)
+	_check(not VariantCast.to_bool(dragon.get(&"flying")), "el dragón se deshace al acabar")
+	_check(_progression.essence < before, "el dragón muerde el cristal")
+
+
+func _constellation(i: int) -> void:
+	var before: int = _progression.essence
+	var stars: Node = _art(&"constellation")
+	var head: Node3D = root.get_node(^"Main/WorldView/WorldViewport/Player/Head")
+	_check(_begin(i), "Constelación: empieza")
+	await _frames(3)
+	_check(Engine.time_scale < 0.5, "el tiempo se frena (%.2f)" % Engine.time_scale)
+	var home: float = head.rotation.x
+	for at: Vector2 in [Vector2(-7, 2), Vector2(7, 2), Vector2(0, 12), Vector2(-7, 2)]:
+		head.rotation = Vector3(home + deg_to_rad(at.y), deg_to_rad(at.x), 0.0)
+		await _frames(2)
+		stars.call(&"place")
+	head.rotation = Vector3(home, 0.0, 0.0)
+	_check(
+		VariantCast.to_bool(stars.get(&"closed")), "pinchar la primera estrella cierra la figura"
+	)
+	await _until(func() -> bool: return not _busy(), 2.0)
+	_check(is_equal_approx(Engine.time_scale, 1.0) or _frozen(), "el tiempo vuelve")
+	await _wait(3.0)
+	_check(_progression.essence < before, "la constelación descarga")
+
+
+func _draw_cut(cut: Node, from: Vector2, to: Vector2) -> void:
+	cut.call(&"point", from)
+	cut.call(&"start_cut")
+	for k: int in 6:
+		cut.call(&"point", from.lerp(to, float(k + 1) / 6.0))
+	cut.call(&"end_cut")
+
+
+func _cut(i: int) -> void:
+	var before: int = _progression.essence
+	var cut: Node = _art(&"dimensional_cut")
+	_check(_begin(i), "Corte Dimensional: empieza")
+	await _frames(3)
+	_check(Engine.time_scale < 0.05, "el tiempo se para (%.3f)" % Engine.time_scale)
+	_draw_cut(cut, Vector2(0.3, 0.3), Vector2(0.7, 0.6))
+	_draw_cut(cut, Vector2(0.7, 0.3), Vector2(0.3, 0.6))
+	var pips: Vector2i = cut.call(&"pips")
+	_check(pips.x == 2, "dos cortes dibujados (%d)" % pips.x)
+	_check(_progression.essence == before, "con el tiempo parado no golpean")
+	_arts.call(&"finish")
+	await _wait(2.5)
+	_check(_progression.essence < before, "los cortes salen y parten el cristal")
+	_check(is_equal_approx(Engine.time_scale, 1.0) or _frozen(), "el tiempo vuelve a correr")
+
+
+## Un menú abierto a media canalización devuelve el tiempo y no lanza nada.
+func _cancelled(i: int) -> void:
+	_check(_begin(i), "Corte Dimensional: otra vez")
+	await _frames(3)
+	root.get_node(^"Events").emit_signal(&"grimoire_opened")
+	root.get_node(^"Events").emit_signal(&"grimoire_closed")
+	_check(not _busy(), "el Grimorio la deshace")
+	await _wait(0.6)
+	_check(is_equal_approx(Engine.time_scale, 1.0), "y el tiempo vuelve")
+
+
+func _nuke(caster: Node) -> void:
+	caster.call(&"set_debug_level", 15)
+	var nuke: Node = _arts.get(&"nuke")
+	_check(not VariantCast.to_bool(nuke.call(&"is_busy")), "sin nivel 13 no hay bomba")
+	var sun: Node = _art(&"solar_forge")
+	_check(_begin(0), "Forja Solar a nivel 15")
+	await _wait(0.2)
+	_arts.call(&"finish")
+	await _until(func() -> bool: return VariantCast.to_bool(nuke.call(&"is_busy")), 6.0)
+	_check(VariantCast.to_bool(nuke.call(&"is_busy")), "a nivel 15 estalla la bomba")
+	_check(VariantCast.to_int(sun.get(&"level")) == 15, "el Arte va a nivel 15")
+
+
+func _frozen() -> bool:
+	var stop: Script = load("res://fx/hit_stop.gd")
+	return VariantCast.to_bool(stop.call(&"is_active"))
+
+
+func _frames(n: int) -> void:
+	for i: int in n:
+		await process_frame
+
+
+func _wait(sec: float) -> void:
+	await create_timer(sec, true, false, true).timeout
+
+
+func _until(done: Callable, max_sec: float) -> void:
+	var end: int = Time.get_ticks_msec() + roundi(max_sec * 1000.0)
+	while Time.get_ticks_msec() < end and not VariantCast.to_bool(done.call()):
+		await process_frame
+
+
+func _check(cond: bool, what: String) -> void:
+	if not cond:
+		_ok = false
+		push_error("FALLO: " + what)
+
+
+## Sin Reserva no sale (y no gasta ni recarga); con ella, se la lleva.
+func _starved(i: int) -> void:
+	var reserve: ManaReserve = root.get_node(^"GameState").get(&"reserve")
+	_arts.get(&"_cooldown")[i] = 0.0
+	reserve.value = 10.0
+	_check(not VariantCast.to_bool(_arts.call(&"try_begin", i)), "sin Reserva no sale")
+	_check(is_equal_approx(reserve.value, 10.0), "y no gasta")
+	_check(_begin(i), "con la Reserva llena, sí")
+	_check(reserve.value < 5.0, "y se lleva la barra (quedan %.1f)" % reserve.value)
+	_arts.call(&"cancel")

@@ -319,6 +319,7 @@ func _sub_hit(el: ElementDef, damage: int, aim: Dictionary, from: Vector3, minor
 	sub.damage = damage
 	sub.minor = minor
 	sub.size = _hit.size
+	sub.level = _hit.level
 	sub.resonant = _hit.resonant and _strike_k == 0
 	sub.position = aim["position"]
 	sub.normal = aim["normal"]

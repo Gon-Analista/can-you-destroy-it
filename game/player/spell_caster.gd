@@ -12,8 +12,7 @@ extends Node
 ##
 ## Para no perder la combinación, un clic con las dos manos listas espera `combine_window_sec`
 ## por si llega el otro; si se suelta antes, sale en el acto. Enfriamiento con "buffer" (si
-## pulsas un poco antes de tiempo, sale en cuanto se pueda), golpe resonante y pools. Cómo llega
-## cada hechizo al cristal está en SpellDelivery.
+## pulsas un poco antes de tiempo, sale en cuanto se pueda), resonancia y pools. Ver SpellDelivery.
 
 const ELEMENT: ElementDef = preload("res://data/elements/spark.tres")
 const RECIPE: SpellRecipe = preload("res://data/spells/recipe_fireball.tres")
@@ -75,6 +74,7 @@ const FORWARD_DELIVERIES: Array[SpellRecipe.Delivery] = [
 	SpellRecipe.Delivery.BEAM,
 	SpellRecipe.Delivery.GROUND,
 	SpellRecipe.Delivery.NOVA,
+	SpellRecipe.Delivery.MAGNET,
 	SpellRecipe.Delivery.RESONANCE,
 ]
 ## Ecos fantasma del Arcano en vuelo a la vez (disparos sueltos y Ecos de X).
@@ -88,6 +88,8 @@ const BOTH_HANDS: int = 2
 ## La rueda del ratón (o un panel táctil, que manda muchos pasos seguidos) cambia la gema como
 ## mucho una vez cada tanto (ms).
 const WHEEL_STEP_MS: int = 140
+## Cada cuánto se avisa como mucho de que la Reserva no llega (se intenta en cada fotograma).
+const STARVED_STEP_MS: int = 700
 
 @export var camera: Camera3D:
 	set(value):
@@ -108,6 +110,8 @@ var hand_element: Array[int] = [0, 0]
 var debug_recipe_level: int = -1
 ## Depuración (modo dios): las manos recargan al instante.
 var debug_no_cooldown: bool = false
+## Las Artes: hechizos grandes con tecla propia (Z, X, C, V).
+var arts: SpellArts
 ## El báculo: elemento de su gema y las recetas triples.
 var staff := StaffCombos.new()
 var _debug_tier: int = -1
@@ -143,6 +147,7 @@ var _delivery: SpellDelivery
 var _resonance_left: float = 0.0
 var _resonance_lock: float = 0.0
 var _wheel_at: int = -WHEEL_STEP_MS
+var _starved_at: int = -STARVED_STEP_MS
 ## Lanzamiento continuo (nodo hito): mantener un botón lanza esa mano en ráfaga.
 var _auto: AutoCast
 ## El golpe de poder en las manos al soltar un combinado.
@@ -202,6 +207,10 @@ func _ready() -> void:
 	_burst = CastBurst.new()
 	_burst.name = "CastBurst"
 	add_child(_burst)
+	arts = SpellArts.new()
+	arts.name = "Arts"
+	add_child(arts)
+	arts.setup(self)
 	# Menú, Grimorio o libro a media carga la deshacen (el botón se suelta fuera del juego).
 	Events.menu_opened.connect(_cancel_combine)
 	Events.grimoire_opened.connect(_cancel_combine)
@@ -236,20 +245,43 @@ func _element_tier(el: ElementDef) -> SpellTier:
 	return el.tiers[clampi(idx, 0, el.tiers.size() - 1)]
 
 
-## Demo y menú de depuración: todos los hechizos a nivel `level` (1..12) sin comprar nada;
-## 0 vuelve a los niveles comprados. Con `celebrate`, las manos lo celebran.
+## Para las Artes: nivel (1..15) de un elemento, lo lleve o no una mano.
+func element_level(id: StringName) -> int:
+	for el: ElementDef in ELEMENTS:
+		if el.id == id:
+			return el.tiers.find(_element_tier(el)) + 1
+	return 1
+
+
+## Un Arte se queda con las manos: ni carga, ni ráfaga, ni disparo pendiente.
+func hush() -> void:
+	_cancel_combine()
+	_auto.clear()
+	_pending_side = -1
+	_buffered.fill(false)
+
+
+func aim_point() -> Dictionary:
+	return _aim()
+
+
+func circles() -> MagicCircles:
+	return _circles
+
+
+## Demo y depuración: todos los hechizos a nivel `level` (0 = los comprados). `celebrate`: fiesta.
 func set_debug_level(level: int, celebrate: bool = false) -> void:
 	_debug_tier = level - 1
 	debug_recipe_level = level
 	_refresh_hands(celebrate)
 
 
-## Nivel (1..12) del hechizo de una mano.
+## Nivel (1..15) del hechizo de una mano.
 func level_of(side: int) -> int:
 	return element_of(side).tiers.find(tier_for(side)) + 1
 
 
-## Nivel (1..12) de un combinado: 1 + niveles comprados de su Potencia.
+## Nivel (1..15) de un combinado: 1 + niveles comprados de su Potencia.
 func recipe_level(recipe: SpellRecipe) -> int:
 	if debug_recipe_level > 0:
 		return debug_recipe_level
@@ -591,9 +623,38 @@ func _resonant_chance(bonus: float = 0.0) -> float:
 	)
 
 
+## Lo que gasta de la Reserva un disparo de la mano `side`.
+func single_cost(side: int) -> float:
+	if debug_no_cooldown:
+		return 0.0
+	return GameState.BALANCE.mana_cost(element_of(side).mana_cost, level_of(side))
+
+
+## Lo que gasta de la Reserva una combinación.
+func recipe_cost(recipe: SpellRecipe) -> float:
+	if debug_no_cooldown or recipe == null:
+		return 0.0
+	return GameState.BALANCE.mana_cost(recipe.mana_cost, charge_level(recipe))
+
+
+## No hay Reserva para lanzar: un "pff" y la barra que se queja, sin repetirse a cada fotograma.
+func _starve(cost: float) -> void:
+	var now: int = Time.get_ticks_msec()
+	if now - _starved_at < STARVED_STEP_MS:
+		return
+	_starved_at = now
+	AudioDirector.play_sfx(FIZZLE_SFX, -9.0, 0.9)
+	Events.reserve_empty.emit(cost)
+
+
 func _cast_single(side: int) -> void:
 	var tier: SpellTier = tier_for(side)
 	var el: ElementDef = element_of(side)
+	var cost: float = single_cost(side)
+	if not GameState.reserve.spend(cost):
+		_buffered[side] = false
+		_starve(cost)
+		return
 	_start_cooldown(side, _cooldown_for(tier))
 	_buffered[side] = false
 	_buffer_time[side] = 0.0
@@ -603,6 +664,8 @@ func _cast_single(side: int) -> void:
 	var hit := SpellHit.new()
 	hit.tier = tier
 	hit.resonant = _rng.randf() < _resonant_chance(el.resonant_bonus)
+	if hit.resonant:
+		GameState.reserve.refund(cost * GameState.BALANCE.reserve_resonant_refund)
 	hit.size = GameState.stat(el.size_stat, 1.0) if el.size_stat != &"" else 1.0
 	var base_damage: int = _delivery.runes.harvested(_sized_damage(tier.damage, hit.size))
 	hit.damage = base_damage * (GameState.BALANCE.resonant_damage_mult if hit.resonant else 1)
@@ -667,6 +730,9 @@ func _begin_combine(by_input: bool = true) -> void:
 			Events.hint.emit(
 				tr("EL CIELO AÚN RUGE: ESPERA %d S") % ceili(storm_lock), Color("#c9b8ff")
 			)
+	if not GameState.reserve.can_afford(recipe_cost(_active_recipe)):
+		_starve(recipe_cost(_active_recipe))
+		return
 	_combining = true
 	_combine_by_input = by_input
 	_combine_time = 0.0
@@ -763,6 +829,9 @@ func _launch_combine() -> void:
 	var charge: float = combine_charge()
 	# El daño va por la última etapa completada (sobre la curva de siempre; ver ChargeStages).
 	var power: float = _stages.power_charge(charge)
+	# Se cobra al soltar (deshacer la carga no cuesta). Al juntar las manos ya se vio que llegaba.
+	var cost: float = minf(recipe_cost(recipe), GameState.reserve.value)
+	GameState.reserve.spend(cost)
 	_combining = false
 	_charge_player.stop()
 	_stage_fx.end()
@@ -784,12 +853,14 @@ func _launch_combine() -> void:
 	var hit := SpellHit.new()
 	hit.tier = tier
 	hit.recipe = effect
-	hit.level = recipe_level(recipe)
+	hit.level = charge_level(recipe)
 	hit.apotheosis = charge_level(recipe) >= ElementDef.APOTHEOSIS_LEVEL
 	hit.element = effect.elements[0] if not effect.elements.is_empty() else ELEMENT.id
 	hit.resonant = (
 		recipe.delivery == SpellRecipe.Delivery.RESONANCE or _rng.randf() < _resonant_chance()
 	)
+	if hit.resonant and recipe.delivery != SpellRecipe.Delivery.RESONANCE:
+		GameState.reserve.refund(cost * GameState.BALANCE.reserve_resonant_refund)
 	var gem: ElementDef = staff.element(ELEMENTS)
 	var gem_damage: int = _element_tier(gem).damage if gem and recipe.is_triple() else 0
 	# Premio de la carga: cada etapa completada multiplica (los combinados de toque, casi nada).
@@ -926,3 +997,4 @@ func warm_up(target: Vector3) -> void:
 	var all: Array[SpellRecipe] = RECIPES.duplicate()
 	all.append_array(StaffCombos.triples())
 	_delivery.warm_up(target, ELEMENTS, all)
+	arts.warm_up(target)

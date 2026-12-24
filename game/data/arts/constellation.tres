@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="ArtDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/art_def.gd" id="art"]
+[ext_resource type="Script" path="res://data/defs/spell_recipe.gd" id="recipe"]
+[ext_resource type="Script" path="res://data/defs/spell_tier.gd" id="tier"]
+[ext_resource type="Resource" path="res://data/spells/vfx_thunder.tres" id="vis"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_bolt_impact_01.ogg" id="impact"]
+
+[sub_resource type="Gradient" id="ramp"]
+offsets = PackedFloat32Array(0, 0.2, 0.45, 0.72, 1)
+colors = PackedColorArray(2.8, 2.7, 2.2, 1, 2.2, 1.8, 0.7, 1, 1.3, 0.9, 0.25, 1, 0.6, 0.35, 0.5, 1, 0.2, 0.1, 0.4, 1)
+
+[sub_resource type="Resource" id="t"]
+script = ExtResource("tier")
+damage = 10
+wobble = 0.0
+shards_min = 3
+shards_max = 5
+shard_scale = 1.3
+impact_particles = 70
+light_energy = 5.0
+crack_radius = 2.4
+shake = 0.5
+color_core = Color(1, 0.98, 0.85, 1)
+color_glow = Color(1, 0.86, 0.3, 1)
+impact_tint = Color(1, 0.86, 0.3, 1)
+visual = ExtResource("vis")
+trail_ramp = SubResource("ramp")
+
+[sub_resource type="Resource" id="r"]
+script = ExtResource("recipe")
+id = &"art_constellation"
+display_name = "Constelación"
+elements = Array[StringName]([&"bolt"])
+area_radius = 2.6
+area_hits = 4
+burn_sec = 0.0
+burn_damage = 2
+burn_tick_sec = 0.4
+circle_color = Color(1.5, 1.29, 0.45, 1)
+circle_hot = Color(1.8, 1.764, 1.53, 1)
+tier = SubResource("t")
+visual = ExtResource("vis")
+impact_sfx = Array[AudioStream]([ExtResource("impact")])
+
+[resource]
+script = ExtResource("art")
+id = &"constellation"
+display_name = "Constelación"
+how = "CLIC CLAVA ESTRELLAS · CIERRA LA FIGURA EN LA PRIMERA"
+element = &"bolt"
+unlock_upgrade = &"art_constellation"
+action = &"art_constellation"
+script_path = "res://spells/arts/constellation.gd"
+recipe = SubResource("r")
+mana_cost = 60.0
+cooldown_sec = 32.0
+channel_sec = 7.0
+world_scale = 0.12
+damage_mult = 9.5
+amount_by_level = PackedFloat32Array(4, 4, 4, 5, 5, 5, 6, 6, 7, 7, 8, 8, 9, 10, 12)
+color = Color(1, 0.86, 0.3, 1)
+hot = Color(1, 0.98, 0.85, 1)

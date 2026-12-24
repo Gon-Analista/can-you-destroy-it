@@ -12,6 +12,7 @@ Modelos (el frente, hacia donde vuelan, es -Z; miden ~1 de radio o de largo y el
   ice_lance    lanza de hielo (Lanza de Hielo, Lanza Cargada, Eco de Hielo)
   stalactite   estalactita con su cepellón de roca (Lluvia de Estalactitas)
   ice_bloom, rock_bloom   corona de púas que brota donde golpean el hielo y la roca
+  dragon_head, dragon_body, dragon_tail   el Dragón de Escarcha (Arte): cráneo, anillo y cola
   bits_ice, bits_rock     cuatro trozos en una malla; el shader de partículas enseña uno
 
 El color no va en la malla: lo ponen los shaders con la rampa de cada hechizo. Las UV llevan datos:
@@ -289,6 +290,84 @@ def bits(kind):
     return join(parts)
 
 
+# --- Dragón de Escarcha (Arte) -------------------------------------------------------------------
+
+
+def spike(base, axis, length, radius, rng, flat=1.0, shoulder=0.35, sides=5) -> Geo:
+    """Púa tallada; `flat` < 1 la aplasta de lado (aletas y crestas)."""
+    g = crystal((0, 0, 0), FWD, length, radius, rng, sides=sides, shoulder=shoulder, foot=0.05)
+    g.v = g.v * (flat, 1.0, 1.0)
+    x, y, z = basis(axis)
+    # FWD (-Z) pasa a `axis`; el lado ancho (Y) queda en el plano vertical del eje.
+    up = np.array([0.0, 1.0, 0.0])
+    side = unit(np.cross(y, up)) if abs(np.dot(y, up)) < 0.98 else np.array([1.0, 0.0, 0.0])
+    top = np.cross(side, y)
+    m = np.column_stack([side, top, -y])
+    g.v = g.v @ m.T + np.asarray(base, float)
+    return g
+
+
+def both(fn):
+    """Lo mismo a los dos lados (x y -x), dando la vuelta a las caras del reflejado."""
+    a = fn(1.0)
+    b = fn(1.0)
+    b.v = b.v * (-1.0, 1.0, 1.0)
+    b.f = [tuple(reversed(q)) for q in b.f]
+    return [a, b]
+
+
+def dragon_head(_rng):
+    """Cráneo afilado con las fauces abiertas, cuernos hacia atrás y melena de púas."""
+    seed = lambda i: np.random.default_rng(200 + i)
+    parts = [
+        # Morro, frente y nuca.
+        spike((0, 0.1, 0.25), (0, -0.1, -1), 1.75, 0.36, seed(0), flat=0.8, sides=6),
+        spike((0, 0.2, 0.55), (0, 0.12, -1), 1.05, 0.44, seed(1), flat=0.95, sides=7),
+        spike((0, 0.05, -0.1), (0, 0.1, 1), 1.2, 0.48, seed(2), sides=7),
+        # Mandíbula abierta.
+        spike((0, -0.2, 0.3), (0, -0.42, -1), 1.35, 0.24, seed(3), flat=1.05, sides=6),
+        # Cresta de la nariz.
+        spike((0, 0.33, -0.55), (0, 1.0, 0.35), 0.38, 0.1, seed(4), flat=0.5),
+    ]
+    parts += both(lambda s: spike((0.24, 0.34, 0.2), (0.42, 0.55, 1.0), 1.75, 0.15, seed(5)))
+    parts += both(lambda s: spike((0.36, 0.12, 0.3), (0.75, 0.2, 1.0), 1.15, 0.12, seed(6)))
+    parts += both(lambda s: spike((0.3, -0.12, 0.35), (0.7, -0.35, 1.0), 0.95, 0.11, seed(7)))
+    parts += both(lambda s: spike((0.2, 0.3, -0.25), (0.35, 0.55, 0.5), 0.5, 0.1, seed(8)))
+    # Colmillos arriba y abajo.
+    for k, z in enumerate((-1.15, -0.85, -0.55)):
+        parts += both(lambda s, z=z, k=k: spike(
+            (0.12 + 0.05 * k, -0.08, z), (0.06, -1, -0.1), 0.3 - 0.05 * k, 0.05, seed(10 + k)))
+    for k, z in enumerate((-0.8, -0.5)):
+        parts += both(lambda s, z=z, k=k: spike(
+            (0.12, -0.42 + 0.12 * k, z), (0.06, 1, -0.2), 0.22, 0.04, seed(14 + k)))
+    return join(parts)
+
+
+def dragon_body(_rng):
+    """Anillo del cuerpo: tronco tallado, cresta dorsal y escamas laterales hacia atrás."""
+    seed = lambda i: np.random.default_rng(240 + i)
+    parts = [
+        spike((0, 0, -0.62), (0, 0, 1), 1.55, 0.46, seed(0), sides=8, shoulder=0.4),
+        spike((0, 0, 0.62), (0, 0, -1), 1.4, 0.42, seed(1), sides=8, shoulder=0.4),
+        spike((0, 0.3, 0.0), (0, 1.0, 0.75), 0.95, 0.2, seed(2), flat=0.35),
+        spike((0, 0.28, -0.4), (0, 1.0, 0.8), 0.6, 0.15, seed(3), flat=0.35),
+    ]
+    parts += both(lambda s: spike((0.32, 0.05, -0.1), (0.8, 0.25, 1.0), 0.8, 0.14, seed(4), flat=0.6))
+    parts += both(lambda s: spike((0.3, -0.18, 0.1), (0.7, -0.5, 1.0), 0.6, 0.12, seed(5), flat=0.6))
+    return join(parts)
+
+
+def dragon_tail(_rng):
+    """Cola: se afila y se abre en un abanico de púas."""
+    seed = lambda i: np.random.default_rng(270 + i)
+    parts = [spike((0, 0, -0.6), (0, 0, 1), 2.6, 0.4, seed(0), sides=7, shoulder=0.2)]
+    parts += [spike((0, 0.05, 0.7), (0, 0.8, 1.0), 1.1, 0.16, seed(1), flat=0.4)]
+    parts += [spike((0, -0.05, 0.8), (0, -0.7, 1.0), 0.9, 0.14, seed(2), flat=0.4)]
+    parts += both(lambda s: spike((0.08, 0, 0.7), (0.75, 0.1, 1.0), 1.15, 0.15, seed(3), flat=0.5))
+    parts += both(lambda s: spike((0.1, 0, 0.3), (0.6, 0.3, 1.0), 0.7, 0.12, seed(4), flat=0.5))
+    return join(parts)
+
+
 # --- Fuego -------------------------------------------------------------------------------------
 
 
@@ -384,6 +463,9 @@ MODELS = {
     "stalactite": ice_model(stalactite, 11),
     "ice_bloom": ice_model(lambda r: bloom(r, crystal), 13),
     "rock_bloom": ice_model(lambda r: bloom(r, rock_spike, 13), 17),
+    "dragon_head": ice_model(dragon_head, 0),
+    "dragon_body": ice_model(dragon_body, 0),
+    "dragon_tail": ice_model(dragon_tail, 0),
     "bits_ice": ice_model(lambda _r: bits("ice"), 0),
     "bits_rock": ice_model(lambda _r: bits("rock"), 0),
 }

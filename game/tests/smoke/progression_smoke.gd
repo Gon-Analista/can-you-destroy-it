@@ -116,34 +116,31 @@ func _init() -> void:
 	_check(streak.expire(3.6) and streak.streak == 0, "la racha caduca fuera de la ventana")
 	_check(streak.register_hit(10.0) == 1, "tras caducar se empieza de nuevo")
 
-	# Niveles 11 (Ascensión) y 12 (Apoteosis): las dos últimas compras de Potencia esperan al
-	# cristal, primero una y más tarde la otra; las de antes, no.
+	# Del nivel 11 (Ascensión) al 15 (Fin del Mundo), cada compra de Potencia espera a que el
+	# cristal esté más roto que la anterior; las de antes, no.
 	var apex := Progression.new(1000)
 	var power: UpgradeNode = load("res://data/upgrades/spark_power.tres")
 	apex.mana = 10_000_000
-	apex.upgrade_levels[power.id] = power.get_max_level() - 3
+	apex.upgrade_levels[power.id] = 8
 	_check(apex.purchase_block(power) == &"", "nivel 10: no espera al cristal")
-	apex.upgrade_levels[power.id] = power.get_max_level() - 2
-	_check(apex.purchase_block(power) == &"apex", "Ascensión: espera con el cristal entero")
-	apex.upgrade_levels[power.id] = power.get_max_level() - 1
-	_check(apex.purchase_block(power) == &"apex", "Apoteosis: espera con el cristal entero")
-	_check(
-		power.apex_destroyed_ratio < power.apotheosis_destroyed_ratio,
-		"la Ascensión se abre antes que la Apoteosis"
-	)
-	apex.essence = floori(1000.0 * (1.0 - power.apex_destroyed_ratio))
-	_check(apex.purchase_block(power) == &"apex", "Apoteosis: con la Ascensión recién abierta, no")
-	apex.upgrade_levels[power.id] = power.get_max_level() - 2
-	_check(apex.purchase_block(power) == &"", "Ascensión: se abre a su fracción del cristal")
-	apex.upgrade_levels[power.id] = power.get_max_level() - 1
-	apex.essence = floori(1000.0 * (1.0 - power.apotheosis_destroyed_ratio))
-	_check(apex.purchase_block(power) == &"", "Apoteosis: se abre a la suya")
+	var before: float = 0.0
+	for owned: int in range(9, power.get_max_level()):
+		var lvl: int = owned + 2
+		var ratio: float = power.needed_ratio(owned)
+		_check(ratio > before, "nivel %d: se abre más tarde que el anterior" % lvl)
+		apex.upgrade_levels[power.id] = owned
+		apex.essence = floori(1000.0 * (1.0 - before))
+		_check(apex.purchase_block(power) == &"apex", "nivel %d: aún espera" % lvl)
+		apex.essence = floori(1000.0 * (1.0 - ratio))
+		_check(apex.purchase_block(power) == &"", "nivel %d: se abre a su fracción" % lvl)
+		before = ratio
 
 	# Cargar a tope vale la pena (y más a nivel 11); los hechizos "de toque" no premian la carga.
 	var bal: BalanceConfig = load("res://data/balance/default_balance.tres")
 	var table: PackedFloat32Array = bal.full_charge_bonus_by_level
-	_check(table.size() == 12, "premio de carga: uno por nivel")
-	_check(ChargeStages.full_bonus(12, table, 1.0) >= 10.0, "nivel 12 cargado: x10 o más")
+	_check(table.size() == ElementDef.MAX_LEVEL, "premio de carga: uno por nivel")
+	_check(ChargeStages.full_bonus(15, table, 1.0) >= 10.0, "nivel 15 cargado: x10 o más")
+	_check(ChargeStages.full_bonus(12, table, 1.0) >= 3.0, "nivel 12 cargado: x3 o más")
 	_check(
 		ChargeStages.full_bonus(12, table, 1.0) > ChargeStages.full_bonus(11, table, 1.0),
 		"nivel 12 cargado: más que la Ascensión"

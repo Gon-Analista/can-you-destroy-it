@@ -1,10 +1,10 @@
 class_name Sanctum
 extends Node3D
-## El Santuario (GDD 4.3): el templete del mago en el linde del claro, donde se compran las
-## mejoras. Empieza casi vacío (un atril con el Grimorio flotando sobre un orbe arcano) y crece
-## con cada nivel comprado: aparece un objeto nuevo con un destello (velas, estantería, bola de
-## cristal, pociones, estandarte, runas que orbitan, telescopio, mapa estelar...).
-## Con F cerca del atril se abre el Grimorio para comprar.
+## El Santuario (GDD 4.3): el templete del mago en el linde del claro. Empieza casi vacío (un atril
+## con el Grimorio flotando sobre un orbe arcano) y crece con cada nivel comprado: aparece un
+## objeto nuevo con un destello (velas, estantería, bola de cristal, pociones, estandarte, runas
+## que orbitan, telescopio, mapa estelar...).
+## Con F cerca del atril se abre el Grimorio (también se abre con Tab en cualquier sitio).
 ## Los modelos son de Blender (`tools/blender/sanctum.py`); aquí, dónde va cada uno y cómo se mueve.
 
 const TOON_SHADER: Shader = preload("res://fx/toon.gdshader")

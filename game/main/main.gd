@@ -116,6 +116,7 @@ func _ready() -> void:
 	var clouds := CrystalClouds.new()
 	clouds.name = "CrystalClouds"
 	_world.add_child(clouds)
+	_day_night.light_clouds(clouds.material)
 	_hud.bind(_player.get_camera(), _player.get_caster())
 	# Diferido: el Santuario crea el Espejo y la Mesa de Runas después de colocarse.
 	_hud.bind_world.call_deferred(_world)
@@ -134,6 +135,14 @@ func _ready() -> void:
 	GameState.emit_all()
 	if OS.is_debug_build():
 		_setup_autoplay()
+	# Con el cielo del Grimorio delante, ni el valle ni la magia se dibujan.
+	Events.sky_covered.connect(
+		func(on: bool) -> void:
+			_world.render_target_update_mode = (
+				SubViewport.UPDATE_DISABLED if on else SubViewport.UPDATE_ALWAYS
+			)
+			_magic.set_drawing(not on)
+	)
 	_warm_up()
 
 
@@ -307,7 +316,7 @@ func _setup_autoplay() -> void:
 				func() -> void: Input.action_release(&"jump")
 			)
 		elif a.begins_with("--spell-level="):
-			# --spell-level=N: todos los hechizos a nivel N (1..12), con sus efectos.
+			# --spell-level=N: todos los hechizos a nivel N (1..15), con sus efectos.
 			_player.get_caster().set_debug_level(int(a.get_slice("=", 1)))
 		elif a.begins_with("--discover="):
 			# --discover=fireball,meteor: combinaciones ya descubiertas (Libro de Combinaciones).
@@ -644,8 +653,8 @@ func _print_report() -> void:
 
 func _process(_delta: float) -> void:
 	# Red de seguridad: el tiempo nunca se queda ralentizado fuera de un hit-stop.
-	if Engine.time_scale != HitStop.base_scale and not HitStop.is_active():
-		Engine.time_scale = HitStop.base_scale
+	if Engine.time_scale != HitStop.normal_scale() and not HitStop.is_active():
+		Engine.time_scale = HitStop.normal_scale()
 
 
 ## Clic para capturar el ratón. En `_input` (no en `_unhandled_input`): el clic lo consume
@@ -712,6 +721,7 @@ func _warm_up() -> void:
 	crystal.warm_up(front, Vector3.BACK, tiers[tiers.size() - 1], caster.current_recipe().tier)
 	_critters.warm_up(cam.global_position.lerp(front, 0.2))
 	_ending.warm_up(front + Vector3.BACK * 6.0)
+	(_hud.get_node(^"Grimoire") as Grimoire).warm_up()
 	step.call(0.3)
 	await _frames(24)
 	step.call(0.5)
@@ -786,7 +796,9 @@ func _demo_dig(hits: int) -> void:
 		if r.is_empty():
 			return
 		var jitter := Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * 0.8
-		crystal.call("_dig", r["position"] + jitter, r["normal"], 30.0, false)
+		var at: Vector3 = r["position"]
+		var normal: Vector3 = r["normal"]
+		crystal.dig(at + jitter, normal, 30.0, false)
 		for k: int in 3:
 			await get_tree().physics_frame
 

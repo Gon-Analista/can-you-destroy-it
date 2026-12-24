@@ -39,6 +39,8 @@
 | Bolsa | Fragmentos recogidos y aún no entregados, por tipo. | `Progression.bag` |
 | Pilón de Maná | Columna que se llena al entregar. Es la barra de victoria. Nunca baja. | `ManaPylon`, `pylon_progress` |
 | Maná | Moneda gastable para mejoras. | `mana` |
+| Reserva | Con lo que se lanzan los hechizos: cada uno gasta y vuelve sola. No es la moneda. | `ManaReserve`, `GameState.reserve` |
+| Arte | Hechizo grande con tecla propia (Z, X, C, V) que se hace con el ratón, no cargando. | `SpellArts`, `ArtDef` |
 | Santuario | Torre del mago: lugar físico donde se compran mejoras. Crece visualmente. | `Sanctum` |
 | Grimorio | Árbol de mejoras (7 ramas, ≈ 200 nodos). | `Grimoire`, `UpgradeNode` |
 | Elemento | Chispa, Escarcha, Rayo, Tierra, Arcano. | `Element` |
@@ -118,8 +120,8 @@ fragmentos con F (la bolsa empieza en 15), los trituras junto al Pilón, ganas m
 en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
 
 - **Valle** (`world/valley.gd`; suelo por código, lo demás modelos de Blender): suelo ondulado con colisión, ~900 árboles (abetos y de copa redonda) en `MultiMesh`, montañas
-  nevadas, colina con castillo de tejados azules y aldea de tejados rojos; cielo pixel art con tramado y nubes
-  (`world/sky.gdshader`); niebla de profundidad para la perspectiva atmosférica.
+  nevadas, colina con castillo de tejados azules y aldea de tejados rojos; cielo con cúmulos esculpidos,
+  Vía Láctea y luna (`world/sky.gdshader`, texturas de `tools/sky_clouds.py`); niebla de profundidad para la perspectiva atmosférica.
 - **Cristal Madre** (`crystal/`): **destructible de verdad**. Un volumen (rejilla de distancias de 0,7 m,
   `crystal/data/crystal_volume.bin`, horneado por `tools/crystal_volume.py`) con forma de racimo de 63 m: punta
   principal, 8 puntas secundarias, racimos al pie y un zócalo ancho. Cada golpe lo erosiona (`CrystalVolume.carve`)
@@ -158,7 +160,7 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
   `--combo [--hold=s]` para lanzar Bolas de Fuego; `--delay=s` para esperar antes de empezar).
 - `tests/smoke/progression_smoke.gd`: reglas de `Progression`, `SpellRecipe` y `StreakTracker` (pasa).
 - `tests/smoke/combine_input_smoke.gd`: clic a la vez = combinación, clic suelto = una mano (pasa).
-- `tests/smoke/loop_smoke.gd`: bolsa con tope, entrega en el Pilón, compra junto al atril y mejora que cambia la Chispa (pasa).
+- `tests/smoke/loop_smoke.gd`: bolsa con tope, entrega en el Pilón, compra en el Grimorio y mejora que cambia la Chispa (pasa).
 - **Hechizos por capas** (`spells/vfx/`): `SpellOrb` + `SpellVisualDef` (núcleo en espiral, cintas orbitales,
   destellos y luz; `charge`, `release()`, `appear()`). Primer hechizo: Orbe Arcano (`data/spells/vfx_arcane_orb.tres`).
   Galería para verlo y grabarlo: `godot --path game res://tests/vfx_gallery/vfx_gallery.tscn` (ver `CHANGELOG.md`).
@@ -177,9 +179,10 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
   bolsa, los fragmentos vuelan de la mano con estela y cada gota sube una nota de la pentatónica.
 - **Santuario** (`sanctum/`): templete con atril y el Grimorio flotando sobre un orbe arcano; aparece un objeto nuevo
   por cada nivel comprado (velas, estantería, bola de cristal, pociones, estandarte, runas, telescopio...).
-- **Grimorio de Constelaciones** (`ui/grimoire.gd`): libro a pantalla, mejoras como medallones con icono y pips de
-  nivel, ficha flotante al pasar el ratón (`ui/grimoire_tooltip.gd`) y página que se escribe sola; inscribir sólo
-  junto al atril (F), consultar en cualquier sitio (Tab).
+- **Grimorio de Constelaciones** (`ui/grimoire.gd` + `ui/sky/`): Tab en cualquier sitio (o F en el atril) hace que el
+  mago mire arriba y caiga la noche: un cielo 3D aparte (`SkyDome`) con nueve constelaciones en anillo, cada una un
+  árbol con su figura (`StarChart`: raíz, tronco de Potencia con una estrella por nivel, ramas con medallones). Ficha
+  fija a la derecha (`StarCard`) con antes/después, requisitos y precio. Se inscribe allí mismo.
 - **5 mejoras** (`data/upgrades/`): Bolsa de aprendiz (15/30/60/150), Potencia (nivel de la Chispa), Canalización
   (recarga), Resonancia (% de golpes resonantes) y Telequinesis (atrae fragmentos). Costes y valores por nivel en el `.tres`.
 - **HUD del bucle** (`ui/hud_loop.gd`): barra del Pilón con marcas, maná rodante, bolsa en casillas, avisos encadenados
@@ -366,6 +369,16 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-22 | Bichos y buhitos modelados en Blender con scripts reproducibles (`tools/blender/`) e importados como GLB, en vez de mallas por código en el juego. La animación sigue siendo por código (muelles, párpados, boca con forma «Open»). | Pedido del equipo: rehacer en Blender lo más feo del juego. |
 | 2026-12-22 | Todo el mapa pasa a modelos de Blender por script (`tools/blender/`), cogidos por pieza con `ModelKit`; el código conserva sitios, colliders, luces y animación. El Cristal Madre y la altura del suelo siguen por código. | Pedido del equipo: "todo el mapa a Blender, muebles, casas, todo". El Cristal Madre se excava en vivo: no puede ser una malla fija. |
 | 2026-12-22 | **Los hechizos con materia llevan modelos de Blender** (`SpellModel`, `tools/blender/spells.py`): Meteoro, Bola de Fuego y sus variantes, Terremoto, Erupción, Tierra, Escarcha, Ventisca, lanzas de hielo y Estalactitas, y los impactos de fuego, hielo y roca. Rayo, viento, arcano y plasma siguen siendo sólo luz. | Pedido del equipo: "los hechizos que necesiten 3D también deberías ponerlos con Blender". Lo sólido se veía plano (dibujado en un cuadrado de cara a la cámara); lo que es energía gana con luz y partículas. |
+| 2026-12-24 | **Dureza por capas** (`CrystalLayerDef.hardness/min_level/full_level`, `CrystalHardness`): el daño se divide por la dureza según el nivel del hechizo; Manto desde el 5, Venas desde el 7, Corazón desde el 9. `SpellHit.level` es obligatorio en todo golpe (sin él, vale 1 y rebota en el Manto). La profundidad horneada no cuenta el suelo como superficie: si no, a ras de suelo todo era Corteza. La Ascensión y la Apoteosis bajan a x1,33-1,49 y x2, con premio de carga x2,6 / x3,2 (sustituye al "Poder repartido" en los niveles 11 y 12). | Pedido del equipo: con la segunda mejora se atravesaba el cristal. Simulador: jugador normal, de 74 a 126 min. |
+| 2026-12-24 | **Reserva** (`ManaReserve`, `GameState.reserve`): cada lanzamiento gasta (`ElementDef.mana_cost`, `SpellRecipe.mana_cost` por `BalanceConfig.mana_cost_by_level`) y vuelve sola, el triple al descansar. La recarga por hechizo se conserva. No se guarda: al cargar partida empieza llena. | Pedido del equipo: el juego era lanzar sin parar. Descansar pasa a ser una decisión. Se llama Reserva porque «maná» ya es la moneda. |
+| 2026-12-24 | **Artes** (`SpellArts`, `ArtDef`, `data/arts/`): hechizos aparte, con tecla, recarga y nodo propio, que se hacen con el ratón (dibujar cortes con el tiempo parado, forjar un sol, unir estrellas) y suben con la Potencia de su elemento. Su único cobro es `SpellArts._charge`; sus golpes salen de `make_hit`. | Pedido del equipo: algo más que cargar y soltar. Aparte de los niveles 13 a 15 para que se vean desde la primera hora. |
+| 2026-12-24 | **Niveles 13 a 15** (`ElementDef.NUKE_LEVEL`, `NUKE_GROWTH`; `UpgradeNode.nuke_destroyed_ratios`): bombas al 55, 70 y 82 % del cristal, con `NukeBlast`. | Pedido del equipo: nivel máximo 15 y destrucción masiva. |
+| 2026-12-24 | **El Grimorio es un cielo** (`SkyDome`, `StarChart`, `StarCard`; arte de `tools/sky_art.py`): sustituye al libro. Las mejoras de recoger, triturar y familiares salen del Mago a una constelación nueva, El Búho (`element = &"owl"`). Prerrequisitos y efectos no cambian. | Pedido del equipo: como Skyrim, mirar arriba y que el árbol se abra; que se entienda qué es cada mejora. |
+| 2026-12-24 | **Se inscribe en cualquier sitio con Tab** (`BalanceConfig.grimoire_buy_anywhere`; apagado, vuelve a hacer falta el atril). El paso de compra del tutorial ya no guía al Santuario. Sustituye a la decisión del 2026-11-17. Los costes en maná suben para que la partida dure lo mismo (simulador: 117 min, jugador normal). | Mirar al cielo y no poder comprar rompía el gesto. |
+| 2026-12-24 | **Sólo Gravedad absorbe fragmentos.** Magnetismo pasa a arrancar losas del cristal y estampárselas (`MagnetSlam`); Viento y Tornado, a abrir tajos (`WindBlades`, `cut_count`/`cut_length`). Telequinesis y Vórtice (mejoras) siguen igual. | Pedido del equipo: había varios hechizos que recogían fragmentos y sólo servía el agujero negro. |
+| 2026-12-24 | Lo que pega solo al cristal (Familiar hechicero, rayo de la Resonancia del Pilón) es casi adorno: 5 % de una Chispa y de 2 a 30 de daño, y mejoras más baratas. | Pedido del equipo: el cristal lo rompe el mago con sus hechizos, no los ayudantes. |
+| 2026-12-24 | Bichos y buhitos tallados en caras planas (`kit.chisel`, `kit.facet`) y con la pintura del valle (`art_paint`) en `critter_toon.gdshader`; paleta del proyecto y cristales que les brotan. | Pedido del equipo: lisos y brillantes parecían de otro juego. |
+| 2026-12-24 | **Cielo nuevo**: los cúmulos se esculpen fuera del juego como volúmenes y se guarda la luz que les llega desde seis lados (`tools/sky_clouds.py` -> `world/sky/`); el sol o la luna los iluminan a cualquier hora por el precio de dos lecturas de textura. `CrystalClouds` pasa de mallas low-poly a carteles con esas mismas nubes. La noche usa la nebulosa del Grimorio (`ui/sky/nebula.webp`) con una Vía Láctea. | Pedido del equipo: "las nubes, el cielo y la noche estrellada hay que mejorarlas más". Nubes volumétricas en tiempo real se descartaron por coste en Steam Deck; un cielo sólo de ruido se veía borroso. |
 
 ## 10. Preguntas abiertas
 

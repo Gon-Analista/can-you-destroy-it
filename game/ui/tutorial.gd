@@ -291,9 +291,9 @@ func _refresh() -> void:
 		Step.PICKUP: tr("RECOGE EL PEDACITO"),
 		Step.CRUSH: tr("LLÉVALO A LA TRITURADORA"),
 		Step.EARN: _mana_goal(FIRST_UPGRADE),
-		Step.BUY: tr("VE AL SANTUARIO"),
+		Step.BUY: tr("PULSA TAB Y MIRA AL CIELO"),
 		Step.EARN_FIREBALL: _mana_goal(FIREBALL_UPGRADE),
-		Step.BUY_FIREBALL: tr("VE AL SANTUARIO"),
+		Step.BUY_FIREBALL: tr("PULSA TAB Y MIRA AL CIELO"),
 	}
 	var subs: Dictionary[int, String] = {
 		Step.APPROACH: tr("Sigue el camino. De cerca es aún más grande."),

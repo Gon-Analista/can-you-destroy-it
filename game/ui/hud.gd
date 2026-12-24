@@ -8,6 +8,7 @@ const C_TEXT := Color("#f2f6ff")
 const C_SHADOW := Color("#14183a")
 const C_CYAN := Color("#a5dae5")
 const C_GOLD := Color("#ffd27a")
+const C_DULL := Color("#6f78a8")
 ## Colores de la racha según crece: cian -> violeta -> rosa -> oro.
 const STREAK_COLORS: Array[Color] = [
 	Color("#c9f6ff"), Color("#c79bff"), Color("#ff7ad9"), Color("#ffd27a")
@@ -70,15 +71,15 @@ var _discovery_title: Label
 var _discovery_name: Label
 var _discovery_time: float = 0.0
 var _loop: HudLoop
-## El rango del mago, bajo el Pilón.
-var _rank_badge: RankBadge
+## Huecos de las Artes y lo que se ve al canalizarlas.
+var _art_slots: ArtSlots
 var _grimoire: Grimoire
 var _book: SpellBook
 var _floaters: Array[Label] = []
 var _floater_pos: Array[Vector3] = []
 var _floater_age: PackedFloat32Array = []
 var _floater_next: int = 0
-## Recogidas seguidas en el mismo sitio (Gravedad, Magnetismo) suman en un solo número.
+## Recogidas seguidas en el mismo sitio (Gravedad) suman en un solo número.
 var _collect_floater: int = -1
 var _collect_count: int = 0
 ## Maná que suman los fragmentos de ese número y su texto (si el hueco se reusó para otra cosa,
@@ -138,6 +139,9 @@ func _ready() -> void:
 	_loop.name = "Loop"
 	_loop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_loop)
+	_art_slots = ArtSlots.new()
+	_art_slots.name = "ArtSlots"
+	_loop.add_child(_art_slots)
 	for i: int in FLOATERS:
 		var f: Label = _label("", SMALL, C_TEXT, HORIZONTAL_ALIGNMENT_CENTER)
 		f.size = Vector2(200, UiFonts.HEAD_LINE)
@@ -183,10 +187,6 @@ func _ready() -> void:
 	rune_screen = RuneScreen.new()
 	rune_screen.name = "RuneScreen"
 	add_child(rune_screen)
-	_rank_badge = RankBadge.new()
-	_rank_badge.name = "RankBadge"
-	_rank_badge.position = Vector2(8, 42)
-	_loop.add_child(_rank_badge)
 	rank_ceremony = RankCeremony.new()
 	rank_ceremony.name = "RankCeremony"
 	add_child(rank_ceremony)
@@ -214,6 +214,7 @@ func bind(camera: Camera3D, caster: SpellCaster) -> void:
 	_camera = camera
 	_caster = caster
 	_loop.bind(camera)
+	_art_slots.arts = caster.arts if caster else null
 	_rune_halo.hands = caster.hands if caster else null
 
 
@@ -413,7 +414,10 @@ func _on_impact(hit: SpellHit) -> void:
 	_floater_next = (_floater_next + 1) % FLOATERS
 	var f: Label = _floaters[i]
 	f.text = ("-%d  " + tr("¡RESONANTE!")) % hit.damage if hit.resonant else "-%d" % hit.damage
-	f.add_theme_color_override(&"font_color", C_GOLD if hit.resonant else C_TEXT)
+	# Un hechizo que aún no tiene nivel para morder del todo esa capa: el número sale apagado.
+	var dull: bool = hit.level < GameState.LAYERS[hit.layer].full_level
+	var col: Color = C_GOLD if hit.resonant else C_TEXT
+	f.add_theme_color_override(&"font_color", col.lerp(C_DULL, 0.6) if dull else col)
 	_floater_style(f, hit.resonant)
 	_floater_pos[i] = hit.position + hit.normal * 0.6
 	_floater_age[i] = 0.0
@@ -509,10 +513,11 @@ func _process(delta: float) -> void:
 		and not menu.is_open()
 	)
 	_crosshair.visible = captured and not menu.is_open()
-	var hide_top: bool = _loop.intro or mirror_screen.is_open or rune_screen.is_open
+	var hide_top: bool = (
+		_loop.intro or _grimoire.is_open or mirror_screen.is_open or rune_screen.is_open
+	)
 	_essence.visible = not hide_top
 	_essence_title.visible = not hide_top
-	_rank_badge.visible = not _loop.intro
 	_update_menu_hint(captured and not menu.is_open(), delta)
 	if _caster:
 		_crosshair.charge = _caster.charge_ratio()

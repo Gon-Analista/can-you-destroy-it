@@ -80,6 +80,7 @@ trail_ramp = SubResource("ramp")
 [resource]
 script = ExtResource("main")
 id = &"bolt"
+mana_cost = 4.0
 display_name = "Rayo"
 color = Color(1, 0.92, 0.42, 1)
 tiers = Array[ExtResource("tier")]([SubResource("tier_1"), SubResource("tier_2"), SubResource("tier_3")])
@@ -94,5 +95,5 @@ shard_bonus = 0
 circle_color = Color(1.4, 1.3, 0.5, 1)
 damage_growth = 1.297
 cooldown_growth = 0.95
-apex_damage_mult = 3.47
-apotheosis_damage_mult = 5.5
+apex_damage_mult = 1.465
+apotheosis_damage_mult = 2.0

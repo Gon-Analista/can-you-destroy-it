@@ -85,6 +85,7 @@ trail_ramp = SubResource("ramp")
 [resource]
 script = ExtResource("main")
 id = &"arcane"
+mana_cost = 7.0
 display_name = "Arcano"
 color = Color(0.8, 0.6, 1, 1)
 tiers = Array[ExtResource("tier")]([SubResource("tier_1"), SubResource("tier_2"), SubResource("tier_3")])
@@ -103,5 +104,5 @@ echo_damage = 0.45
 resonant_bonus = 0.06
 damage_growth = 1.279
 cooldown_growth = 0.97
-apex_damage_mult = 3.52
-apotheosis_damage_mult = 5.5
+apex_damage_mult = 1.485
+apotheosis_damage_mult = 2.0
