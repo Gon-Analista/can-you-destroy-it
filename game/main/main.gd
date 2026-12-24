@@ -116,6 +116,7 @@ func _ready() -> void:
 	var clouds := CrystalClouds.new()
 	clouds.name = "CrystalClouds"
 	_world.add_child(clouds)
+	_day_night.light_clouds(clouds.material)
 	_hud.bind(_player.get_camera(), _player.get_caster())
 	# Diferido: el Santuario crea el Espejo y la Mesa de Runas después de colocarse.
 	_hud.bind_world.call_deferred(_world)

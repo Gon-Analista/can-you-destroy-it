@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://main/main.gd" id="1"]
 [ext_resource type="Shader" path="res://world/sky.gdshader" id="2"]
@@ -10,6 +10,9 @@
 [ext_resource type="Script" path="res://sanctum/sanctum.gd" id="8"]
 [ext_resource type="Script" path="res://world/valley_details.gd" id="9"]
 [ext_resource type="Script" path="res://fx/hd/magic_layer.gd" id="10"]
+[ext_resource type="Texture2D" path="res://world/sky/clouds_a.webp" id="11"]
+[ext_resource type="Texture2D" path="res://world/sky/clouds_b.webp" id="12"]
+[ext_resource type="Texture2D" path="res://world/sky/night_sky.webp" id="13"]
 
 [sub_resource type="FastNoiseLite" id="cloud_noise"]
 frequency = 0.012
@@ -24,6 +27,9 @@ noise = SubResource("cloud_noise")
 [sub_resource type="ShaderMaterial" id="sky_mat"]
 shader = ExtResource("2")
 shader_parameter/cloud_noise = SubResource("cloud_tex")
+shader_parameter/clouds_a = ExtResource("11")
+shader_parameter/clouds_b = ExtResource("12")
+shader_parameter/night_sky = ExtResource("13")
 
 [sub_resource type="Sky" id="sky"]
 sky_material = SubResource("sky_mat")
