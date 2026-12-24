@@ -30,6 +30,7 @@ func _initialize() -> void:
 		menu.call(&"_close")
 	paused = false
 	_check_layers()
+	_check_foot()
 	await _check_hole()
 	_check_maths()
 	await _check_casting()
@@ -63,6 +64,15 @@ func _check_layers() -> void:
 		)
 
 
+## A ras de suelo el centro es tan duro como arriba: no se pasa por debajo del Manto.
+func _check_foot() -> void:
+	var crystal: Node3D = current_scene.get_node(^"WorldView/WorldViewport/MotherCrystal")
+	var volume: CrystalVolume = crystal.get(&"volume")
+	for x: float in [-30.0, 0.0, 30.0]:
+		var layer: int = volume.layer_at(Vector3(x, 1.7, 0.0))
+		_check(layer >= MANTLE, "a pie de suelo, a x = %d, capa %d" % [roundi(x), layer])
+
+
 ## Insistir en un punto con un hechizo de nivel 3 no abre un agujero de lado a lado.
 func _check_hole() -> void:
 	var crystal: Node3D = current_scene.get_node(^"WorldView/WorldViewport/MotherCrystal")
@@ -83,8 +93,8 @@ func _check_hole() -> void:
 		if got < 0.0:
 			bounced = true
 			break
-		await physics_frame
-		await physics_frame
+		await _remeshed(crystal)
+	await _remeshed(crystal)
 	_check(bounced, "el nivel %d acaba rebotando contra el Manto" % EARLY_LEVEL)
 	_check(depth < EARLY_DEPTH, "y su agujero se queda en %.1f m" % depth)
 	var end: Dictionary = _drill(crystal, from, axis)
@@ -92,6 +102,15 @@ func _check_hole() -> void:
 	_check(layer == MANTLE, "en el fondo asoma el Manto")
 	var deep: float = crystal.call(&"dig", end["position"], end["normal"], 400.0, true, 1.0, 8)
 	_check(deep > 0.0, "con nivel 8 el Manto sí cede")
+
+
+## Espera a que las mallas y colisiones del hueco estén al día.
+func _remeshed(crystal: Node3D) -> void:
+	var chunks: CrystalChunks = crystal.get(&"_chunks")
+	while chunks.is_busy():
+		await physics_frame
+	await physics_frame
+	await physics_frame
 
 
 func _drill(crystal: Node3D, from: Vector3, axis: Vector3) -> Dictionary:
