@@ -197,9 +197,9 @@ func apply_all() -> void:
 	changed.emit()
 
 
-## Volúmenes de serie: efectos, interfaz y ambiente a la mitad que al principio (-6 dB).
+## Volúmenes de serie. Efectos e interfaz, a la mitad que al principio (-6 dB); ambiente, algo menos.
 static func default_bus_volumes() -> Dictionary[String, float]:
-	return {"Master": 1.0, "Music": 0.8, "SFX": 0.5, "UI": 0.5, "Ambience": 0.4}
+	return {"Master": 1.0, "Music": 0.8, "SFX": 0.5, "UI": 0.5, "Ambience": 0.6}
 
 
 ## Calidad de la niebla de serie: baja en la Steam Deck (Steam pone `SteamDeck=1`), alta en PC.

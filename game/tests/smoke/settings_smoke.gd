@@ -122,7 +122,7 @@ func _check_old_volumes() -> void:
 	a.call(&"load_settings")
 	var va: Dictionary = a.get(&"bus_volumes")
 	_check(is_equal_approx(VariantCast.to_float(va["SFX"]), 0.5), "efectos antiguos, a la mitad")
-	_check(is_equal_approx(VariantCast.to_float(va["Ambience"]), 0.4), "ambiente, a la mitad")
+	_check(is_equal_approx(VariantCast.to_float(va["Ambience"]), 0.6), "ambiente antiguo, al 60 %")
 	_check(is_equal_approx(VariantCast.to_float(va["UI"]), 0.7), "interfaz elegida se respeta")
 	_check(is_equal_approx(VariantCast.to_float(va["Music"]), 0.8), "la música no cambia")
 	va["SFX"] = 1.0
