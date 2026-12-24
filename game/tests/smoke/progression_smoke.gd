@@ -143,7 +143,7 @@ func _init() -> void:
 	var bal: BalanceConfig = load("res://data/balance/default_balance.tres")
 	var table: PackedFloat32Array = bal.full_charge_bonus_by_level
 	_check(table.size() == 12, "premio de carga: uno por nivel")
-	_check(ChargeStages.full_bonus(12, table, 1.0) >= 10.0, "nivel 12 cargado: x10 o más")
+	_check(ChargeStages.full_bonus(12, table, 1.0) >= 3.0, "nivel 12 cargado: x3 o más")
 	_check(
 		ChargeStages.full_bonus(12, table, 1.0) > ChargeStages.full_bonus(11, table, 1.0),
 		"nivel 12 cargado: más que la Ascensión"

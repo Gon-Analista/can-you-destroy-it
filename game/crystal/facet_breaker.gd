@@ -132,23 +132,13 @@ func try_break(hit: SpellHit) -> float:
 	var target: float = minf(want, room)
 	if target < 1.0:
 		return 0.0
-	return _break(hit, target, _allowed(hit.recipe != null))
+	return _break(hit, target, CrystalHardness.mask(hit.recipe != null, hit.level))
 
 
 ## Capa en la que cae el golpe (como MotherCrystal._dig: un poco por dentro de la cara).
 func _layer_of(hit: SpellHit) -> int:
 	var n: Vector3 = (_crystal.global_basis.inverse() * hit.normal).normalized()
 	return _crystal.volume.layer_at(_crystal.to_local(hit.position) - n * 0.35)
-
-
-## Capas que cede la losa (como un golpe: el Corazón sólo con combinados; el Núcleo, nunca).
-func _allowed(combo: bool) -> int:
-	var mask: int = 0
-	for i: int in GameState.LAYERS.size():
-		var layer: CrystalLayerDef = GameState.LAYERS[i]
-		if not layer.immune and not (layer.needs_combo and not combo):
-			mask |= 1 << i
-	return mask
 
 
 func _break(hit: SpellHit, target: float, allowed: int) -> float:

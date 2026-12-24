@@ -105,6 +105,8 @@ var _burns: PackedVector4Array = []
 var _burn_radius: PackedFloat32Array = []
 var _burn_index: int = 0
 var _burn_ticks: int = 0
+## Nivel del último hechizo que dejó fuego: con él muerden las quemaduras.
+var _burn_level: int = 1
 ## Zonas debilitadas (congeladas o quebradizas): posición, radio, multiplicador, fin (en
 ## `_now`), si se gastan con el siguiente golpe y qué elemento las hizo.
 var _weak_pos: PackedVector4Array = []
@@ -310,41 +312,33 @@ func _setup_audio() -> void:
 	for s: AudioStream in BREAKS:
 		breaks.add_stream(-1, s)
 	breaks.random_pitch = 1.1
-	_break_player = AudioStreamPlayer3D.new()
-	_break_player.bus = &"SFX"
-	_break_player.stream = breaks
-	_break_player.unit_size = 30.0
+	_break_player = _voice(breaks, &"SFX", 30.0)
 	_break_player.volume_db = -15.0
-	_break_player.max_polyphony = 2
-	add_child(_break_player)
 	_accent_player = AudioStreamPlayer.new()
 	_accent_player.bus = &"SFX"
 	_accent_player.max_polyphony = 2
 	add_child(_accent_player)
-	_spell_player = AudioStreamPlayer3D.new()
-	_spell_player.bus = &"Valley"  # AudioDirector.VALLEY_BUS: eco del valle
-	_spell_player.unit_size = 40.0
-	_spell_player.max_polyphony = 2
-	add_child(_spell_player)
-	_arc_player = AudioStreamPlayer3D.new()
-	_arc_player.bus = &"SFX"
-	_arc_player.unit_size = 20.0
-	_arc_player.max_polyphony = 2
+	_spell_player = _voice(null, &"Valley", 40.0)  # AudioDirector.VALLEY_BUS: eco del valle
 	var arcs := AudioStreamRandomizer.new()
 	for st: AudioStream in ARC_SFX:
 		arcs.add_stream(-1, st)
 	arcs.random_pitch = 1.2
-	_arc_player.stream = arcs
-	add_child(_arc_player)
-	var hum := AudioStreamPlayer3D.new()
+	_arc_player = _voice(arcs, &"SFX", 20.0)
+	var hum: AudioStreamPlayer3D = _voice(HUM_SFX, &"Ambience", 14.0)  # bucle: en la importación
 	hum.name = "Hum"
-	hum.bus = &"Ambience"
-	hum.stream = HUM_SFX  # bucle activado en la importación
-	hum.unit_size = 14.0
 	hum.volume_db = -6.0
 	hum.position = Vector3(0, 4, 0)
-	hum.autoplay = true
-	add_child(hum)
+	hum.play()
+
+
+func _voice(stream: AudioStream, bus: StringName, unit: float) -> AudioStreamPlayer3D:
+	var p := AudioStreamPlayer3D.new()
+	p.stream = stream
+	p.bus = bus
+	p.unit_size = unit
+	p.max_polyphony = 2
+	add_child(p)
+	return p
 
 
 ## Punto de entrada de los hechizos: aplica el daño y dispara toda la reacción.
@@ -360,11 +354,13 @@ func receive_hit(hit: SpellHit) -> void:
 	_geodes.check_hit(hit)
 	_veins.apply(hit)
 	_tears.apply(hit)
+	_hit_layer = layer_under(hit.position, hit.normal)
+	if not CrystalHardness.apply(hit, _hit_layer):
+		_too_hard(hit)
+		return
 	_facets.prepare(hit)
 	_dig_tier = hit.tier
-	var removed: float = _dig(
-		hit.position, hit.normal, float(hit.damage), hit.recipe != null, hit.size
-	)
+	var removed: float = dig_for(hit, hit.position, hit.normal, float(hit.damage))
 	if removed < 0.0:
 		_too_hard(hit)
 		return
@@ -540,21 +536,44 @@ func warm_up(at: Vector3, normal: Vector3, tier: SpellTier, big_tier: SpellTier)
 	set_process(true)
 
 
+## Capa que hay justo bajo la cara en `at` (global).
+func layer_under(at: Vector3, normal: Vector3) -> int:
+	if _reveal.covers(at):
+		return CoreReveal.CORE_LAYER  # la esfera del Núcleo expuesto va un poco por fuera
+	var n: Vector3 = (global_basis.inverse() * normal).normalized()
+	return volume.layer_at(to_local(at) - n * 0.35)
+
+
+## Arranca cristal en `at` con parte del golpe `hit` (el cráter, un salto, un túnel): `damage` ya
+## lleva la mordida de la capa en la que cayó, y aquí se cambia por la de la capa de `at`.
+func dig_for(hit: SpellHit, at: Vector3, normal: Vector3, damage: float) -> float:
+	var raw: float = damage / maxf(hit.bite, 0.001)
+	return dig(at, normal, raw, hit.recipe != null, hit.size, hit.level)
+
+
 ## Arranca cristal donde da el golpe: tanto volumen como esencia lleva el daño en la capa que
-## toca. Devuelve la esencia arrancada, o -1 si esa capa no cede ante este golpe (el Corazón
-## sólo con combinaciones; el Núcleo, con nada todavía).
-func _dig(at: Vector3, normal: Vector3, damage: float, combo: bool, size: float = 1.0) -> float:
+## toca, por lo que muerde en ella un hechizo de nivel `level`. Devuelve la esencia arrancada, o
+## -1 si esa capa no cede ante este golpe (le falta nivel; el Corazón, además, sólo con
+## combinaciones; el Núcleo, con nada todavía). Lo que sale de un golpe ya caído va por `dig_for`.
+func dig(
+	at: Vector3,
+	normal: Vector3,
+	damage: float,
+	combo: bool,
+	size: float = 1.0,
+	level: int = ElementDef.MAX_LEVEL
+) -> float:
 	var n: Vector3 = (global_basis.inverse() * normal).normalized()
 	var p: Vector3 = to_local(at)
-	var layer: int = volume.layer_at(p - n * 0.35)
-	if _reveal.covers(at):
-		layer = CoreReveal.CORE_LAYER  # la esfera del Núcleo expuesto va un poco por fuera
-	var allowed: int = allowed_mask(combo)
+	var layer: int = layer_under(at, normal)
+	var allowed: int = CrystalHardness.mask(combo, level)
 	_hit_layer = layer
 	if (allowed >> layer) & 1 == 0:
 		return -1.0
 	if damage <= 0.0:
 		return 0.0
+	damage *= GameState.LAYERS[layer].bite(level)
+	var grip: PackedFloat32Array = CrystalHardness.grip(layer, level)
 	# Volumen que se lleva el daño en esta capa; el cráter, una cazoleta con el centro algo dentro.
 	var goal: float = _aftershocks.goal(damage)
 	var vol: float = goal / volume.layer_density[layer]
@@ -562,10 +581,11 @@ func _dig(at: Vector3, normal: Vector3, damage: float, combo: bool, size: float 
 	# llegue a arrancar se lo llevan réplicas (ver CrystalAftershocks).
 	var wanted: float = pow(vol / 0.3, 1.0 / 3.0) * sqrt(size)
 	var radius: float = clampf(wanted, 1.05, CrystalAftershocks.MAX_RADIUS)
-	_aftershocks.aim(p)
+	_aftershocks.aim(p, allowed)
 	var center: Vector3 = p - n * radius * 0.25
-	var amount: float = volume.amount_for(goal, center, radius, allowed)
-	return apply_carve(volume.carve(center, radius, amount, allowed), center, radius, damage)
+	var amount: float = volume.amount_for(goal, center, radius, allowed, grip)
+	var hole: Dictionary = volume.carve(center, radius, amount, allowed, true, 1, grip)
+	return apply_carve(hole, center, radius, damage)
 
 
 ## Un hueco ya erosionado (`r`, de CrystalVolume) en `p` (local): cuenta la esencia, rehace los
@@ -626,10 +646,11 @@ func resonance_pulse(hit: SpellHit) -> void:
 
 ## Réplica (ver CrystalAftershocks): un derrumbe de `radius` m en `p` (local) que no vuelve a
 ## contar esencia, con el polvo del último golpe, un temblor y un crujido; `full`: y su estallido.
-func aftershock(p: Vector3, radius: float, full: bool) -> void:
+## Sólo rompe las capas `allowed`.
+func aftershock(p: Vector3, radius: float, allowed: int, full: bool) -> void:
 	var at: Vector3 = to_global(p)
 	var normal: Vector3 = global_basis * volume.normal_at(p)
-	apply_carve(volume.carve_sphere(p, radius, allowed_mask(true)), p, radius, 0.0)
+	apply_carve(volume.carve_sphere(p, radius, allowed), p, radius, 0.0)
 	if _dig_tier:
 		_fx.play(at, normal, _dig_tier, false, radius * 0.25)
 		if full:
@@ -642,11 +663,6 @@ func aftershock(p: Vector3, radius: float, full: bool) -> void:
 ## Quedan derrumbes por salir (CoreReveal espera a que terminen).
 func is_crumbling() -> bool:
 	return _aftershocks.is_busy()
-
-
-## Para CrystalCombos: arranca cristal en `at` como un golpe (ver `_dig`).
-func dig(at: Vector3, normal: Vector3, damage: float, combo: bool, size: float = 1.0) -> float:
-	return _dig(at, normal, damage, combo, size)
 
 
 ## Para CrystalCombos: zona debilitada (congelada) en `at`.
@@ -706,17 +722,6 @@ func hot_burn_near(at: Vector3, slack: float, consume: bool) -> Vector4:
 	return Vector4(0, 0, 0, -1)
 
 
-## Capas que cede este golpe (bit = índice de capa).
-func allowed_mask(combo: bool) -> int:
-	var mask: int = 0
-	for i: int in GameState.LAYERS.size():
-		var layer: CrystalLayerDef = GameState.LAYERS[i]
-		if layer.immune or (layer.needs_combo and not combo):
-			continue
-		mask |= 1 << i
-	return mask
-
-
 ## El golpe rebota: chispazo, "clonk" grave y, de vez en cuando, por qué.
 func _too_hard(hit: SpellHit) -> void:
 	var layer: CrystalLayerDef = GameState.LAYERS[_hit_layer]
@@ -737,10 +742,7 @@ func _too_hard(hit: SpellHit) -> void:
 	_shudder = minf(1.0, _shudder + 0.2)
 	if hit.by_player and not core_answered and _now - _hard_hint_at > 5.0:
 		_hard_hint_at = _now
-		Events.hint.emit(
-			tr(layer.too_hard_hint) if layer.too_hard_hint != "" else tr("¡DEMASIADO DURO!"),
-			layer.col_light.lightened(0.3)
-		)
+		Events.hint.emit(CrystalHardness.why(layer, hit.level), layer.col_light.lightened(0.3))
 	set_process(true)
 
 
@@ -837,6 +839,7 @@ func _apply_element(hit: SpellHit) -> void:
 	var radius: float = hit.tier.crack_radius * (2.4 if big else 1.1) * hit.size
 	_add_burn(hit.position, radius)
 	if big and hit.recipe.burn_sec > 0.0 and hit.size >= 0.6:
+		_burn_level = hit.level
 		_burn_fire.ignite(
 			hit.position,
 			hit.normal,
@@ -861,7 +864,7 @@ func _on_burn_tick(damage: int, at: Vector3) -> void:
 	if damage <= 0:
 		return
 	var n: Vector3 = global_basis * volume.normal_at(to_local(at))
-	if _dig(at, n, float(damage), true) < 0.0:
+	if dig(at, n, float(damage), true, 1.0, _burn_level) < 0.0:
 		return
 	Events.crystal_burned.emit(damage, at)
 	_burn_ticks += 1

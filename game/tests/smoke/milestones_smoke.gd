@@ -277,6 +277,7 @@ func _surface_hit(crystal: Node3D, turn: float, damage: int) -> SpellHit:
 	hit.normal = normal.normalized()
 	hit.direction = -hit.normal
 	hit.damage = damage
+	hit.level = ElementDef.MAX_LEVEL
 	hit.resonant = true
 	hit.by_player = true
 	hit.element = &"spark"

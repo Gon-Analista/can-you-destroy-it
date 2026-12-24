@@ -82,6 +82,7 @@ static func _facet_hit(player: Player, damage: int) -> void:
 	hit.normal = r["normal"]
 	hit.direction = -cam.global_basis.z
 	hit.damage = damage
+	hit.level = 5
 	hit.resonant = true
 	hit.element = &"spark"
 	hit.element_def = SpellCaster.ELEMENT

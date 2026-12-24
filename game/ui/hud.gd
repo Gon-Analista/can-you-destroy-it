@@ -8,6 +8,7 @@ const C_TEXT := Color("#f2f6ff")
 const C_SHADOW := Color("#14183a")
 const C_CYAN := Color("#a5dae5")
 const C_GOLD := Color("#ffd27a")
+const C_DULL := Color("#6f78a8")
 ## Colores de la racha según crece: cian -> violeta -> rosa -> oro.
 const STREAK_COLORS: Array[Color] = [
 	Color("#c9f6ff"), Color("#c79bff"), Color("#ff7ad9"), Color("#ffd27a")
@@ -413,7 +414,10 @@ func _on_impact(hit: SpellHit) -> void:
 	_floater_next = (_floater_next + 1) % FLOATERS
 	var f: Label = _floaters[i]
 	f.text = ("-%d  " + tr("¡RESONANTE!")) % hit.damage if hit.resonant else "-%d" % hit.damage
-	f.add_theme_color_override(&"font_color", C_GOLD if hit.resonant else C_TEXT)
+	# Un hechizo que aún no tiene nivel para morder del todo esa capa: el número sale apagado.
+	var dull: bool = hit.level < GameState.LAYERS[hit.layer].full_level
+	var col: Color = C_GOLD if hit.resonant else C_TEXT
+	f.add_theme_color_override(&"font_color", col.lerp(C_DULL, 0.6) if dull else col)
 	_floater_style(f, hit.resonant)
 	_floater_pos[i] = hit.position + hit.normal * 0.6
 	_floater_age[i] = 0.0

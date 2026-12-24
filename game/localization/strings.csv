@@ -15,11 +15,12 @@ NO HAY FRAGMENTOS CERCA,NO HAY FRAGMENTOS CERCA,NO SHARDS NEARBY
 ¡GEODA! +%d FRAGMENTOS GRANDES,¡GEODA! +%d FRAGMENTOS GRANDES,GEODE! +%d BIG SHARDS
 ¡EN EL OJO! x%d,¡EN EL OJO! x%d,RIGHT IN THE EYE! x%d
 ¡UNA ESTRELLA FUGAZ CAYÓ AL PIE DEL CRISTAL!,¡UNA ESTRELLA FUGAZ CAYÓ AL PIE DEL CRISTAL!,A SHOOTING STAR FELL AT THE FOOT OF THE CRYSTAL!
+%s: DEMASIADO DURO. HACE FALTA UN HECHIZO DE NIVEL %d,%s: DEMASIADO DURO. HACE FALTA UN HECHIZO DE NIVEL %d,%s: TOO HARD. YOU NEED A LEVEL %d SPELL
+¡DEMASIADO DURO!,¡DEMASIADO DURO!,TOO HARD!
 ¡VENA DE %s! DAÑO x%d,¡VENA DE %s! DAÑO x%d,%s VEIN! DAMAGE x%d
 FRAGMENTOS RESONANTES: VALEN x5,FRAGMENTOS RESONANTES: VALEN x5,RESONANT SHARDS: WORTH x5
 ESTA VENA ES DÉBIL A: %s,ESTA VENA ES DÉBIL A: %s,THIS VEIN IS WEAK TO: %s
 ¡FACETA ROTA!  -%s,¡FACETA ROTA!  -%s,FACET BROKEN!  -%s
-¡DEMASIADO DURO!,¡DEMASIADO DURO!,TOO HARD!
 NUEVA CAPA: %s,NUEVA CAPA: %s,NEW LAYER: %s
 ¡EL CRISTAL SE RESQUEBRAJA!,¡EL CRISTAL SE RESQUEBRAJA!,THE CRYSTAL IS CRACKING!
 ROMPE LOS SELLOS DEL NÚCLEO,ROMPE LOS SELLOS DEL NÚCLEO,BREAK THE CORE SEALS
@@ -266,10 +267,10 @@ LÍMITE DE FPS,LÍMITE DE FPS,FPS LIMIT
 NIEBLA Y RAYOS DE SOL,NIEBLA Y RAYOS DE SOL,FOG AND SUN RAYS
 ESTILO GRÁFICO,ESTILO GRÁFICO,ART STYLE
 PINTADO,PINTADO,PAINTED
-MANOS,MANOS,HANDS
-CLÁSICAS,CLÁSICAS,CLASSIC
-ANIMADAS,ANIMADAS,ANIMATED
 PIXEL,PIXEL,PIXEL
+MANOS,MANOS,HANDS
+ANIMADAS,ANIMADAS,ANIMATED
+CLÁSICAS,CLÁSICAS,CLASSIC
 DETALLE DEL VALLE,DETALLE DEL VALLE,VALLEY DETAIL
 NÍTIDO,NÍTIDO,SHARP
 ULTRA,ULTRA,ULTRA
@@ -314,6 +315,9 @@ Cristal destruido,Cristal destruido,Crystal destroyed
 Partida terminada,Partida terminada,Run finished
 Rapidez,Rapidez,Speed
 ECOS GANADOS,ECOS GANADOS,ECHOES EARNED
+RESERVA PEQUEÑA: ESTE HECHIZO PIDE %d. AMPLÍALA EN EL GRIMORIO,RESERVA PEQUEÑA: ESTE HECHIZO PIDE %d. AMPLÍALA EN EL GRIMORIO,RESERVE TOO SMALL: THIS SPELL NEEDS %d. EXPAND IT IN THE GRIMOIRE
+SIN RESERVA: DEJA DE LANZAR UN MOMENTO Y VUELVE SOLA,SIN RESERVA: DEJA DE LANZAR UN MOMENTO Y VUELVE SOLA,OUT OF RESERVE: STOP CASTING FOR A MOMENT AND IT COMES BACK
+RESERVA,RESERVA,RESERVE
 "¡%s, NIVEL %d!","¡%s, NIVEL %d!","%s, LEVEL %d!"
 %s BORRADA DE SU RANURA,%s BORRADA DE SU RANURA,%s ERASED FROM ITS SLOT
 ¡RANURA NUEVA! YA PUEDES INSCRIBIR %d RUNAS,¡RANURA NUEVA! YA PUEDES INSCRIBIR %d RUNAS,NEW SLOT! YOU CAN NOW INSCRIBE %d RUNES
@@ -766,6 +770,12 @@ Afinas el Pilón de Maná: cada fragmento que entregas te da más maná para gas
 Resonancia del Pilón,Resonancia del Pilón,Pylon Resonance
 "Hito del Pilón: el maná acumulado despierta y dispara rayos al Cristal Madre. Cuanto más lleno esté el Pilón, más fuerte golpea.","Hito del Pilón: el maná acumulado despierta y dispara rayos al Cristal Madre. Cuanto más lleno esté el Pilón, más fuerte golpea.","Pylon milestone: the stored mana awakens and fires bolts at the Mother Crystal. The fuller the Pylon, the harder it strikes."
 un rayo cada %d s,un rayo cada %d s,one bolt every %d s
+Reserva,Reserva,Reserve
+Cabe más maná de lanzar: más hechizos seguidos antes de quedarte seco. Los hechizos más grandes piden una Reserva grande.,Cabe más maná de lanzar: más hechizos seguidos antes de quedarte seco. Los hechizos más grandes piden una Reserva grande.,Room for more casting mana: more spells in a row before you run dry. The biggest spells need a big Reserve.
+%d de Reserva,%d de Reserva,%d Reserve
+Caudal,Caudal,Flow
+"La Reserva se rellena más deprisa, y mucho más si dejas de lanzar un momento.","La Reserva se rellena más deprisa, y mucho más si dejas de lanzar un momento.","The Reserve refills faster, and much faster if you stop casting for a moment."
+%.1f por segundo,%.1f por segundo,%.1f per second
 Más golpes resonantes: triple de daño y el doble de fragmentos.,Más golpes resonantes: triple de daño y el doble de fragmentos.,More resonant hits: triple damage and twice the shards.
 %d %% resonantes,%d %% resonantes,%d %% resonant
 "La chispa arde más: más daño, más rápida y fragmentos más grandes. Desde el nivel 6 sale de la mano con círculos de runas. El nivel 11, Ascensión, se abre con parte del cristal ya rota y multiplica su fuerza; el 12, Apoteosis, es aún más espectacular.","La chispa arde más: más daño, más rápida y fragmentos más grandes. Desde el nivel 6 sale de la mano con círculos de runas. El nivel 11, Ascensión, se abre con parte del cristal ya rota y multiplica su fuerza; el 12, Apoteosis, es aún más espectacular.","The spark burns hotter: more damage, faster and bigger shards. From level 6 it leaves your hand through rune circles. Level 11, Ascension, opens once part of the crystal is gone and multiplies its power; level 12, Apotheosis, is even more spectacular."

@@ -786,7 +786,9 @@ func _demo_dig(hits: int) -> void:
 		if r.is_empty():
 			return
 		var jitter := Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * 0.8
-		crystal.call("_dig", r["position"] + jitter, r["normal"], 30.0, false)
+		var at: Vector3 = r["position"]
+		var normal: Vector3 = r["normal"]
+		crystal.dig(at + jitter, normal, 30.0, false)
 		for k: int in 3:
 			await get_tree().physics_frame
 

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="UpgradeNode" format=3]
+
+[ext_resource type="Script" path="res://data/defs/upgrade_node.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"reserve"
+display_name = "Reserva"
+description = "Cabe más maná de lanzar: más hechizos seguidos antes de quedarte seco. Los hechizos más grandes piden una Reserva grande."
+branch = 1
+costs = PackedInt32Array(40, 300, 2500, 12000, 40000, 90000)
+prerequisites = Array[StringName]([])
+stat = &"reserve_max"
+values = PackedFloat32Array(100, 125, 150, 180, 215, 255, 300)
+value_format = "%d de Reserva"
+level_names = PackedStringArray()
+element = &""
+star_pos = Vector2i(24, 60)

@@ -59,6 +59,8 @@ var _key: KeyHint
 var _guide: ObjectiveGuide
 ## Lágrimas del Núcleo, a la izquierda del maná.
 var _tears: TearCounter
+## Lo que queda para lanzar, abajo en el centro.
+var _reserve: ReserveBar
 ## Elemento de cada mano (sólo cuando conoces más de uno).
 var _hand_tags: Array[Label] = []
 ## Elemento de la gema del báculo (cuando se tiene); late si manos y gema forman una triple.
@@ -108,6 +110,9 @@ func _ready() -> void:
 	stations.suppressed = intro
 	add_child(stations)
 	move_child(stations, 0)
+	_reserve = ReserveBar.new()
+	_reserve.name = "Reserve"
+	add_child(_reserve)
 	_tears = TearCounter.new()
 	_tears.name = "Tears"
 	add_child(_tears)

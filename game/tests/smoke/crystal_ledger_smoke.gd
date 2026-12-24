@@ -4,7 +4,8 @@ extends SceneTree
 ## No toca la partida guardada.
 ## godot --headless --path game --script res://tests/smoke/crystal_ledger_smoke.gd
 
-## (golpes, daño): de principiante a la Apoteosis.
+## (golpes, mordida): de principiante a la Apoteosis. Es lo que arrancan ya descontada la dureza
+## de la capa, que aquí se añade para que ninguna oleada se quede a medias.
 const WAVES: Array[Vector2i] = [
 	Vector2i(60, 40),
 	Vector2i(60, 600),
@@ -81,7 +82,11 @@ func _hit(damage: float) -> void:
 			continue
 		var at: Vector3 = surf["position"]
 		var normal: Vector3 = surf["normal"]
-		var removed: float = _crystal.call(&"dig", at, normal, damage, true)
+		var layer: int = _crystal.call(&"layer_under", at, normal)
+		var layers: Array = root.get_node(^"GameState").get(&"LAYERS")
+		var def: CrystalLayerDef = layers[layer]
+		var bite: float = maxf(0.01, def.bite(ElementDef.MAX_LEVEL))
+		var removed: float = _crystal.call(&"dig", at, normal, damage / bite, true)
 		if removed > 0.0:
 			return
 

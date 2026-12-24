@@ -264,6 +264,7 @@ func _deliver_rain(recipe: SpellRecipe, hit: SpellHit) -> void:
 		sub.damage = each
 		sub.minor = i > 0
 		sub.size = hit.size
+		sub.level = hit.level
 		sub.fx_scale = hit.fx_scale
 		sub.resonant = hit.resonant and i == 0
 		sub.position = r["position"]
@@ -333,6 +334,7 @@ func _process(delta: float) -> void:
 			sub.element = &"spark"
 			sub.minor = true
 			sub.size = _beam_hit.size
+			sub.level = _beam_hit.level
 			sub.damage = maxi(
 				1,
 				roundi(float(_beam_hit.damage) * BEAM_TICK / maxf(_beam_hit.recipe.beam_sec, 0.1))

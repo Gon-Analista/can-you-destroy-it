@@ -63,6 +63,7 @@ shard_bonus = 0
 circle_color = Color(0.8, 1.2, 1.6, 1)
 circle_hot = Color(1.5, 1.7, 1.9, 1)
 charge_sec = 1.0
+mana_cost = 41.0
 min_power = 0.4
 charge_payoff = 1.0
 cooldown_sec = 3.2
