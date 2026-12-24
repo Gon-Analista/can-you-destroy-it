@@ -17,6 +17,7 @@ func _initialize() -> void:
 func _run() -> void:
 	await process_frame  # los autoloads existen a partir de aquí
 	_check_recipes()
+	_check_arts()
 	_check_takes()
 	_check_files()
 	print("SOUNDS ", "OK" if _ok else "FALLO")
@@ -62,6 +63,22 @@ func _check_stages(r: SpellRecipe) -> void:
 			last = s
 		_check(last == r.charge_full_sfx, "%s: %d etapas acaban a plena potencia" % [r.id, total])
 	fx.free()
+
+
+## Cada Arte (X, Z, C, V) tiene su entrada, y su golpe pesa más que el de cualquier combinación.
+func _check_arts() -> void:
+	var audio: Node = root.get_node(^"AudioDirector")
+	var seen: Array[AudioStream] = []
+	for file: String in ResourceLoader.list_directory("res://data/arts/"):
+		var d: ArtDef = load("res://data/arts/" + file)
+		_check(d.begin_sfx != null and d.begin_sfx not in seen, "%s: entrada propia" % d.id)
+		seen.append(d.begin_sfx)
+		var hit := SpellHit.new()
+		hit.recipe = d.recipe
+		hit.fx_scale = 1.0
+		var weight: float = audio.call(&"heaviness", hit)
+		_check(is_equal_approx(weight, 1.0), "%s: golpe máximo" % d.id)
+	_check(seen.size() == 4, "las cuatro Artes (%d)" % seen.size())
 
 
 func _check_takes() -> void:

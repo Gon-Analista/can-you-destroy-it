@@ -8,6 +8,7 @@ extends SpellArt
 const STAR_SHADER: Shader = preload("res://fx/hd/hd_glow.gdshader")
 const STAR_SFX: AudioStream = preload("res://audio/sfx/sfx_star_place_01.ogg")
 const CLOSE_SFX: AudioStream = preload("res://audio/sfx/sfx_star_close_01.ogg")
+const FINAL_SFX: AudioStream = preload("res://audio/sfx/sfx_star_final_01.ogg")
 const FIRE_SFX: AudioStream = preload("res://audio/sfx/sfx_star_fire_01.ogg")
 const MAX_STARS: int = 12
 ## Metros por delante de la superficie a los que flota cada estrella.
@@ -167,6 +168,9 @@ func release() -> void:
 	_firing = 0.0
 	_next = 0
 	AudioDirector.play_sfx(FIRE_SFX, 0.0, 1.0, AudioDirector.VALLEY_BUS)
+	if closed:
+		var bolts: float = STEP_SEC * float(_stars.size()) + SKY_STEP_SEC * float(_sky.size())
+		AudioDirector.hush_before(bolts + 0.18, 1.0)
 	arts.shake(0.4)
 
 
@@ -255,6 +259,8 @@ func _discharge() -> void:
 	arts.strike(last, _center.collider)
 	if crystal and closed:
 		crystal.flash(0.8)
+	if closed:
+		AudioDirector.play_sfx(FINAL_SFX, 1.0, 1.0, AudioDirector.VALLEY_BUS)
 	_firing = -1.0
 	_stars.clear()
 	_hide()

@@ -7,6 +7,8 @@ extends SpellArt
 
 const DRAW_SFX: AudioStream = preload("res://audio/sfx/sfx_cut_draw_01.ogg")
 const LAUNCH_SFX: AudioStream = preload("res://audio/sfx/sfx_cut_launch_01.ogg")
+## El del último corte: el mundo se parte en dos.
+const RIFT_SFX: AudioStream = preload("res://audio/sfx/sfx_cut_rift_01.ogg")
 const HIT_SFX: AudioStream = preload("res://audio/sfx/sfx_cut_hit_01.ogg")
 const MAX_CUTS: int = 10
 ## Distancia (m) a la que flotan los cortes recién hechos y hasta dónde llegan al salir.
@@ -335,7 +337,11 @@ func _land(c: Cut) -> void:
 			arts.dig(self, at + c.dirs[i] * INNER, -c.dirs[i], each * 0.32)
 			crystal.add_crack(at, 2.4)
 	if before == 0 and c.landed > 0:
-		AudioDirector.play_sfx(HIT_SFX, -1.0, randf_range(0.94, 1.04), AudioDirector.VALLEY_BUS)
+		if _made.is_empty() or c == _made[_made.size() - 1]:
+			AudioDirector.play_sfx(RIFT_SFX, 1.0, 1.0, AudioDirector.VALLEY_BUS)
+		else:
+			var pitch: float = randf_range(0.94, 1.04)
+			AudioDirector.play_sfx(HIT_SFX, -3.0, pitch, AudioDirector.VALLEY_BUS)
 		arts.shake(0.4)
 	if c.landed >= c.marks.size() and c.landed > 1:
 		_leave_scar(c)

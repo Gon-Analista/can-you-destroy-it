@@ -151,7 +151,7 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
 - **Música** (`audio/music/`): tema del valle en La mayor, 96 BPM, 56 compases (2 min 20 s) con forma de canción
   (intro, estribillo, aventura en F#m, puente, clímax, coda), en 5 capas sincronizadas (una por rango) con
   `AudioDirector.play_music` / `set_music_layers`. En debug, la tecla M suma capas.
-- **Audio** (`audio/sfx/`): 1172 OGG mezclados con grabaciones reales CC0 (`tools/sfx/`). Cada una de las 26 combinaciones
+- **Audio** (`audio/sfx/`): unos 1200 OGG mezclados con grabaciones reales CC0 (`tools/sfx/`). Cada una de las 26 combinaciones
   carga, sale y golpea con sonidos propios; el resto tiene varias tomas que `SoundTakes` reparte sin repetir.
 - **Debug** (sólo builds de desarrollo): teclas 1-5 cambian el nivel de la chispa; modo demo para grabar:
   `godot --path game -- --autoplay --tier=N` (añadir `--report` para imprimir draw calls y física;

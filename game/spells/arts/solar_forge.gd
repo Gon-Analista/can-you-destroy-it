@@ -12,7 +12,7 @@ const GLOW_SHADER: Shader = preload("res://fx/hd/hd_glow.gdshader")
 const FORGE_LOOP: AudioStream = preload("res://audio/sfx/amb_sun_forge_loop.ogg")
 const BIRTH_SFX: AudioStream = preload("res://audio/sfx/sfx_sun_birth_01.ogg")
 const FALL_SFX: AudioStream = preload("res://audio/sfx/sfx_sun_fall_01.ogg")
-const BOOM_SFX: AudioStream = preload("res://audio/sfx/sfx_nuke_boom_01.ogg")
+const BOOM_SFX: AudioStream = preload("res://audio/sfx/sfx_sun_burst_01.ogg")
 const ORB: SpellVisualDef = preload("res://data/spells/vfx_supernova.tres")
 ## Segundos de clic para llenarlo y para comprimirlo del todo.
 const GROW_SEC: float = 2.0
@@ -214,6 +214,7 @@ func release() -> void:
 	if arts.hands:
 		arts.hands.release_combine(quality() * 1.6)
 	AudioDirector.play_sfx(FALL_SFX, -1.0, lerpf(1.1, 0.85, mass), AudioDirector.VALLEY_BUS)
+	AudioDirector.hush_before(FALL_SEC + SINK_SEC, 1.0)
 	if arts.circles():
 		arts.circles().stamp(
 			_target + _normal * 0.4,

@@ -31,6 +31,8 @@ extends Resource
 @export var damage_mult: float = 10.0
 ## Cortes, estrellas, metros del sol o segundos del dragón: uno por nivel (1..15).
 @export var amount_by_level: PackedFloat32Array = PackedFloat32Array()
+## Suena al empezarla, por encima de todo (`tools/sfx/world.py`).
+@export var begin_sfx: AudioStream
 @export_group("Aspecto")
 @export var color: Color = Color(1.0, 0.6, 0.2)
 @export var hot: Color = Color(1.0, 0.95, 0.8)

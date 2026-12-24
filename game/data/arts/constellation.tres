@@ -7,6 +7,7 @@
 [ext_resource type="AudioStream" path="res://audio/sfx/sfx_constellation_impact_01.ogg" id="impact1"]
 [ext_resource type="AudioStream" path="res://audio/sfx/sfx_constellation_impact_02.ogg" id="impact2"]
 [ext_resource type="AudioStream" path="res://audio/sfx/sfx_constellation_impact_03.ogg" id="impact3"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_star_begin_01.ogg" id="begin"]
 
 [sub_resource type="Gradient" id="ramp"]
 offsets = PackedFloat32Array(0, 0.2, 0.45, 0.72, 1)
@@ -63,3 +64,4 @@ damage_mult = 9.5
 amount_by_level = PackedFloat32Array(4, 4, 4, 5, 5, 5, 6, 6, 7, 7, 8, 8, 9, 10, 12)
 color = Color(1, 0.86, 0.3, 1)
 hot = Color(1, 0.98, 0.85, 1)
+begin_sfx = ExtResource("begin")

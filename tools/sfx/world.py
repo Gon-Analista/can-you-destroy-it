@@ -384,6 +384,109 @@ def _(r, i):
 
 
 # =================================================================== Artes
+# Los cuatro hechizos con tecla propia (X, Z, C, V): los más espectaculares del juego. Cada una tiene
+# su entrada, su cuerpo y un final de 7 a 11 s con orquesta y coro; `levels.json` las pone por encima
+# de cualquier combinación.
+def _wail(r, n, dur, tail=0.6):
+    """Coro que se abre de golpe y se va apagando."""
+    x = norm(choir(r, n, dur) + choir(r, n + 7, dur) * 0.6 + choir(r, n - 12, dur) * 0.7)
+    return fade(x, 0.03, dur * tail)
+
+
+def _tutti(r, chord, dur):
+    """Orquesta entera en un golpe: metales, cuerdas graves y agudas, y timbal."""
+    m = Mix(dur).add(_chordhit(r, "horn", chord, dur, 0.012), 0, 0)
+    m.add(_chordhit(r, "bone", [n - 12 for n in chord[:3]], dur * 0.9, 0.012), 0, -1)
+    m.add(_chordhit(r, "cello", [n - 12 for n in chord[:2]], dur, 0.012), 0, -4)
+    m.add(_chordhit(r, "violin", [n + 12 for n in chord[-3:]], dur, 0.02), 0, -4)
+    return norm(m.add(play(r, "timp", -12, 1.6), 0, -3).x)
+
+
+@sfx("sfx_cut_begin", 1, 2)
+def _(r, i):
+    """El tiempo se para y el filo se desenvaina."""
+    m = Mix(5.0).add(hit("rpg/drawKnife1", -9), 0, 0).add(hit("rpg/drawKnife3", -4), 0.12, -2, 0.4)
+    m.add(modal(hz(12), 4.0, ((1, 1, 1), (2.32, 0.8, 0.9), (4.25, 0.6, 0.7), (6.63, 0.4, 0.5)), 1.4, r), 0.3, -7)
+    m.add(boom(r, 0.9, 3.0), 0.3, -1).add(_tutti(r, (-12, -5, -2, 3), 3.0), 0.3, -5).add(_wail(r, 12, 3.6), 0.3, -8)
+    return m.done("cave", -8, 1.4, 1.6)
+
+
+@sfx("sfx_cut_rift", 1, 3)
+def _(r, i):
+    """El último corte: un tajo, un instante de vacío y el mundo que se parte en dos."""
+    m = Mix(9.5)
+    for j in range(4):
+        m.add(hit(f"rpg/knifeSlice{pick(r, ('', '2'))}", -7 + 3 * j), 0.035 * j, -1, 0.7 * (-1) ** j)
+    m.add(bend(play(r, "metal", 7, 1.2), 2, -9), 0, -4).add(ice_shatter(r, 1.0, 2.0), 0.02, -5)
+    a = 0.3
+    m.add(boom(r, 1.0, 5.0), a, 0).add(rock_slam(r, 1.0, 2.6), a, -2).add(_thunder(r, 1.0, 5.0), a, -4).add(ice_shatter(r, 1.0, 5.0), a, -1)
+    m.add(_tutti(r, ((-12, -5, 0, 4), (-12, -5, 0, 7))[int(r.integers(2))], 5.0), a, -1).add(_wail(r, 12, 6.5), a, -3)
+    m.add(bend(rev(swell(_twister(r, 3.5), 0.5)), 6, -12), a, -7).add(boom(r, 1.0, 3.0), a + 0.5, -4)
+    m.add(decay(rumble(r, 8.0, 28, 170), 2.4, 1.0), a, -4).add(debris(r, 6.0, 26), a + 0.4, -9)
+    return m.done("valley", -9, 1.8, 2.6)
+
+
+@sfx("sfx_sun_begin", 1, 2)
+def _(r, i):
+    """Cuernos que llaman al sol."""
+    m = Mix(5.2).add(play(r, "horn", -12, 1.4), 0, -2).add(play(r, "horn", -5, 3.6), 0.55, 0).add(play(r, "bone", -17, 3.6), 0.55, -2)
+    m.add(drum(r, -4), 0, -4).add(boom(r, 0.8), 0.55, -2).add(_wail(r, 7, 3.6), 0.55, -7)
+    return m.add(fire_burst(r, 1.0, 3.0), 0.55, -2).done("valley", -10, 1.4, 1.6)
+
+
+@sfx("sfx_sun_burst", 1, 3)
+def _(r, i):
+    """El sol revienta dentro del cristal."""
+    m = Mix(11.5)
+    for a, k in ((0.0, 1.0), (0.42, 0.9), (0.95, 0.8)):
+        m.add(boom(r, k, 4.5), a, -3 * (1 - k) * 5).add(fire_burst(r, k, 4.0), a, -1 - 2 * a, 0.5 * (a > 0) * (-1) ** int(a * 9))
+    m.add(_thunder(r, 1.0, 6.0), 0, -4).add(rock_slam(r, 1.0, 2.8), 0, -2).add(decay(src("sp/misc_cineboom", 1.3), 2.8, 0.9), 0, 0)
+    m.add(_tutti(r, (-12, -5, 0, 4, 7), 6.0), 0.02, -1).add(_wail(r, 12, 8.0), 0.05, -3)
+    m.add(decay(fire_bed(r, 10.0), 3.0, 1.2), 0.1, -5).add(decay(rumble(r, 10.5, 26, 170), 3.2, 1.4), 0, -3)
+    return m.add(debris(r, 7.0, 22), 1.0, -10).done("valley", -9, 1.9, 3.0)
+
+
+@sfx("sfx_star_begin", 1, 2)
+def _(r, i):
+    """El cielo se oscurece y las estrellas contestan."""
+    m = Mix(5.6).add(boom(r, 0.5, 3.0), 0, -4).add(_chordhit(r, "chime", (0, 7, 12, 19, 24, 31), 3.6, 0.09), 0, -2)
+    m.add(_chordhit(r, "violin", (-12, 0, 7, 14), 4.2, 0.05), 0, -3).add(_wail(r, 12, 4.4), 0, -6)
+    return m.add(src("kit/shimmer-long-sparkle"), 0.3, -8).add(_starfall(r, 3.0), 0.3, -9).done("sky", -7, 1.1, 1.8)
+
+
+@sfx("sfx_star_final", 1, 3)
+def _(r, i):
+    """Toda la constelación cae a la vez."""
+    m = Mix(10.5).add(bolt_crack(r, 1.0, 2.4), 0, 0).add(bolt_crack(r, 1.0, 2.4), 0.09, -3, 0.6).add(bolt_crack(r, 1.0, 2.4), 0.2, -4, -0.6)
+    m.add(boom(r, 1.0, 5.0), 0, 0).add(_thunder(r, 1.0, 7.0), 0, -1).add(arc_bloom(r, 1.0, 3.5), 0, -4)
+    m.add(_tutti(r, (-12, 0, 4, 7, 12), 6.0), 0.02, -1).add(_wail(r, 19, 7.5), 0.02, -4)
+    for j, n in enumerate((12, 16, 19, 24, 28, 31, 28, 24, 19, 16)):
+        m.add(play(r, "chime", n, 2.6), 0.1 + 0.16 * j, -6 - 0.5 * j, 0.7 * (-1) ** j).add(play(r, "metal", n - 12, 3.0), 0.1 + 0.16 * j, -11, -0.5 * (-1) ** j)
+    return m.add(decay(rumble(r, 9.0, 28, 170), 2.6, 1.0), 0, -4).done("valley", -8, 1.7, 3.0)
+
+
+@sfx("sfx_dragon_begin", 1, 2)
+def _(r, i):
+    """La puerta de hielo se abre detrás del mago: cuerno de guerra y alas enormes."""
+    m = Mix(5.4).add(play(r, "horn", -17, 3.4), 0, 0).add(play(r, "bone", -24, 3.6), 0, 0).add(play(r, "bone", -17, 3.4), 0.03, -2)
+    m.add(ice_shatter(r, 1.0, 3.0), 0, -3).add(rate(ice_creak(r, 1.6), -8), 0, -5).add(boom(r, 1.0, 3.6), 0, -1)
+    for j in range(3):
+        m.add(rate(src("bb/005-whoosh-slow", 0.3, 1.1), -9), 0.7 + 0.75 * j, -1, 0.7 * (j - 1)).add(sub(66, 34, 0.6, 0.08, 0.16), 0.85 + 0.75 * j, -4)
+    return m.add(_wail(r, 0, 4.0), 0, -7).done("valley", -9, 1.5, 1.8)
+
+
+@sfx("sfx_dragon_burst", 1, 3)
+def _(r, i):
+    """El dragón se estrella: último rugido, nova de hielo y el valle que se congela."""
+    m = Mix(10.5).add(boom(r, 1.0, 5.0), 0, 0).add(rock_slam(r, 1.0, 2.8), 0, -2).add(_thunder(r, 0.9, 5.0), 0, -5)
+    for j in range(4):
+        m.add(ice_shatter(r, 1.0 - 0.12 * j, 4.5), 0.22 * j, -0.5 - 2 * j, 0.6 * (-1) ** j * (j > 0))
+    m.add(bend(src("oga/roar-3", 0, None, -11), 2, -7), 0.03, -2, 0.3).add(bend(src("oga/roar-2", 0, None, -8), 3, -8), 0, -2, -0.3)
+    m.add(_tutti(r, (-15, -8, -3, 0, 4), 6.0), 0.02, -2).add(_wail(r, 9, 7.5), 0.05, -4)
+    m.add(fade(frost_bed(r, 8.0), 0.3, 6.0), 0.6, -9).add(_chordhit(r, "glass", (9, 16, 21, 28), 4.0, 0.14), 0.7, -8)
+    return m.add(decay(rumble(r, 9.5, 26, 170), 2.8, 1.2), 0, -4).done("valley", -8, 1.8, 3.0)
+
+
 @sfx("sfx_art_ready", 1, 2)
 def _(r, i):
     m = Mix(2.7).add(_chordhit(r, "bell", (7, 12, 16), 2.2, 0.08), 0, -2).add(play(r, "horn", 0, 1.6), 0, -9)
@@ -415,8 +518,9 @@ def _(r, i):
 
 @sfx("sfx_cut_launch", 1, 4)
 def _(r, i):
-    m = Mix(1.6).add(gust(r, 0.8, 1.2), 0, -1).add(hit(f"rpg/knifeSlice{pick(r, ('', '2'))}", r.uniform(-6, -2)), 0, -1)
-    return m.add(away(play(r, "metal", 7, 1.0), 4, -10, 0.25), 0, -8).done("hall", -15, 1.3, 0.4)
+    m = Mix(2.6).add(gust(r, 1.0, 1.6), 0, 0).add(hit(f"rpg/knifeSlice{pick(r, ('', '2'))}", r.uniform(-7, -4)), 0, 0).add(boom(r, 0.6, 2.0), 0, -3)
+    m.add(away(play(r, "metal", 7, 1.6), 4, -12, 0.5), 0, -5).add(bend(src("oga/whoosh-3", 1.4, 1.6, -7), 6, -9), 0, -3)
+    return m.add(arc_bloom(r, 0.8, 1.8), 0, -7).done("valley", -12, 1.5, 0.8)
 
 
 @sfx("sfx_cut_hit", 1, 3)
@@ -430,7 +534,7 @@ def _(r, i):
 
 @bed("amb_sun_forge_loop", 8)
 def _(r, d):
-    return norm(fire_bed(r, d) + rumble(r, d, 28, 130) * 0.8 + norm(choir(r, -12, d, True)) * 0.5 + norm(tile(src("sci/spaceEngineLow_001"), d)) * 0.35)
+    return norm(fire_bed(r, d) + rumble(r, d, 28, 130) * 0.8 + norm(choir(r, -12, d, True)) * 0.8 + norm(choir(r, 7, d, True)) * 0.35 + norm(tile(src("sci/spaceEngineLow_001"), d)) * 0.35)
 
 
 @sfx("sfx_sun_birth", 1)
@@ -457,10 +561,10 @@ def _(r, i):
     return m.add(boom(r, 0.4), 0.28, -5).add(_chordhit(r, "violin", (0, 7, 16), 2.8), 0.25, -8).done("sky", -9, 1.1, 1.2)
 
 
-@sfx("sfx_star_fire", 1)
+@sfx("sfx_star_fire", 1, 2)
 def _(r, i):
-    m = Mix(4.0).add(bolt_crack(r, 0.8, 2.0), 0, -3).add(boom(r, 0.9, 2.6), 0, -1).add(_starfall(r, 2.4), 0.03, -6)
-    return m.add(away(_chordhit(r, "bell", (12, 19, 24), 1.8), 5, -12, 0.8), 0, -5).add(arc_bloom(r, 1.0, 2.4), 0, -4).done("valley", -11, 1.4, 1.2)
+    m = Mix(5.0).add(bolt_crack(r, 1.0, 2.4), 0, -1).add(boom(r, 1.0, 3.4), 0, 0).add(_starfall(r, 3.0), 0.03, -5).add(_tutti(r, (-12, 0, 7), 2.6), 0, -5)
+    return m.add(away(_chordhit(r, "bell", (12, 19, 24), 2.4), 5, -12, 0.9), 0, -4).add(arc_bloom(r, 1.0, 3.0), 0, -3).add(_wail(r, 12, 3.4), 0, -8).done("valley", -10, 1.6, 1.4)
 
 
 @sfx("sfx_constellation_impact", 3, lvl="impact_star_rain")
@@ -475,7 +579,8 @@ def _(r, i):
     m.add(bend(src("oga/roar-2", 0, None, -6), 2, -4), 0.05, 0).add(bend(src("oga/roar-3", 0, None, -9), 3, -3), 0, -1, 0.3)
     m.add(bend(src("oga/roar-1", 0, None, -4 + r.uniform(-1, 1)), 4, -5), 0.1, -4, -0.3).add(bend(src("oga/zombie-2", 0, None, -12), 3, -3), 0.05, -5)
     m.add(fade(rate(frost_bed(r, 2.6), -7), 0.3, 1.8), 0.1, -12).add(fade(ice_creak(r, 1.6), 0.1, 0.8), 0.3, -10)
-    return m.add(fade(rumble(r, 3.4), 0.2, 2.0), 0, -7).done("valley", -9, 1.9, 1.6)
+    m.add(play(r, "bone", -24, 3.0), 0, -6).add(play(r, "horn", -17, 2.8), 0.05, -9).add(boom(r, 0.8, 3.0), 0, -5)
+    return m.add(fade(rumble(r, 3.4), 0.2, 2.0), 0, -7).done("valley", -8, 2.1, 1.8)
 
 
 @sfx("sfx_dragon_bite", 1, 3)

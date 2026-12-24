@@ -287,6 +287,9 @@ static func heaviness(hit: SpellHit) -> float:
 		return 0.22 if hit.resonant and hit.level >= 6 else 0.0
 	if hit.minor:
 		return 0.0
+	# El golpe grande de un Arte (`ArtDef`) es siempre lo más pesado del juego.
+	if hit.recipe.id.begins_with("art_"):
+		return 1.0
 	var charge: float = clampf((hit.fx_scale - 1.0) / 0.8, 0.0, 1.0)
 	match hit.recipe.delivery:
 		SpellRecipe.Delivery.SKY, SpellRecipe.Delivery.GROUND, SpellRecipe.Delivery.NOVA:

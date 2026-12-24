@@ -9,7 +9,7 @@ extends SpellArt
 const ROAR_SFX: AudioStream = preload("res://audio/sfx/sfx_dragon_roar_01.ogg")
 const BITE_SFX: AudioStream = preload("res://audio/sfx/sfx_dragon_bite_01.ogg")
 const FLY_LOOP: AudioStream = preload("res://audio/sfx/amb_dragon_fly_loop.ogg")
-const BOOM_SFX: AudioStream = preload("res://audio/sfx/sfx_nuke_boom_01.ogg")
+const BOOM_SFX: AudioStream = preload("res://audio/sfx/sfx_dragon_burst_01.ogg")
 const GLOW_SHADER: Shader = preload("res://fx/hd/hd_glow.gdshader")
 const MAX_BODY: int = 18
 ## Anillos a nivel 1 y cada cuántos niveles sale otro.
@@ -256,7 +256,7 @@ func _burst() -> void:
 		crystal.receive_hit(hit)
 	else:
 		WorldReactions.ground_hit(hit)
-	AudioDirector.play_sfx(BOOM_SFX, -2.0, 1.25, AudioDirector.VALLEY_BUS)
+	AudioDirector.play_sfx(BOOM_SFX, 1.0, 1.0, AudioDirector.VALLEY_BUS)
 	_gone = 0.0
 	_mist.emitting = false
 	for e: MeshInstance3D in _eyes:

@@ -12,6 +12,10 @@ repetitivos; el de cargar un hechizo cuando van saliendo los círculos mágicos 
   impactos. Antes todas compartían las mismas cuatro campanas y el mismo acorde.
 - **Nada suena dos veces igual** (`fx/sound_takes.gd`): los sonidos frecuentes tienen de 2 a 5 tomas que se reparten sin
   repetir la última. Lo usan `AudioDirector.play_sfx` y todos los reproductores 3D. Se cargan de fondo al arrancar.
+- **Las cuatro Artes (X, Z, C, V), las que más impresionan** (pedido del equipo): cada una con entrada propia
+  (`ArtDef.begin_sfx`) y un final propio con orquesta, coro y trueno, en vez de compartir la bomba (Constelación no tenía
+  final). Su golpe grande suena unos 4 dB por encima de la media de los combinados y dura casi el triple; el valle se calla justo antes
+  (Forja Solar y Constelación) y la música baja al máximo (`AudioDirector.heaviness`).
 - **Todo lo demás, rehecho**: cristal, fragmentos, trituradora, Pilón, Lágrimas, runas, báculo, Artes (el dragón ruge con
   osos y leones), bichos, familiares, pájaros, valle de día y de noche, casucha, menús, rangos (cada uno con más orquesta) y
   final.
@@ -20,7 +24,7 @@ repetitivos; el de cargar un hechizo cuando van saliendo los círculos mágicos 
 - Se borran los 25 `tools/sfx_*.py` del prototipo; el tema del Núcleo que hacía uno de ellos pasa a
   `tools/music_tension.py` (sale idéntico).
 - `audio/sfx` pasa de 11 a unos 42 MB.
-- **Cómo se probó:** `sounds_smoke` (nuevo) y otras 38 de `tests/smoke`, todas bien. Duración, ataque, sonoridad y graves medidos en los 1172 archivos.
+- **Cómo se probó:** `sounds_smoke` (nuevo) y otras 38 de `tests/smoke`, todas bien. Duración, ataque, sonoridad y graves medidos en los archivos.
 - **Pendiente:** escucharlo en una partida. Se ha comprobado midiendo y con espectrogramas, no de oído.
 
 ## 2026-12-24 · Sonidos y música más bajos de serie

@@ -155,8 +155,9 @@ func try_begin(i: int, by_input: bool = false) -> bool:
 	_by_input = by_input
 	_active = a
 	caster.hush()
+	AudioDirector.play_sfx(d.begin_sfx, 0.0, 1.0, AudioDirector.VALLEY_BUS)
 	if d.world_scale < 1.0:
-		AudioDirector.play_sfx(STOP_SFX, -2.0)
+		AudioDirector.play_sfx(STOP_SFX, -5.0)
 		HitStop.set_world(d.world_scale)
 		_veil.stop_time(d.color, 1.0 if d.world_scale < 0.05 else 0.6)
 		# Los tweens van con el tiempo del juego: el fundido se mide en segundos reales.
