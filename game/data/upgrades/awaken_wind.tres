@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"awaken_wind"
 display_name = "Despertar el Viento"
-description = "Aprendes el Viento: rápido y ligero, y cada golpe barre hacia ti los fragmentos del suelo cercanos. Combínalo con todo."
+description = "Aprendes el Viento: rápido y ligero, y cada golpe abre un tajo que cruza el cristal. Combínalo con todo."
 branch = 2
 element = &"wind"
 star_pos = Vector2i(118, 96)

@@ -341,9 +341,9 @@ ELEMENT_SPECS["wind"] = {
     "unlock": "awaken_wind", "chain": 0, "shard_bonus": 0, "circle": c(0.8, 1.5, 1.2, 1),
     "ramp": [(2.4, 2.7, 2.6), (1.3, 2.1, 1.8), (0.7, 1.5, 1.3), (0.35, 0.85, 0.8), (0.12, 0.35, 0.35)],
     "cast": ["sfx_wind_cast_01", "sfx_wind_cast_02"], "impact": ["sfx_wind_impact_01"], "pitch": 1.0,
-    # Ráfaga: cada golpe barre hacia la mano los fragmentos del suelo cerca del impacto.
+    # Cuchilla: cada golpe abre un tajo que cruza el impacto (WindBlades).
     "extra": {"damage_growth": "1.428", "cooldown_growth": "0.96", "apex_damage_mult": "1.33", "apotheosis_damage_mult": "2.0",
-              "gust_radius": "16.0", "gust_count": "2"},
+              "cut_count": "1", "cut_length": "5.0"},
     "tiers": [
         dict(cooldown_sec=0.9, damage=3, speed=60.0, wobble=0.18, shards_min=1, shards_max=1, impact_particles=22,
              light_energy=1.6, crack_radius=0.7, shake=0.05, orb_scale=4.5, trail_width=0.18, trail_length=0.2),
@@ -453,13 +453,15 @@ RECIPES = [
                    light_energy=3.0, crack_radius=2.4, shake=0.5, orb_scale=9.0, trail_width=0.7, trail_length=0.4,
                    trail_smoke=1.0, core=(1, 0.9, 0.7), glow=(0.9, 0.6, 0.25), tint=(0.95, 0.75, 0.45),
                    ramp=[(2.0, 1.7, 1.0), (1.3, 0.85, 0.35), (0.7, 0.45, 0.18), (0.38, 0.24, 0.1), (0.16, 0.1, 0.05)])),
-    dict(id="magnetism", min_power=1.0, payoff=0.0, name="Magnetismo", elements=["earth", "bolt"], delivery=6,
-         description="Utilidad: un pulso magnético atrae hacia ti todos los fragmentos del suelo que te quepan.",
-         riddle="El rayo empuja, la tierra atrae. ¿Y si atraen lo que has roto?",
-         dmg=0.0, charge=0.6, cooldown=6.0, visual="vfx_magnet", circle=(1.4, 0.5, 0.5), hot=(0.7, 0.8, 1.6),
-         cast=["sfx_magnet_01"], impact=["sfx_bolt_impact_01"], loop="amb_storm_charge_loop",
-         tier=dict(damage=1, speed=40.0, wobble=0.0, shards_min=0, shards_max=0, impact_particles=10, light_energy=2.0,
-                   crack_radius=0.6, shake=0.1, orb_scale=6.0, trail_width=0.3, trail_length=0.2,
+    dict(id="magnetism", name="Magnetismo", elements=["earth", "bolt"], delivery=6,
+         description="La carga imanta el cristal: le arranca losas enteras, que se quedan flotando entre rayos"
+                     ", y se las estampa de vuelta una tras otra. La última es la mayor.",
+         riddle="El rayo empuja, la tierra atrae. ¿Y si primero atraen el cristal... y luego lo empujan?",
+         dmg=6.6, slabs=7, slab_sec=0.7, chain=1, shard_bonus=1, charge=1.1, cooldown=3.4, visual="vfx_magnet",
+         circle=(1.4, 0.5, 0.5), hot=(0.7, 0.8, 1.6),
+         cast=["sfx_bolt_cast_02"], impact=["sfx_earth_impact_01"], loop="amb_storm_charge_loop",
+         tier=dict(damage=7, speed=60.0, wobble=0.0, shards_min=2, shards_max=4, shard_scale=1.2, impact_particles=46,
+                   light_energy=3.5, crack_radius=1.7, shake=0.3, orb_scale=8.0, trail_width=0.7, trail_length=0.35,
                    core=(1, 1, 1), glow=(0.6, 0.6, 1), tint=(0.8, 0.8, 1),
                    ramp=[(2.2, 2.2, 2.6), (1.8, 0.6, 0.6), (0.6, 0.6, 1.8), (0.35, 0.3, 0.9), (0.12, 0.1, 0.35)])),
     # Arcano: los Ecos repiten otra receta (`echo_of`) con copias fantasma violeta que salen de
@@ -526,9 +528,10 @@ RECIPES = [
     # remolino, la Ventisca y la Tempestad llueven, la Tormenta de Arena barre como un haz y el
     # Eco del Viento repite el Tornado.
     dict(id="tornado", name="Tornado", elements=["wind", "wind"], delivery=3,
-         description="Un tornado que taladra el cristal: abre un túnel hondo y escupe los fragmentos hacia ti.",
+         description="Un tornado que taladra el cristal: abre un túnel hondo y, al entrar, tres cuchillas de"
+                     " aire abren tajos enormes alrededor de la boca.",
          riddle="El aire que se junta con el aire empieza a girar... y a cavar.",
-         dmg=6.2, pierce=9.0, shard_bonus=1, charge=1.1, cooldown=3.0, visual="vfx_tornado",
+         dmg=4.5, pierce=9.0, cuts=3, cut_length=9.0, shard_bonus=1, charge=1.1, cooldown=3.0, visual="vfx_tornado",
          circle=(0.8, 1.5, 1.2), hot=(1.5, 1.9, 1.7), cast=["sfx_tornado_01"], impact=["sfx_wind_impact_01"],
          loop="amb_wind_charge_loop",
          tier=dict(damage=6, speed=55.0, wobble=0.0, shards_min=3, shards_max=4, shard_scale=1.2, impact_particles=50,
@@ -578,7 +581,7 @@ RECIPES = [
     dict(id="echo_wind", name="Eco del Viento", elements=["arcane", "wind"], delivery=3,
          description="Un Tornado y dos ecos fantasma que taladran detrás de él, cada uno donde mires.",
          riddle="Lo arcano repite. ¿Qué pasa si repite un remolino?",
-         dmg=5.0, echo_of="tornado", echo_count=2, echo_delay=0.3, echo_damage=0.6, pierce=9.0, charge=1.1,
+         dmg=3.6, echo_of="tornado", echo_count=2, echo_delay=0.3, echo_damage=0.6, pierce=9.0, charge=1.1,
          cooldown=3.2, visual="vfx_echo_wind", circle=(1.0, 1.0, 1.8), hot=(1.6, 1.7, 2.2), cast=["sfx_echo_cast_01"],
          impact=["sfx_wind_impact_01"], loop="amb_arcane_charge_loop", echo_sfx=["sfx_arcane_echo_01", "sfx_arcane_echo_02"],
          tier=dict(damage=6, speed=55.0, wobble=0.0, shards_min=2, shards_max=3, impact_particles=44, light_energy=3.0,
@@ -661,7 +664,7 @@ RECIPES = [
 # (ElementDef.mana_cost), a nivel 1. Bola de Fuego, Choque Térmico, Chispa y Escarcha, en su .tres.
 MANA_COSTS = {
     "ice_lance": 25.0, "thunder": 37.0, "meteor": 48.0, "stalactites": 41.0, "plasma": 39.0,
-    "charged_lance": 34.0, "earthquake": 44.0, "magnetism": 14.0, "echo_fire": 41.0, "echo_ice": 37.0,
+    "charged_lance": 34.0, "earthquake": 44.0, "magnetism": 43.0, "echo_fire": 41.0, "echo_ice": 37.0,
     "orbital_cannon": 48.0, "gravity": 17.0, "resonance": 46.0, "tornado": 41.0, "firestorm": 41.0,
     "blizzard": 41.0, "tempest": 34.0, "sandstorm": 41.0, "echo_wind": 44.0, "elemental_storm": 69.0,
     "eruption": 57.0, "star_rain": 57.0, "supernova": 69.0, "thunder_glacier": 57.0,
@@ -705,6 +708,8 @@ def write_recipe(r):
         f"sky_circles = {r.get('sky_circles', 3)}", f"rain_count = {r.get('rain', 0)}",
         f"rain_radius = {r.get('rain_radius', 4.0)}", f"pierce_depth = {r.get('pierce', 0.0)}",
         f"freeze_trail = {'true' if r.get('freeze') else 'false'}", f"chain_count = {r.get('chain', 0)}",
+        f"cut_count = {r.get('cuts', 0)}", f"cut_length = {r.get('cut_length', 0.0)}",
+        f"slab_count = {r.get('slabs', 0)}", f"slab_sec = {r.get('slab_sec', 0.0)}",
         f"beam_sec = {r.get('beam', 0.0)}", f"shard_bonus = {r.get('shard_bonus', 0)}",
         f"circle_color = {c(*r['circle'], 1)}", f"circle_hot = {c(*r['hot'], 1)}",
         f"charge_sec = {r['charge']}", f"mana_cost = {MANA_COSTS[r['id']]}", f"min_power = {r.get('min_power', 0.4)}",

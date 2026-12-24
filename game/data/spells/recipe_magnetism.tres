@@ -5,8 +5,8 @@
 [ext_resource type="AudioStream" path="res://audio/sfx/sfx_spell_combine_01.ogg" id="combine"]
 [ext_resource type="Resource" path="res://data/spells/vfx_magnet.tres" id="vis"]
 [ext_resource type="AudioStream" path="res://audio/sfx/amb_storm_charge_loop.ogg" id="loop"]
-[ext_resource type="AudioStream" path="res://audio/sfx/sfx_magnet_01.ogg" id="sfx_magnet_01"]
-[ext_resource type="AudioStream" path="res://audio/sfx/sfx_bolt_impact_01.ogg" id="sfx_bolt_impact_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_bolt_cast_02.ogg" id="sfx_bolt_cast_02"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_earth_impact_01.ogg" id="sfx_earth_impact_01"]
 
 [sub_resource type="Gradient" id="ramp"]
 offsets = PackedFloat32Array(0, 0.2, 0.45, 0.72, 1)
@@ -14,23 +14,24 @@ colors = PackedColorArray(2.2, 2.2, 2.6, 1, 1.8, 0.6, 0.6, 1, 0.6, 0.6, 1.8, 1, 
 
 [sub_resource type="Resource" id="t"]
 script = ExtResource("tier")
-damage = 1
-speed = 40.0
+damage = 7
+speed = 60.0
 wobble = 0.0
-shards_min = 0
-shards_max = 0
-impact_particles = 10
-light_energy = 2.0
-crack_radius = 0.6
-shake = 0.1
-orb_scale = 6.0
-trail_width = 0.3
-trail_length = 0.2
+shards_min = 2
+shards_max = 4
+shard_scale = 1.2
+impact_particles = 46
+light_energy = 3.5
+crack_radius = 1.7
+shake = 0.3
+orb_scale = 8.0
+trail_width = 0.7
+trail_length = 0.35
 color_core = Color(1, 1, 1, 1)
 color_glow = Color(0.6, 0.6, 1, 1)
 impact_tint = Color(0.8, 0.8, 1, 1)
 size = 0.5
-cooldown_sec = 6.0
+cooldown_sec = 3.4
 visual = ExtResource("vis")
 trail_ramp = SubResource("ramp")
 flight_sfx = ExtResource("loop")
@@ -40,10 +41,10 @@ script = ExtResource("main")
 id = &"magnetism"
 display_name = "Magnetismo"
 elements = Array[StringName]([&"earth", &"bolt"])
-description = "Utilidad: un pulso magnético atrae hacia ti todos los fragmentos del suelo que te quepan."
-riddle = "El rayo empuja, la tierra atrae. ¿Y si atraen lo que has roto?"
+description = "La carga imanta el cristal: le arranca losas enteras, que se quedan flotando entre rayos, y se las estampa de vuelta una tras otra. La última es la mayor."
+riddle = "El rayo empuja, la tierra atrae. ¿Y si primero atraen el cristal... y luego lo empujan?"
 delivery = 6
-damage_multiplier = 0.0
+damage_multiplier = 6.6
 area_radius = 0.0
 area_hits = 0
 burn_sec = 0.0
@@ -56,19 +57,21 @@ rain_count = 0
 rain_radius = 4.0
 pierce_depth = 0.0
 freeze_trail = false
-chain_count = 0
+chain_count = 1
+slab_count = 7
+slab_sec = 0.7
 beam_sec = 0.0
-shard_bonus = 0
+shard_bonus = 1
 circle_color = Color(1.4, 0.5, 0.5, 1)
 circle_hot = Color(0.7, 0.8, 1.6, 1)
-charge_sec = 0.6
-mana_cost = 14.0
-min_power = 1.0
-charge_payoff = 0.0
-cooldown_sec = 6.0
+charge_sec = 1.1
+mana_cost = 43.0
+min_power = 0.4
+charge_payoff = 1.0
+cooldown_sec = 3.4
 tier = SubResource("t")
 visual = ExtResource("vis")
 combine_sfx = ExtResource("combine")
 charge_loop_sfx = ExtResource("loop")
-cast_sfx = Array[AudioStream]([ExtResource("sfx_magnet_01")])
-impact_sfx = Array[AudioStream]([ExtResource("sfx_bolt_impact_01")])
+cast_sfx = Array[AudioStream]([ExtResource("sfx_bolt_cast_02")])
+impact_sfx = Array[AudioStream]([ExtResource("sfx_earth_impact_01")])

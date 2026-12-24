@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"wind_power"
 display_name = "Potencia"
-description = "Ráfagas más fuertes, más seguidas y que barren más fragmentos. Desde el nivel 6 salen de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15)."
+description = "Ráfagas más fuertes, más seguidas y que cortan más hondo. Desde el nivel 6 salen de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15)."
 branch = 0
 element = &"wind"
 star_pos = Vector2i(118, 196)

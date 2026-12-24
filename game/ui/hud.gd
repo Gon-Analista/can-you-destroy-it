@@ -79,7 +79,7 @@ var _floaters: Array[Label] = []
 var _floater_pos: Array[Vector3] = []
 var _floater_age: PackedFloat32Array = []
 var _floater_next: int = 0
-## Recogidas seguidas en el mismo sitio (Gravedad, Magnetismo) suman en un solo número.
+## Recogidas seguidas en el mismo sitio (Gravedad) suman en un solo número.
 var _collect_floater: int = -1
 var _collect_count: int = 0
 ## Maná que suman los fragmentos de ese número y su texto (si el hueco se reusó para otra cosa,
