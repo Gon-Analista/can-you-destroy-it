@@ -80,9 +80,10 @@ var mana_yield_at: PackedFloat32Array = PackedFloat32Array([0.0, 0.001, 0.004, 0
 @export var mana_yield_mult: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 2.0, 2.8, 2.6, 1.4])
 
 @export_group("Resonancia del Pilón")
-## Daño del rayo del Pilón con el Pilón casi vacío y lleno (crece con su nivel visible).
-@export var pylon_bolt_damage_min: int = 25
-@export var pylon_bolt_damage_max: int = 600
+## Daño del rayo del Pilón con el Pilón casi vacío y lleno (crece con su nivel visible). Muy bajo a
+## propósito: el cristal lo rompe el mago, no lo que pega solo.
+@export var pylon_bolt_damage_min: int = 2
+@export var pylon_bolt_damage_max: int = 30
 ## Tiempo que el Pilón carga el rayo (brilla y zumba) antes de dispararlo.
 @export var pylon_bolt_charge_sec: float = 0.9
 

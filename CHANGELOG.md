@@ -6,7 +6,7 @@ Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev
 
 **Qué cambia** (pedido del equipo: "que al apretar TAB mires para arriba y salgan las estrellas, espectaculares, y ese
 sea la rama de mejora, que sea más como un árbol que se va abriendo y quede más claro qué es cada mejora"). Va encima de
-las dos entradas de abajo (capas duras y Reserva, y Artes).
+las entradas de abajo (Artes, ayudantes flojos, capas duras y Reserva).
 
 - **Tab: mirar arriba.** El mago levanta la cabeza, la noche cae sobre el valle con el borde hecho jirones y aparece el
   cielo: nebulosa que se mueve despacio, 2.600 estrellas y nueve constelaciones en anillo. Q y E (o la rueda) lo giran.
@@ -58,6 +58,18 @@ entrada de abajo (capas duras y Reserva).
 - **Cómo se probó:** las 37 pruebas de `tests/smoke` (nueva: `arts_smoke`); sólo falla `grimoire_click_smoke`, con las
   mismas 3 comprobaciones que en `main`. Cada Arte se midió en el juego a niveles 8, 11, 13 y 15 y se grabó en vídeo.
 - **Pendiente:** jugarlo a mano de principio a fin y medir el rendimiento con una tarjeta gráfica real.
+
+## 2026-12-24 · Lo que pega solo al cristal apenas lo araña
+
+**Qué cambia** (pedido del equipo: "saca esas cosas que le pegan automáticamente al cristal o hacelas muy débiles").
+
+- **Familiar hechicero:** cada chispa hace el 5 % de una Chispa del mago (antes el 220 %): de 1 a 6 de daño según
+  el nivel. Cuesta 350 y 700 (antes 1800 y 3400).
+- **Resonancia del Pilón:** el rayo hace de 2 a 30 de daño (antes de 25 a 600). Cuesta de 1100 a 10000 (antes de 5700
+  a 51000).
+- Las dos siguen por lo que se ve, y sus textos ya dicen que son flojas. Ecos, réplicas y Artes no cambian: salen de
+  un hechizo del mago.
+- Simulador: jugador normal 126 a 128 min, eficiente 93 a 97 min.
 
 ## 2026-12-24 · Cristal por capas de dureza y Reserva de maná
 

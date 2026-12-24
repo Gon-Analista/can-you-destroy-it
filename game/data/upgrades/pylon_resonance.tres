@@ -6,11 +6,11 @@
 script = ExtResource("1")
 id = &"pylon_resonance"
 display_name = "Resonancia del Pilón"
-description = "Hito del Pilón: el maná acumulado despierta y dispara rayos al Cristal Madre. Cuanto más lleno esté el Pilón, más fuerte golpea."
+description = "Hito del Pilón: el maná acumulado despierta y dispara rayos al Cristal Madre. Son vistosos pero muy flojos, aunque crecen un poco con el Pilón."
 branch = 5
 element = &"owl"
 star_pos = Vector2i(56, 96)
-costs = PackedInt32Array(5700, 9900, 18000, 30000, 51000)
+costs = PackedInt32Array(1100, 2000, 3600, 6000, 10000)
 prerequisites = Array[StringName]([&"purity"])
 stat = &"pylon_bolt_sec"
 values = PackedFloat32Array(0, 25, 18, 13, 9, 6)
