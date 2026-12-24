@@ -143,6 +143,22 @@ sólo spamear").
   alrededor del cristal: todos acaban rebotando. Siete pruebas daban por hecho que cualquier golpe rompía cualquier
   capa y ahora dicen de qué nivel es el suyo. Falta jugarlo a mano de principio a fin.
 
+## 2026-12-24 · Los bichitos, con el estilo del valle
+
+**Qué cambia** (pedido del equipo: "los bichitos no parecen mucho del juego, puedes editarlos un poco para que calcen más
+con el estilo artístico"). Son los mismos cinco bichos y los dos buhitos, retocados: antes parecían juguetes de plástico.
+
+- **Tallados:** piel de caras planas con los cantos gastados (`kit.chisel`), mechones y plumas en punta (`kit.facet`).
+- **Pintados como el valle:** manchas, polvo arriba y sombra añil abajo en `critter_toon.gdshader`, pegados al bicho; sin
+  brillo de plástico ni tanta luz propia.
+- **Colores del valle** en `data/critters/*.tres`; ojos algo más pequeños, blanco hueso y con más iris.
+- **Cristales:** les brotan puntas azules, o violeta en Pelusín y Babosín. Dientón lleva musgo.
+- **Arreglo:** las plumas de los buhitos salían de canto; ahora se solapan como tejas.
+- **Igual que antes:** comportamiento, tamaño, golpes y recompensas.
+- **Cómo se probó:** capturas de día, de noche y en movimiento, y las diez pruebas de `tests/smoke` que los usan. `runes_smoke`
+  se cerró una vez con un fallo interno de Godot al correr en paralelo; repetida dos veces, pasa.
+- **Pendiente:** medir el rendimiento con una tarjeta gráfica real (los modelos tienen más vértices).
+
 ## 2026-12-22 · Mapa y hechizos de Blender, juntos en `main`
 
 Se juntan los dos cambios de abajo (PR 34 y 35). No tocaban los mismos archivos del juego: sólo chocaban las notas y se

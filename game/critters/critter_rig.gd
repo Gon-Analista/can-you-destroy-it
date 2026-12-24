@@ -14,7 +14,7 @@ const MODELS: Dictionary[StringName, PackedScene] = {
 }
 const C_PUPIL := Color("#120e1a")
 ## Parte negra de la pupila (el resto, hasta el borde, es el iris).
-const PUPIL_HOLE: float = 0.7
+const PUPIL_HOLE: float = 0.64
 
 static var _cache: Dictionary[CritterDef, CritterRig] = {}
 
@@ -108,7 +108,7 @@ static func _part(model: Node, part: NodePath) -> ArrayMesh:
 
 ## Casquete abombado: negro en el centro, iris de color (más claro abajo) y borde oscuro.
 static func _pupil_mesh(iris: Color) -> ArrayMesh:
-	var radii: PackedFloat32Array = [0.0, PUPIL_HOLE, PUPIL_HOLE + 0.02, 0.91, 0.93, 1.0]
+	var radii: PackedFloat32Array = [0.0, 0.3, 0.52, PUPIL_HOLE, PUPIL_HOLE + 0.02, 0.91, 0.93, 1.0]
 	var sides: int = 24
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -126,9 +126,9 @@ static func _pupil_mesh(iris: Color) -> ArrayMesh:
 				var a: float = TAU * float(i + corner.y) / float(sides)
 				var rad: float = radii[ring]
 				var col: Color = C_PUPIL
-				if ring == 2 or ring == 3:
+				if ring == 4 or ring == 5:
 					col = iris.lerp(iris.lightened(0.45), 0.5 - 0.5 * sin(a))
-				elif ring >= 4:
+				elif ring >= 6:
 					col = iris.darkened(0.65)
 				st.set_color(col)
 				st.set_normal(Vector3.FORWARD)

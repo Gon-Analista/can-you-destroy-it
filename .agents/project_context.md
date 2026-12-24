@@ -377,6 +377,7 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-24 | **Se inscribe en cualquier sitio con Tab** (`BalanceConfig.grimoire_buy_anywhere`; apagado, vuelve a hacer falta el atril). El paso de compra del tutorial ya no guía al Santuario. Sustituye a la decisión del 2026-11-17. Los costes en maná suben para que la partida dure lo mismo (simulador: 117 min, jugador normal). | Mirar al cielo y no poder comprar rompía el gesto. |
 | 2026-12-24 | **Sólo Gravedad absorbe fragmentos.** Magnetismo pasa a arrancar losas del cristal y estampárselas (`MagnetSlam`); Viento y Tornado, a abrir tajos (`WindBlades`, `cut_count`/`cut_length`). Telequinesis y Vórtice (mejoras) siguen igual. | Pedido del equipo: había varios hechizos que recogían fragmentos y sólo servía el agujero negro. |
 | 2026-12-24 | Lo que pega solo al cristal (Familiar hechicero, rayo de la Resonancia del Pilón) es casi adorno: 5 % de una Chispa y de 2 a 30 de daño, y mejoras más baratas. | Pedido del equipo: el cristal lo rompe el mago con sus hechizos, no los ayudantes. |
+| 2026-12-24 | Bichos y buhitos tallados en caras planas (`kit.chisel`, `kit.facet`) y con la pintura del valle (`art_paint`) en `critter_toon.gdshader`; paleta del proyecto y cristales que les brotan. | Pedido del equipo: lisos y brillantes parecían de otro juego. |
 
 ## 10. Preguntas abiertas
 
