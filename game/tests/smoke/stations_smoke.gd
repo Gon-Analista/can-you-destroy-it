@@ -75,10 +75,10 @@ func _feed_glutton(main: Node) -> void:
 	# De lejos tiene la boca cerrada; al llegar la abre, aunque no se traiga nada.
 	_stand(main, glutton.global_position + front * 20.0, glutton.global_position)
 	await _wait_sec(main, 3.5)
-	_check(VariantCast.to_float(body.get(&"jaw_deg")) < 1.0, "de lejos, la boca cerrada")
+	_check(VariantCast.to_float(body.get(&"mouth_open")) < 0.01, "de lejos, la boca cerrada")
 	_stand(main, glutton.global_position + front * 7.5, glutton.global_position)
 	await _wait_sec(main, 0.4)
-	_check(VariantCast.to_float(body.get(&"jaw_deg")) > 20.0, "al acercarte abre la boca")
+	_check(VariantCast.to_float(body.get(&"mouth_open")) > 0.2, "al acercarte abre la boca")
 	# Es sólido: andando contra él no se atraviesa.
 	var player: CharacterBody3D = main.get_node(PLAYER_PATH)
 	Input.action_press(&"move_forward")

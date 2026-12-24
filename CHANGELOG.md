@@ -10,10 +10,14 @@ llega al contenedor", y "que abra la boca con un sonidito cuando te acercas").
 
 - **La trituradora y su palanca desaparecen.** En su sitio está el **Tragón** (`pylon/crystal_glutton.gd`, cuerpo en
   `glutton_body.gd`, modelo de `tools/blender/glutton.py`), de unos 4 m, girado para enseñar la cara a quien llega.
+- **Rediseñado tras verlo** (pedido del equipo: "es muy feo y que abra la boca así me perturba", "los dientes atraviesan
+  el sprite"): ahora es una bola blandita tipo hámster, con ojazos brillantes, orejas redondas y mofletes que se le
+  hinchan al masticar. Ni dientes ni cabeza partida: la boca es una "o" pequeña que se estira lo justo para el cristal
+  que viene, y se cierra en una sonrisa. Los cristales entran siempre de frente.
 - **Entregar es un toque de F** a menos de 6,5 m, sin mirarlo y sin mantener la tecla: toda la bolsa sale volando a su
   boca. La primera bolsa (15) sale en 0,9 s (antes, 2,7 s y aún había que tirar de la palanca)
   y la más grande (150) en 3,2 s (antes, casi 15 s).
-- **Abre la boca con un "¿aaah?"** cuando te acercas (9 m) y te sigue con los ojos.
+- **Abre la boquita con un "¿uuh?"** cuando te acercas (9 m) y te sigue con los ojos.
 - **Cada cristal conserva su tamaño** de la mano a la panza, que es transparente: se amontonan, se empujan y se deshacen.
 - **Un ruido por tamaño**, de un "pip" con la astilla al atragantón con el pedrusco; al acabar, eructa según lo comido.
 - **La ventosa del trasero** suelta el maná: cada cristal es un bulto que recorre el tubo (`mana_hose.gd`) y cae dentro

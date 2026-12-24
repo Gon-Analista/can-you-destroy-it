@@ -861,11 +861,11 @@ def _(r, i):  # se atraganta: CRAAAC, "mmmf", muelle y un trago que no acaba nun
 
 
 @sfx("sfx_glutton_open", 1, 4, mono=True)
-def _(r, i):  # chup... ¿aaah?
+def _(r, i):  # pop... ¿uuh? (vocecita de peluche)
     k = r.uniform(-1.5, 2)
-    m = Mix(1.15).add(hit("kit/pop-large-in", 2 + k), 0, -2).add(hit("oga/squish-4", 2), 0.01, -8)
-    m.add(fade(bend(src("oga/cow-1", 0.4, 0.62, 7 + k), -3, 6), 0.03, 0.12), 0.06, 0, 0.0, 180, 4200)
-    return m.add(fade(src("oga/breath-3", 0.15, 0.5, 3), 0.05, 0.2), 0.08, -12).done("room", -15, 1.2, 0.25)
+    m = Mix(0.8).add(hit("kit/pop-medium-bubble", 4 + k), 0, -3)
+    m.add(fade(bend(src("oga/cow-1", 0.4, 0.62, 17 + k), -2, 5), 0.03, 0.12), 0.05, 0, 0.0, 300, 5200)
+    return m.done("room", -17, 1.2, 0.2)
 
 
 @sfx("sfx_glutton_burp", 3, 3, mono=True)

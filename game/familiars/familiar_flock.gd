@@ -131,7 +131,8 @@ func shard_mesh(type: ShardType) -> ArrayMesh:
 ## Dónde se pone cada familiar sobre la boca del Tragón (en corro, para no pisarse).
 func mouth_spot(slot: int) -> Vector3:
 	var a: float = TAU * float(slot) / 4.0 + 0.6
-	return glutton.mouth_position() + Vector3(cos(a) * 0.7, 1.2 + 0.15 * float(slot), sin(a) * 0.7)
+	var off := Vector3(cos(a) * 0.9, 0.7 + 0.15 * float(slot), sin(a) * 0.5 - 1.9)
+	return glutton.to_global(GluttonBody.MOUTH + off)
 
 
 func player_position() -> Vector3:

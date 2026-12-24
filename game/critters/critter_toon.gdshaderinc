@@ -32,6 +32,10 @@ instance uniform float breeze = 1.0;
 // Hueco elíptico en la piel (la panza transparente del Tragón), en espacio del modelo.
 uniform vec3 hole_center = vec3(0.0);
 uniform vec3 hole_radii = vec3(1.0);
+// La boca es otro hueco igual (radios 0 = cerrada), con el labio pintado alrededor.
+uniform vec3 mouth_center = vec3(0.0);
+uniform vec3 mouth_radii = vec3(0.0);
+uniform vec4 lip_color : source_color = vec4(0.86, 0.42, 0.45, 1.0);
 #endif
 
 varying float v_gloss;
@@ -56,6 +60,14 @@ void fragment() {
 	if (length((v_pos - hole_center) / hole_radii) < 1.0) {
 		discard;
 	}
+	float lip = 0.0;
+	if (mouth_radii.y > 0.001) {
+		float q = length((v_pos - mouth_center) / mouth_radii);
+		if (q < 1.0) {
+			discard;
+		}
+		lip = smoothstep(0.075, 0.045, (q - 1.0) * mouth_radii.y);
+	}
 #endif
 	vec3 c = albedo.rgb;
 	if (use_vertex_color) {
@@ -71,6 +83,9 @@ void fragment() {
 	c = art_paint(c, v_pos * 4.5, n, art_style * paint);
 	float under = smoothstep(0.35, -0.8, n.y) * art_style * paint;
 	c *= mix(vec3(1.0), vec3(0.66, 0.66, 0.88), under);
+#ifdef SKIN_HOLE
+	c = mix(c, lip_color.rgb, lip);
+#endif
 	c = mix(c, tint.rgb, tint.a);
 	ALBEDO = c;
 	EMISSION = c * self_light + vec3(flash);

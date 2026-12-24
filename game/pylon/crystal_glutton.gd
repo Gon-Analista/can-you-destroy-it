@@ -2,7 +2,7 @@ class_name CrystalGlutton
 extends Node3D
 ## El Tragón: un bicho enorme y gordo que se come los cristales; así se entrega (GDD 2.2: la entrega
 ## es parte del juego). Sustituye a la trituradora y su palanca.
-## 1. Al acercarte abre la boca con un "¿aaah?" y te sigue con los ojos.
+## 1. Al acercarte abre la boca con un "¿uuh?" y te sigue con los ojos.
 ## 2. Un toque de F en cualquier sitio cerca de él, sin mirarlo, y toda la bolsa sale volando a su
 ##    boca, cada vez más deprisa. Cada cristal conserva su tamaño de verdad de la mano a la panza.
 ## 3. Los mastica (un ruido por tamaño: de un "pip" con la astilla al atragantón con el pedrusco) y
@@ -299,21 +299,16 @@ func _launch(type: ShardType, from: Vector3, warm: bool = false) -> void:
 	m.t = 0.0
 	m.from = from
 	m.pos = from
-	# Los grandes van al centro de la boca; los pequeños se reparten.
-	var room: float = maxf(0.0, 0.85 - m.shape.radius)
-	m.to = (
-		GluttonBody.MOUTH
-		+ Vector3(_rng.randf_range(-room, room), 0.0, _rng.randf_range(-room, room) * 0.5)
-	)
+	m.to = GluttonBody.way_in(m.shape.radius)
 	var far: float = from.distance_to(m.to)
 	m.dur = flight_sec * _rng.randf_range(0.85, 1.15) * clampf(far / 6.0, 0.8, 2.4)
-	m.ctrl = (
-		(from + m.to) * 0.5
-		+ Vector3(
-			_rng.randf_range(-1.0, 1.0),
-			_rng.randf_range(1.3, 2.3) + far * 0.08,
-			_rng.randf_range(-1.0, 0.0)
-		)
+	# Entran siempre de frente: el arco pasa por delante de la cara, y si vienen de detrás la rodean.
+	var behind: float = smoothstep(-2.0, 2.0, from.z)
+	var side: float = signf(from.x) if absf(from.x) > 0.3 else signf(_rng.randf() - 0.5)
+	m.ctrl = Vector3(
+		from.x * 0.4 + side * 4.5 * behind + _rng.randf_range(-0.6, 0.6),
+		maxf(from.y * 0.5 + 2.0, m.to.y) + _rng.randf_range(0.3, 1.0),
+		minf(from.z * 0.45, -3.2) - 2.5 * behind
 	)
 	m.spin = Vector3(_rng.randf_range(-7, 7), _rng.randf_range(-7, 7), _rng.randf_range(-7, 7))
 	m.rot = Quaternion.from_euler(m.spin)
@@ -336,6 +331,8 @@ func _update_morsels(delta: float) -> void:
 				# Baja por la garganta hasta asomar en la panza.
 				m.vel.y -= GRAVITY * dt
 				m.pos += m.vel * dt
+				# Hacia dentro: que un pedrusco no asome por la papada.
+				m.pos.z = lerpf(m.pos.z, -0.45, 1.0 - exp(-dt * 12.0))
 				m.t += delta
 				_turn(m, dt)
 				if m.pos.y < GluttonBody.BELLY_CENTER.y + 0.35:
@@ -523,25 +520,25 @@ func _update_mood(delta: float) -> void:
 	var bag: int = GameState.progression.bag_count()
 	var near: bool = dist < (greet_radius if not _was_near else greet_radius + 2.0)
 	if near and not _was_near:
-		# "¿Aaah?": abre la boca al verte llegar, traigas algo o no.
+		# "¿Uuh?": abre la boca al verte llegar, traigas algo o no.
 		_greet_t = 2.6
 		_body.perk()
 		_say(OPEN_SFX, _rng.randf_range(0.95, 1.06))
 	_was_near = near
 	_greet_t = maxf(0.0, _greet_t - delta)
 	# La boca se abre lo que pide el cristal más grande que viene de camino.
-	var jaw: float = 0.0
+	var gape: float = 0.0
 	var next: Morsel = null
 	for m: Morsel in _morsels:
 		if m.phase != Phase.FLYING or m.t < 0.25:
 			continue
-		jaw = maxf(jaw, GluttonBody.jaw_for(m.shape.radius))
+		gape = maxf(gape, GluttonBody.open_for(m.shape.radius))
 		if next == null or m.t > next.t:
 			next = m
 	var hungry: bool = near and bag > 0
 	if hungry or _greet_t > 0.0:
-		jaw = maxf(jaw, 27.0)
-	_body.jaw_deg = jaw
+		gape = maxf(gape, 0.3)
+	_body.mouth_open = gape
 	_body.eager = hungry or _incoming > 0
 	_body.awake = near or queued_count() > 0
 	if next:
@@ -652,6 +649,7 @@ func _particles(
 	p.emitting = false
 	p.fixed_fps = 24
 	p.local_coords = false
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	p.visibility_aabb = AABB(Vector3(-5, -5, -5), Vector3(10, 10, 10))
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
