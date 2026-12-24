@@ -306,13 +306,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		# Debug: maná gratis para probar el Grimorio.
 		GameState.deliver(100)
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		if _locked:
-			return
-		var motion: InputEventMouseMotion = event
-		var sens: float = mouse_sensitivity * Settings.mouse_sensitivity
-		rotate_y(-motion.relative.x * sens)
-		var dy: float = motion.relative.y * (-1.0 if Settings.invert_y else 1.0)
-		_head.rotation.x = clampf(_head.rotation.x - dy * sens, deg_to_rad(-80), deg_to_rad(80))
+		if not _locked:
+			look((event as InputEventMouseMotion).relative)
+
+
+## Gira la mirada con un movimiento de ratón de `relative` píxeles (también la empujan las Artes
+## cuando su cursor llega al borde de la pantalla).
+func look(relative: Vector2) -> void:
+	var sens: float = mouse_sensitivity * Settings.mouse_sensitivity
+	rotate_y(-relative.x * sens)
+	var dy: float = relative.y * (-1.0 if Settings.invert_y else 1.0)
+	_head.rotation.x = clampf(_head.rotation.x - dy * sens, deg_to_rad(-80), deg_to_rad(80))
 
 
 func _physics_process(delta: float) -> void:

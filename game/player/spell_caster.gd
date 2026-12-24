@@ -98,7 +98,13 @@ const WHEEL_STEP_MS: int = 140
 			_stage_fx.camera = value
 		if _auto:
 			_auto.camera = value
-@export var hands: WizardHands
+		if arts:
+			arts.camera = value
+@export var hands: WizardHands:
+	set(value):
+		hands = value
+		if arts:
+			arts.hands = value
 
 ## Nivel de la Chispa (lo da la Potencia; en debug, las teclas 1-5 lo fuerzan en todos).
 var tier_index: int = 0
@@ -108,6 +114,8 @@ var hand_element: Array[int] = [0, 0]
 var debug_recipe_level: int = -1
 ## Depuración (modo dios): las manos recargan al instante.
 var debug_no_cooldown: bool = false
+## Las Artes: hechizos grandes con tecla propia (Z, X, C, V).
+var arts: SpellArts
 ## El báculo: elemento de su gema y las recetas triples.
 var staff := StaffCombos.new()
 var _debug_tier: int = -1
@@ -202,6 +210,12 @@ func _ready() -> void:
 	_burst = CastBurst.new()
 	_burst.name = "CastBurst"
 	add_child(_burst)
+	arts = SpellArts.new()
+	arts.name = "Arts"
+	arts.camera = camera
+	arts.hands = hands
+	add_child(arts)
+	arts.setup(self)
 	# Menú, Grimorio o libro a media carga la deshacen (el botón se suelta fuera del juego).
 	Events.menu_opened.connect(_cancel_combine)
 	Events.grimoire_opened.connect(_cancel_combine)
@@ -234,6 +248,37 @@ func _element_tier(el: ElementDef) -> SpellTier:
 	if _debug_tier >= 0:
 		idx = _debug_tier
 	return el.tiers[clampi(idx, 0, el.tiers.size() - 1)]
+
+
+## Para las Artes: nivel (1..15) y aspecto de un elemento, lo lleve o no una mano.
+func element_level(id: StringName) -> int:
+	for el: ElementDef in ELEMENTS:
+		if el.id == id:
+			return el.tiers.find(_element_tier(el)) + 1
+	return 1
+
+
+func tier_of(id: StringName) -> SpellTier:
+	for el: ElementDef in ELEMENTS:
+		if el.id == id:
+			return _element_tier(el)
+	return tier_for(0)
+
+
+## Un Arte se queda con las manos: ni carga, ni ráfaga, ni disparo pendiente.
+func hush() -> void:
+	_cancel_combine()
+	_auto.clear()
+	_pending_side = -1
+	_buffered.fill(false)
+
+
+func aim_point() -> Dictionary:
+	return _aim()
+
+
+func circles() -> MagicCircles:
+	return _circles
 
 
 ## Demo y menú de depuración: todos los hechizos a nivel `level` (1..15) sin comprar nada;
@@ -926,3 +971,4 @@ func warm_up(target: Vector3) -> void:
 	var all: Array[SpellRecipe] = RECIPES.duplicate()
 	all.append_array(StaffCombos.triples())
 	_delivery.warm_up(target, ELEMENTS, all)
+	arts.warm_up(target)

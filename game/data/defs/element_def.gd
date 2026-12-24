@@ -82,7 +82,8 @@ const ASCENDED_LEVEL: int = 6
 ## más (`damage_growth`; los niveles 9 y 10, además x`late_growth`), es algo más rápido, más grande
 ## y de más área, y el color tira hacia el violeta arcano. El 11 (Ascensión) multiplica el daño por
 ## `apex_damage_mult` y brilla dorado; el 12 (Apoteosis), por `apotheosis_damage_mult` y brilla
-## blanco, casi sol; del 13 al 15 (las bombas), por `NUKE_GROWTH`. Los números salen del simulador (tools/balance_sim.py).
+## blanco, casi sol; del 13 al 15 (las bombas), por `NUKE_GROWTH`. Los números salen del
+## simulador (tools/balance_sim.py).
 func ensure_levels() -> void:
 	while tiers.size() < MAX_LEVEL and not tiers.is_empty():
 		var prev: SpellTier = tiers[tiers.size() - 1]

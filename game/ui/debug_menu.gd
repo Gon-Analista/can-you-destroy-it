@@ -649,6 +649,7 @@ func _toggle_god() -> void:
 	god_mode = not god_mode
 	if _player:
 		_caster().debug_no_cooldown = god_mode
+		_caster().arts.free_cast = god_mode
 	_feedback(
 		tr("MODO DIOS: SIN RECARGA Y VUELO INFINITO") if god_mode else tr("MODO DIOS: NO"),
 		BUY_SFX if god_mode else TICK_SFX

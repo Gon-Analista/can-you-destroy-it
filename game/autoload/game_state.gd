@@ -38,6 +38,11 @@ const UPGRADES: Array[UpgradeNode] = [
 	preload("res://data/upgrades/earth_power.tres"),
 	preload("res://data/upgrades/awaken_arcane.tres"),
 	preload("res://data/upgrades/arcane_power.tres"),
+	# Las Artes (SpellArts): hechizos grandes con tecla propia, uno por elemento.
+	preload("res://data/upgrades/art_solar_forge.tres"),
+	preload("res://data/upgrades/art_frost_dragon.tres"),
+	preload("res://data/upgrades/art_constellation.tres"),
+	preload("res://data/upgrades/art_dimensional_cut.tres"),
 	# El Báculo (staff, staff_power, staff_focus) está apagado por ahora: ver StaffCombos.ENABLED.
 	preload("res://data/upgrades/familiar.tres"),
 	preload("res://data/upgrades/familiar_wings.tres"),

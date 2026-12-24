@@ -70,6 +70,8 @@ var _discovery_title: Label
 var _discovery_name: Label
 var _discovery_time: float = 0.0
 var _loop: HudLoop
+## Huecos de las Artes y lo que se ve al canalizarlas.
+var _art_slots: ArtSlots
 ## El rango del mago, bajo el Pilón.
 var _rank_badge: RankBadge
 var _grimoire: Grimoire
@@ -138,6 +140,9 @@ func _ready() -> void:
 	_loop.name = "Loop"
 	_loop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_loop)
+	_art_slots = ArtSlots.new()
+	_art_slots.name = "ArtSlots"
+	_loop.add_child(_art_slots)
 	for i: int in FLOATERS:
 		var f: Label = _label("", SMALL, C_TEXT, HORIZONTAL_ALIGNMENT_CENTER)
 		f.size = Vector2(200, UiFonts.HEAD_LINE)
@@ -214,6 +219,7 @@ func bind(camera: Camera3D, caster: SpellCaster) -> void:
 	_camera = camera
 	_caster = caster
 	_loop.bind(camera)
+	_art_slots.arts = caster.arts if caster else null
 	_rune_halo.hands = caster.hands if caster else null
 
 

@@ -26,6 +26,9 @@ const SCENES: Dictionary[StringName, PackedScene] = {
 	&"stalactite": preload("res://spells/models/stalactite.glb"),
 	&"ice_bloom": preload("res://spells/models/ice_bloom.glb"),
 	&"rock_bloom": preload("res://spells/models/rock_bloom.glb"),
+	&"dragon_head": preload("res://spells/models/dragon_head.glb"),
+	&"dragon_body": preload("res://spells/models/dragon_body.glb"),
+	&"dragon_tail": preload("res://spells/models/dragon_tail.glb"),
 	&"bits_ice": preload("res://spells/models/bits_ice.glb"),
 	&"bits_rock": preload("res://spells/models/bits_rock.glb"),
 }

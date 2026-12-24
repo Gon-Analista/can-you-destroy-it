@@ -644,8 +644,8 @@ func _print_report() -> void:
 
 func _process(_delta: float) -> void:
 	# Red de seguridad: el tiempo nunca se queda ralentizado fuera de un hit-stop.
-	if Engine.time_scale != HitStop.base_scale and not HitStop.is_active():
-		Engine.time_scale = HitStop.base_scale
+	if Engine.time_scale != HitStop.normal_scale() and not HitStop.is_active():
+		Engine.time_scale = HitStop.normal_scale()
 
 
 ## Clic para capturar el ratón. En `_input` (no en `_unhandled_input`): el clic lo consume

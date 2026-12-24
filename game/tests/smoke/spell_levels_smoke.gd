@@ -1,9 +1,9 @@
 extends SceneTree
-## Hechizos hasta nivel 15: los elementos completan sus niveles (daño que sube), las mejoras de
-## Potencia llegan a 15 (la Ascensión, la Apoteosis y las tres bombas esperan al cristal) y los círculos
-## mágicos salen según el nivel (uno por nivel desde el 6 al cargar, seis en la Apoteosis; 1/2/3/4
-## de toque).
-## godot --headless --path game --script res://tests/smoke/spell_levels_smoke.gd
+## Hechizos hasta nivel 15: los elementos completan sus niveles (daño que sube), las mejoras
+## de Potencia llegan a 15 (la Ascensión, la Apoteosis y las tres bombas esperan al cristal) y
+## los círculos mágicos salen según el nivel (uno por nivel desde el 6 al cargar, seis en la
+## Apoteosis; 1/2/3/4 de toque). godot --headless --path game --script
+## res://tests/smoke/spell_levels_smoke.gd
 
 var _ok: bool = true
 
