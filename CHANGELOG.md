@@ -21,6 +21,16 @@ cargadas partidas viejas con el Pilón al 20 % y al 80 %. Simulador, jugador nor
 directo en el 191, de una partida de 198 (antes 176). Jugador eficiente: de 142 a 147 minutos.
 **Pendiente:** jugarlo; la partida normal queda por encima de las 3 h del objetivo.
 
+## 2026-12-25 · Saltar ya no frena al mago
+
+**Qué cambia** (pedido del equipo: "el salto que ya no relentice al personaje"). Correr sólo contaba con los pies en el suelo: al
+saltar se bajaba de 8 a 4,5 m/s y la cámara cerraba el campo de visión.
+
+- Con Shift mantenido se sigue corriendo en el aire, a la misma velocidad y con la misma vista, y se aterriza sin perder carrera.
+- Vale también para el doble salto y la levitación: volando con Shift se avanza a 8 m/s en vez de 4,5.
+
+**Cómo se probó:** `movement_smoke` mide ahora la velocidad durante un salto andando y corriendo; sin el arreglo, falla.
+
 ## 2026-12-25 · Los hechizos que eran el mismo rayo ahora son cinco distintos
 
 **Qué cambia** (pedido del equipo: "hay varios hechizos que son como un rayo de algo al soltarlo y es aburrido, no crece mucho con
