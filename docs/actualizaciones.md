@@ -9,7 +9,9 @@ Al abrir el juego, el título pregunta a Cloudflare si hay algo más nuevo. Si l
 Cada push a `main` que toque `game/` lanza `.github/workflows/actualizaciones.yml`: importa el proyecto, pasa unas pruebas
 rápidas, exporta y sube el resultado a **Cloudflare Pages**. Si una prueba falla, no se publica nada.
 
-Se instala una vez:
+Al final comprueba lo publicado con el código del juego (`tests/tools/updates_live.gd`).
+
+Se instala una vez (hecho el 2026-12-25 en `https://can-you-destroy-it.pages.dev`):
 
 1. En Cloudflare, copiar el **Account ID** y crear un **API token** con el permiso *Account → Cloudflare Pages → Edit*.
 2. En GitHub, *Settings → Secrets and variables → Actions*, añadir `CLOUDFLARE_ACCOUNT_ID` y `CLOUDFLARE_API_TOKEN`.

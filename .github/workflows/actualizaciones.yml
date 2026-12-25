@@ -68,3 +68,12 @@ jobs:
           # La primera vez crea el proyecto; después ya existe y sólo avisa.
           npx --yes "$WRANGLER" pages project create "$PROJECT" --production-branch main || true
           npx --yes "$WRANGLER" pages deploy build/updates --project-name "$PROJECT" --branch main
+
+      # Con el mismo código del juego: lo encuentra, lo baja y lo monta.
+      - name: Comprobar lo publicado
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || exit 0
+          built=$(python3 -c 'import json; print(json.load(open("build/updates/manifest.json"))["built"])')
+          godot --headless --path game --script res://tests/tools/updates_live.gd -- "--built=$built"

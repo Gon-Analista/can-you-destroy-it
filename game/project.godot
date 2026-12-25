@@ -20,7 +20,7 @@ boot_splash/use_filter=false
 boot_splash/image="res://branding/splash.png"
 config/icon="res://branding/icon.png"
 config/windows_native_icon="res://branding/icon.ico"
-updates/url=""
+updates/url="https://can-you-destroy-it.pages.dev"
 
 [audio]
 
