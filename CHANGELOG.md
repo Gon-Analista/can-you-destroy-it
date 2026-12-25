@@ -11,7 +11,8 @@ Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev
 - Al descargar el juego otra vez, el paquete de la copia anterior se tira.
 - `tools/check_parzel.py` (antes `check_refs.py`) comprueba también los plugins.
 
-**Cómo se probó:** exportada con Godot 4.7.2 en una copia sin git ni plugins: se abre, se actualiza, se reinicia y queda al día.
+**Cómo se probó:** exportada con Godot 4.7.2 en una copia sin git ni plugins: en Windows y en Linux se abre, se
+  actualiza, se reinicia y queda al día.
 **Pendiente:** ver que Parzel compila este commit.
 
 ## 2026-12-25 · El .exe de itch.io vuelve a compilarse
