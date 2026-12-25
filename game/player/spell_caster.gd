@@ -431,7 +431,7 @@ func _refresh_hands(celebrate: bool, only_side: int = -1) -> void:
 	for side: int in 2:
 		if only_side >= 0 and side != only_side:
 			continue
-		hands.set_flame_visual(tier_for(side).visual, celebrate, side)
+		hands.set_flame_visual(tier_for(side).visual, level_of(side), celebrate, side)
 	if hands.staff and only_side < 0:
 		var first: bool = staff.ensure_element(ELEMENTS)
 		hands.staff.set_element(staff.element(ELEMENTS), celebrate)
@@ -756,7 +756,7 @@ func _begin_combine(by_input: bool = true) -> void:
 	)
 	_stage_fx.begin(_stages.count, _active_recipe)
 	if hands:
-		hands.begin_combine(_active_recipe.visual)
+		hands.begin_combine(_active_recipe.visual, charge_level(_active_recipe))
 	if _active_recipe.is_triple():
 		# Las manos y la gema: acorde de tres notas y la llama del báculo viaja al orbe.
 		AudioDirector.play_sfx(TRIPLE_SFX, -5.0)
