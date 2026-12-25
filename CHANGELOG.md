@@ -7,12 +7,16 @@ Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev
 **Qué cambia** (pedido del equipo: "el cañón estelar me refería al cielo de verdad y es muy poco espectacular aún y el sol sigue
 pegando poco para lo grande que es").
 
-- **Constelación**: la figura ya no flota cerca del cristal. Sube a 240 m sobre el valle y ocupa el firmamento: setecientas estrellas
+- **Constelaciones de verdad**: se acabaron la estrella, la corona o el gato. Ahora se dibujan la Cruz del Sur, Casiopea, la Osa
+  Mayor, la Lira, el Cisne, Orión, Leo y Escorpio, con cada estrella donde está en el cielo y según su brillo (`StarFigures`). Van de
+  un solo trazo, desde cualquiera de las dos puntas, y su nombre se lee mientras se dibujan y se construyen. Con el nivel salen las
+  de más estrellas.
+- **Cañón estelar**: la figura ya no flota cerca del cristal. Sube a 240 m sobre el valle y ocupa el firmamento: setecientas estrellas
   la construyen trazo a trazo mientras el cielo empieza a girar alrededor como una galaxia. Del cielo baja un ánima de aros de runas,
   todas las estrellas disparan a la vez y el haz, del ancho de una torre, cae por la cara del cristal grabando tu dibujo.
 - **Forja Solar**: el cráter es del tamaño del sol que se ve, no solo del centro, y quita alrededor del doble que un corte.
 - **Las manos ya no se borran** delante de los cielos de las Artes al mirar hacia arriba.
-- **El cristal pasa de 3 a 5 millones de Esencia** para que el sol nuevo no lo acabe antes de tiempo. Las partidas guardadas
+- **El cristal pasa de 3 a 6 millones de Esencia** para que las seis ultimates no lo acaben antes de tiempo. Las partidas guardadas
   conservan su porcentaje.
 
 Esencia que quita un lanzamiento, con el cristal nuevo:
@@ -27,8 +31,8 @@ Esencia que quita un lanzamiento, con el cristal nuevo:
 | 14 | 420.539 | 312.693 | 494.706 | 232.590 |
 | 15 | 544.400 | 504.183 | 886.992 | 467.805 |
 
-- **Simulador** (jugador normal hasta el Núcleo): 181 min antes; con el sol nuevo, 148 con 3 millones, 160 con 4 y 170 con 5. Con 5
-  el hueco más largo sin comprar sube a 6 min, hacia el minuto 143.
+- **Simulador** (jugador normal hasta el Núcleo, contando sólo las Artes que compensan): 163 min
+  antes con 3 millones; con las seis ultimates, 148 con 4, 157 con 5, 162 con 6 y 176 con 7.
 
 ![El cañón estelar en el cielo](docs/capturas/arte_constelacion.jpg)
 

@@ -123,7 +123,7 @@ Cada funcionalidad agrupa su `.tscn`, `.gd`, shaders y assets propios. Lo compar
   vive en recursos (`ElementDef`, `SpellRecipe`, `UpgradeNode`, `CrystalLayerDef`, `BalanceConfig`). Cero
   números mágicos de balance en scripts.
 - **Composición de escenas** pequeñas y reutilizables; "llama hacia abajo, señala hacia arriba".
-- **Números grandes:** la esencia total es 5.000.000 y cabe en `int`. Si un multiplicador lo supera, se satura;
+- **Números grandes:** la esencia total es 6.000.000 y cabe en `int`. Si un multiplicador lo supera, se satura;
   no introducir una librería de números grandes sin necesidad demostrada.
 
 ### 4.3 Autoloads (mínimos)

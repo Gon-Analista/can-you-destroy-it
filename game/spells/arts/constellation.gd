@@ -71,6 +71,8 @@ class Star:
 
 ## Completa: se ha llegado a la última estrella.
 var closed: bool = false
+## Depuración (capturas): la que sale siempre; -1, la que toque por nivel.
+var asked: int = -1
 ## Lo grande que se ve cada estrella y a cuántos radianes basta con pasar en esta figura.
 var _sizes: PackedFloat32Array = PackedFloat32Array()
 var _catch: float = CATCH
@@ -79,8 +81,6 @@ var _figure: Array[Star] = []
 var _points: Array[Vector2] = []
 var _stars: Array[Star] = []
 var _kind: int = -1
-## Depuración (capturas): la que sale siempre; -1, la que toque por nivel.
-var asked: int = -1
 ## Sentido en el que se recorre (0: aún no se sabe) y si se mantiene el clic.
 var _way: int = 0
 var _held: bool = false

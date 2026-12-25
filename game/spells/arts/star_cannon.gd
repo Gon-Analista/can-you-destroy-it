@@ -45,6 +45,8 @@ const RING_WIDE: Array[float] = [1.28, 0.62, 0.45, 0.32, 0.21]
 const BEAM_SHOW: float = 2.1
 ## Franjas negras de cine (parte del alto de la pantalla).
 const BARS: float = 0.09
+## A qué altura de la pantalla va el nombre: encima del rótulo del Arte.
+const NAME_Y: float = 0.77
 ## Con qué ganas sigue la mirada a la escena (por segundo).
 const GAZE: float = 4.5
 
@@ -61,6 +63,7 @@ var _target: Vector3
 var _at: Vector3
 var _size: float = 10.0
 var _width: float = 2.0
+var _shine: float = 1.3
 var _notes: int = 0
 var _carved: int = 0
 var _rings_out: int = 0
@@ -78,7 +81,7 @@ var _rays: Array[MeshInstance3D] = []
 var _scar: MeshInstance3D
 var _sparks: GPUParticles3D
 var _bars: Array[ColorRect] = []
-## El nombre de la constelación, en la franja de arriba.
+## El nombre de la constelación.
 var _label: Label
 var _loop: AudioStreamPlayer
 
@@ -253,6 +256,8 @@ func _scatter_stars() -> void:
 	var whole: float = 0.0
 	for i: int in n:
 		whole += _shape[i].distance_to(_shape[i + 1])
+	# En una figura corta van más apretadas: brillan menos para no hacer una mancha.
+	_shine = 1.3 * clampf(whole / 7.0, 0.45, 1.0)
 	for i: int in STARS:
 		# Las mismas por metro en todos los trazos: si no, los cortos serían una mancha.
 		var u: float = float(i) / float(STARS) * whole
@@ -354,7 +359,7 @@ func _sing(gather: float, charge: float) -> void:
 func _pose(charge: float) -> Transform3D:
 	var eye: Vector3 = arts.camera.global_position
 	var seen: Basis = _facing((eye - _at).normalized())
-	var aimed: Basis = _facing((_at - _target).normalized())
+	var aimed: Basis = _facing((_target - _at).normalized())
 	var k: float = smoothstep(0.0, 0.7, charge)
 	var turn := Basis(seen.get_rotation_quaternion().slerp(aimed.get_rotation_quaternion(), k))
 	turn = turn * Basis(Vector3.BACK, _clock * 0.05 + charge * charge * 1.5)
@@ -386,7 +391,7 @@ func _draw_figure(pose: Transform3D, gather: float, charge: float, gone: float) 
 		_nodes[i].scale = (
 			Vector3.ONE
 			* eye.distance_to(spots[i])
-			* (0.13 + 0.07 * lit + 0.1 * pop)
+			* (0.1 + 0.05 * lit + 0.08 * pop)
 			* maxf(_sizes[i], 0.001)
 		)
 		(_nodes[i].material_override as ShaderMaterial).set_shader_parameter(
@@ -411,7 +416,7 @@ func _draw_figure(pose: Transform3D, gather: float, charge: float, gone: float) 
 	sm.set_shader_parameter(&"suck", charge)
 	sm.set_shader_parameter(&"scatter", gone)
 	sm.set_shader_parameter(&"clock", _clock)
-	sm.set_shader_parameter(&"energy", 1.3 * HdFx.flash_scale)
+	sm.set_shader_parameter(&"energy", _shine * HdFx.flash_scale)
 	sm.set_shader_parameter(&"center", _at)
 	sm.set_shader_parameter(&"reach", _size * 3.2)
 
@@ -537,7 +542,7 @@ func _direct(delta: float, charge: float, gone: float) -> void:
 	var high: float = get_tree().root.get_visible_rect().size.y
 	var letter: int = maxi(roundi(high / 360.0 * 2.0), 1) * UiFonts.SMALL
 	_label.add_theme_font_size_override(&"font_size", letter)
-	_label.offset_top = high * (1.0 - BARS) - float(letter) * 1.8
+	_label.offset_top = high * NAME_Y
 	var shown: float = smoothstep(RISE_SEC, RISE_SEC + 0.6, _t)
 	_label.modulate.a = shown * (1.0 - smoothstep(FIRE_AT - 0.3, FIRE_AT, _t))
 	_label.visible = _label.modulate.a > 0.0

@@ -2,8 +2,8 @@ extends SceneTree
 ## Graba las Artes en partida, manejadas solas (dibuja cortes, forja el sol, une estrellas...).
 ## xvfb-run godot --path game --resolution 1280x720 --fixed-fps 30 --script
 ##   res://tests/tools/arts_shots.gd -- --autoplay --no-cast --out=/tmp/artes
-##   --arts=solar_forge,frost_dragon,constellation,dimensional_cut,stone_titan,hurricane_eye [--level=8] [--every=3]
-##   [--after=110] [--hud] [--pitch=5] [--calm] [--warm=4]
+##   --arts=solar_forge,frost_dragon,constellation,dimensional_cut,stone_titan,hurricane_eye
+##   [--level=8] [--every=3] [--after=110] [--hud] [--pitch=5] [--calm] [--warm=4]
 ##   [--cuts=10] [--figure=5]
 ## `--calm`: el cristal no se resquebraja (en una partida nueva, su destello tapa el hechizo).
 ## `--z`: a cuánto del centro del cristal se pone el mago (104: al pie; 150: se ve entero).
@@ -78,7 +78,8 @@ func _run() -> void:
 			var nuke: Node = _arts.get(&"nuke")
 			nuke.call(&"blast", a["position"], d.color, d.hot, level)
 		else:
-			_arts.call(&"art", &"constellation").set(&"asked", int(_arg("figure", "-1")))
+			var sky: Node = _arts.call(&"art", &"constellation")
+			sky.set(&"asked", int(_arg("figure", "-1")))
 			for i: int in defs.size():
 				var def: ArtDef = defs[i]
 				if def.id == StringName(name):
