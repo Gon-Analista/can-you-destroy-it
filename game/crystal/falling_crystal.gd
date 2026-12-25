@@ -263,7 +263,7 @@ func _fall(p: Part, delta: float) -> void:
 		var into: float = p.vel.dot(n)
 		if into < 0.0:
 			p.vel -= n * into
-		p.vel += n * minf(p.body - gap, 4.0) * delta * 5.0
+		p.vel += n * minf(p.body - gap, 4.0) * delta * 3.0
 		p.vel.y = minf(p.vel.y, 0.0)
 		p.spin = minf(p.spin + TIP * delta * 1.5, TIP_MAX)
 	p.at += p.vel * delta
