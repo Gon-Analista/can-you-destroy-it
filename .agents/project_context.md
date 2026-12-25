@@ -31,7 +31,7 @@
 
 | Término | Significado | Nombre en código |
 |---|---|---|
-| Cristal Madre | El objeto gigante que se destruye. 3.000.000 de Esencia. | `MotherCrystal` |
+| Cristal Madre | El objeto gigante que se destruye. 5.000.000 de Esencia. | `MotherCrystal` |
 | Faceta | Cara plana del cristal; al excavar quedan facetas nuevas. (El GDD hablaba de ≈ 4.000 piezas físicas; se cambió a un volumen excavable, ver decisiones.) | `CrystalVolume` |
 | Capa | Corteza, Manto Geódico, Venas Resonantes, Corazón Cristalino, Núcleo. | `CrystalLayer` |
 | Esencia | Vida restante del cristal. Sólo baja. | `essence` |
@@ -62,7 +62,7 @@ Lanzar hechizo -> cae fragmento -> entregar al Pilón -> ganar maná -> mejorar 
 
 | Parámetro | Valor |
 |---|---|
-| Esencia total del Cristal | 3.000.000 (cabe en `int`, no hace falta BigNumber) |
+| Esencia total del Cristal | 5.000.000 (cabe en `int`, no hace falta BigNumber) |
 | Daño inicial de la chispa | 0 (tutorial: "deshonra de mago"); juntar las dos manos hace 1; la primera Potencia (3 maná) sube a 2 |
 | Capacidad inicial | Bolsa de 15 (sube a 30, 60 y 150) |
 | Distancia Cristal -> Pilón | ≈ 10 m (≈ 4 s caminando) |
@@ -402,6 +402,7 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-25 | **El Envío directo es la última mejora de recoger**: Telequinesis, Vórtice (Pilón al 40 %), Envío directo (Pilón al 75 %, 500.000). Sin él, el Vórtice sólo atrapa lo que cabe en la bolsa (`ManaVortex._has_room`). Guardado versión 2: `GameState.return_early_direct_send` lo devuelve a quien lo compró pronto. | Pedido del equipo: estaba demasiado roto; por 1.200 de maná quitaba los viajes al Tragón toda la partida. |
 | 2026-12-25 | **Mejorar un hechizo no le cambia el color.** El fuego es rojo del nivel 1 al 15 (la Llama mágica rosa y el Fuego estelar azul desaparecen) y `ElementDef.ensure_levels` ya no tira hacia el violeta, el dorado ni el blanco. La mejora se nota en la mano con `HandAura`: satélites, aros, dibujo del elemento y ondas. | Pedido del equipo: "que se quede rojo al mejorarlo pero más espectacular, lo mismo para los demás hechizos". Sustituye a "de naranja a rosa mágico" (2026-11-17). |
 | 2026-12-25 | **Las Artes flojas se suben, el Corte no se baja**: `StarCannon` construye en el cielo la figura de la Constelación y la graba con un haz; la Forja Solar acaba en llamaradas (`Phase.BLAZE`). El daño por nivel se iguala con `ArtDef.trim_by_level`, medido con `arts_measure`. | Pedido del equipo. Un solo multiplicador no servía: en los niveles altos el daño concentrado en un hoyo se pierde y hay que repartirlo por el cristal. |
+| 2026-12-25 | **El sol pega el doble que un corte y el cristal sube a 5.000.000.** El cráter de la Forja Solar cubre el sol que se ve (`SolarForge.CRATER`) y la figura de `StarCannon` está a 240 m, en el cielo del juego (`ArtStage.whirl`). | Pedido del equipo: el sol pegaba poco para su tamaño y el cañón debía salir del cielo de verdad. Lo que gana el sol se compensa en la vida del cristal, no en el sol. |
 
 ## 10. Preguntas abiertas
 

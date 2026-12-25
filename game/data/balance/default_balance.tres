@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1")
-total_essence = 3000000
+total_essence = 5000000
 spark_damage = 1
 spark_cooldown_sec = 1.5
 cast_buffer_sec = 0.3

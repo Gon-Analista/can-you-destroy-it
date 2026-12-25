@@ -2,6 +2,41 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · El cañón estelar ocupa el cielo entero y el sol pega el doble
+
+**Qué cambia** (pedido del equipo: "el cañón estelar me refería al cielo de verdad y es muy poco espectacular aún y el sol sigue
+pegando poco para lo grande que es").
+
+- **Constelación**: la figura ya no flota cerca del cristal. Sube a 240 m sobre el valle y ocupa el firmamento: setecientas estrellas
+  la construyen trazo a trazo mientras el cielo empieza a girar alrededor como una galaxia. Del cielo baja un ánima de aros de runas,
+  todas las estrellas disparan a la vez y el haz, del ancho de una torre, cae por la cara del cristal grabando tu dibujo.
+- **Forja Solar**: el cráter es del tamaño del sol que se ve, no solo del centro, y quita alrededor del doble que un corte.
+- **Las manos ya no se borran** delante de los cielos de las Artes al mirar hacia arriba.
+- **El cristal pasa de 3 a 5 millones de Esencia** para que el sol nuevo no lo acabe antes de tiempo. Las partidas guardadas
+  conservan su porcentaje.
+
+Esencia que quita un lanzamiento, con el cristal nuevo:
+
+| Nivel | Corte | Sol antes | Sol ahora | Constelación |
+| --- | --- | --- | --- | --- |
+| 1 | 150 | 149 | 227 | 133 |
+| 5 | 441 | 496 | 880 | 450 |
+| 8 | 1.723 | 2.331 | 4.886 | 2.000 |
+| 11 | 12.251 | 15.615 | 34.526 | 13.861 |
+| 13 | 136.423 | 154.310 | 306.121 | 158.457 |
+| 14 | 420.539 | 312.693 | 494.706 | 232.590 |
+| 15 | 544.400 | 504.183 | 886.992 | 467.805 |
+
+- **Simulador** (jugador normal hasta el Núcleo): 181 min antes; con el sol nuevo, 148 con 3 millones, 160 con 4 y 170 con 5. Con 5
+  el hueco más largo sin comprar sube a 6 min, hacia el minuto 143.
+
+![El cañón estelar en el cielo](docs/capturas/arte_constelacion.jpg)
+
+![El sol y su cráter](docs/capturas/arte_sol.jpg)
+
+**Cómo se probó:** todas las pruebas de humo, y las dos Artes grabadas en el juego completo a nivel 11.
+**Pendiente:** jugar una partida entera a mano y contar en el equilibrio las Artes nuevas de Tierra y Viento.
+
 ## 2026-12-25 · Los hechizos gastan más maná y el cristal duro da más
 
 **Qué cambia** (pedido del equipo: "hay que hacer que los hechizos gasten más maná" y "los cristales más duros deben dar

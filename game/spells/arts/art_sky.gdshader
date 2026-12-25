@@ -18,7 +18,13 @@ uniform float flash = 0.0;
 uniform float clock = 0.0;
 // Cuánto se ve reflejado en el cristal.
 uniform float reflection = 0.7;
+// Sólo la noche (2): 0..1, el cielo gira alrededor de `focus` y se arma una galaxia.
+uniform float whirl = 0.0;
 uniform vec3 focus = vec3(0.0, 0.5, -0.8);
+
+// Las manos son sprites del valle y no están en su profundidad: su silueta llega aparte.
+global uniform sampler2D hands_mask : filter_nearest;
+global uniform float hands_mask_on;
 
 varying vec3 dir;
 
@@ -62,7 +68,25 @@ void fragment() {
 		float band = exp(-pow(dot(d, normalize(vec3(0.55, 0.6, 0.35))) / 0.2, 2.0));
 		c = mix(vec3(0.012, 0.016, 0.07), vec3(0.06, 0.05, 0.2), clamp(d.y + 0.2, 0.0, 1.0));
 		c += (color.rgb * 0.28 + vec3(0.16, 0.12, 0.4)) * band * pow(n, 1.5) * 0.95;
-		c += hot.rgb * (stars(d, 70.0, 0.95 - band * 0.05) + stars(d, 32.0, 0.975) * 1.6);
+		c += hot.rgb * (stars(d, 70.0, 0.95 - band * 0.05) + stars(d, 32.0, 0.975) * 1.6) * (1.0 - 0.6 * whirl);
+		if (whirl > 0.001) {
+			vec3 gx = normalize(cross(f, vec3(0.35, 0.1, 1.0)));
+			float a = atan(dot(d, cross(f, gx)), dot(d, gx));
+			// Dos brazos en espiral de polvo y luz, y el núcleo.
+			float wind = a * 2.0 + log(away + 0.02) * 5.5 + clock * (0.5 + 1.6 * whirl);
+			float dust = hd_fbm(vec3(d.xz * 7.0 + d.y * 3.0, clock * 0.12));
+			float arm = pow(0.5 + 0.5 * cos(wind), 2.0) * (0.35 + 1.1 * dust);
+			float disc = exp(-away * 5.0) * smoothstep(0.0, 0.05, away);
+			vec3 tone = mix(vec3(0.45, 0.25, 1.0), color.rgb, exp(-away * 9.0));
+			c += tone * arm * disc * 1.8 * whirl + vec3(0.1, 0.3, 0.8) * (1.0 - arm) * disc * 0.35 * whirl;
+			// Trazas de estrella: el cielo gira tan deprisa que cada una deja su arco.
+			float lane = floor(away * 260.0);
+			float seed = hd_hash(vec3(lane, 3.0, 8.0));
+			float at = fract(a / TAU + seed * 7.0 - clock * (0.02 + 0.05 * whirl));
+			float len = (0.04 + 0.3 * seed) * whirl;
+			float arc = smoothstep(1.0 - len, 1.0, at) * smoothstep(0.5, 0.15, abs(fract(away * 260.0) - 0.5));
+			c += mix(vec3(0.6, 0.75, 1.0), hot.rgb, seed) * arc * step(0.55, hd_hash(vec3(lane, 1.0, 2.0))) * 0.8 * whirl;
+		}
 		// Esferas armilares: tres círculos finísimos que giran despacio.
 		for (int i = 0; i < 3; i++) {
 			float t = clock * (0.12 + 0.05 * float(i)) + float(i) * 2.1;
@@ -94,6 +118,9 @@ void fragment() {
 		mirror = reflection * smoothstep(22.0, 60.0, far) * smoothstep(-0.02, 0.06, d.y);
 	}
 	float a = max(open, rim);
+	if (hands_mask_on > 0.5) {
+		a *= 1.0 - texture(hands_mask, SCREEN_UV - world_view_shift).a;
+	}
 	ALBEDO = c * a * max(sky, mirror);
 	ALPHA = a * max(sky * 0.97, mirror * 0.45);
 }

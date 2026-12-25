@@ -10,6 +10,10 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, fog_d
 
 #include "res://fx/hd/hd_noise.gdshaderinc"
 
+// El haz pasa por detrás de las manos (sprites del valle, sin profundidad).
+global uniform sampler2D hands_mask : filter_nearest;
+global uniform float hands_mask_on;
+
 uniform int mode = 0;
 uniform vec4 color : source_color = vec4(0.7, 0.4, 1.0, 1.0);
 uniform vec4 hot : source_color = vec4(1.0, 0.95, 1.0, 1.0);
@@ -70,7 +74,7 @@ void fragment() {
 		float run = UV.x * 9.0 - clock * 7.0;
 		float flow = hd_fbm(vec3(run, x * 2.6, seed));
 		float shell = 1.0 - smoothstep(0.5 + 0.35 * flow, 0.72 + 0.35 * flow, y);
-		float core = exp(-y * y * mix(26.0, 14.0, flow));
+		float core = exp(-y * y * mix(48.0, 26.0, flow));
 		float turn = UV.x * 24.0 - clock * 15.0;
 		float helix = 0.0;
 		for (int i = 0; i < 2; i++) {
@@ -81,9 +85,12 @@ void fragment() {
 		vec2 cell = vec2(UV.x * 46.0 - clock * 26.0, UV.y * 7.0);
 		float spark = step(0.86, hd_hash(vec3(floor(cell), seed))) * smoothstep(0.5, 0.05, length(fract(cell) - 0.5));
 		vec3 body = mix(vec3(0.16, 0.2, 0.75), color.rgb, smoothstep(0.25, 0.75, flow + 0.25 * (1.0 - y)));
-		col = body * shell * 0.85 + hot.rgb * core * 1.7 + color.rgb * helix * 1.3 + hot.rgb * spark * shell * 1.8;
+		col = body * shell * 0.85 + hot.rgb * core * 1.25 + color.rgb * helix * 1.3 + hot.rgb * spark * shell * 1.8;
 		col *= energy;
 		a = clamp(shell * 0.75 + core, 0.0, 1.0) * min(energy, 1.0);
+		if (hands_mask_on > 0.5) {
+			vis *= 1.0 - texture(hands_mask, SCREEN_UV - world_view_shift).a;
+		}
 	} else {
 		float core = exp(-y * y * 26.0);
 		float halo = exp(-y * y * 3.5) * (1.0 - smoothstep(0.7, 1.0, y));

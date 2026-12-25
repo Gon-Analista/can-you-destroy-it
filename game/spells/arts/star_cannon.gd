@@ -1,10 +1,11 @@
 class_name StarCannon
 extends Node3D
-## El Cañón Estelar: la minicinemática con la que acaba la Constelación. El dibujo sube al cielo, la
-## mirada va detrás, y allí se construye la figura con estrellas de verdad que llegan de todo el
-## firmamento, trazo a trazo. Se vuelve hacia el cristal, saca aros de runas como el ánima de un
-## cañón, se traga su propia luz y dispara: el haz graba la figura en el cristal y la remata un
-## estallido en el centro. El daño lo pone el Arte (`carved`, `landed`); esto lleva los tiempos.
+## El Cañón Estelar: la minicinemática con la que acaba la Constelación. El dibujo sale disparado al
+## cielo de verdad, a cientos de metros sobre el valle; la mirada va detrás y la figura ocupa el
+## firmamento entero: se construye con estrellas que llegan de todas partes, trazo a trazo. El cielo
+## empieza a girar a su alrededor como una galaxia, baja del cielo un ánima de aros de runas y
+## todas las estrellas disparan a la vez: el haz, ancho como una torre, graba la figura en el
+## cristal. El daño lo pone el Arte (`carved`, `landed`); esto lleva los tiempos.
 
 ## El haz pasa por el punto `index` del recorrido.
 signal carved(index: int)
@@ -12,7 +13,6 @@ signal carved(index: int)
 signal landed
 
 const STARS_SHADER: Shader = preload("res://spells/arts/art_stars.gdshader")
-const PORTAL_SHADER: Shader = preload("res://spells/arts/art_portal.gdshader")
 const GLOW_SHADER: Shader = preload("res://fx/hd/hd_glow.gdshader")
 const CIRCLE_SHADER: Shader = preload("res://fx/hd/hd_magic_circle.gdshader")
 const RISE_SFX: AudioStream = preload("res://audio/sfx/sfx_star_collapse_01.ogg")
@@ -22,23 +22,27 @@ const RING_SFX: AudioStream = preload("res://audio/sfx/sfx_charge_orbital_cannon
 const FIRE_SFX: AudioStream = preload("res://audio/sfx/sfx_star_fire_01.ogg")
 const CHARGE_LOOP: AudioStream = preload("res://audio/sfx/amb_charge_orbital_cannon_loop.ogg")
 const MAX_POINTS: int = StarFigures.MAX_POINTS
-const STARS: int = 340
+const STARS: int = 700
 const RINGS: int = 5
 ## Tiempos (s): subir, construirse, cargar, disparar y deshacerse.
-const RISE_SEC: float = 0.7
-const BUILD_SEC: float = 1.55
-const CHARGE_SEC: float = 0.95
-const FIRE_SEC: float = 1.7
+const RISE_SEC: float = 0.9
+const BUILD_SEC: float = 1.9
+const CHARGE_SEC: float = 1.3
+const FIRE_SEC: float = 2.2
 const FADE_SEC: float = 0.9
 const FIRE_AT: float = RISE_SEC + BUILD_SEC + CHARGE_SEC
 const END_AT: float = FIRE_AT + FIRE_SEC
-## El cañón: cuánto por encima del blanco se ve (rad), a qué parte de su distancia (m, mínimo y
-## máximo) y su radio (parte de lo lejos que está).
-const ABOVE: float = 0.6
-const PITCH := Vector2(0.5, 1.12)
-const DEPTH: float = 0.55
-const DEPTH_RANGE := Vector2(16.0, 80.0)
-const SPAN: float = 0.36
+## La figura en el cielo: metros sobre el mago, cuánto se acerca al blanco (parte de lo lejos que
+## está, y tope en metros) y su radio (parte de la altura).
+const HEIGHT: float = 240.0
+const LEAN: float = 0.5
+const LEAN_MAX: float = 90.0
+const SPAN: float = 0.5
+## Aros del ánima: hueco entre ellos (parte del camino al blanco) y radio de cada uno (del de la
+## figura). El haz se ve más ancho de lo que graba.
+const RING_STEP: float = 0.165
+const RING_WIDE: Array[float] = [1.28, 0.62, 0.45, 0.32, 0.21]
+const BEAM_SHOW: float = 2.1
 ## Franjas negras de cine (parte del alto de la pantalla).
 const BARS: float = 0.09
 ## Con qué ganas sigue la mirada a la escena (por segundo).
@@ -64,10 +68,12 @@ var _nodes: Array[MeshInstance3D] = []
 var _lines: Array[MeshInstance3D] = []
 var _rings: Array[MeshInstance3D] = []
 var _stars: MultiMeshInstance3D
-var _portal: MeshInstance3D
 var _orb: MeshInstance3D
 var _hit: MeshInstance3D
 var _beam: MeshInstance3D
+var _aura: MeshInstance3D
+## El disparo de cada estrella de la figura, que se junta con los demás en el ánima.
+var _rays: Array[MeshInstance3D] = []
 var _scar: MeshInstance3D
 var _sparks: GPUParticles3D
 var _bars: Array[ColorRect] = []
@@ -84,16 +90,13 @@ func _ready() -> void:
 	for i: int in MAX_POINTS:
 		_nodes.append(_glow(1.6, 4.0, 10))
 		_lines.append(_ribbon(2, 9))
+		_rays.append(_ribbon(2, 10))
 	for i: int in RINGS:
 		_rings.append(_ring(i))
 	_stars = _star_field()
-	_portal = HdFx.quad(PORTAL_SHADER, 2.0, 7)
-	(_portal.material_override as ShaderMaterial).set_shader_parameter(&"color", def.color)
-	_portal.top_level = true
-	_portal.extra_cull_margin = 200.0
-	add_child(_portal)
 	_orb = _glow(0.9, 6.0, 12)
 	_hit = _glow(1.4, 8.0, 12)
+	_aura = _ribbon(2, 8)
 	_beam = _ribbon(4, 11)
 	_scar = _ribbon(1, 6)
 	var cols := PackedColorArray([Color(2.6, 2.4, 1.6), Color(2.0, 1.4, 0.4), Color(0.4, 0.4, 1.4)])
@@ -218,21 +221,17 @@ func launch(
 	set_process(true)
 
 
-## Siempre a la vista: por encima del blanco, más cerca que él y sin quedar metido en el cristal.
+## En lo alto del cielo, entre el mago y el blanco, para que el haz le pase por encima y caiga por
+## la cara que mira. Si la punta del cristal se cruza, más hacia el mago.
 func _place() -> void:
 	var eye: Vector3 = arts.camera.global_position
-	var to: Vector3 = _target - eye
-	var flat: Vector3 = to * Vector3(1.0, 0.0, 1.0)
-	flat = flat.normalized() if flat.length_squared() > 0.01 else -arts.camera.global_basis.z
-	var pitch: float = clampf(asin(to.normalized().y) + ABOVE, PITCH.x, PITCH.y)
-	var dir: Vector3 = flat * cos(pitch) + Vector3.UP * sin(pitch)
-	var d: float = clampf(to.length() * DEPTH, DEPTH_RANGE.x, DEPTH_RANGE.y)
-	var r: Dictionary = arts.cast_ray(eye, eye + dir * d * 1.5)
-	if not r.is_empty():
-		var wall: Vector3 = r["position"]
-		d = minf(d, eye.distance_to(wall) * 0.6)
-	_at = eye + dir * d
-	_size = d * SPAN
+	var flat: Vector3 = (_target - eye) * Vector3(1.0, 0.0, 1.0)
+	var ahead: Vector3 = flat.limit_length(LEAN_MAX / LEAN) * LEAN
+	for k: float in [1.0, 0.6, 0.25, 0.0]:
+		_at = eye + ahead * k + Vector3.UP * HEIGHT
+		if arts.cast_ray(eye, _at).is_empty():
+			break
+	_size = HEIGHT * SPAN
 
 
 ## Reparte las estrellas por los trazos, en su orden; unas pocas quedan sueltas alrededor.
@@ -259,14 +258,15 @@ func stop() -> void:
 	_t = -1.0
 	_loop.stop()
 	_sparks.emitting = false
+	FireGlow.clear(self)
 	_hide()
 	set_process(false)
 
 
 func _hide() -> void:
-	for mi: GeometryInstance3D in _nodes + _lines + _rings:
+	for mi: GeometryInstance3D in _nodes + _lines + _rays + _rings:
 		mi.visible = false
-	for mi: GeometryInstance3D in [_stars, _portal, _orb, _hit, _beam, _scar]:
+	for mi: GeometryInstance3D in [_stars, _orb, _hit, _beam, _aura, _scar]:
 		mi.visible = false
 	for bar: ColorRect in _bars:
 		bar.visible = false
@@ -283,7 +283,7 @@ func _process(delta: float) -> void:
 	if _t >= FIRE_AT and _carved == 0:
 		AudioDirector.play_sfx(FIRE_SFX, 1.0, 0.9, AudioDirector.VALLEY_BUS)
 		arts.shake(1.0)
-		ScreenDistortion.shock(_at, _size * 3.0, 0.8, 0.7)
+		arts.stage.flare(0.7)
 		if arts.camera is CameraRig:
 			(arts.camera as CameraRig).punch_fov(-7.0)
 	while (
@@ -298,6 +298,8 @@ func _process(delta: float) -> void:
 	_draw_figure(pose, gather, charge, gone)
 	_draw_rings(pose, gather, charge, gone)
 	_draw_beam(charge, fire, gone)
+	_draw_rays(pose, charge, gone)
+	arts.stage.whirl(_at, smoothstep(0.0, 1.0, (gather + charge) * 0.5) * (1.0 - gone))
 	_direct(delta, charge, gone)
 	if gone >= 1.0:
 		stop()
@@ -376,32 +378,23 @@ func _draw_figure(pose: Transform3D, gather: float, charge: float, gone: float) 
 	sm.set_shader_parameter(&"clock", _clock)
 	sm.set_shader_parameter(&"energy", 1.3 * HdFx.flash_scale)
 	sm.set_shader_parameter(&"center", _at)
-	sm.set_shader_parameter(&"reach", _size * 4.0)
+	sm.set_shader_parameter(&"reach", _size * 3.2)
 
 
 ## El sello detrás de la figura y los aros del ánima, que salen hacia el blanco cada vez menores.
 func _draw_rings(pose: Transform3D, gather: float, charge: float, gone: float) -> void:
-	var axis: Vector3 = (_target - _at).normalized()
-	var since: float = _t - FIRE_AT
-	_portal.visible = gone < 1.0
-	_portal.global_transform = Transform3D(
-		pose.basis.orthonormalized().scaled_local(Vector3.ONE * _size * 1.3), _at
-	)
-	var pm: ShaderMaterial = _portal.material_override
-	pm.set_shader_parameter(
-		&"open", smoothstep(0.0, 0.45, gather) * (1.0 - smoothstep(0.0, 0.6, gone))
-	)
-	pm.set_shader_parameter(&"charge", charge)
-	pm.set_shader_parameter(&"clock", _clock)
-	pm.set_shader_parameter(&"flash", exp(-since * 5.0) * HdFx.flash_scale if since > 0.0 else 0.0)
+	var path: Vector3 = _target - _at
+	var axis: Vector3 = path.normalized()
 	for i: int in RINGS:
 		var out: float = smoothstep(0.0, 0.4, charge - float(i - 1) * 0.18) if i > 0 else gather
 		_rings[i].visible = out > 0.0 and gone < 1.0
 		if not _rings[i].visible:
 			continue
-		var wide: float = 1.28 if i == 0 else 1.05 - 0.17 * float(i)
+		var wide: float = RING_WIDE[i]
 		var kick: float = exp(-maxf(_t - FIRE_AT, 0.0) * 5.0) if _t >= FIRE_AT else 0.0
-		var ahead: float = (float(i) * 0.55 * out - kick * 0.2) * _size if i > 0 else 0.0
+		var ahead: float = (
+			(float(i) * out - kick * 0.35) * RING_STEP * path.length() if i > 0 else 0.0
+		)
 		var turn: Basis = pose.basis.orthonormalized() if i == 0 else _facing(-axis)
 		var grown: float = _size * wide * (1.0 + 0.5 * gone + 0.12 * kick)
 		_rings[i].global_transform = Transform3D(
@@ -423,12 +416,16 @@ func _draw_beam(charge: float, fire: float, gone: float) -> void:
 	_orb.visible = charge > 0.0 and gone < 1.0
 	_orb.global_position = _at
 	var beat: float = 1.0 + 0.12 * sin(_clock * 34.0)
-	_orb.scale = Vector3.ONE * _size * (0.2 + 1.5 * charge * charge) * beat * (1.0 - gone)
+	_orb.scale = Vector3.ONE * _size * (0.15 + 1.3 * charge * charge) * beat * (1.0 - gone)
 	(_orb.material_override as ShaderMaterial).set_shader_parameter(&"intensity", 2.2 * flash)
 	_beam.visible = firing
+	_aura.visible = firing
 	_hit.visible = firing
 	_scar.visible = _t >= FIRE_AT and gone < 1.0
 	if not _scar.visible:
+		FireGlow.put(
+			self, _target + Vector3.UP * 30.0, 160.0, def.color, 0.5 * charge * (1.0 - gone)
+		)
 		return
 	var n: int = _path.size()
 	var u: float = fire * float(n)
@@ -451,19 +448,46 @@ func _draw_beam(charge: float, fire: float, gone: float) -> void:
 	var open: float = smoothstep(0.0, 0.07, _t - FIRE_AT)
 	open *= 1.0 - smoothstep(END_AT, END_AT + 0.25, _t)
 	open *= 1.0 + 0.5 * exp(-(_t - FIRE_AT) * 7.0) + 0.05 * sin(_clock * 47.0)
+	# Al final se hincha: el último empujón antes del estallido.
+	open *= 1.0 + 1.1 * smoothstep(END_AT - 0.4, END_AT, _t)
+	var half: float = _width * BEAM_SHOW * open
 	var pts := PackedVector3Array()
 	for k: int in 17:
 		pts.append(_at.lerp(_tip, float(k) / 16.0))
-	SpellArt.draw_ribbon(_beam, pts, _width * open, eye, false)
+	SpellArt.draw_ribbon(_beam, pts, half, eye, false)
 	SpellArt.mat(_beam).set_shader_parameter(&"clock", _clock)
-	SpellArt.mat(_beam).set_shader_parameter(&"energy", lerpf(0.75, 1.0, flash))
+	SpellArt.mat(_beam).set_shader_parameter(&"energy", lerpf(0.65, 0.82, flash))
+	SpellArt.draw_ribbon(_aura, pts, half * 3.0, eye, false)
+	SpellArt.mat(_aura).set_shader_parameter(&"clock", _clock)
+	SpellArt.mat(_aura).set_shader_parameter(&"energy", 0.28 * flash)
+	FireGlow.put(self, _tip + (eye - _tip).normalized() * 12.0, 170.0, def.color, 0.55 * open)
 	_hit.global_position = _tip + (eye - _tip).normalized() * 1.5
-	_hit.scale = Vector3.ONE * _width * 5.5 * open * beat
+	_hit.scale = Vector3.ONE * half * 4.0 * beat
 	(_hit.material_override as ShaderMaterial).set_shader_parameter(&"intensity", 1.8 * flash)
 	_sparks.global_position = _hit.global_position
 	if not _sparks.emitting:
 		_sparks.restart()
 		_sparks.emitting = true
+
+
+## Cada estrella de la figura dispara también: hilos de luz que se juntan en el segundo aro.
+func _draw_rays(pose: Transform3D, charge: float, gone: float) -> void:
+	var eye: Vector3 = arts.camera.global_position
+	var meet: Vector3 = _at.lerp(_target, RING_STEP * 2.0)
+	var firing: bool = _t >= FIRE_AT
+	var on: float = smoothstep(0.35, 1.0, charge) * (1.0 - gone)
+	for i: int in _shape.size():
+		_rays[i].visible = on > 0.0
+		if on <= 0.0:
+			continue
+		var from: Vector3 = pose * Vector3(_shape[i].x, _shape[i].y, 0.0)
+		var pts := PackedVector3Array()
+		for k: int in 7:
+			pts.append(from.lerp(meet, float(k) / 6.0 * on))
+		SpellArt.draw_ribbon(_rays[i], pts, _size * (0.075 if firing else 0.03), eye, false)
+		var m: ShaderMaterial = SpellArt.mat(_rays[i])
+		m.set_shader_parameter(&"clock", _clock * (3.0 if firing else 1.0))
+		m.set_shader_parameter(&"energy", (1.2 if firing else 0.7) * on * HdFx.flash_scale)
 
 
 ## La puesta en escena: franjas de cine y la mirada, que sube con la figura y baja con el haz.
@@ -486,12 +510,12 @@ func _direct(delta: float, charge: float, gone: float) -> void:
 		# De la boca del cañón al cristal: los dos a la vez en el encuadre.
 		var eye: Vector3 = arts.camera.global_position
 		var up: Vector3 = (_at - eye).normalized()
-		look = eye + up.slerp((_target - eye).normalized(), 0.6 if _t > FIRE_AT else 0.3) * 50.0
+		look = eye + up.slerp((_target - eye).normalized(), 0.62 if _t > FIRE_AT else 0.3) * 50.0
 	player.turn_to(look, 1.0 - exp(-delta * GAZE * smoothstep(0.0, 0.5, _t)))
 
 
 func warm_up(at: Vector3) -> void:
-	for mi: GeometryInstance3D in [_nodes[0], _rings[0], _rings[1], _portal, _orb, _hit]:
+	for mi: GeometryInstance3D in [_nodes[0], _rings[0], _rings[1], _orb, _hit]:
 		mi.global_position = at
 		mi.visible = true
 	_stars.global_transform = Transform3D(Basis.IDENTITY, at)
