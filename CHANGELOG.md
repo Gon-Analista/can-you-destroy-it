@@ -79,6 +79,20 @@ sol no se vuelva blanco", "su HUD más lejos del medio y que crezca más lento",
 - Al impactar, `NukeBlast` ya no levanta el hongo. Quedan la cúpula, el anillo, la columna de luz, la sacudida y el sonido;
   el daño es el mismo. La ficha del nivel 13 en el Grimorio ya no lo nombra.
 - **Cómo se probó:** `arts_smoke`, `localization_smoke` y `spell_levels_smoke`; captura nueva en `docs/capturas/nuke_15.jpg`.
+## 2026-12-25 · Fuera las luces azules del cristal y el pilar de luz
+
+**Qué cambia** (pedido del equipo: "esas cosas azules sacalas" y "no sé qué es ese pilar de luz, pero sacalo").
+
+- **Las esferas azules eran el Ojo del Cristal**, un Don del Renacer: un punto débil que multiplicaba el daño (x3, x4 o x6). Se
+  retira entero, porque sin luz nadie sabría adónde apuntar. Quien lo tenía recupera al cargar todos los Ecos que pagó y el
+  Altar del Renacer se lo cuenta.
+- **El pilar dorado marcaba dónde caía la Estrella fugaz**, otro Don. La estrella sigue cayendo y dejando sus fragmentos
+  dorados, con su aviso, pero ya sin columna de luz.
+
+**Captura**: `docs/capturas/sin_luces_antes_ahora.jpg`.
+
+**Cómo se probó:** capturas en el juego antes y después (el Ojo y la columna salen antes y no después), y las 40 de `tests/smoke`: 38
+  bien. `grimoire_click` falla igual en `main`, y `progression` no llega a compilar ni aquí ni en `main` (aunque sale sin error).
 
 ## 2026-12-25 · El juego se actualiza solo al abrirlo
 

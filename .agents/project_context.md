@@ -211,8 +211,8 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
   pantalla "Yes, you could.").
 
 - **Renacer** (`core/legacy.gd`, `ui/rebirth_altar.gd`, `data/legacy/`): Ecos del Cristal por partida y mejoras
-  permanentes en el Altar del Renacer: Dones que cambian cómo se juega (`crystal/crystal_gifts.gd`: Ojo del
-  Cristal, Racha ardiente, Estrella fugaz; Hucha encantada en `GameState`; Buhito leal) y Herencia. **Sellos del Núcleo** (`ending/core_seals.gd`) alrededor del Núcleo expuesto.
+  permanentes en el Altar del Renacer: Dones que cambian cómo se juega (`crystal/crystal_gifts.gd`:
+  Racha ardiente, Estrella fugaz; Hucha encantada en `GameState`; Buhito leal) y Herencia. **Sellos del Núcleo** (`ending/core_seals.gd`) alrededor del Núcleo expuesto.
 
 **Aún no hay**: trozos de cristal que caen al quedarse sueltos, logros de Steam ni créditos definitivos.
 
@@ -386,6 +386,7 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-25 | **Regenerar el cristal** (`CrystalRegrowth`, `Settings.crystal_regrow`, `BalanceConfig.crystal_regrow_sec`): truco del menú de depuración que repone volumen y esencia, y emite `Events.crystal_regrown`. Es la única excepción a "la esencia sólo baja". | Pedido del equipo: probar hechizos sin quedarse sin cristal; una vez activado se queda activado, por eso se guarda en las opciones. |
 | 2026-12-25 | **El Corte Dimensional separa piezas enteras** (`CrystalCleaver`, `FallingCrystal`): el plano del tajo (ojo y trazo) saca del volumen, en otro hilo, la punta que quede suelta o una losa del tamaño de su daño; pasa por `MotherCrystal.apply_carve` y cae con su propia malla. Sin `ArtStage.finale`. | Pedido del equipo: un tajo limpio, no una explosión. Partir en dos el Cristal Madre entero acabaría la partida de un golpe: el tamaño lo pone el daño. |
 | 2026-12-25 | **Las Artes se explican en pantalla** (`SpellArt.guide`, `pointer`) y se lanzan aunque no haya cristal delante (`SpellArts.landing`). | Pedido del equipo: la Constelación no se entendía y el Corte parecía no funcionar. |
+| 2026-12-25 | **Fuera el Ojo del Cristal y la columna de luz de la Estrella fugaz**: el Don del Ojo pasa a `data/legacy/retired/` y devuelve sus Ecos al cargar; la estrella sigue cayendo, sin haz que la marque. | Pedido del equipo: "esas cosas azules sacalas" y "no sé qué es ese pilar de luz, pero sacalo". Un punto débil invisible no tendría sentido, así que se retira entero. |
 
 ## 10. Preguntas abiertas
 
