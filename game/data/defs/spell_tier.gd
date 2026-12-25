@@ -26,7 +26,7 @@ extends Resource
 @export var echoes: int = 0
 
 @export_group("Aspecto en vuelo")
-## Orbe que flota en la mano y vuela como proyectil (Chispa, Llama, Llama mágica...).
+## Orbe que flota en la mano y vuela como proyectil (Chispa, Llama, Infierno...).
 @export var visual: SpellVisualDef
 ## Escala del orbe en vuelo respecto a como se ve en la mano.
 @export var orb_scale: float = 6.0

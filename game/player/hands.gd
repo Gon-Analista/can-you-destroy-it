@@ -79,6 +79,8 @@ const FLAME_IN_POSE: Array[Vector2] = [
 	Vector2(96, 66),
 	Vector2(112, 52),
 ]
+## Cuánto más grande es la llama al nivel máximo (además de lo que crece su aspecto).
+const FLAME_GROWTH: float = 1.25
 ## Rapidez con la que la llama sigue a la palma al cambiar de pose (1/s).
 const FLAME_FOLLOW: float = 18.0
 ## El hechizo combinado flota entre las manos, que lo rodean de lado: altura respecto al borde
@@ -270,12 +272,14 @@ func play_cast(side: int) -> void:
 
 ## Las manos empiezan a juntarse: el orbe central aparece pequeño entre ellas.
 ## Las manos se juntan; `visual` es el aspecto del hechizo combinado de esta pareja de elementos.
-func begin_combine(visual: SpellVisualDef = null) -> void:
-	if visual and _combo_orb and _combo_orb.def != visual:
+## `level`: su nivel (0 = sin el aura de los niveles).
+func begin_combine(visual: SpellVisualDef = null, level: int = 0) -> void:
+	if visual and _combo_orb and (_combo_orb.def != visual or _combo_orb.level != level):
 		var old: SpellOrb = _combo_orb
 		_combo_orb = SpellOrb.new()
 		_combo_orb.name = "HandsComboOrb"
 		_combo_orb.def = visual
+		_combo_orb.level = level
 		_combo_orb.release_flash_mul = COMBO_RELEASE_FLASH
 		old.name = "OldComboOrb"
 		old.queue_free()
@@ -336,22 +340,27 @@ func cancel_combine() -> void:
 		_kick_vel[side] = -6.0
 
 
-## Cambia la llama de las dos manos (al subir de nivel la Chispa pasa a Llama, a Llama mágica...).
-## Recrea los orbes sólo si el aspecto es otro: ocurre al comprar una mejora, no en caliente.
-func set_flame_visual(def: SpellVisualDef, celebrate: bool = false, only_side: int = -1) -> void:
+## Cambia la llama de las dos manos: su aspecto y su nivel (1..15), que la hace crecer y le suma
+## capas sin cambiarle el color (`HandAura`).
+## Recrea los orbes sólo si algo es distinto: ocurre al comprar una mejora, no en caliente.
+func set_flame_visual(
+	def: SpellVisualDef, level: int, celebrate: bool = false, only_side: int = -1
+) -> void:
 	if def == null or _camera == null:
 		return
 	var changed: bool = false
 	for side: int in _flames.size():
 		if only_side >= 0 and side != only_side:
 			continue
-		if _flames[side].def == def:
+		if _flames[side].def == def and _flames[side].level == level:
 			continue
 		var old: SpellOrb = _flames[side]
 		var flame := SpellOrb.new()
 		flame.name = "HandFlame%s" % ("L" if side == 0 else "R")
 		old.name = "OldFlame"
 		flame.def = def
+		flame.level = level
+		flame.scale = Vector3.ONE * lerpf(1.0, FLAME_GROWTH, HandAura.power_of(level))
 		flame.charge = charges[side]
 		old.queue_free()
 		_camera.add_child(flame)
@@ -409,6 +418,7 @@ func warm_up(defs: Array[SpellVisualDef]) -> void:
 	for i: int in defs.size():
 		var o := SpellOrb.new()
 		o.def = defs[i]
+		o.level = ElementDef.MAX_LEVEL
 		_camera.add_child(o)
 		o.position = Vector3((float(i) - defs.size() * 0.5) * 0.12, 0.0, -1.2)
 		o.flare()

@@ -34,7 +34,7 @@ MANTÉN LOS DOS BOTONES MIRANDO AL NÚCLEO,MANTÉN LOS DOS BOTONES MIRANDO AL N�
 ¡TU PRIMER FAMILIAR! VIVE JUNTO AL PILÓN,¡TU PRIMER FAMILIAR! VIVE JUNTO AL PILÓN,YOUR FIRST FAMILIAR! IT LIVES BY THE PYLON
 RECOGE FRAGMENTOS Y SE LOS LLEVA AL TRAGÓN,RECOGE FRAGMENTOS Y SE LOS LLEVA AL TRAGÓN,IT GATHERS SHARDS AND FEEDS THEM TO THE GULPER
 ¡OTRO FAMILIAR! YA SON %d,¡OTRO FAMILIAR! YA SON %d,ANOTHER FAMILIAR! THAT MAKES %d
-¡VÓRTICE! LOS FRAGMENTOS SUELTOS VUELAN SOLOS AL TRAGÓN,¡VÓRTICE! LOS FRAGMENTOS SUELTOS VUELAN SOLOS AL TRAGÓN,VORTEX! LOOSE SHARDS FLY TO THE GULPER ON THEIR OWN
+¡VÓRTICE! LOS FRAGMENTOS SUELTOS VUELAN SOLOS A TU BOLSA,¡VÓRTICE! LOS FRAGMENTOS SUELTOS VUELAN SOLOS A TU BOLSA,VORTEX! LOOSE SHARDS FLY INTO YOUR BAG ON THEIR OWN
 MANO IZQUIERDA,MANO IZQUIERDA,LEFT HAND
 MANO DERECHA,MANO DERECHA,RIGHT HAND
 AÚN NO CONOCES OTRO ELEMENTO: DESPIÉRTALO EN EL GRIMORIO,AÚN NO CONOCES OTRO ELEMENTO: DESPIÉRTALO EN EL GRIMORIO,YOU DON'T KNOW ANOTHER ELEMENT YET: AWAKEN IT IN THE GRIMOIRE
@@ -193,6 +193,7 @@ EL CRISTAL MADRE YA NO EXISTE,EL CRISTAL MADRE YA NO EXISTE,THE MOTHER CRYSTAL I
 FURIA +%d %%,FURIA +%d %%,FURY +%d %%
 ¡COMBINACIÓN TRIPLE!,¡COMBINACIÓN TRIPLE!,TRIPLE COMBINATION!
 %d / %d  ·  B LIBRO,%d / %d  ·  B LIBRO,%d / %d  ·  B BOOK
+EL ENVÍO DIRECTO ES AHORA LA ÚLTIMA MEJORA: +%d DE MANÁ,EL ENVÍO DIRECTO ES AHORA LA ÚLTIMA MEJORA: +%d DE MANÁ,DIRECT DELIVERY IS NOW THE FINAL UPGRADE: +%d MANA
 ¡RECOGE LOS FRAGMENTOS CON [F]!,¡RECOGE LOS FRAGMENTOS CON [F]!,PICK UP THE SHARDS WITH [F]!
 ¡LLÉVALOS AL PILÓN DE MANÁ!,¡LLÉVALOS AL PILÓN DE MANÁ!,TAKE THEM TO THE MANA PYLON!
 ¡BOLSA LLENA! AL TRAGÓN,¡BOLSA LLENA! AL TRAGÓN,BAG FULL! TO THE GULPER
@@ -763,7 +764,7 @@ Cada golpe que das al cristal en el aire te devuelve carga de levitación. Golpe
 +%.2f s por golpe,+%.2f s por golpe,+%.2f s per hit
 Sin impulso,Sin impulso,No impulse
 Envío directo,Envío directo,Direct delivery
-"Tu telequinesis llega lejos: lo que recoges vuela solo a la boca del Tragón, sin pasar por la bolsa.","Tu telequinesis llega lejos: lo que recoges vuela solo a la boca del Tragón, sin pasar por la bolsa.","Your telekinesis reaches far: what you pick up flies straight into the Gulper's mouth, skipping the bag."
+"El último truco del Búho: lo que recoges vuela solo a la boca del Tragón, sin pasar por la bolsa. Se acabaron los viajes.","El último truco del Búho: lo que recoges vuela solo a la boca del Tragón, sin pasar por la bolsa. Se acabaron los viajes.","The Owl's last trick: what you pick up flies straight into the Gulper's mouth, skipping the bag. No more trips."
 A la bolsa,A la bolsa,Into the bag
 Directo al Tragón,Directo al Tragón,Straight to the Gulper
 Doble salto,Doble salto,Double jump
@@ -896,7 +897,7 @@ Choque profundo,Choque profundo,Deep shock
 Choque descomunal,Choque descomunal,Massive shock
 El Choque Térmico crece al salir: deja quebradiza una zona enorme del cristal.,El Choque Térmico crece al salir: deja quebradiza una zona enorme del cristal.,Thermal Shock grows as it flies: it leaves a huge patch of the crystal brittle.
 Vórtice,Vórtice,Vortex
-Un remolino de maná gira a tu alrededor: aspira en espiral los fragmentos sueltos del claro y los manda solos al Tragón. Las Lágrimas no: ésas las recoges tú.,Un remolino de maná gira a tu alrededor: aspira en espiral los fragmentos sueltos del claro y los manda solos al Tragón. Las Lágrimas no: ésas las recoges tú.,A whirl of mana spins around you: it spirals in the clearing's loose shards and sends them to the Gulper on their own. Not the Tears: those you collect yourself.
+Un remolino de maná gira a tu alrededor: aspira en espiral los fragmentos sueltos del claro mientras te quepan en la bolsa. Las Lágrimas no: ésas las recoges tú.,Un remolino de maná gira a tu alrededor: aspira en espiral los fragmentos sueltos del claro mientras te quepan en la bolsa. Las Lágrimas no: ésas las recoges tú.,A whirl of mana spins around you: it spirals in the clearing's loose shards while your bag has room. Not the Tears: those you collect yourself.
 aspira a %d m,aspira a %d m,pulls from %d m
 Sin vórtice,Sin vórtice,No vortex
 "Ráfagas más fuertes, más seguidas y que cortan más hondo. Desde el nivel 6 salen de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","Ráfagas más fuertes, más seguidas y que cortan más hondo. Desde el nivel 6 salen de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","Stronger, faster gusts that cut deeper. From level 6 they leave your hand through rune circles. As more of the crystal breaks, Ascension (11), Apotheosis (12) and the three bombs open: Cataclysm (13), Extinction (14) and World's End (15)."

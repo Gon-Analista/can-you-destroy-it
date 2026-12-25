@@ -910,8 +910,27 @@ def _(r, i):  # ¡iip, iiip!
     return m.add(_eek(r, 5 + k, 0.24, -3, 4), 0.2, 0).done("room", -17, 1.2, 0.2)
 
 
-@sfx("sfx_glutton_burp", 3, 3, mono=True)
+def _big_burp(r, i):
+    """El eructo de una bolsa bien llena: varios encadenados, cada vez más graves, que hacen temblar el
+    pecho, y las montañas lo devuelven."""
+    k = (-3, -7)[i] + r.uniform(-0.8, 0.8)
+    n, dur = (3, 5)[i], (2.6, 3.8)[i]
+    m = Mix(dur)
+    for j in range(n):
+        x = bend(src("sp/misc_burp", 0, None, k - 0.8 * j), 1.0, -3.0)
+        m.add(tremolo(x, 21 - 2 * j, 0.45, r), 0.3 * j, 0 - 0.6 * j, hi=5200)
+        m.add(bend(src("sp/misc_burp", 0, None, k - 7 - j), 0.5, -2.0), 0.3 * j + 0.03, -5, hi=1400)
+    m.add(sub(88, 40, 0.34 * n + 0.3, 0.3, 0.34 * n, 1.8), 0.02, -7)
+    m.add(hit("kit/pop-large-out", k - 3), 0, -3)
+    for j in range(3):
+        m.add(_eek(r, 7 - j + r.uniform(-0.5, 0.5), 0.11, 3, -1), 0.36 * n + 0.5 + 0.15 * j, -9 - j)
+    return m.done("valley", (-15, -12)[i], (1.6, 2.0)[i], 0.7)
+
+
+@sfx("sfx_glutton_burp", 5, 3, mono=True)
 def _(r, i):  # eructito de peluche; cuanto más ha comido, más largo, y se le escapa una risita
+    if i > 2:
+        return _big_burp(r, i - 3)
     k = (10, 6, 2)[i] + r.uniform(-1, 1)
     m = Mix((0.6, 1.1, 2.1)[i]).add(bend(src("sp/misc_burp", 0, None, k), 1.5, -2.5), 0.02, 0, hi=4500)
     m.add(hit("kit/pop-large-out", k - 2), 0, -6)
@@ -922,6 +941,31 @@ def _(r, i):  # eructito de peluche; cuanto más ha comido, más largo, y se le 
         for j in range(3):
             m.add(play(r, "chime", 19 + pick(r, PENTA), 0.9), 0.8 + 0.12 * j, -13)
     return m.done(("room", "room", "hall")[i], (-18, -16, -13)[i], 1.3, (0.12, 0.2, 0.5)[i])
+
+
+@sfx("sfx_glutton_gulp", 2, 3, mono=True)
+def _(r, i):  # aprieta los mofletes ("mmm"), GLUP gordo y el bulto cae en la panza: blup
+    k = (1, -4)[i] + r.uniform(-1, 1)
+    m = Mix((0.9, 1.3)[i]).add(tremolo(_eek(r, k, 0.24, -2, 1), 20, 0.5, r), 0, -7, hi=2000)
+    m.add(_gulp(r, k - 1), 0.08, 1).add(hit("kit/pop-large-in", k - 3), 0.14, -4)
+    m.add(bend(hit("kit/pop-large-out", k - 6), 3, -5), 0.4, -1).add(sub(150, 62, 0.3, 0.02, 0.1), 0.42, (-9, -4)[i])
+    return m.add(hit("oga/bubbles-1", k - 3, 0.4), 0.46, -11, hi=1800).done("room", (-15, -13)[i], 1.4, 0.2)
+
+
+@sfx("sfx_glutton_happy", 1, 4, mono=True)
+def _(r, i):  # risita de contento: "ii-ii-iiip"
+    k = r.uniform(-1, 1)
+    m = Mix(1.0)
+    for j, (n, d) in enumerate(((3, 0.1), (5, 0.1), (4, 0.24))):
+        m.add(_eek(r, n + k, d, -1, 3), 0.13 * j, -3 + j)
+    return m.done("room", -17, 1.2, 0.2)
+
+
+@sfx("sfx_glutton_land", 1, 3, mono=True)
+def _(r, i):  # culetazo blandito: pof
+    k = r.uniform(-1, 1)
+    m = Mix(0.7).add(sub(115, 48, 0.3, 0.02, 0.1, 1.2), 0, 0).add(hit("kit/pop-large-in", -9 + k), 0, -4, hi=1500)
+    return m.add(hit(f"oga/squish-{pick(r, (1, 4, 5))}", -3 + k), 0.02, -9).done("room", -16, 1.3, 0.2)
 
 
 @sfx("sfx_glutton_squirt", 3, 4, mono=True)

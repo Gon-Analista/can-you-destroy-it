@@ -3,8 +3,9 @@ extends SceneTree
 ## - Lanzamiento continuo: mantener un botón lanza esa mano una y otra vez y para al soltar; sin
 ##   el nodo, sólo el primer clic. Dos clics a la vez siguen combinando y, con una mano en ráfaga,
 ##   pulsar la otra junta las manos (sin disparo suelto de por medio); "clic para cargar" igual.
-## - Vórtice: aspira los fragmentos sueltos y los manda al Tragón; no toca las Lágrimas del
-##   Núcleo ni lo que ya va a buscar un familiar.
+## - Vórtice: aspira los fragmentos sueltos a la bolsa mientras quepan y, con el Envío directo, al
+##   Tragón; no toca las Lágrimas del Núcleo ni lo que ya va a buscar un familiar.
+## - Envío directo: la última de El Búho; las partidas que lo compraron pronto recuperan su maná.
 ## - Rompefacetas: un golpe resonante arranca mucho más cristal (y esencia) con el nodo; nunca
 ##   por debajo del 99 % (Núcleo) y en el Corazón un golpe suelto no parte faceta.
 ## - Las tres mejoras se guardan y se cargan.
@@ -21,6 +22,7 @@ func _initialize() -> void:
 	var gs: Node = root.get_node(^"GameState")
 	gs.call(&"reset")
 	_save_load(gs)
+	_direct_send_last(gs)
 	change_scene_to_file("res://main/main.tscn")
 	for i: int in 240:
 		await process_frame
@@ -58,6 +60,35 @@ func _save_load(gs: Node) -> void:
 	copy.load_dict(saved)
 	for id: StringName in [&"autocast", &"vortex", &"facet_break"]:
 		_check(copy.get_level(id) == 1, "%s se guarda y se carga" % id)
+	gs.call(&"reset")
+
+
+func _direct_send_last(gs: Node) -> void:
+	var direct: UpgradeNode = load("res://data/upgrades/direct_send.tres")
+	var vortex: UpgradeNode = load("res://data/upgrades/vortex.tres")
+	var prog: Progression = gs.get(&"progression")
+	prog.mana = 10_000_000
+	prog.upgrade_levels[&"telekinesis"] = 1
+	prog.pylon_progress = roundi(prog.total_essence * 0.39)
+	_check(prog.purchase_block(vortex) == &"locked", "el Vórtice espera al Pilón")
+	prog.pylon_progress = roundi(prog.total_essence * 0.41)
+	_check(prog.purchase_block(vortex) == &"", "Vórtice al 40 % sin Envío directo")
+	prog.pylon_progress = roundi(prog.total_essence * 0.76)
+	_check(prog.purchase_block(direct) == &"locked", "el Envío directo pide el Vórtice")
+	prog.upgrade_levels[&"vortex"] = 1
+	_check(prog.purchase_block(direct) == &"", "con el Vórtice y el Pilón al 75 %, se compra")
+	# Partidas viejas: pronto, se devuelve; ya al final, se conserva.
+	prog.upgrade_levels[&"direct_send"] = 1
+	prog.mana = 50
+	gs.call(&"return_early_direct_send")
+	_check(prog.get_level(&"direct_send") == 1 and prog.mana == 50, "al final se conserva")
+	prog.upgrade_levels.erase(&"vortex")
+	prog.pylon_progress = roundi(prog.total_essence * 0.2)
+	gs.call(&"return_early_direct_send")
+	_check(prog.get_level(&"direct_send") == 0 and prog.mana == 1250, "pronto se devuelve")
+	gs.call(&"return_early_direct_send")
+	_check(prog.mana == 1250, "sólo una vez")
+	gs.set(&"direct_send_returned", 0)
 	gs.call(&"reset")
 
 
@@ -204,9 +235,24 @@ func _vortex(gs: Node, world: Node) -> void:
 		VariantCast.to_int(tears.call(&"loose_count")) == 1,
 		"la Lágrima sigue ahí (la recoge el mago)"
 	)
+	# Sin el Envío directo: a la bolsa, sólo hasta llenarla.
+	prog.upgrade_levels.erase(&"direct_send")
+	prog.bag.clear()
+	var room: int = 5
+	var cap: int = VariantCast.to_int(gs.call(&"bag_capacity"))
+	prog.bag[&"shard"] = cap - room
+	for k: int in 12:
+		var a: float = TAU * float(k) / 12.0
+		var at: Vector3 = base + Vector3(cos(a), 0.0, sin(a)) * 12.0
+		shards.call(&"spawn", at + Vector3.UP * 2.0, Vector3.UP, shard_t, 1, 0.2)
+	var caught1: int = vortex.get(&"caught_total")
+	await _wait(6.0)
+	var bagged: int = VariantCast.to_int(vortex.get(&"caught_total")) - caught1
+	_check(bagged == room, "sin Envío directo sólo aspira lo que cabe (%d)" % bagged)
+	_check(prog.bag_count() == cap, "y llena la bolsa (%d)" % prog.bag_count())
+	prog.bag.clear()
 	flock.set(&"claims", claims_before)
 	prog.upgrade_levels.erase(&"vortex")
-	prog.upgrade_levels.erase(&"direct_send")
 
 
 ## Fragmentos sueltos a menos de `radius` m de `at`.

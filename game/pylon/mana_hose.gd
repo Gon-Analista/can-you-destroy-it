@@ -16,6 +16,8 @@ const MERGE_BEFORE: float = 0.1
 @export var travel_sec: float = 0.75
 
 var _mat: ShaderMaterial
+var _rings: MeshInstance3D
+var _lift: float = 0.0
 var _blobs: PackedVector2Array = []
 var _cargo: Array[Array] = []
 var _last: int = -1
@@ -31,7 +33,17 @@ func setup(model: PackedScene, metal: Material) -> void:
 		_cargo.append(empty)
 	_mat.set_shader_parameter("blobs", _blobs)
 	ModelKit.add(self, model, &"Hose", _mat)
-	ModelKit.add(self, model, &"HoseRings", metal)
+	_rings = ModelKit.add(self, model, &"HoseRings", metal)
+	_rings.set_instance_shader_parameter(&"breeze", 0.0)
+
+
+## Levanta el extremo de la ventosa cuando el Tragón salta (m).
+func lift(height: float) -> void:
+	if height == _lift:
+		return
+	_lift = height
+	_mat.set_shader_parameter("lift", height)
+	_rings.set_instance_shader_parameter(&"drag", Vector3(0.0, height, 0.0))
 
 
 func is_busy() -> bool:
