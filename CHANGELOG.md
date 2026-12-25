@@ -2,6 +2,14 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · Sin hongo nuclear en los hechizos de nivel 13 a 15
+
+**Qué cambia** (pedido del equipo: "ese hongo nuclear no tiene sentido, sácalo, además es feo").
+
+- Al impactar, `NukeBlast` ya no levanta el hongo. Quedan la cúpula, el anillo, la columna de luz, la sacudida y el sonido;
+  el daño es el mismo. La ficha del nivel 13 en el Grimorio ya no lo nombra.
+- **Cómo se probó:** `arts_smoke`, `localization_smoke` y `spell_levels_smoke`; captura nueva en `docs/capturas/nuke_15.jpg`.
+
 ## 2026-12-25 · El juego se actualiza solo al abrirlo
 
 **Qué cambia** (pedido del equipo: "actualizaciones automáticas con Cloudflare, que se actualice al entrar").

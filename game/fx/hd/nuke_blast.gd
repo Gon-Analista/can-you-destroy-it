@@ -1,14 +1,13 @@
 class_name NukeBlast
 extends Node3D
 ## Estallido de las tres bombas (`ElementDef.NUKE_LEVEL` en adelante): sobre el golpe normal
-## del hechizo, una cúpula de energía que lo cubre todo, un anillo que corre por el valle, una
-## columna al cielo y un hongo del color del elemento que tarda en deshacerse. Cataclismo
-## (13), Extinción (14) y Fin del Mundo (15) son cada vez más grandes. Escucha
+## del hechizo, una cúpula de energía que lo cubre todo, un anillo que corre por el valle y una
+## columna al cielo, del color del elemento. Cataclismo (13), Extinción (14) y Fin del Mundo (15)
+## son cada vez más grandes. Sin hongo: el equipo no quiere que parezca una bomba nuclear. Escucha
 ## `Events.spell_impacted`; pool de `POOL`, y como mucho uno cada `WAIT` s (los hechizos de
-## muchos golpes no apilan hongos).
+## muchos golpes no apilan cúpulas).
 
 const DOME_SHADER: Shader = preload("res://fx/hd/nuke_dome.gdshader")
-const CLOUD_SHADER: Shader = preload("res://fx/hd/nuke_cloud.gdshader")
 const RING_SHADER: Shader = preload("res://fx/hd/hd_ring.gdshader")
 const PILLAR_SHADER: Shader = preload("res://fx/hd/hd_pillar.gdshader")
 const BOOM_SFX: AudioStream = preload("res://audio/sfx/sfx_nuke_boom_01.ogg")
@@ -16,21 +15,16 @@ const BOOM_PITCH: PackedFloat32Array = [1.05, 0.9, 0.74]
 const POOL: int = 3
 const ART_UNDER_DB: float = -8.0
 const WAIT: float = 0.45
-## Radio (m) de la cúpula y alto (m) del hongo por nivel (13, 14, 15).
+## Radio (m) de la cúpula por nivel (13, 14, 15).
 const RADIUS: Array[float] = [20.0, 31.0, 48.0]
-const CLOUD: Array[float] = [32.0, 46.0, 64.0]
-## Metros que se acerca el hongo al mago, para no quedar medio metido en el cristal.
-const CLOUD_AHEAD: float = 15.0
 const DOME_SEC: float = 1.15
-const CLOUD_SEC: float = 5.5
-const RISE_SEC: float = 1.7
+const LIGHT_SEC: float = 1.6
 const PILLAR_SEC: float = 0.9
 const PILLAR_HEIGHT: float = 240.0
 
 
 class Blast:
 	var dome: MeshInstance3D
-	var cloud: MeshInstance3D
 	var ring: MeshInstance3D
 	var pillar: MeshInstance3D
 	var light: OmniLight3D
@@ -54,11 +48,6 @@ func _ready() -> void:
 		ball.radial_segments = 40
 		ball.rings = 20
 		b.dome.mesh = ball
-		b.cloud = _mesh(CLOUD_SHADER, 1)
-		var q := QuadMesh.new()
-		q.size = Vector2(2.0, 1.0)
-		q.center_offset = Vector3(0.0, 0.5, 0.0)
-		b.cloud.mesh = q
 		b.ring = HdFx.quad(RING_SHADER, 2.0, 5)
 		b.ring.extra_cull_margin = 200.0
 		b.ring.visible = false
@@ -119,25 +108,13 @@ func blast(at: Vector3, color: Color, hot: Color, level: int, db: float = 0.0) -
 	b.ring.global_position = at
 	b.pillar.global_position = at + Vector3.UP * PILLAR_HEIGHT * 0.48
 	b.light.global_position = at + Vector3.UP * 6.0
-	var ground := Vector3(at.x, minf(at.y, Valley.ground_height(at.x, at.z) + 30.0), at.z)
-	var eye: Camera3D = get_viewport().get_camera_3d()
-	if eye:
-		var near: Vector3 = (eye.global_position - ground) * Vector3(1.0, 0.0, 1.0)
-		ground += near.limit_length(minf(CLOUD_AHEAD, near.length() * 0.4))
-		ground.y = Valley.ground_height(ground.x, ground.z) - 0.5
-	b.cloud.global_position = ground
-	for mi: MeshInstance3D in [b.dome, b.cloud, b.ring, b.pillar]:
+	for mi: MeshInstance3D in [b.dome, b.ring, b.pillar]:
 		mi.visible = true
 		SpellArt.mat(mi).set_shader_parameter(&"color", base)
 		SpellArt.mat(mi).set_shader_parameter(&"seed", randf() * 10.0)
-	for mi: MeshInstance3D in [b.dome, b.cloud]:
-		SpellArt.mat(mi).set_shader_parameter(&"hot", core)
+	SpellArt.mat(b.dome).set_shader_parameter(&"hot", core)
 	SpellArt.mat(b.pillar).set_shader_parameter(&"color_hot", core)
 	SpellArt.mat(b.ring).set_shader_parameter(&"cover", 0.7)
-	# El humo tira al color contrario en sombra: se recorta contra el cielo y contra el cristal.
-	SpellArt.mat(b.cloud).set_shader_parameter(
-		&"smoke", Color(0.13, 0.09, 0.17).lerp(base.darkened(0.8), 0.45)
-	)
 	b.light.light_color = base
 	b.light.omni_range = RADIUS[b.rank] * 2.2
 	b.light.visible = true
@@ -152,7 +129,7 @@ func blast(at: Vector3, color: Color, hot: Color, level: int, db: float = 0.0) -
 	set_process(true)
 
 
-## El color HDR de la receta sin pasar de 1 (la cúpula y el hongo tiñen, no lavan a blanco).
+## El color HDR de la receta sin pasar de 1 (la cúpula tiñe, no lava a blanco).
 static func _tame(c: Color) -> Color:
 	var top: float = maxf(1.0, maxf(c.r, maxf(c.g, c.b)))
 	return Color(c.r / top, c.g / top, c.b / top)
@@ -196,29 +173,21 @@ func _animate(b: Blast) -> void:
 	b.pillar.scale = Vector3(maxf(width, 0.01), PILLAR_HEIGHT, 1.0)
 	SpellArt.mat(b.pillar).set_shader_parameter(&"intensity", 1.1 * (1.0 - pk) * flash)
 	SpellArt.mat(b.pillar).set_shader_parameter(&"flash", maxf(0.0, 1.0 - pk * 5.0) * 0.4)
-	b.light.light_energy = 9.0 * pow(1.0 - clampf(b.age / 1.6, 0.0, 1.0), 2.0) * flash
-	# Hongo: sube enseguida, sigue creciendo despacio y se deshace.
-	var rise: float = 1.0 - pow(1.0 - clampf(b.age / RISE_SEC, 0.0, 1.0), 2.5)
-	var fade: float = smoothstep(CLOUD_SEC * 0.35, CLOUD_SEC, b.age)
-	b.cloud.scale = Vector3.ONE * CLOUD[b.rank] * (0.9 + 0.14 * b.age / CLOUD_SEC)
-	SpellArt.mat(b.cloud).set_shader_parameter(&"grow", rise)
-	SpellArt.mat(b.cloud).set_shader_parameter(&"gone", fade)
-	SpellArt.mat(b.cloud).set_shader_parameter(&"heat", exp(-b.age * 0.75))
-	if b.age >= CLOUD_SEC:
+	b.light.light_energy = 9.0 * pow(1.0 - clampf(b.age / LIGHT_SEC, 0.0, 1.0), 2.0) * flash
+	if b.age >= LIGHT_SEC:
 		b.age = -1.0
 		b.light.visible = false
-		b.cloud.visible = false
 
 
 func warm_up(at: Vector3) -> void:
 	var b: Blast = _blasts[0]
-	for mi: MeshInstance3D in [b.dome, b.cloud, b.ring, b.pillar]:
+	for mi: MeshInstance3D in [b.dome, b.ring, b.pillar]:
 		mi.global_position = at
 		mi.scale = Vector3.ONE * 0.5
 		mi.visible = true
 	get_tree().create_timer(0.4).timeout.connect(
 		func() -> void:
 			if b.age < 0.0:
-				for mi: MeshInstance3D in [b.dome, b.cloud, b.ring, b.pillar]:
+				for mi: MeshInstance3D in [b.dome, b.ring, b.pillar]:
 					mi.visible = false
 	)
