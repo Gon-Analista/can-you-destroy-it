@@ -369,6 +369,8 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   `tests/smoke/arcane_smoke.gd`, el Arcano, sus ecos, la Gravedad y la Resonancia Arcana;
   `tests/smoke/familiars_smoke.gd`, los familiares recolectores y hechiceros, y lo que le llevan al Tragón;
   `tests/smoke/veins_pylon_smoke.gd`, las venas, la Pureza, los hitos y el rayo del Pilón;
+  `tests/smoke/hand_levels_smoke.gd`, que mejorar un hechizo no le cambia el color y que su aura crece en la mano (para
+  verlo: `tests/tools/hand_levels.gd`);
   `tests/smoke/hand_animator_smoke.gd`, las animaciones y los cambios de estado de las manos 3D;
   `tests/smoke/charge_stages_smoke.gd`, los escalones de carga por nivel, que cada uno suena una vez y que el
   daño no baja al subir de escalón;

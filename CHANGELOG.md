@@ -2,6 +2,27 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · Los hechizos de las manos conservan su color y crecen con cada mejora
+
+**Qué cambia** (pedido del equipo: "que el fuego no cambie de color a morado, que se quede rojo al mejorarlo pero más
+espectacular, lo mismo para los demás hechizos, en las manos me refiero").
+
+- **El fuego es rojo del nivel 1 al 15**: antes pasaba a rosa en el 4 y a blanco y azul desde el 5. Como lo que vuela es la misma
+  llama de la mano, su proyectil también se queda rojo.
+- Ningún elemento tira ya hacia el violeta, el dorado o el blanco al subir de nivel (se notaba en destellos e impactos).
+- **Cada nivel se nota en la mano**, con los colores de su elemento: desde el 2, versiones pequeñas que lo orbitan (hasta 7); en
+  el 4, el 8 y el 12, un aro que lo rodea (llamas, púas de hielo, relámpagos, ráfagas, piedras o runas); del 6 al 9 aparece su
+  dibujo detrás (corona de fuego, copo, rayos, torbellino, losas, sello); desde el 11, ondas que laten.
+- Los combinados llevan lo mismo según su nivel mientras se cargan.
+- Rayo, Viento, Tierra y Arcano se veían igual a todos los niveles; ahora la mano también lo celebra al mejorarlos.
+
+![Antes y ahora](docs/capturas/manos_por_nivel.jpg)
+![En el juego](docs/capturas/manos_nivel15.jpg)
+
+**Cómo se probó:** nueva `hand_levels_smoke` (color constante y aura que crece) y las pruebas de niveles, combinaciones, bucle,
+arranque, báculo, Artes y final; capturas en el juego a nivel 7 y 15 de los seis elementos.
+**Pendiente:** jugarlo en un equipo con gráfica; aquí se ve por software y no mide FPS.
+
 ## 2026-12-25 · Los hechizos que eran el mismo rayo ahora son cinco distintos
 
 **Qué cambia** (pedido del equipo: "hay varios hechizos que son como un rayo de algo al soltarlo y es aburrido, no crece mucho con
