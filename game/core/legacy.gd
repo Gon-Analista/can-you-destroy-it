@@ -17,7 +17,6 @@ extends RefCounted
 const TUTORIAL_DONE: int = 9
 ## Las mejoras permanentes, en el orden del Altar.
 const PERKS: Array[LegacyPerk] = [
-	preload("res://data/legacy/eye.tres"),
 	preload("res://data/legacy/fury.tres"),
 	preload("res://data/legacy/star.tres"),
 	preload("res://data/legacy/interest.tres"),
@@ -26,7 +25,8 @@ const PERKS: Array[LegacyPerk] = [
 	preload("res://data/legacy/telekinesis.tres"),
 	preload("res://data/legacy/memory.tres"),
 ]
-## Mejoras de la primera versión (sólo números) que ya no están: al cargar, sus Ecos se devuelven.
+## Mejoras que ya no están (las de sólo números de la primera versión y el Ojo del Cristal): al
+## cargar, sus Ecos se devuelven.
 const RETIRED: Array[LegacyPerk] = [
 	preload("res://data/legacy/retired/damage.tres"),
 	preload("res://data/legacy/retired/purity.tres"),
@@ -34,6 +34,7 @@ const RETIRED: Array[LegacyPerk] = [
 	preload("res://data/legacy/retired/bag.tres"),
 	preload("res://data/legacy/retired/speed.tres"),
 	preload("res://data/legacy/retired/tears.tres"),
+	preload("res://data/legacy/retired/eye.tres"),
 ]
 
 var echoes: int = 0
@@ -176,6 +177,7 @@ func start_run(prog: Progression, upgrades: Array[UpgradeNode]) -> void:
 		return
 	# Ya sabe jugar: sin tutorial (la casucha y su puerta siguen, es el momento de volver a verlo).
 	prog.tutorial_step = TUTORIAL_DONE
+	Lessons.mark_all(prog)
 	prog.mana += roundi(value(&"legacy_mana", 0.0))
 	if value(&"legacy_memory", 0.0) >= 1.0:
 		for r: StringName in remembered_recipes:

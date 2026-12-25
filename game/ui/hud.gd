@@ -39,6 +39,8 @@ var rank_ceremony: RankCeremony
 var mirror_screen: MirrorScreen
 ## La pantalla de la Mesa de Runas (F junto a la mesa).
 var rune_screen: RuneScreen
+## Ratón suelto mientras se juega (Alt) y lo que se puede tocar entonces.
+var free_mouse: FreeMouse
 ## Muestra el HUD de juego aunque el ratón no esté capturado (modo demo).
 var force_captured_look: bool = false
 ## Ayuda "ESC: MENÚ" la primera vez (el modo demo la quita salvo con `--menu-hint`).
@@ -73,7 +75,8 @@ var _discovery_title: Label
 var _discovery_name: Label
 var _discovery_time: float = 0.0
 var _loop: HudLoop
-## Huecos de las Artes y lo que se ve al canalizarlas.
+## Los hechizos y su recarga, abajo en el centro, y lo que se ve al canalizar un Arte.
+var _spell_bar: SpellBar
 var _art_slots: ArtSlots
 var _grimoire: Grimoire
 var _book: SpellBook
@@ -99,7 +102,7 @@ func _ready() -> void:
 	theme = _make_theme()
 	_essence_title = _label("ESENCIA DEL CRISTAL", SMALL, C_CYAN, HORIZONTAL_ALIGNMENT_CENTER)
 	_place(_essence_title, Control.PRESET_CENTER_TOP, Rect2(-200, 5, 400, UiFonts.LINE))
-	_essence = _label("1.000.000", UiFonts.BIG, C_TEXT, HORIZONTAL_ALIGNMENT_CENTER, true)
+	_essence = _label("3.000.000", UiFonts.BIG, C_TEXT, HORIZONTAL_ALIGNMENT_CENTER, true)
 	_place(_essence, Control.PRESET_CENTER_TOP, Rect2(-100, 15, 200, 28))
 	_essence.pivot_offset = Vector2(100, 14)
 	_pickup_prompt = _label("", SMALL, C_GOLD, HORIZONTAL_ALIGNMENT_CENTER)
@@ -144,6 +147,9 @@ func _ready() -> void:
 	_loop.name = "Loop"
 	_loop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_loop)
+	_spell_bar = SpellBar.new()
+	_spell_bar.name = "SpellBar"
+	_loop.add_child(_spell_bar)
 	_art_slots = ArtSlots.new()
 	_art_slots.name = "ArtSlots"
 	_loop.add_child(_art_slots)
@@ -163,10 +169,11 @@ func _ready() -> void:
 	Events.shard_collected.connect(_on_shard_collected)
 	Events.shard_targeted.connect(_on_shard_targeted)
 	Events.recipe_discovered.connect(_on_recipe_discovered)
-	# Un elemento nuevo invita a probar combinaciones.
+	# Un elemento nuevo invita a probar combinaciones (el primero lo enseña el tutorial).
 	Events.upgrade_bought.connect(
 		func(id: StringName, _l: int) -> void:
-			if String(id).begins_with("awaken_"):
+			var taught: bool = Lessons.is_done(GameState.progression, Lessons.MIX)
+			if taught and String(id).begins_with("awaken_"):
 				Events.hint.emit(tr("¡ELEMENTO NUEVO! JÚNTALO CON LOS OTROS  ·  B LIBRO"), C_GOLD)
 	)
 	Events.shard_delivered.connect(_on_shard_delivered)
@@ -175,9 +182,13 @@ func _ready() -> void:
 	# El final: con el Núcleo a la vista el título lo nombra; roto, el cristal ya no está.
 	Events.core_revealed.connect(_show_core_title)
 	Events.game_completed.connect(_relocalize)
+	Events.crystal_regrown.connect(_show_crust_title)
 	if GameState.core_exposed:
 		_show_core_title()
 	Events.locale_changed.connect(_relocalize)
+	free_mouse = FreeMouse.new()
+	free_mouse.name = "FreeMouse"
+	add_child(free_mouse)
 	# El Grimorio, por encima de todo el HUD, y el menú (título y pausa) encima de todo.
 	_grimoire = Grimoire.new()
 	_grimoire.name = "Grimoire"
@@ -213,17 +224,41 @@ func _ready() -> void:
 ## Antes de abrir la puerta de la casucha no se ve el cristal: ni su esencia ni el Pilón.
 func set_intro(on: bool) -> void:
 	_loop.intro = on
+	_spell_bar.visible = not on
 
 
 func bind(camera: Camera3D, caster: SpellCaster) -> void:
 	_camera = camera
 	_caster = caster
 	_loop.bind(camera)
+	_crosshair.caster = caster
+	_spell_bar.caster = caster
 	_art_slots.arts = caster.arts if caster else null
+	free_mouse.bind(caster)
 	_rune_halo.hands = caster.hands if caster else null
 
 
-## Las estaciones del valle cuyo nombre se enseña al acercarse (ver StationLabels).
+## Hay una pantalla abierta que se maneja con el ratón: un clic es para ella, no para la mira.
+func mouse_screen_open() -> bool:
+	var ending: EndingScreen = get_node_or_null(^"EndingScreen") as EndingScreen
+	return can_go_back() or (ending != null and ending.visible)
+
+
+## Lo mismo, menos la pantalla final: ahí Esc no vuelve atrás, abre la pausa.
+func can_go_back() -> bool:
+	var altar: RebirthAltar = get_tree().get_first_node_in_group(&"rebirth_altar") as RebirthAltar
+	return (
+		_grimoire.is_open
+		or _book.is_open
+		or mirror_screen.is_open
+		or rune_screen.is_open
+		or menu.is_open()
+		or debug_menu.is_open()
+		or (altar != null and altar.is_open())
+	)
+
+
+## Las estaciones del valle que tienen icono cuando se está lejos (ver StationIcons).
 func bind_world(world: Node) -> void:
 	_loop.stations.bind_world(world)
 
@@ -249,6 +284,11 @@ func _relocalize() -> void:
 
 func _show_core_title() -> void:
 	_shown_layer = GameState.LAYERS.size() - 1
+	_set_layer_title(GameState.LAYERS[_shown_layer])
+
+
+func _show_crust_title() -> void:
+	_shown_layer = 0
 	_set_layer_title(GameState.LAYERS[_shown_layer])
 
 
@@ -511,13 +551,7 @@ func _show_banner(text: String, color: Color) -> void:
 
 func _process(delta: float) -> void:
 	var captured: bool = force_captured_look or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
-	_prompt.visible = (
-		not captured
-		and not _grimoire.is_open
-		and not menu.is_open()
-		and not debug_menu.is_open()
-		and not rune_screen.is_open
-	)
+	_prompt.visible = not captured and not FreeMouse.active and not mouse_screen_open()
 	# Con un libro abierto, el HUD del bucle (Pilón, bolsa, manos) asomaba por los bordes.
 	_loop.visible = (
 		not _grimoire.is_open
@@ -533,8 +567,6 @@ func _process(delta: float) -> void:
 	_essence.visible = not hide_top
 	_essence_title.visible = not hide_top
 	_update_menu_hint(captured and not menu.is_open(), delta)
-	if _caster:
-		_crosshair.charge = _caster.charge_ratio()
 	# Esencia: el número baja rodando y el texto da un golpe de escala y color.
 	if absf(_shown_essence - _target_essence) > 0.01:
 		_shown_essence = lerpf(_shown_essence, float(_target_essence), 1.0 - exp(-delta * 14.0))

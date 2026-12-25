@@ -2,6 +2,194 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · Diez cambios a la vez, unidos
+
+**Qué cambia** (pedido del equipo: "cuando se termine todo, a main"): entran juntas las diez entradas de abajo. Al unirlas:
+
+- El ratón libre toca los huecos de la barra de hechizos nueva para cambiar el elemento de cada mano y la gema; su ayuda pasa
+  debajo de los botones, porque abajo tapaba las teclas de la barra.
+- El tutorial toma las teclas de `SpellBar`, y el texto en español de las bombas ya no habla del hongo.
+- El Corte Dimensional de nivel 15, medido con el cristal nuevo: 375.457 de 3.000.000 (un 13 %).
+
+**Cómo se probó:** las 44 de `tests/smoke`, con todo unido. `veins_pylon_smoke` ("el rayo quita esencia") falla a veces, igual que
+  en `main` antes de esto; `milestones_smoke` falló una vez con la máquina cargada y pasó al repetirla.
+**Pendiente:** jugarlo en un PC con tarjeta gráfica.
+
+## 2026-12-25 · Más sitio para el Tragón, el Pilón y la Jaula
+
+**Qué cambia** (pedido del equipo: "está muy saturado ahí, lo alejaría un poco, y que el contenedor esté algo más separado").
+
+- **El Pilón queda casi al doble de distancia del Tragón** (de 4,7 a 8,6 m) y el tubo va por el suelo hasta él: se ve pasar el maná.
+- **La Jaula de Familiares se aparta**: de 6 a más de 10 m del Tragón. El camino hasta su boca mide casi lo mismo.
+- **Los rótulos se amontonan menos**: la línea de ayuda larga ya no empuja los nombres que no pisa.
+- La hierba y los bichos dejan libre el tubo y la explanada.
+
+**Captura**: `docs/capturas/estaciones_separadas.jpg`.
+
+**Cómo se probó:** capturas desde la casucha, el camino y el cristal, y las pruebas rápidas de estaciones, entrega, familiares,
+  hitos, bichos, tutorial, movimiento y final.
+## 2026-12-25 · El cristal aguanta mucho más y ganar cuesta más
+
+**Qué cambia** (pedido del equipo: "el cristal aún es muy fácil de romper, quizás lo requerido para ganar debería
+aumentar").
+
+- **Fallo arreglado:** el daño que no cabía en el cráter se cobraba en cualquier capa con la dureza de la de fuera. Una
+  Forja Solar de nivel 15 contra la Corteza (3,36 millones de daño) rompía el 99 % del cristal de un golpe. Ahora lo que
+  no cabe cuenta con la dureza de la capa más dura que ceda, y el número y los fragmentos también
+  (`MotherCrystal.dig`, `CrystalHardness.overflow`): hacen falta 34 golpes así.
+- **El triple de esencia:** de 1.000.000 a 3.000.000 (`BalanceConfig.total_essence`), y el Pilón pide lo mismo.
+- **Capas de dentro más duras:** Manto x4 (antes x3,5), Venas x18 (antes x9) y Corazón x45 (antes x15).
+- **Los niveles 11 a 15 cuestan de 2 a 3,5 veces más.**
+- **La Gran Convergencia pide 8 Lágrimas** (antes 3). Una Lágrima cae cada 33.000 de esencia del Corazón (antes 11.000).
+- **Las partidas guardadas conservan su porcentaje** de cristal y de Pilón, y su maná.
+- **Simulador:** jugador normal de 117 a 164 min, eficiente de 90 a 128.
+
+**Cómo se probó:** las 40 de `tests/smoke`; sólo falla `grimoire_click_smoke`, con las mismas 3 comprobaciones que en
+  `main`. `hardness_reserve_smoke` mide el golpe de nivel 15 y `progression_smoke` carga una partida antigua.
+**Pendiente:** jugar una partida entera a mano.
+## 2026-12-25 · Un botón para que el cristal se regenere
+
+**Qué cambia** (pedido del equipo: "en el menú debug un botón para que el cristal se regenere después de romperse, cada 5
+segundos" y "que una vez lo actives se quede activada").
+
+- **REGENERAR CADA 5 S**, en la fila CRISTAL del menú de depuración (Alt+F1): a los 5 segundos de empezar a romperse, el cristal
+  vuelve a estar entero, y así cada vez. También con el Núcleo expuesto: se ve 5 segundos y el cristal lo vuelve a tapar.
+- **Se queda activado** al cerrar el menú y al volver a abrir el juego, hasta que se apague con el mismo botón.
+- La esencia vuelve al máximo y las geodas se cierran; el maná, el Pilón, las mejoras y la bolsa no cambian. Si el cristal crece
+  encima del mago, lo saca fuera; las Lágrimas que quedarían dentro vuelan a la mano.
+- Espera mientras se carga o vuela la Gran Convergencia. Con la partida terminada no regenera.
+
+**Captura**: `docs/capturas/cristal_se_regenera.jpg`.
+
+**Cómo se probó:** nueva prueba `tests/smoke/crystal_regrow_smoke.gd` (regenera varias veces, también desde el Núcleo, y las mallas
+  quedan como al empezar); siguen pasando las del cristal, el final, las Lágrimas, el menú, las opciones y el arranque.
+**Pendiente:** medir en un PC con tarjeta gráfica si se nota un tirón al regenerar un cristal muy roto.
+## 2026-12-25 · El Corte corta de verdad, el sol no se vuelve blanco y la Constelación se explica sola
+
+**Qué cambia** (pedidos del equipo: "un corte fino como si fueras Zoro, cortar un cristal por la mitad y que caiga", "que el
+sol no se vuelva blanco", "su HUD más lejos del medio y que crezca más lento", "no entiendo cómo usar el de las estrellas",
+"el corte no se puede usar si no hay cristal").
+
+- **Corte Dimensional**: ya no estalla. Cada trazo es un tajo recto y fino que deja sólo una línea; un instante después, el
+  trozo de cristal que ha separado resbala por ella, cae rodando y se rompe contra el suelo. Una punta que quepa en el daño
+  cae entera; del resto de la montaña sale una losa. El daño es el de antes.
+- **Forja Solar**: siempre naranja y dorado. Crece más despacio (5 s con los dos clics a la vez), con un latido y un anillo en
+  cada cuarto, y sus barras están a los lados y abajo.
+- **Constelación**: el juego dice el paso siguiente, una flecha señala la estrella que cierra la figura, poner la última la
+  cierra sola y hay 10 s en vez de 7.
+- **Las cuatro Artes funcionan sin cristal delante**: antes, la Constelación no dejaba poner estrellas y los cortes se iban sin
+  hacer nada.
+
+**Capturas**: `docs/capturas/arte_corte.jpg`, `arte_sol.jpg`, `arte_constelacion.jpg`.
+
+**Cómo se probó:** `arts_smoke` (las piezas se separan, descuentan y se rompen), nueva `arts_sky_smoke` (las cuatro mirando al
+  cielo) y `arts_measure`.
+
+## 2026-12-25 · Sin hongo nuclear en los hechizos de nivel 13 a 15
+
+**Qué cambia** (pedido del equipo: "ese hongo nuclear no tiene sentido, sácalo, además es feo").
+
+- Al impactar, `NukeBlast` ya no levanta el hongo. Quedan la cúpula, el anillo, la columna de luz, la sacudida y el sonido;
+  el daño es el mismo. La ficha del nivel 13 en el Grimorio ya no lo nombra.
+- **Cómo se probó:** `arts_smoke`, `localization_smoke` y `spell_levels_smoke`; captura nueva en `docs/capturas/nuke_15.jpg`.
+## 2026-12-25 · Fuera las luces azules del cristal y el pilar de luz
+
+**Qué cambia** (pedido del equipo: "esas cosas azules sacalas" y "no sé qué es ese pilar de luz, pero sacalo").
+
+- **Las esferas azules eran el Ojo del Cristal**, un Don del Renacer: un punto débil que multiplicaba el daño (x3, x4 o x6). Se
+  retira entero, porque sin luz nadie sabría adónde apuntar. Quien lo tenía recupera al cargar todos los Ecos que pagó y el
+  Altar del Renacer se lo cuenta.
+- **El pilar dorado marcaba dónde caía la Estrella fugaz**, otro Don. La estrella sigue cayendo y dejando sus fragmentos
+  dorados, con su aviso, pero ya sin columna de luz.
+
+**Captura**: `docs/capturas/sin_luces_antes_ahora.jpg`.
+
+**Cómo se probó:** capturas en el juego antes y después (el Ojo y la columna salen antes y no después), y las 40 de `tests/smoke`: 38
+  bien. `grimoire_click` falla igual en `main`, y `progression` no llega a compilar ni aquí ni en `main` (aunque sale sin error).
+## 2026-12-25 · El menú de pausa, en el centro
+
+**Qué cambia** (pedido del equipo: "el menú de pausa no está centrado, como que se fue para abajo").
+
+- **La pausa y las opciones salen centradas** en la pantalla, tengan los botones que tengan. Antes empezaban siempre a la
+  misma altura y cada botón nuevo (RENACER, DEPURACIÓN) las alargaba hacia abajo.
+
+**Captura** (antes a la izquierda, ahora a la derecha): `docs/capturas/pausa_centrada_antes_ahora.jpg`.
+
+**Cómo se probó:** `boot_smoke.gd` comprueba ahora el centrado (con el código de antes falla), y capturas del juego con la
+  pausa de 5 y 6 botones y las opciones.
+## 2026-12-25 · Las manos se ven claras y sin aura alrededor
+
+**Qué cambia** (pedido del equipo: "ahí tus manos se deben ver claramente, la luz esa arcoíris tiene demasiada presencia" y
+"esa aura alrededor tuyo es demasiado, sacala").
+
+- **Los rayos arcoíris de la Apoteosis** brillan un 60 % menos y llevan la mitad de color, al cargar y al golpear.
+- **Ningún rayo pasa por encima de las manos** y el oscurecido de la carga casi no las toca (`spell_cinema.gdshader`, con la
+  silueta `hands_mask`).
+- **Las manos ya no se queman en blanco** con la llama pegada a la palma: la luz de los hechizos tiene un tope
+  (`LAMP_MAX` en `wizard_hand.gdshader`).
+- **Fuera el aura del Vórtice**: el disco de cintas, las motas y la luz alrededor del mago. La mejora aspira igual, los
+  fragmentos siguen brillando en su espiral y se sigue oyendo.
+
+**Captura**: `docs/capturas/manos_claras_antes_ahora.jpg`.
+
+**Cómo se probó:** la misma escena grabada antes y ahora (nivel 12, Vórtice aspirando, lanzar y cargar), de noche, y la nueva también
+  de día; pasan `spell_cinema_smoke`, `hand_animator_smoke` y `milestones_smoke`.
+## 2026-12-25 · El tutorial, al día
+
+**Qué cambia** (pedido del equipo: "hay que actualizar el tutorial inicial").
+
+- **El tutorial del principio habla del juego de ahora**: el Tragón, el cielo de mejoras (Tab) y la Reserva. Dice menos y no
+  depende de dónde están las estaciones ni de luces o rótulos.
+- **El cielo se abre por la estrella que pide el tutorial.** Antes señalaba la mejora más barata: con 20 de maná el panel
+  pedía la Bola de Fuego y el cielo apuntaba a otra.
+- **Lecciones sueltas** (`core/lessons.gd`), una vez cada una y cuando pasa de verdad: subir la Potencia al rebotar en una capa
+  dura, Q y E con el segundo elemento, mezclarlo, y la tecla de cada Arte al aprenderla. Se quitan al hacerlo o solas (10 s la
+  de la capa dura, 25 s las demás). No salen al renacer.
+- Tres consejos nuevos en la pantalla de carga (Reserva, capas y Artes) y la tabla de controles del README.
+
+**Captura**: `docs/capturas/tutorial_nuevo.jpg` (se hace con `tests/tools/tutorial_shots.gd`).
+
+**Cómo se probó:** `tutorial_smoke` recorre el tutorial entero y todas las lecciones; el resto de `tests/smoke`, bien.
+## 2026-12-25 · Menos HUD y el cooldown a la vista
+
+**Qué cambia** (pedido del equipo: "mucho HUD ahí, y no queda claro cuándo tu hechizo está en cooldown" y "encuentro molesto
+tantas palabras flotando, yo pondría iconos que sólo salgan cuando te alejas mucho").
+
+- **Una sola barra de hechizos, abajo en el centro** (`ui/spell_bar.gd`): las dos manos, la gema del báculo y las Artes, cada
+  una con su botón o su tecla. Recargando, el icono se apaga bajo una cortina que baja, con los segundos que faltan; al estar
+  listo, destella. Si no llega la Reserva, sale una gota roja. Sustituye a "[Q] ESCARCHA", "ARCANO [E]" y a los huecos de
+  abajo a la izquierda.
+- **Un arco por mano en la mira**: se llena mientras recarga y desaparece al estar lista. Antes era un solo anillo con la
+  media de las dos manos. Pulsar antes de tiempo pone en rojo el arco y sacude el hueco.
+- **Panel del mago sin placa ni rótulos**: el número de la Reserva sólo sale cuando no está llena.
+- **La barra del Pilón sólo sale** al entregar cristales y a menos de 13 m del Pilón o del Tragón.
+- **La bolsa dice "4 / 15"**; lo que vale, sólo al recoger algo o cuando está llena.
+- **Las estaciones ya no llevan su nombre flotando**: un icono pequeño (Pilón, Tragón, Santuario, Jaula) que sólo sale a más
+  de 32 m. La guía dice el nombre de su objetivo unos segundos y luego deja sólo el rombo.
+
+**Captura**: `docs/capturas/hud_antes_ahora.jpg`.
+
+**Cómo se probó:** en partida con `tests/tools/hud_shots.gd` (nuevo: captura el HUD al empezar, recargando, con todo
+  aprendido, sin Reserva y a varias distancias), la prueba nueva `tests/smoke/hud_smoke.gd` y otras 25 de `tests/smoke`.
+**Pendiente:** probarlo en Windows y en Steam Deck.
+## 2026-12-25 · El ratón libre y un cursor propio
+
+**Qué cambia** (pedido del equipo: "déjame ocupar el mouse más libremente en HUDs, y que tenga un cursor propio el juego").
+
+- **Alt suelta el ratón mientras juegas**: un toque lo deja suelto; mantenida, sólo mientras se aprieta. Se sigue andando.
+  Con otro toque o un clic en el valle vuelve la mira. Si te vas con Alt+Tab, al volver también.
+- **Con el ratón suelto el HUD se toca**: botones de Mejoras, Hechizos y Menú arriba a la derecha; el retrato abre el
+  Espejo, el maná abre el cielo de mejoras y las etiquetas de las manos y la gema cambian de elemento.
+- **Arreglado: un clic quitaba el ratón** en la Mesa de Runas, el Libro de Hechizos, el Espejo y la pantalla final.
+- **El clic derecho vuelve atrás** en todas las pantallas del juego, y un clic fuera del libro o del Espejo los cierra.
+- Con la Mesa de Runas abierta, Esc la cierra (antes salía la pausa). La rueda ya no quita el ratón.
+- **Cursor propio** en pixel art: punta de cristal y, sobre lo que se pulsa, el guante del mago. Crece con la ventana.
+
+**Cómo se probó**: `tests/smoke/free_mouse_smoke.gd` (nuevo) y las pruebas de menús, Artes, tutorial, final y arranque;
+con teclado y ratón reales en Linux (Xvfb). Sin probar en Windows ni en Steam Deck.
+
+![Ratón suelto](docs/capturas/raton_suelto.png)
+
 ## 2026-12-25 · El juego se actualiza solo al abrirlo
 
 **Qué cambia** (pedido del equipo: "actualizaciones automáticas con Cloudflare, que se actualice al entrar").

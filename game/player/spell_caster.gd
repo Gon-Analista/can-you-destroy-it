@@ -402,6 +402,11 @@ func charge_ratio(side: int = -1) -> float:
 	return 1.0 - clampf(_cooldown[side] / maxf(_cooldown_total[side], 0.001), 0.0, 1.0)
 
 
+## Segundos que le quedan de recarga a una mano.
+func cooldown_left(side: int) -> float:
+	return maxf(_cooldown[side], 0.0)
+
+
 func combine_charge() -> float:
 	# Con muchas etapas la carga se alarga un poco (y se descuenta de la recarga; ChargeStages).
 	return _stages.charge_at(_combine_time)
@@ -437,7 +442,7 @@ func _refresh_hands(celebrate: bool, only_side: int = -1) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if not FreeMouse.playing():
 		return
 	if event.is_action_pressed(&"cycle_element_left"):
 		cycle_element(0)
@@ -446,6 +451,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		cycle_element(1)
 		return
 	if _staff_input(event):
+		return
+	# Con el ratón suelto los clics son para el HUD.
+	if FreeMouse.active:
 		return
 	for side: int in 2:
 		if event.is_action_pressed(ACTIONS[side]):
@@ -550,6 +558,8 @@ func _request_single(side: int) -> void:
 	elif _cooldown[side] <= GameState.BALANCE.cast_buffer_sec:
 		_buffered[side] = true
 		_buffer_time[side] = GameState.BALANCE.cast_buffer_sec
+	else:
+		Events.cast_denied.emit(ACTIONS[side])
 
 
 func _process(delta: float) -> void:

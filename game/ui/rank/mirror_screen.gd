@@ -214,6 +214,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 		accept_event()
+		var mb: InputEventMouseButton = event
+		if mb.button_index == MOUSE_BUTTON_LEFT and not FRAME.grow(4).has_point(mb.position):
+			close()
 
 
 func _process(delta: float) -> void:

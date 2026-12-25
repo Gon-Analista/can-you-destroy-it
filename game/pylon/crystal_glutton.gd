@@ -238,7 +238,7 @@ func _process(delta: float) -> void:
 ## Un toque de F (o tenerla ya pulsada al llegar) vacía la bolsa entera mientras sigas cerca.
 func _update_feeding(delta: float) -> void:
 	var bag: int = GameState.progression.bag_count()
-	var listening: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or demo_input
+	var listening: bool = FreeMouse.playing() or demo_input
 	if bag == 0 or not listening or not player_in_range():
 		_feeding = false
 		return

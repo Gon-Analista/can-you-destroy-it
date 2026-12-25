@@ -112,6 +112,10 @@ func open(at_sanctum: bool) -> void:
 	_cheer_t = 0.0
 	# Mira a la mejora más barata que se pueda comprar (o a la última constelación que se miró).
 	var best: UpgradeNode = GameState.cheapest_affordable()
+	# En el tutorial, a la que pide el tutorial (aunque haya otra más barata).
+	var tutorial: Tutorial = get_tree().get_first_node_in_group(&"tutorial") as Tutorial
+	if tutorial and tutorial.wanted_upgrade():
+		best = tutorial.wanted_upgrade()
 	if best:
 		_page = StarChart.page_of(best)
 	if from_scratch:
@@ -187,6 +191,13 @@ func _gui_input(event: InputEvent) -> void:
 			MOUSE_BUTTON_WHEEL_DOWN:
 				open_page(wrapi(_page + 1, 0, PAGES.size()))
 		accept_event()
+
+
+func _get_cursor_shape(at: Vector2) -> int:
+	var over: bool = _nav_at(at) >= 0 or _card.button_rect().has_point(at)
+	if not over and _sky.turning() <= 0.5 and not _card_rect().has_point(at):
+		over = _sky.star_at(at) >= 0
+	return CURSOR_POINTING_HAND if over else CURSOR_ARROW
 
 
 func _point_at(at: Vector2) -> void:

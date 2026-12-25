@@ -31,7 +31,7 @@
 
 | Término | Significado | Nombre en código |
 |---|---|---|
-| Cristal Madre | El objeto gigante que se destruye. 1.000.000 de Esencia. | `MotherCrystal` |
+| Cristal Madre | El objeto gigante que se destruye. 3.000.000 de Esencia. | `MotherCrystal` |
 | Faceta | Cara plana del cristal; al excavar quedan facetas nuevas. (El GDD hablaba de ≈ 4.000 piezas físicas; se cambió a un volumen excavable, ver decisiones.) | `CrystalVolume` |
 | Capa | Corteza, Manto Geódico, Venas Resonantes, Corazón Cristalino, Núcleo. | `CrystalLayer` |
 | Esencia | Vida restante del cristal. Sólo baja. | `essence` |
@@ -62,7 +62,7 @@ Lanzar hechizo -> cae fragmento -> entregar al Pilón -> ganar maná -> mejorar 
 
 | Parámetro | Valor |
 |---|---|
-| Esencia total del Cristal | 1.000.000 (cabe en `int`, no hace falta BigNumber) |
+| Esencia total del Cristal | 3.000.000 (cabe en `int`, no hace falta BigNumber) |
 | Daño inicial de la chispa | 0 (tutorial: "deshonra de mago"); juntar las dos manos hace 1; la primera Potencia (3 maná) sube a 2 |
 | Capacidad inicial | Bolsa de 15 (sube a 30, 60 y 150) |
 | Distancia Cristal -> Pilón | ≈ 10 m (≈ 4 s caminando) |
@@ -126,7 +126,7 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
   y la malla se rehace por trozos de 16^3 celdas en otros hilos (`CrystalChunks`, surface nets, caras planas).
   Las **capas están por profundidad**: Corteza, Manto Geódico (con 26 bolsas de geoda dentro), Venas Resonantes,
   Corazón (sólo cede ante combinaciones) y Núcleo (no cede); se llega a ellas excavando. La esencia que quita un
-  golpe es el volumen que arranca por la densidad de su capa (las densidades reparten el 1.000.000 como el GDD 6).
+  golpe es el volumen que arranca por la densidad de su capa (las densidades reparten el total como el GDD 6).
   Shader con paleta y dibujo por capa, placas y estrías por fuera, interior que centellea, corazón
   violeta, grietas persistentes (voronoi 3D) y destellos/ondas de impacto. La excavación se guarda aparte
   (`user://crystal_volume.bin`). Tamaño actual: ~210 m de alto, base de ~150 m (escala 3,3203125 en el script, celda de 1,25 m).
@@ -145,7 +145,8 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
   velocidad, tamaño, color, fragmentos, partículas, luz, grietas y sacudida.
 - **Efectos** (`fx/`): shader toon, contorno de post-proceso (profundidad + normales), `ImpactFx` (estrellas,
   esquirlas, anillo y luz en pool), `HitStop`.
-- **HUD** (`ui/`): Esencia con número rodante, mira con anillo de carga y marcador de impacto, racha, avisos,
+- **HUD** (`ui/`): Esencia con número rodante, mira con un arco de recarga por mano, anillo de carga del combinado y
+  marcador de impacto, barra de hechizos (`SpellBar`: manos, gema y Artes con su recarga), racha, avisos,
   números flotantes, Pilón, FPS, guía de objetivos (`ObjectiveGuide`), menú de depuración (Alt+F1, `DebugMenu`) y
   opciones por pestañas (`OptionsMenu`, con FOV). Fuente Fusion Pixel 10/12 px (`UiFonts`).
 - **Música** (`audio/music/`): tema del valle en La mayor, 96 BPM, 56 compases (2 min 20 s) con forma de canción
@@ -183,7 +184,7 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
   fija a la derecha (`StarCard`) con antes/después, requisitos y precio. Se inscribe allí mismo.
 - **5 mejoras** (`data/upgrades/`): Bolsa de aprendiz (15/30/60/150), Potencia (nivel de la Chispa), Canalización
   (recarga), Resonancia (% de golpes resonantes) y Telequinesis (atrae fragmentos). Costes y valores por nivel en el `.tres`.
-- **HUD del bucle** (`ui/hud_loop.gd`): barra del Pilón con marcas, maná rodante, bolsa en casillas, avisos encadenados
+- **HUD del bucle** (`ui/hud_loop.gd`): barra del Pilón con marcas (`PylonBar`, sólo al entregar o a su lado), maná rodante, bolsa en casillas, avisos encadenados
   en la primera partida y marcadores hacia los objetivos. El Santuario sólo se marca mientras el tutorial pide comprar.
 - Debug: G da 100 de maná; demo con `--no-cast`, `--mana=N`, `--bag=N`, `--warp=x,z`, `--grimoire [--buy --select=N]`.
   En modo demo no se carga ni se guarda la partida.
@@ -211,8 +212,8 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
   pantalla "Yes, you could.").
 
 - **Renacer** (`core/legacy.gd`, `ui/rebirth_altar.gd`, `data/legacy/`): Ecos del Cristal por partida y mejoras
-  permanentes en el Altar del Renacer: Dones que cambian cómo se juega (`crystal/crystal_gifts.gd`: Ojo del
-  Cristal, Racha ardiente, Estrella fugaz; Hucha encantada en `GameState`; Buhito leal) y Herencia. **Sellos del Núcleo** (`ending/core_seals.gd`) alrededor del Núcleo expuesto.
+  permanentes en el Altar del Renacer: Dones que cambian cómo se juega (`crystal/crystal_gifts.gd`:
+  Racha ardiente, Estrella fugaz; Hucha encantada en `GameState`; Buhito leal) y Herencia. **Sellos del Núcleo** (`ending/core_seals.gd`) alrededor del Núcleo expuesto.
 
 **Aún no hay**: trozos de cristal que caen al quedarse sueltos, logros de Steam ni créditos definitivos.
 
@@ -382,6 +383,15 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-24 | **El Tragón sustituye a la trituradora y su palanca** (`CrystalGlutton`, `GluttonBody`, `ManaHose`; modelo de `tools/blender/glutton.py`): un toque de F cerca, sin mirarlo, vacía la bolsa; los cristales no cambian de tamaño, cada tamaño tiene su ruido y el maná se cobra al salir del tubo. Tierno, tipo hámster: sin dientes, voz de hámster y una boca que deforma toda la cara al abrirse (ni la cabeza abatible ni un simple hueco gustaron). Reemplaza las decisiones anteriores sobre tolva y palanca. | Pedido del equipo: entrega mucho más rápida, sin palanca y con gracia. |
 | 2026-12-24 | **El menú de depuración (Alt+F1 y botón DEPURACIÓN de la pausa) está en todas las builds**, también en la final; se quitan `DebugMenu.available()`, `--debug-menu` y la etiqueta `debug_menu`. Las teclas sueltas de debug siguen sólo en desarrollo. | Pedido del equipo: que lo tenga todo el mundo. |
 | 2026-12-25 | **Actualizaciones automáticas** por Cloudflare Pages (`Updates`, primer autoload; `docs/actualizaciones.md`): al abrir se bajan sólo los archivos que cambian y se montan como paquete de recursos. | Comparar archivo a archivo vale para cualquier juego instalado; los parches de Godot (`--export-patch`) piden saber de qué versión exacta se parte. |
+| 2026-12-25 | **Cristal de 3.000.000**, Venas x18 y Corazón x45, niveles 11 a 15 más caros y Gran Convergencia a 8 Lágrimas. El daño que no cabe en el cráter cuenta con la dureza de la capa más dura que ceda (`CrystalHardness.overflow`). La densidad horneada se escala al cargar y el guardado lleva `total_essence`: cambiarla conserva los porcentajes. | Pedido del equipo: el cristal era muy fácil de romper. Un golpe de nivel 15 en la Corteza lo rompía entero. Simulador: normal, de 117 a 164 min. |
+| 2026-12-25 | **Regenerar el cristal** (`CrystalRegrowth`, `Settings.crystal_regrow`, `BalanceConfig.crystal_regrow_sec`): truco del menú de depuración que repone volumen y esencia, y emite `Events.crystal_regrown`. Es la única excepción a "la esencia sólo baja". | Pedido del equipo: probar hechizos sin quedarse sin cristal; una vez activado se queda activado, por eso se guarda en las opciones. |
+| 2026-12-25 | **El Corte Dimensional separa piezas enteras** (`CrystalCleaver`, `FallingCrystal`): el plano del tajo (ojo y trazo) saca del volumen, en otro hilo, la punta que quede suelta o una losa del tamaño de su daño; pasa por `MotherCrystal.apply_carve` y cae con su propia malla. Sin `ArtStage.finale`. | Pedido del equipo: un tajo limpio, no una explosión. Partir en dos el Cristal Madre entero acabaría la partida de un golpe: el tamaño lo pone el daño. |
+| 2026-12-25 | **Las Artes se explican en pantalla** (`SpellArt.guide`, `pointer`) y se lanzan aunque no haya cristal delante (`SpellArts.landing`). | Pedido del equipo: la Constelación no se entendía y el Corte parecía no funcionar. |
+| 2026-12-25 | **Fuera el Ojo del Cristal y la columna de luz de la Estrella fugaz**: el Don del Ojo pasa a `data/legacy/retired/` y devuelve sus Ecos al cargar; la estrella sigue cayendo, sin haz que la marque. | Pedido del equipo: "esas cosas azules sacalas" y "no sé qué es ese pilar de luz, pero sacalo". Un punto débil invisible no tendría sentido, así que se retira entero. |
+| 2026-12-25 | Las manos mandan sobre los efectos: los rayos de `SpellCinema` les pasan por detrás y la luz de los hechizos sobre ellas tiene tope. El Vórtice no dibuja nada alrededor del mago. | Pedido del equipo: "tus manos se deben ver claramente", "esa aura alrededor tuyo es demasiado". |
+| 2026-12-25 | Lecciones sueltas (`Lessons`, guardadas en `Progression.learned`) en el panel del tutorial: capa dura, elementos, mezclar y cada Arte, una vez y cuando pasa. `Tutorial.wanted_upgrade()` decide por qué estrella se abre el cielo. | Pedido del equipo: tutorial al día; lo tardío no cabe al principio y tantas palabras molestan. |
+| 2026-12-25 | **HUD aligerado y recarga a la vista.** Todo lo que se lanza está en una sola barra abajo en el centro (`SpellBar`) y cada mano tiene su arco en la mira; pulsar antes de tiempo (`Events.cast_denied`) lo pone en rojo. El panel del mago pierde placa y rótulos, la barra del Pilón sólo sale al entregar o a menos de 13 m, y el valor de la bolsa sólo al recoger o llena. Los nombres flotantes de las estaciones (`StationLabels`) pasan a iconos que sólo salen a más de 32 m (`StationIcons`). | Pedido del equipo: "mucho HUD ahí, y no queda claro cuándo tu hechizo está en cooldown"; "molesto tantas palabras flotando, pondría iconos que sólo salgan cuando te alejas mucho". |
+| 2026-12-25 | **Alt suelta el ratón jugando** (`FreeMouse`, acción `free_mouse`) y **cursor propio** (`GameCursor`, cursor del sistema con imagen). Todo Control del HUD con `MOUSE_FILTER_STOP` recibe clics con el ratón suelto. Lo que pregunta si se está jugando usa `FreeMouse.playing()`; si hay pantalla abierta, `Hud.mouse_screen_open()` (una pantalla nueva se añade ahí). | Pedido del equipo. El cursor del sistema no tiene retraso aunque bajen los FPS, al contrario que un sprite dibujado por el juego. |
 
 ## 10. Preguntas abiertas
 

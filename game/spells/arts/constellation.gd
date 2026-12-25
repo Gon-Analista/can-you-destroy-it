@@ -1,7 +1,8 @@
 class_name Constellation
 extends SpellArt
-## Constelación (Rayo): el tiempo va a rastras y cada clic clava una estrella en el cristal,
-## unida a la anterior por un hilo de luz. Pinchar la primera cierra la figura. Al soltar, el
+## Constelación (Rayo): el tiempo va a rastras y cada clic clava una estrella en el cristal (o en
+## el aire, si no hay nada delante), unida a la anterior por un hilo de luz. Pinchar la primera, o
+## poner la última, cierra la figura; el HUD va diciendo el paso siguiente (`guide`). Entonces el
 ## rayo recorre los hilos de estrella en estrella y, si la cerraste, el cielo entero cae
 ## dentro de la figura. Se hace de noche y la figura que dibujas aparece también, gigante, entre las
 ## estrellas del cielo: al cerrarla se enciende, se ata a la tuya y se desploma sobre el cristal.
@@ -13,10 +14,19 @@ const COLLAPSE_SFX: AudioStream = preload("res://audio/sfx/sfx_star_collapse_01.
 const FINAL_SFX: AudioStream = preload("res://audio/sfx/sfx_star_final_01.ogg")
 const FIRE_SFX: AudioStream = preload("res://audio/sfx/sfx_star_fire_01.ogg")
 const MAX_STARS: int = 12
+## Los pasos, según lo que lleves hecho.
+# i18n
+const GUIDE: Array[String] = [
+	"APUNTA Y HAZ CLIC: PONES UNA ESTRELLA",
+	"MIRA A OTRO LADO Y HAZ CLIC: PONES OTRA",
+	"UNA MÁS Y YA PUEDES CERRAR LA FIGURA",
+	"PINCHA LA PRIMERA: SE CIERRA Y CAE EL CIELO",
+	"¡CLIC! AQUÍ SE CIERRA",
+]
 ## Metros por delante de la superficie a los que flota cada estrella.
 const LIFT: float = 1.4
 ## Ángulo (rad) alrededor de la primera estrella en el que un clic cierra la figura.
-const CLOSE_AT: float = 0.055
+const CLOSE_AT: float = 0.08
 ## Segundos entre estrella y estrella al descargar, y entre los rayos del cielo.
 const STEP_SEC: float = 0.09
 const SKY_STEP_SEC: float = 0.12
@@ -111,6 +121,25 @@ func pips() -> Vector2i:
 	return Vector2i(_stars.size(), total())
 
 
+func guide() -> String:
+	if _aims_first():
+		return GUIDE[4]
+	return GUIDE[mini(_stars.size(), 3)]
+
+
+## La primera estrella, en cuanto se puede cerrar la figura en ella.
+func pointer() -> Vector3:
+	return _stars[0].at if _stars.size() >= 3 and not closed else Vector3.INF
+
+
+## Se está mirando a la primera estrella y ya se puede cerrar.
+func _aims_first() -> bool:
+	if _stars.size() < 3:
+		return false
+	var to: Vector3 = _stars[0].at - arts.camera.global_position
+	return (-arts.camera.global_basis.z).angle_to(to) < CLOSE_AT
+
+
 func begin() -> bool:
 	if _firing >= 0.0:
 		return false
@@ -144,20 +173,21 @@ func place() -> void:
 	if _done or closed:
 		return
 	var eye: Vector3 = arts.camera.global_position
-	var forward: Vector3 = -arts.camera.global_basis.z
-	if _stars.size() >= 3 and forward.angle_to(_stars[0].at - eye) < CLOSE_AT:
+	if _aims_first():
 		_close()
 		return
 	if _stars.size() >= total():
 		return
 	var a: Dictionary = arts.aim()
-	if a["collider"] == null:
-		return
 	var s := Star.new()
+	s.at = a["position"]
+	if a["collider"] == null:
+		a = arts.landing(s.at)  # en el aire: el rayo cae a lo que tiene debajo
+	else:
+		# Flota hacia el mago (no hacia fuera del cristal): queda justo donde se pinchó.
+		s.at += (eye - s.at).normalized() * LIFT
 	s.normal = a["normal"]
 	s.ground = a["position"]
-	# Flota hacia el mago (no hacia fuera del cristal): queda justo donde se pinchó.
-	s.at = s.ground + (eye - s.ground).normalized() * LIFT
 	s.collider = a["collider"]
 	_stars.append(s)
 	_born[_stars.size() - 1] = _clock
@@ -169,6 +199,8 @@ func place() -> void:
 	AudioDirector.play_sfx(STAR_SFX, -5.0, 0.75 * notes[idx % notes.size()] * octave)
 	if arts.hands:
 		arts.hands.play_cast(idx % 2)
+	if _stars.size() >= total() and total() >= 3:
+		_close()  # la última cierra sola
 
 
 func _close() -> void:
@@ -187,9 +219,6 @@ func release() -> void:
 		_hide()
 		arts.stage.leave(self)
 		return
-	# Con todas puestas y sin clic de más, también se cierra sola: basta con no dejar huecos.
-	if not closed and _stars.size() >= total() and total() >= 3:
-		closed = true
 	_center = Star.new()
 	for s: Star in _stars:
 		_center.at += s.at / float(_stars.size())
@@ -228,8 +257,7 @@ func _drop(s: Star) -> void:
 	var eye: Vector3 = arts.camera.global_position
 	var r: Dictionary = arts.cast_ray(eye, eye + (s.at - eye).normalized() * 320.0)
 	if r.is_empty():
-		s.collider = _stars[0].collider
-		return
+		r = arts.landing(s.at)
 	s.at = r["position"]
 	s.normal = r["normal"]
 	s.collider = r["collider"]

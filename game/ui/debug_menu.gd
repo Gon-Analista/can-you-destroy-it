@@ -68,6 +68,7 @@ var _reset_button: Button
 var _reset_armed: float = 0.0
 var _fps_button: Button
 var _god_button: Button
+var _regrow_button: Button
 var _speed_buttons: Array[Button] = []
 var _level_buttons: Array[Button] = []
 var _star: ImageTexture
@@ -147,15 +148,7 @@ func _input(event: InputEvent) -> void:
 
 func _other_overlay_open() -> bool:
 	var hud: Hud = get_parent() as Hud
-	if hud == null:
-		return false
-	var book: Grimoire = hud.get_node_or_null(^"Grimoire") as Grimoire
-	var spells: SpellBook = hud.get_node_or_null(^"SpellBook") as SpellBook
-	return (
-		(hud.menu != null and hud.menu.is_open())
-		or (book != null and book.is_open)
-		or (spells != null and spells.is_open)
-	)
+	return hud != null and hud.mouse_screen_open()
 
 
 func _process(delta: float) -> void:
@@ -256,6 +249,9 @@ func _build() -> void:
 	row = _row(box, tr("CRISTAL"))
 	_button(row, tr("SIGUIENTE CAPA"), _next_layer)
 	_button(row, tr("REVELAR GEODA"), _reveal_geode)
+	_regrow_button = _button(row, tr("REGENERAR CADA %d S") % _regrow_sec(), _toggle_crystal_regrow)
+	_regrow_button.name = "CrystalRegrow"
+	_regrow_button.toggle_mode = true
 	row = _row(box, tr("FINAL"))
 	_button(row, tr("IR AL NÚCLEO (99 %)"), _go_to_core)
 	_button(row, tr("LANZAR GRAN CONVERGENCIA"), _cast_convergence)
@@ -387,6 +383,7 @@ func _refresh_states() -> void:
 		_mark(_speed_buttons[i], is_equal_approx(SPEEDS[i], HitStop.base_scale))
 	_fps_button.set_pressed_no_signal(Settings.show_fps)
 	_god_button.set_pressed_no_signal(god_mode)
+	_regrow_button.set_pressed_no_signal(Settings.crystal_regrow)
 
 
 static func _mark(b: Button, on: bool) -> void:
@@ -594,6 +591,22 @@ func _reveal_geode() -> void:
 		return
 	_main.debug_geode()
 	_feedback(tr("GEODA ABIERTA"), REVEAL_SFX)
+
+
+func _regrow_sec() -> int:
+	return roundi(GameState.BALANCE.crystal_regrow_sec)
+
+
+## El cristal se regenera solo cada pocos segundos (CrystalRegrowth). Queda activado al cerrar el
+## menú y también al volver a abrir el juego.
+func _toggle_crystal_regrow() -> void:
+	Settings.crystal_regrow = not Settings.crystal_regrow
+	Settings.save_settings()
+	Settings.changed.emit()
+	if Settings.crystal_regrow:
+		_feedback(tr("EL CRISTAL SE REGENERA CADA %d S") % _regrow_sec(), CRYSTAL_SFX)
+	else:
+		_feedback(tr("EL CRISTAL YA NO SE REGENERA"), TICK_SFX)
 
 
 func _add_hours(hours: float) -> void:

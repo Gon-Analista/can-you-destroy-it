@@ -76,12 +76,19 @@ uniform float depth_darken = 0.22;
 uniform float glint_density = 6.5;
 uniform float glint_energy = 3.0;
 
+// Una pieza cortada que se mueve (FallingCrystal): el dibujo se queda en el sitio del que salió, o
+// el veteado resbalaría por ella al caer.
+uniform bool detached = false;
+uniform mat4 rest_pose;
+
 varying vec3 world_pos;
+varying vec3 seen_pos;
 varying vec3 world_nrm;
 varying float v_depth;
 
 void vertex() {
-	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	seen_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_pos = detached ? (rest_pose * vec4(VERTEX, 1.0)).xyz : seen_pos;
 	world_nrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	v_depth = UV.x;
 }
@@ -171,7 +178,7 @@ vec2 voronoi_cell(vec3 p) {
 
 void fragment() {
 	vec3 n = normalize(world_nrm);
-	vec3 v = normalize(CAMERA_POSITION_WORLD - world_pos);
+	vec3 v = normalize(CAMERA_POSITION_WORLD - seen_pos);
 	vec3 L = normalize(-sun_dir);
 	// Sin variación por normal cuantizada: en una cara cuya normal caía cerca del borde de la
 	// cuantización, cada triángulo sacaba otro valor y salían hileras de dientes oscuros. La

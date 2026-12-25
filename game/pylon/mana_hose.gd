@@ -13,7 +13,7 @@ const BLOBS: int = 12
 const MERGE_BEFORE: float = 0.1
 
 ## Segundos que tarda el maná en llegar al Pilón.
-@export var travel_sec: float = 0.5
+@export var travel_sec: float = 0.75
 
 var _mat: ShaderMaterial
 var _blobs: PackedVector2Array = []

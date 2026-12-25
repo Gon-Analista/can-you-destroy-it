@@ -4,12 +4,11 @@ extends Resource
 ## partida y se queda para siempre. Cada nivel da un valor a una estadística (`stat`); todo número
 ## de diseño vive en el `.tres` (`data/legacy/`).
 ##
-## Hay dos clases (`group`): los **Dones**, que cambian cómo se juega (un punto débil que perseguir,
-## una racha que hay que cuidar, estrellas que caen, maná que crece si lo guardas, un buhito que
-## trabaja contigo), y la **Herencia**, lo que te llevas puesto al empezar.
+## Hay dos clases (`group`): los **Dones**, que cambian cómo se juega (una racha que hay que
+## cuidar, estrellas que caen, maná que crece si lo guardas, un buhito que trabaja contigo),
+## y la **Herencia**, lo que te llevas puesto al empezar.
 ##
 ## Estadísticas que entiende el juego (ver `Legacy` y `CrystalGifts`):
-## - `legacy_eye`: Ojo del Cristal, multiplicador del daño al dar en el punto débil (0 = sin ojo).
 ## - `legacy_fury`: Racha ardiente, daño extra (fracción) con la racha llena.
 ## - `legacy_star`: Estrella fugaz, segundos entre estrellas (0 = ninguna).
 ## - `legacy_interest`: Hucha encantada, fracción del maná guardado que se suma cada minuto.

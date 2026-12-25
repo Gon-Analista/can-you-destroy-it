@@ -2,7 +2,7 @@ class_name BalanceConfig
 extends Resource
 ## Números globales de balance. Nunca hardcodear estos valores en scripts.
 
-@export var total_essence: int = 1_000_000
+@export var total_essence: int = 3_000_000
 @export var spark_damage: int = 1
 @export var spark_cooldown_sec: float = 1.5
 @export var hand_capacity: int = 1
@@ -119,6 +119,11 @@ var mana_yield_at: PackedFloat32Array = PackedFloat32Array([0.0, 0.001, 0.004, 0
 ## Segundos de fiesta en el valle tras romper el Núcleo antes de la pantalla final.
 @export var ending_screen_delay_sec: float = 13.0
 
+@export_group("Depuración")
+## Segundos desde que el cristal empieza a romperse hasta que se regenera (CrystalRegrowth, menú
+## de depuración).
+@export var crystal_regrow_sec: float = 5.0
+
 @export_group("Nodos hito")
 ## Lanzamiento continuo (`autocast`): lo que hay que mantener un botón para que esa mano entre en
 ## ráfaga (antes, el clic de siempre). Corto para que se note, largo para no robar combinaciones.
@@ -148,23 +153,14 @@ var mana_yield_at: PackedFloat32Array = PackedFloat32Array([0.0, 0.001, 0.004, 0
 @export var legacy_speed_par_min: float = 150.0
 @export var legacy_speed_step_min: float = 12.0
 @export var legacy_speed_max: int = 6
-## Ojo del Cristal (Don): radio del punto débil (m), segundos hasta que se abre en otro sitio tras
-## acertarle, segundos que aguanta sin que le den antes de cambiar de sitio y alto en el que se
-## busca (m sobre el suelo, desde / hasta).
-@export var legacy_eye_radius: float = 2.2
-@export var legacy_eye_respawn_sec: float = 2.5
-@export var legacy_eye_wander_sec: float = 25.0
-@export var legacy_eye_min_height: float = 2.0
-@export var legacy_eye_max_height: float = 14.0
 ## Racha ardiente (Don): golpes seguidos para llegar al daño extra máximo.
 @export var legacy_fury_full_streak: int = 30
 ## Estrella fugaz (Don): lo que valen sus fragmentos son los últimos `legacy_star_worth_sec` s de
 ## daño del mago (como poco `legacy_star_min_worth`); cae a esta distancia (m) de la cara del
-## cristal y su columna de luz dura `legacy_star_beacon_sec` s.
+## cristal.
 @export var legacy_star_worth_sec: float = 30.0
 @export var legacy_star_min_worth: float = 60.0
 @export var legacy_star_ring_m: float = 9.0
-@export var legacy_star_beacon_sec: float = 35.0
 ## Hucha encantada (Don): cada `legacy_interest_sec` s el maná guardado crece su fracción, como
 ## mucho `legacy_interest_cap` de una vez.
 @export var legacy_interest_sec: float = 60.0

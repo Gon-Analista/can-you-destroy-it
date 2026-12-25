@@ -69,6 +69,9 @@ var art_style: int = ART_PAINTED
 ## Manos del mago: HANDS_BLENDER (en 3D, hechas en Blender, de serie) o HANDS_CLASSIC
 ## (7 poses de Sprite AI). Las aplica `WizardHands`.
 var hand_style: int = HANDS_BLENDER
+## Truco del menú de depuración: el cristal se regenera solo (CrystalRegrowth). Se guarda: una vez
+## activado, sigue así hasta que se apague.
+var crystal_regrow: bool = false
 ## Ya se abrió alguna vez el menú con Esc (deja de enseñarse la ayuda "ESC: MENÚ").
 var menu_hint_seen: bool = false
 ## Código del idioma elegido ("" = el del sistema si lo tenemos, si no inglés).
@@ -84,6 +87,7 @@ func _ready() -> void:
 	apply_video()
 	apply_art_style()
 	changed.connect(apply_art_style)
+	GameCursor.install(get_tree())
 
 
 ## Pasa el estilo gráfico a los shaders.
@@ -187,6 +191,7 @@ func restore_defaults() -> void:
 	world_detail = default_world_detail()
 	art_style = ART_PAINTED
 	hand_style = HANDS_BLENDER
+	crystal_regrow = false
 	bus_volumes = default_bus_volumes()
 	apply_all()
 
@@ -265,6 +270,7 @@ func save_settings() -> void:
 	cfg.set_value("video", "world_detail", world_detail)
 	cfg.set_value("video", "art_style", art_style)
 	cfg.set_value("video", "hand_style", hand_style)
+	cfg.set_value("debug", "crystal_regrow", crystal_regrow)
 	cfg.set_value("general", "locale", locale)
 	cfg.set_value("general", "menu_hint_seen", menu_hint_seen)
 	cfg.set_value("audio", "defaults_version", AUDIO_DEFAULTS_VERSION)
@@ -313,6 +319,7 @@ func load_settings() -> void:
 		HANDS_CLASSIC,
 		HANDS_BLENDER
 	)
+	crystal_regrow = VariantCast.to_bool(cfg.get_value("debug", "crystal_regrow", crystal_regrow))
 	locale = str(cfg.get_value("general", "locale", locale))
 	menu_hint_seen = VariantCast.to_bool(cfg.get_value("general", "menu_hint_seen", menu_hint_seen))
 	var audio_version: int = VariantCast.to_int(cfg.get_value("audio", "defaults_version", 1))

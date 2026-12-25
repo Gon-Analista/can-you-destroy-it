@@ -18,6 +18,9 @@ signal crystal_destroyed
 ## Se ha abierto una capa nueva del cristal (Corteza -> Manto Geódico -> ...).
 @warning_ignore("unused_signal")
 signal crystal_layer_changed(layer: CrystalLayerDef, index: int)
+## Un golpe del mago ha rebotado en `layer` por no tener nivel para ella.
+@warning_ignore("unused_signal")
+signal hit_too_weak(layer: CrystalLayerDef)
 @warning_ignore("unused_signal")
 signal geode_broken(position: Vector3)
 ## Un golpe dio en una Vena Resonante con su elemento débil (`element`: el de la vena).
@@ -54,6 +57,9 @@ signal grand_convergence_unlocked
 ## El cristal ya se ha resquebrajado y desprendido: el Núcleo flota a la vista (ver CoreReveal).
 @warning_ignore("unused_signal")
 signal core_revealed
+## El cristal vuelve a estar entero (truco de depuración, ver CrystalRegrowth).
+@warning_ignore("unused_signal")
+signal crystal_regrown
 ## Las manos empiezan a cargar la Gran Convergencia (`charging` true) o dejan de hacerlo.
 @warning_ignore("unused_signal")
 signal convergence_charging(charging: bool)
@@ -69,6 +75,9 @@ signal spell_ready
 ## Se quiso lanzar algo que cuesta `cost` y la Reserva no llega.
 @warning_ignore("unused_signal")
 signal reserve_empty(cost: float)
+## Se ha pulsado `action` (una mano o un Arte) con ese hechizo aún recargando.
+@warning_ignore("unused_signal")
+signal cast_denied(action: StringName)
 @warning_ignore("unused_signal")
 signal spell_combine_started(recipe: SpellRecipe)
 ## Carga por etapas de un combinado (ver ChargeStages): `stage` 0 al empezar (con `total`
@@ -149,12 +158,10 @@ signal critter_popped(at: Vector3, critter_id: StringName)
 ## Se empieza una partida nueva con lo heredado (modo Renacer); `rebirths` = veces renacido.
 @warning_ignore("unused_signal")
 signal rebirth_started(rebirths: int)
-## Dones del Renacer: la Hucha encantada suma `gain` de maná; el Ojo del Cristal recibe un golpe
-## (`mult` = daño); una Estrella fugaz cae en `at`.
+## Dones del Renacer: la Hucha encantada suma `gain` de maná; una Estrella fugaz
+## cae en `at`.
 @warning_ignore("unused_signal")
 signal interest_paid(gain: int)
-@warning_ignore("unused_signal")
-signal crystal_eye_hit(at: Vector3, mult: float)
 @warning_ignore("unused_signal")
 signal shooting_star_landed(at: Vector3)
 ## Un Sello del Núcleo se rompe (`left` = los que quedan en pie).

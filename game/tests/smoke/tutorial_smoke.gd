@@ -2,7 +2,7 @@ extends SceneTree
 ## Tutorial del principio: se sale de la casucha y se llega al cristal; la chispita de cada mano no
 ## hace nada ("clink"), juntar las manos hace 1 de daño y suelta un pedacito, se recoge,
 ## se le da al Tragón, se compran Potencia y la primera mejora de Bola de Fuego, y se recomienda
-## ampliar la bolsa.
+## ampliar la bolsa. Después, las lecciones sueltas (capa dura, elementos, Artes): una vez cada una.
 ## Ningún paso repite cómo se pulsa F (lo enseña el aviso de la mira, que se
 ## retira cuando ya se sabe) y la guía de objetivos apunta adonde toca en cada paso.
 ## godot --headless --path game --script res://tests/smoke/tutorial_smoke.gd
@@ -173,6 +173,13 @@ func _initialize() -> void:
 	)
 	var hints: Array[String] = []
 	ev.connect(&"hint", func(message: String, _color: Color) -> void: hints.append(message))
+	# Con 20 de maná hay mejoras más baratas: el cielo se abre por la que pide el tutorial.
+	var sky: Node = hud.get_node(^"Grimoire")
+	ev.emit_signal(&"grimoire_requested", true)
+	await process_frame
+	_check(is_same(sky.call(&"selected_node"), fireball), "el cielo señala la Bola de Fuego")
+	sky.call(&"close")
+	await create_timer(1.5).timeout
 	_check(VariantCast.to_bool(gs.call(&"buy_upgrade", fireball)), "se compra Bola de Fuego")
 	await process_frame
 	_check(not VariantCast.to_bool(tut.call(&"is_active")), "tutorial terminado")
@@ -209,8 +216,76 @@ func _initialize() -> void:
 	_check(
 		not VariantCast.to_bool(guide.call(&"has_new_upgrade")), "lo visto en el Grimorio se guarda"
 	)
+	await _check_lessons(tut, caster, grimoire)
 	print("tutorial_smoke: ", "OK" if _ok else "FALLO")
 	quit(0 if _ok else 1)
+
+
+## Lecciones de después: salen cuando toca, se van al hacerlas (o solas) y no vuelven.
+func _check_lessons(tut: Node, caster: Node, grimoire: Node) -> void:
+	var gs: Node = root.get_node(^"GameState")
+	var ev: Node = root.get_node(^"Events")
+	var prog: Progression = gs.get(&"progression")
+	while VariantCast.to_bool(grimoire.get(&"is_open")):
+		await process_frame
+	_check(_lesson(tut) == &"" and not (tut as Control).visible, "sin nada nuevo, sin panel")
+	# Capa dura: se lee y se quita sola.
+	var mantle: CrystalLayerDef = load("res://data/crystal/layer_geode_mantle.tres")
+	ev.emit_signal(&"hit_too_weak", mantle)
+	await process_frame
+	_check(_lesson(tut) == Lessons.HARD_LAYER, "rebotar enseña a subir la Potencia")
+	_check((tut as Control).visible, "y el panel se ve")
+	_check(_text(tut, &"_sub").contains(str(mantle.min_level)), "dice el nivel que pide la capa")
+	tut.set(&"_lesson_t", Lessons.READ_SEC)
+	await process_frame
+	await process_frame
+	_check(_lesson(tut) == &"" and not (tut as Control).visible, "se retira sola")
+	ev.emit_signal(&"hit_too_weak", mantle)
+	_check(_lesson(tut) == &"", "y no vuelve")
+	# Elementos: cambiar una mano y mezclar.
+	prog.upgrade_levels[&"awaken_frost"] = 1
+	ev.emit_signal(&"upgrade_bought", &"awaken_frost", 1)
+	_check(_lesson(tut) == Lessons.ELEMENT, "el segundo elemento enseña Q y E")
+	caster.call(&"cycle_element", 0)
+	await process_frame
+	await process_frame
+	_check(_lesson(tut) == Lessons.MIX, "cambiada la mano, a mezclar")
+	ev.emit_signal(&"spell_combine_started", caster.call(&"recipe_for_hands"))
+	_check(_lesson(tut) == &"", "mezclar la cumple")
+	prog.upgrade_levels[&"awaken_bolt"] = 1
+	ev.emit_signal(&"upgrade_bought", &"awaken_bolt", 1)
+	_check(_lesson(tut) == &"", "el tercer elemento ya no enseña nada")
+	# Artes: su tecla, hasta usarla.
+	prog.upgrade_levels[&"art_solar_forge"] = 1
+	ev.emit_signal(&"upgrade_bought", &"art_solar_forge", 1)
+	_check(_lesson(tut) == Lessons.art_key(&"art_solar_forge"), "un Arte nueva enseña su tecla")
+	_check(_text(tut, &"_title").contains(" Z"), "la Z (%s)" % _text(tut, &"_title"))
+	var reserve: ManaReserve = gs.get(&"reserve")
+	reserve.fill()
+	var arts: Node = caster.get(&"arts")
+	_check(VariantCast.to_bool(arts.call(&"try_begin", 0)), "se lanza la Forja Solar")
+	await process_frame
+	await process_frame
+	_check(_lesson(tut) == &"", "usarla la cumple")
+	arts.call(&"cancel")
+	# Lo aprendido se guarda; al renacer no se repite nada.
+	var saved := Progression.new(prog.total_essence)
+	saved.load_dict(prog.to_dict())
+	_check(Lessons.is_done(saved, Lessons.MIX), "las lecciones dadas se guardan")
+	var reborn := Progression.new(prog.total_essence)
+	Lessons.mark_all(reborn)
+	_check(
+		Lessons.for_upgrade(reborn, &"art_frost_dragon", 1).is_empty(), "al renacer no se repiten"
+	)
+	# Cada Arte del juego tiene su lección.
+	var arts_script: Script = arts.get_script()
+	var defs: Array = arts_script.get_script_constant_map()["DEFS"]
+	for d: ArtDef in defs:
+		_check(Lessons.ART_UPGRADES.has(d.unlock_upgrade), "lección para %s" % d.id)
+
+
+func _lesson(tut: Node) -> StringName:
+	return tut.call(&"lesson")
 
 
 ## Reglas puras de la guía (`Guidance`, sin autoloads).

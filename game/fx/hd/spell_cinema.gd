@@ -409,6 +409,7 @@ func _process(delta: float) -> void:
 	_mat.set_shader_parameter("punch", _punch_max * pow(_punch, 2.0) * _shake_scale())
 	_mat.set_shader_parameter("chroma", CHROMA * _chroma * flash)
 	_mat.set_shader_parameter("prism", prism * flash)
+	_mat.set_shader_parameter("hands_shown", 1.0 if hands and hands.visible else 0.0)
 	if ink == 0.0:
 		_mat.set_shader_parameter("jitter", Vector2.ZERO)
 	_mat.set_shader_parameter("focus", _focus * (1.0 if _charge_prism else 0.85))

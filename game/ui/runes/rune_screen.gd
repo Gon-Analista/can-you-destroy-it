@@ -458,6 +458,11 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 
+func _get_cursor_shape(_at: Vector2) -> int:
+	var over: bool = _hover >= 0 or _hover_btn >= 0 or _hover_slot >= 0
+	return CURSOR_POINTING_HAND if over else CURSOR_ARROW
+
+
 func _hover_at(p: Vector2) -> void:
 	p.x -= position.x
 	var tile: int = -1

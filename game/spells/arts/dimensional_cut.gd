@@ -1,18 +1,20 @@
 class_name DimensionalCut
 extends SpellArt
 ## Corte Dimensional (Arcano): el tiempo se para y el ratón pasa a ser una hoja. Mantén el clic y
-## arrastra para abrir cortes en el aire, de la forma que quieras; se quedan flotando delante de
-## ti. Al terminar (todos hechos, la tecla, clic derecho o el tiempo) el mundo arranca y los
-## cortes salen uno detrás de otro, creciendo, hasta partir el cristal por donde los dibujaste.
-## Cada uno deja abierta una grieta al vacío; con el último, la pantalla entera se parte por tus
-## trazos un instante y todo estalla a la vez.
+## arrastra para tirar tajos en el aire; se quedan flotando delante de ti, finos y rectos. Al
+## terminar (todos hechos, la tecla, clic derecho o el tiempo) el mundo arranca y salen uno detrás
+## de otro. Con el último la pantalla se parte un instante por tus trazos y vuelve el silencio: cada
+## tajo ha dejado sólo una línea, y entonces lo cortado resbala por ella y se cae (FallingCrystal).
+## No estalla nada: el daño es la pieza que arranca. Sin cristal delante, los tajos salen igual.
 
 const DRAW_SFX: AudioStream = preload("res://audio/sfx/sfx_cut_draw_01.ogg")
 const LAUNCH_SFX: AudioStream = preload("res://audio/sfx/sfx_cut_launch_01.ogg")
-## La pantalla se parte: tajo y vacío que aspira `HOLD_SEC` s, hasta el estallido.
+## La pantalla se parte: tajo y vacío que aspira `HOLD_SEC` s, hasta el silencio.
 const SPLIT_SFX: AudioStream = preload("res://audio/sfx/sfx_cut_split_01.ogg")
-## Todo estalla a la vez: el mundo se parte en dos.
-const RIFT_SFX: AudioStream = preload("res://audio/sfx/sfx_cut_rift_01.ogg")
+## La pieza se suelta, y da contra el suelo.
+const PART_SFX: AudioStream = preload("res://audio/sfx/sfx_facet_break_02.ogg")
+const FALL_SFX: AudioStream = preload("res://audio/sfx/sfx_quake_01.ogg")
+const BREAK_SFX: AudioStream = preload("res://audio/sfx/sfx_shard_break_03.ogg")
 const HIT_SFX: AudioStream = preload("res://audio/sfx/sfx_cut_hit_01.ogg")
 const MAX_CUTS: int = 10
 ## Distancia (m) a la que flotan los cortes recién hechos y hasta dónde llegan al salir.
@@ -22,22 +24,28 @@ const REACH: float = 260.0
 const STEP: float = 0.022
 const MAX_LEN: float = 1.05
 const MIN_LEN: float = 0.09
-## Golpes repartidos a lo largo de cada corte y profundidad (m) del de dentro.
-const SAMPLES: int = 7
-const INNER: float = 4.0
+## Rayos repartidos a lo largo de cada corte para saber dónde da.
+const SAMPLES: int = 9
+## Medio ancho (m) de la hoja: flotando y, al volar, lo que gana por metro.
+const BLADE: float = 0.11
+const BLADE_FAR: float = 0.009
+## Medio ancho (m) de la línea que deja: fijo y por metro de distancia (que se vea de lejos).
+const LINE: float = 0.05
+const LINE_FAR: float = 0.0022
+## Metros que se separa la línea de la superficie, hacia el mago.
+const LINE_OFF: float = 0.5
 ## Segundos entre un corte y el siguiente al salir; velocidad inicial (m/s) y aceleración.
 const STAGGER: float = 0.13
 const SPEED: float = 26.0
 const ACCEL: float = 330.0
-const SCAR_SEC: float = 3.4
-## La grieta al vacío: medio ancho (m) a nivel 1 y a nivel 15, y lo que se hincha al estallar.
-const RIFT := Vector2(1.5, 3.4)
-const RIFT_BURST: float = 1.7
+const SCAR_SEC: float = 1.4
+## Parte de lo que vale una pieza que suelta en fragmentos al romperse.
+const LOOT: float = 0.14
 ## Segundos reales que la pantalla sigue partida, y cuánto se separan las mitades y se abre la
 ## rendija (altos de pantalla).
 const HOLD_SEC: float = 0.62
-const HOLD_SLIDE: float = 0.032
-const HOLD_GAP: float = 0.007
+const HOLD_SLIDE: float = 0.013
+const HOLD_GAP: float = 0.0012
 ## Tope de espera a que lleguen todos (los que no dan en nada tardan en irse).
 const LAND_MAX: float = 0.95
 
@@ -58,7 +66,7 @@ class Cut:
 	var stop: PackedFloat32Array = PackedFloat32Array()
 	var marks: Array[Dictionary] = []
 	var landed: int = 0
-	## La raja que dejó en el cristal (puntos globales).
+	## La línea que dejó en el cristal (puntos globales).
 	var path: PackedVector3Array = PackedVector3Array()
 
 	func in_use() -> bool:
@@ -74,11 +82,8 @@ var _done: bool = false
 ## Segundos desde que salieron (-1: no hay ninguno en vuelo) y los reales de la pantalla partida.
 var _flight: float = -1.0
 var _hold: float = -1.0
-## El golpe grande: espera a que se parta la pantalla.
-var _last_hit: SpellHit
-var _last_target: Object
-## Segundos desde el estallido final (las grietas se hinchan y se cierran).
-var _burst_age: float = -1.0
+## Lo que se corta del cristal y cae.
+var _falling: FallingCrystal
 
 
 func _ready() -> void:
@@ -95,6 +100,11 @@ func _ready() -> void:
 			SpellArt.mat(mi).set_shader_parameter(&"hot", def.hot)
 			SpellArt.mat(mi).set_shader_parameter(&"seed", float(i) * 1.7)
 		_cuts.append(c)
+	_falling = FallingCrystal.new()
+	_falling.name = "FallingCrystal"
+	add_child(_falling)
+	_falling.parted.connect(_on_parted)
+	_falling.shattered.connect(_on_shattered)
 	set_process(false)
 
 
@@ -112,12 +122,11 @@ func cursor_uv() -> Vector2:
 
 func begin() -> bool:
 	if _flight >= 0.0 or _hold >= 0.0:
-		return false  # los de antes aún no han estallado
+		return false  # los de antes aún están saliendo
 	_cursor = Vector2(0.5, 0.5)
 	_made.clear()
 	_drawing = null
 	_done = false
-	_burst_age = -1.0
 	var look: Vector3 = arts.camera.global_position - arts.camera.global_basis.z * 50.0
 	arts.stage.enter(self, ArtStage.Backdrop.VOID, look, 0.5)
 	set_process(true)
@@ -211,8 +220,23 @@ func end_cut() -> void:
 		return
 	c.state = 0
 	c.age = 0.0
+	_straighten(c)
 	_made.append(c)
 	arts.shake(0.12)
+
+
+## Al soltar, el trazo se tensa: una recta de la primera punta a la más lejana.
+func _straighten(c: Cut) -> void:
+	var from: Vector3 = c.dirs[0]
+	var to: Vector3 = from
+	for d: Vector3 in c.dirs:
+		if from.angle_to(d) > from.angle_to(to):
+			to = d
+	c.length = maxf(from.angle_to(to), STEP)
+	var n: int = maxi(ceili(c.length / STEP), 4)
+	c.dirs.clear()
+	for i: int in n + 1:
+		c.dirs.append(from.slerp(to, float(i) / float(n)).normalized())
 
 
 func channel(_dt: float) -> bool:
@@ -226,7 +250,8 @@ func release() -> void:
 		arts.stage.leave(self)
 		return
 	_flight = 0.0
-	_last_hit = null
+	var crystal: MotherCrystal = arts.crystal()
+	var slashes: Array[CrystalCleaver.Slash] = []
 	# Cada corte vale por lo largo que es; con todos hechos y largos, el daño entero.
 	for i: int in _made.size():
 		var c: Cut = _made[i]
@@ -235,7 +260,13 @@ func release() -> void:
 		c.delay = STAGGER * float(i)
 		c.share = clampf(c.length / 0.5, 0.35, 1.0) / float(total())
 		_find_targets(c)
-	arts.shake(0.35)
+		var s: CrystalCleaver.Slash = _slash_of(c, crystal)
+		if s:
+			slashes.append(s)
+	if not slashes.is_empty():
+		# Se va calculando mientras vuelan; se suelta cuando la pantalla vuelve a juntarse.
+		_falling.cut(crystal, slashes)
+	arts.shake(0.2)
 	set_process(true)
 
 
@@ -283,8 +314,6 @@ func _process(delta: float) -> void:
 		busy = true
 		c.age += dt if c.state < 1 else delta
 		_animate(c, delta)
-	if _burst_age >= 0.0:
-		_burst_age += delta
 	if _flight >= 0.0:
 		_flight += delta
 		_wait_for_all()
@@ -304,10 +333,10 @@ func _animate(c: Cut, delta: float) -> void:
 			var pop: float = exp(-c.age * 7.0) if c.state == 0 else 0.0
 			m.set_shader_parameter(&"energy", 1.0 + pop * 1.6)
 			m.set_shader_parameter(&"gape", 0.42)
-			_draw_blade(c, 0.3 + 0.22 * pop)
+			_draw_blade(c, BLADE * (1.0 + 1.6 * pop))
 		1:
 			if c.age < c.delay:
-				_draw_blade(c, 0.3)
+				_draw_blade(c, BLADE)
 				return
 			if c.radius == FLOAT_AT:
 				AudioDirector.play_sfx(LAUNCH_SFX, -4.0, randf_range(0.92, 1.08))
@@ -316,7 +345,7 @@ func _animate(c: Cut, delta: float) -> void:
 			var t: float = c.age - c.delay
 			c.radius = FLOAT_AT + SPEED * t + 0.5 * ACCEL * t * t
 			# De lejos la hoja se afina en pantalla pero nunca se pierde.
-			_draw_blade(c, 0.4 + c.radius * 0.036)
+			_draw_blade(c, BLADE + c.radius * BLADE_FAR)
 			m.set_shader_parameter(&"energy", 1.5)
 			_land(c)
 			if c.radius >= REACH or (c.landed >= c.marks.size() and not c.marks.is_empty()):
@@ -327,13 +356,12 @@ func _animate(c: Cut, delta: float) -> void:
 			var k: float = clampf(c.age / SCAR_SEC, 0.0, 1.0)
 			SpellArt.mat(c.scar).set_shader_parameter(&"fade", 1.0 - k)
 			SpellArt.mat(c.scar).set_shader_parameter(&"clock", _clock)
-			_draw_rift(c, k)
+			_draw_line(c)
 			if k >= 1.0:
 				c.scar.visible = false
-				c.mesh.visible = false
 	if c.state == 1:
 		ScreenDistortion.pinch(
-			c.eye + c.dirs[c.dirs.size() >> 1] * c.radius, 3.0, 0.25 * delta * 60.0
+			c.eye + c.dirs[c.dirs.size() >> 1] * c.radius, 2.0, 0.12 * delta * 60.0
 		)
 
 
@@ -347,109 +375,137 @@ func _draw_blade(c: Cut, half: float) -> void:
 	SpellArt.draw_ribbon(c.mesh, pts, half, arts.camera.global_position)
 
 
-## Los puntos a los que ya ha llegado la hoja: en cada uno se arranca cristal, en la
-## superficie y por dentro. Sólo el del medio es un golpe con todo su efecto (el del último
-## corte, con su toma de cine): siete estallidos por corte tapaban la raja.
-func _land(c: Cut) -> void:
-	var crystal: MotherCrystal = arts.crystal()
-	var before: int = c.landed
-	var each: float = c.share / float(SAMPLES)
+## El tajo que hace en el cristal un corte: su plano pasa por el ojo y el trazo, así que la cara que
+## deja sigue justo la línea dibujada. null si no le da, o si ahí es demasiado duro para su nivel.
+func _slash_of(c: Cut, crystal: MotherCrystal) -> CrystalCleaver.Slash:
+	var at := PackedVector3Array()
+	var face := Vector3.ZERO
 	for mark: Dictionary in c.marks:
-		if mark.has("done"):
-			continue
+		var target: Object = mark["collider"]
+		if SpellArts.is_crystal(target):
+			var p: Vector3 = mark["position"]
+			var n: Vector3 = mark["normal"]
+			at.append(p)
+			face += n
+	if crystal == null or at.is_empty():
+		return null
+	var mid: Vector3 = at[at.size() >> 1]
+	face = face.normalized() if face.length_squared() > 0.01 else -c.dirs[c.dirs.size() >> 1]
+	var layer: int = crystal.layer_under(mid, face)
+	if GameState.LAYERS[layer].bite(level) <= 0.0:
+		# Rebota, y el cristal dice por qué.
+		crystal.receive_hit(arts.make_hit(self, mid, face, c.share, true))
+		return null
+	var up: Vector3 = c.dirs[0].cross(c.dirs[c.dirs.size() - 1]).normalized()
+	# Cae lo de arriba; en un tajo vertical, lo de fuera.
+	var side: float = up.y
+	if absf(side) < 0.2:
+		side = up.dot((mid - crystal.global_position) * Vector3(1.0, 0.0, 1.0))
+	if side < 0.0:
+		up = -up
+	var into: Vector3 = c.dirs[c.dirs.size() >> 1] * 0.5 - face
+	into = (into - up * into.dot(up)).normalized()
+	var s := CrystalCleaver.Slash.new()
+	var frame: Basis = crystal.global_basis.inverse()
+	s.at = crystal.to_local(mid)
+	s.up = (frame * up).normalized()
+	s.inward = (frame * into).normalized()
+	s.slope = clampf(face.dot(up) / maxf(-face.dot(into), 0.35), -0.4, 1.2)
+	s.half_width = maxf(at[0].distance_to(at[at.size() - 1]) * 0.5, 2.0)
+	# Como cualquier golpe: el daño, por lo que muerde en la capa a la que da.
+	var bite: float = GameState.LAYERS[layer].bite(level)
+	s.budget = arts.full_damage(def, level) * c.share * bite
+	s.allowed = CrystalHardness.mask(true, level)
+	# Lo que no quepa en la pieza va contra la capa más dura que ceda: si no, un tajo enorme en la
+	# Corteza se llevaría el Corazón como si fuera Corteza.
+	s.rest = CrystalHardness.overflow(layer, level, s.allowed)
+	return s
+
+
+## Cuándo ha llegado la hoja a cada sitio. Aquí no se rompe nada: sólo suena y queda la línea.
+func _land(c: Cut) -> void:
+	var before: int = c.landed
+	for mark: Dictionary in c.marks:
 		var i: int = mark["index"]
-		if c.radius < c.stop[i]:
+		if mark.has("done") or c.radius < c.stop[i]:
 			continue
 		mark["done"] = true
 		c.landed += 1
-		var at: Vector3 = mark["position"]
-		var n: Vector3 = mark["normal"]
-		var target: Object = mark["collider"]
-		var solid: bool = SpellArts.is_crystal(target)
-		if c.landed == (c.marks.size() + 1) >> 1:
-			var last: bool = _made.is_empty() or c == _made[_made.size() - 1]
-			var hit: SpellHit = arts.make_hit(self, at, n, each, not last)
-			hit.direction = c.dirs[i]
-			if last:
-				# El grande no cae al llegar: cae cuando se parte la pantalla (`_shatter`).
-				_last_hit = hit
-				_last_target = target
-			else:
-				hit.fx_scale *= 0.3
-				arts.strike(hit, target)
-		elif crystal and solid:
-			arts.dig(self, at, n, each * 0.68)
-			crystal.draw_bolt(
-				at, at + n * 0.5 + Vector3.UP * randf_range(2.0, 6.0), 0.2, def.hot, 0.25
-			)
-		if crystal and solid:
-			arts.dig(self, at + c.dirs[i] * INNER, -c.dirs[i], each * 0.32)
-			crystal.add_crack(at, 2.4)
 	if before == 0 and c.landed > 0:
-		AudioDirector.play_sfx(HIT_SFX, -3.0, randf_range(0.94, 1.04), AudioDirector.VALLEY_BUS)
-		arts.shake(0.4)
+		AudioDirector.play_sfx(HIT_SFX, -5.0, randf_range(1.0, 1.12), AudioDirector.VALLEY_BUS)
+		arts.shake(0.12)
 	if c.landed >= c.marks.size() and c.landed > 1:
 		_leave_scar(c)
 
 
-## La línea al rojo que queda en el cristal por donde pasó el corte.
+## La línea de luz que queda por donde pasó el corte.
 func _leave_scar(c: Cut) -> void:
 	c.path.clear()
 	for i: int in c.dirs.size():
 		if c.stop[i] < REACH * 0.9:
-			c.path.append(c.eye + c.dirs[i] * (c.stop[i] - 2.5))
+			c.path.append(c.eye + c.dirs[i] * (c.stop[i] - LINE_OFF))
+	c.mesh.visible = false
 	if c.path.size() < 2:
 		return
-	SpellArt.mat(c.scar).set_shader_parameter(&"energy", 1.1)
+	SpellArt.mat(c.scar).set_shader_parameter(&"energy", 1.5)
 	c.scar.visible = true
-	c.mesh.visible = true
 	c.state = 2
 	c.age = 0.0
-	_draw_rift(c, 0.0)
+	_draw_line(c)
 
 
-## La grieta abierta en el cristal: se abre de golpe, respira, se hincha con el estallido y se
-## cierra.
-func _draw_rift(c: Cut, k: float) -> void:
-	var wide: float = lerpf(RIFT.x, RIFT.y, float(level - 1) / 14.0)
-	wide *= smoothstep(0.0, 0.16, c.age) * (1.0 + 0.08 * sin(_clock * 11.0 + c.delay * 30.0))
-	if _burst_age >= 0.0:
-		wide *= lerpf(RIFT_BURST, 1.0, smoothstep(0.0, 0.7, _burst_age))
-	wide *= 1.0 - smoothstep(0.45, 0.95, k)
+func _draw_line(c: Cut) -> void:
 	var eye: Vector3 = arts.camera.global_position
-	SpellArt.draw_ribbon(c.mesh, c.path, maxf(wide, 0.02), eye)
-	SpellArt.draw_ribbon(c.scar, c.path, maxf(wide * 0.35, 0.3), eye)
-	SpellArt.mat(c.mesh).set_shader_parameter(&"energy", 0.9)
-	SpellArt.mat(c.mesh).set_shader_parameter(&"gape", 0.72)
+	var far: float = eye.distance_to(c.path[c.path.size() >> 1])
+	SpellArt.draw_ribbon(c.scar, c.path, LINE + LINE_FAR * far, eye)
+
+
+## Se suelta una pieza: el cristal ya la ha descontado; aquí se dice cuánto y se oye.
+func _on_parted(at: Vector3, normal: Vector3, essence: float, layer: int) -> void:
+	var hit: SpellHit = arts.make_hit(self, at, normal, 0.0, true)
+	hit.damage = maxi(1, roundi(essence))
+	hit.layer = layer
+	hit.echo = true  # cuenta y enseña su número, pero sin viñeta de impacto ni onda
+	Events.spell_impacted.emit(hit)
+	AudioDirector.play_sfx(PART_SFX, -6.0, randf_range(0.8, 0.95), AudioDirector.VALLEY_BUS)
+
+
+## Y se rompe contra el suelo: pesa lo que pesa.
+func _on_shattered(at: Vector3, radius: float, layer: int, worth: float) -> void:
+	arts.stage.crumble(at, radius, layer)
+	var shards := get_tree().get_first_node_in_group(&"shard_pool") as ShardPool
+	if shards:
+		shards.spawn_worth(at + Vector3.UP, Vector3.UP, worth * LOOT, 1.0, layer)
+	var near: float = 1.0 - clampf(arts.camera.global_position.distance_to(at) / 160.0, 0.0, 0.8)
+	var heavy: float = clampf(radius / 24.0, 0.1, 1.0)
+	arts.shake(0.75 * heavy * near)
+	var deep: float = lerpf(1.25, 0.8, heavy)
+	AudioDirector.play_sfx(FALL_SFX, lerpf(-14.0, -2.0, heavy), deep, AudioDirector.VALLEY_BUS)
+	AudioDirector.play_sfx(BREAK_SFX, -6.0, deep, AudioDirector.VALLEY_BUS)
 
 
 ## Han llegado todos (o ya no van a llegar): el mundo se para y se parte la pantalla.
 func _wait_for_all() -> void:
 	var late: float = STAGGER * float(_made.size() - 1) + LAND_MAX
-	var any: bool = false
 	for c: Cut in _made:
-		any = any or c.landed > 0
 		if c.state == 1 and c.landed < c.marks.size() and _flight < late:
 			return
 	if _flight < STAGGER * float(_made.size()):
 		return
 	_flight = -1.0
-	if not any:
-		arts.stage.leave(self)
-		return
 	_hold = 0.0
 	AudioDirector.play_sfx(SPLIT_SFX, 1.0)
 	if arts.active() == null:
 		HitStop.set_world(0.02)
 
 
-## La imagen se separa por cada trazo, con dos fogonazos de tinta: al partirse y al estallar.
+## La imagen se separa por cada trazo, con un fogonazo de tinta al partirse.
 func _split_screen() -> void:
 	var k: float = clampf(_hold / HOLD_SEC, 0.0, 1.0)
 	if k >= 1.0:
 		_hold = -1.0
 		arts.stage.split(PackedVector4Array(), 0.0, 0.0, 0.0, def.color)
-		_shatter()
+		_let_go()
 		return
 	var lines := PackedVector4Array()
 	var cam: Camera3D = arts.camera
@@ -464,36 +520,23 @@ func _split_screen() -> void:
 		if p.distance_squared_to(q) > 1e-5:
 			lines.append(Vector4(p.x, p.y, q.x - p.x, q.y - p.y))
 	var open: float = 1.0 - pow(1.0 - minf(k * 2.2, 1.0), 4.0)
-	var ink: float = 1.0 if k < 0.14 or k > 0.88 else 0.0
-	arts.stage.split(lines, HOLD_SLIDE * (open + 0.25 * k), HOLD_GAP * open, ink, def.color)
+	var ink: float = 1.0 if k < 0.14 else 0.0
+	arts.stage.split(
+		lines, HOLD_SLIDE * open * (1.0 - smoothstep(0.8, 1.0, k)), HOLD_GAP * open, ink, def.color
+	)
 
 
-## Todo estalla a la vez: el golpe grande, las grietas y el remate.
-func _shatter() -> void:
+## La pantalla se junta y el mundo sigue: lo cortado empieza a resbalar.
+func _let_go() -> void:
 	if arts.active() == null:
 		HitStop.set_world(1.0)
-	_burst_age = 0.0
-	AudioDirector.play_sfx(RIFT_SFX, 1.0, 1.0, AudioDirector.VALLEY_BUS)
-	var at := Vector3.ZERO
-	var normal := Vector3.ZERO
-	var n: int = 0
+	_falling.drop()
 	for c: Cut in _made:
-		c.age = minf(c.age, SCAR_SEC * 0.3)
-		for mark: Dictionary in c.marks:
-			var p: Vector3 = mark["position"]
-			var face: Vector3 = mark["normal"]
-			at += p
-			normal += face
-			n += 1
-	at /= float(maxi(n, 1))
-	normal = normal.normalized() if normal.length_squared() > 0.01 else Vector3.UP
-	if _last_hit:
-		arts.strike(_last_hit, _last_target)
-		_last_hit = null
-	var full: float = float(_made.size()) / float(total())
-	arts.stage.finale(self, at, normal, full)
-	arts.stage.rain(self, at, ArtStage.finale_radius(level), 1.2)
-	arts.stage.leave(self, 1.5)
+		c.age = 0.0
+		if c.state == 1:
+			c.state = 0
+			c.mesh.visible = false
+	arts.stage.leave(self, 1.6 if _falling.is_busy() else 0.5)
 
 
 func _exit_tree() -> void:

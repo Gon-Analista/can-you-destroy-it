@@ -30,7 +30,7 @@ const CHECK: PackedStringArray = [
 const NUKE_NAMES: PackedStringArray = ["CATACLISMO", "EXTINCIÓN", "FIN DEL MUNDO"]
 # i18n
 const NUKE_TEXTS: PackedStringArray = [
-	"Con las dos manos ya no es un hechizo: es una bomba, con su cúpula, su anillo y su hongo.",
+	"Con las dos manos ya no es un hechizo: es una bomba, con su cúpula, su anillo y su pilar de luz.",
 	"Una bomba todavía más grande. El valle entero se entera.",
 	"El último nivel. No hay nada más fuerte.",
 ]

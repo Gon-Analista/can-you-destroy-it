@@ -1,6 +1,6 @@
 shader_type canvas_item;
 // La pantalla partida del Corte Dimensional: cada corte es una recta que separa la imagen en dos
-// mitades desplazadas en sentidos contrarios; por la rendija se ve el vacío.
+// mitades desplazadas en sentidos contrarios; entre ellas, una línea finísima de luz.
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear, repeat_disable;
 
 const int MAX_LINES = 10;
@@ -30,8 +30,8 @@ void fragment() {
 	float l = dot(c, vec3(0.3, 0.59, 0.11));
 	c = mix(c, mix(color * 0.1, vec3(1.0, 0.97, 1.0), smoothstep(0.25, 0.7, l)), ink);
 	float hole = 1.0 - smoothstep(gap * 0.75, gap, near);
-	float edge = exp(-pow((near - gap) / 0.004, 2.0)) * step(0.0001, gap);
+	float edge = exp(-pow((near - gap) / 0.0016, 2.0)) * step(0.0001, gap);
 	c = mix(c, color * 0.05, hole);
-	c += (vec3(1.0, 0.92, 1.0) * edge + color * exp(-near / 0.02) * 0.6 * step(0.0001, gap));
+	c += (vec3(1.0, 0.92, 1.0) * edge + color * exp(-near / 0.007) * 0.45 * step(0.0001, gap));
 	COLOR = vec4(c, 1.0);
 }

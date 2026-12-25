@@ -6,6 +6,8 @@ extends Node3D
 ## trozos; las capas (GDD 6) van por profundidad y la esencia que quita un golpe es el volumen que
 ## arranca por la densidad de su capa. Los Dones del Renacer viven en su hijo `Gifts`.
 
+## Parte del golpe que tiene que caber en su cráter para contarlo entero (ver `dig`).
+const OVERFLOW_FIT: float = 0.6
 const CRYSTAL_SHADER: Shader = preload("res://crystal/crystal.gdshader")
 const MAX_HITS: int = 6
 const MAX_CRACKS: int = 16
@@ -161,7 +163,7 @@ func _ready() -> void:
 	add_child(_chunks)
 	_chunks.setup(volume, _material, _body)
 	var meshes: Dictionary[int, Array] = pre[&"meshes"]
-	_chunks.apply_all(meshes)
+	_chunks.apply_all(meshes, pre[&"resumed"])
 	_shards = ShardPool.new()
 	_shards.name = "Shards"
 	add_child(_shards)
@@ -215,6 +217,7 @@ func _ready() -> void:
 	_burn_fire.name = "Burn"
 	_burn_fire.burned.connect(_on_burn_tick)
 	add_child(_burn_fire)
+	CrystalRegrowth.attach(self)
 	for i: int in MAX_BURNS:
 		_burns.append(Vector4(0, 0, 0, -1))
 		_burn_radius.append(0.0)
@@ -354,6 +357,8 @@ func receive_hit(hit: SpellHit) -> void:
 		_too_hard(hit)
 		return
 	hit.layer = _hit_layer
+	# Lo que no cupo en el cráter no cuenta: ni en el número ni en los fragmentos.
+	hit.damage = clampi(roundi(removed), 1, hit.damage)
 	var tier: SpellTier = hit.tier
 	var fx_size: float = hit.size * hit.fx_scale  # lo que se ve (los cargados a tope, más)
 	_hits[_hit_index] = Vector4(hit.position.x, hit.position.y, hit.position.z, _now)
@@ -579,6 +584,12 @@ func dig(
 	if is_zero_approx(VariantCast.to_float(hole["essence"])) and (allowed >> (layer + 1)) & 1 == 0:
 		_hit_layer = layer + 1
 		return -1.0
+	var fit: float = clampf(VariantCast.to_float(hole["essence"]) / goal, 0.0, 1.0)
+	if fit < OVERFLOW_FIT:
+		# No cabe todo en el cráter: el resto lo sacan las réplicas de otras capas, así que se
+		# cuenta con la dureza de la más dura que ceda. Si no, un golpe enorme en la Corteza se
+		# llevaba el Corazón como si fuera Corteza.
+		damage *= fit + (1.0 - fit) * CrystalHardness.overflow(layer, level, allowed)
 	return apply_carve(hole, center, radius, damage)
 
 
@@ -666,6 +677,21 @@ func add_crack(at: Vector3, radius: float) -> void:
 	_material.set_shader_parameter("cracks", _cracks)
 
 
+## Para CrystalRegrowth: vuelve a estar entero; fuera grietas, quemaduras, zonas débiles y cuentas.
+func mend() -> void:
+	_essence_acc = 0.0
+	_layer = 0
+	_hit_layer = 0
+	_cracks.fill(Vector4.ZERO)
+	_material.set_shader_parameter("cracks", _cracks)
+	_burns.fill(Vector4(0, 0, 0, -1))
+	_material.set_shader_parameter("burns", _burns)
+	_weak_pos.fill(Vector4(0, 0, 0, -1))
+	_weak_end.fill(-1.0)
+	_push_weak()
+	flash(0.6)
+
+
 ## Para CrystalGeodes: un sonido de acento del cristal.
 func play_accent(stream: AudioStream, pitch: float, db: float) -> void:
 	_accent_player.stream = SoundTakes.of(stream)
@@ -727,6 +753,8 @@ func _too_hard(hit: SpellHit) -> void:
 	if hit.by_player and not core_answered and _now - _hard_hint_at > 5.0:
 		_hard_hint_at = _now
 		Events.hint.emit(CrystalHardness.why(layer, hit.level), layer.col_light.lightened(0.3))
+		if hit.level < layer.min_level and not layer.immune:
+			Events.hit_too_weak.emit(layer)
 	set_process(true)
 
 

@@ -89,11 +89,7 @@ func prompt() -> String:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if (
-		event.is_action_pressed(&"interact")
-		and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
-		and player_can_open()
-	):
+	if event.is_action_pressed(&"interact") and FreeMouse.playing() and player_can_open():
 		get_viewport().set_input_as_handled()
 		open_door()
 

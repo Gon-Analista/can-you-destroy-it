@@ -12,7 +12,7 @@ const MAX_RADIUS: float = 17.5
 ## Radio mínimo (m) de una réplica.
 const MIN_RADIUS: float = 3.0
 ## Deuda (esencia) desde la que hay réplicas; la menor la van compensando los golpes siguientes.
-const THRESHOLD: float = 300.0
+const THRESHOLD: float = 900.0
 ## Cuánto puede subir o bajar un golpe su cráter para compensar la deuda (parte del daño).
 const REPAY_MORE: float = 0.5
 const REPAY_LESS: float = 0.4
@@ -30,6 +30,9 @@ const SEARCH_RAYS: int = 10
 ## Diferencia (parte del total) entre lo contado y lo que queda a partir de la que una partida
 ## cargada se pone al día (por debajo es el redondeo de mirar una de cada 2 celdas).
 const LOAD_TOLERANCE: float = 0.02
+
+## Hasta el próximo golpe, sólo polvo: lo que se viene abajo tras un corte limpio no estalla.
+var quiet: bool = false
 
 var _crystal: MotherCrystal
 ## Esencia contada y aún no arrancada (> 0) o arrancada de más (< 0).
@@ -68,6 +71,7 @@ func aim(at: Vector3, allowed: int) -> void:
 		_allowed = allowed
 		_top = INF  # con otras capas, lo más alto que cede es otro
 	_shocks = 0
+	quiet = false
 	_wait = maxf(_wait, 0.12)
 
 
@@ -91,6 +95,17 @@ func is_busy() -> bool:
 ## Olvida la cuenta (no queda cristal que arrancar o el Núcleo ya está expuesto).
 func clear() -> void:
 	_debt = 0.0
+
+
+## El cristal vuelve a estar entero (CrystalRegrowth).
+func reset() -> void:
+	clear()
+	_top = INF
+
+
+## Un hilo mide todavía el cristal de la partida cargada.
+func is_measuring() -> bool:
+	return _load_task >= 0
 
 
 func _process(delta: float) -> void:
@@ -129,7 +144,7 @@ func _shock() -> void:
 	)
 	_shocks += 1
 	_crystal.aftershock(
-		p + Vector3.DOWN * radius * sink, radius, allowed, _shocks <= FULL_FX_SHOCKS
+		p + Vector3.DOWN * radius * sink, radius, allowed, not quiet and _shocks <= FULL_FX_SHOCKS
 	)
 
 

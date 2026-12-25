@@ -327,6 +327,22 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+func _get_cursor_shape(at: Vector2) -> int:
+	var local: Vector2 = at - _ofs()
+	var over: bool = _row_at(local) >= 0
+	for t: int in _tab_count():
+		over = over or _tab_rect(t).has_point(local)
+	return CURSOR_POINTING_HAND if over else CURSOR_ARROW
+
+
+## Fila de la lista bajo `local`, o -1.
+func _row_at(local: Vector2) -> int:
+	if local.x <= LEFT.position.x or local.x >= LEFT.end.x:
+		return -1
+	var i: int = floori((local.y - LIST_Y) / ROW_H)
+	return i if i >= 0 and i < _list().size() else -1
+
+
 func _gui_input(event: InputEvent) -> void:
 	var pos := Vector2(-1, -1)
 	if event is InputEventMouseMotion:
@@ -340,10 +356,12 @@ func _gui_input(event: InputEvent) -> void:
 		for t: int in _tab_count():
 			if _tab_rect(t).has_point(local):
 				open_page(t)
-	if local.x > LEFT.position.x and local.x < LEFT.end.x:
-		var i: int = floori((local.y - LIST_Y) / ROW_H)
-		if i >= 0 and i < _list().size():
-			_select(i)
+		# Un clic fuera del libro lo cierra (las pestañas asoman por arriba).
+		if not BOOK.grow_side(SIDE_TOP, TAB_H).grow(4).has_point(local):
+			close()
+	var row: int = _row_at(local)
+	if row >= 0:
+		_select(row)
 	accept_event()
 
 

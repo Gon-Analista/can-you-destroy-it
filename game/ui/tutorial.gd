@@ -6,13 +6,16 @@ extends Control
 ## 2. El otro clic: la otra mano, igual de lamentable.
 ## 3. Los dos clics a la vez: juntas los hechizos. Sigue siendo malo, pero hace 1 de daño y
 ##    cae un pedacito. (Si juntas las manos antes, los pasos 1 y 2 se dan por sabidos.)
-## 4. Recógelo y tritúralo. 5. Junta maná para Potencia y la primera mejora de Bola de Fuego.
+## 4. Recógelo y dáselo al Tragón. 5. Junta maná para Potencia y la primera mejora de Bola de
+##    Fuego, que se compran mirando al cielo (Tab): el cielo se abre por la estrella que toca.
 ## 6. Recomienda la Bolsa de aprendiz y termina.
 ## El panel dice QUÉ hacer; el CÓMO de cada tecla lo enseña el aviso junto a la mira cuando toca
 ## (y deja de hacerlo cuando ya se sabe), y la guía de objetivos (`ObjectiveGuide`) dice ADÓNDE
 ## ir. Así ninguna instrucción se repite. Cada paso avanza con lo que pasa de verdad en el juego
 ## (señales de Events). Empieza al abrir la puerta de la casucha y se guarda
 ## (`Progression.tutorial_step`).
+## Lo que llega más tarde (capas duras, elementos, Artes) lo enseña el mismo panel una sola vez,
+## cuando pasa de verdad (`Lessons`), y se quita al hacerlo o al cabo de unos segundos.
 
 # DONE conserva su valor en las partidas guardadas.
 enum Step {
@@ -83,6 +86,14 @@ var _wait_reaction: bool = false
 ## Mano con la que se lanzó el primer clic (el segundo paso pide la otra).
 var _first_side: int = 0
 var _box := Rect2(170, BOX_Y, 300, BOX_H)
+## Lecciones en espera; la primera es la que se enseña.
+var _lessons: Array[StringName] = []
+var _lesson_t: float = 0.0
+var _hard_layer: CrystalLayerDef
+## Elementos de las manos al empezar la lección, para saber si se ha cambiado alguno.
+var _hands_were := Vector2i.ZERO
+var _caster: SpellCaster
+var _grimoire: Grimoire
 
 
 func _ready() -> void:
@@ -103,6 +114,8 @@ func _ready() -> void:
 	Events.mana_changed.connect(_on_mana)
 	Events.upgrade_bought.connect(_on_upgrade_bought)
 	Events.locale_changed.connect(_refresh)
+	Events.hit_too_weak.connect(_on_too_weak)
+	Events.spell_combine_started.connect(_on_combine_started)
 	resized.connect(_layout)
 	_watch_door.call_deferred()
 	_refresh()
@@ -129,10 +142,27 @@ func guide_phase() -> int:
 	return GUIDE_PHASES[clampi(step, 0, GUIDE_PHASES.size() - 1)]
 
 
-## Modo demo y pruebas: sin tutorial.
+## El panel está a la vista, con un paso o con una lección.
+func is_showing() -> bool:
+	return visible
+
+
+## La mejora que pide el paso actual (el cielo se abre por su estrella), o null.
+func wanted_upgrade() -> UpgradeNode:
+	match step:
+		Step.EARN, Step.BUY:
+			return FIRST_UPGRADE
+		Step.EARN_FIREBALL, Step.BUY_FIREBALL:
+			return FIREBALL_UPGRADE
+	return null
+
+
+## Modo demo y pruebas: sin tutorial ni lecciones.
 func skip() -> void:
 	step = Step.DONE
 	GameState.progression.tutorial_step = Step.DONE
+	_lessons.clear()
+	Lessons.mark_all(GameState.progression)
 	_refresh()
 
 
@@ -199,6 +229,12 @@ func _reach(s: int) -> void:
 
 
 func _on_upgrade_bought(id: StringName, _level: int) -> void:
+	if step == Step.DONE and _find_nodes():
+		var known: int = 0
+		for el: ElementDef in SpellCaster.ELEMENTS:
+			known += int(_caster.is_unlocked(el))
+		for key: StringName in Lessons.for_upgrade(GameState.progression, id, known):
+			_teach(key)
 	if id == FIRST_UPGRADE.id and step in [Step.EARN, Step.BUY]:
 		_set_step(Step.BUY)
 		_reach(Step.BUY)
@@ -214,6 +250,130 @@ func _finish() -> void:
 	else:
 		Events.hint.emit(tr("¡AHORA SÍ ERES UN MAGO! (CASI)"), C_GOLD)
 	SaveSystem.save_game()
+
+
+# --- Lecciones -----------------------------------------------------------------------------------
+
+
+func _find_nodes() -> bool:
+	if _caster == null:
+		var player: Player = get_tree().get_first_node_in_group(&"player") as Player
+		_caster = player.get_caster() if player else null
+	if _grimoire == null:
+		_grimoire = get_tree().get_first_node_in_group(&"grimoire") as Grimoire
+	return _caster != null and _grimoire != null
+
+
+## La lección que se enseña ahora, o vacío.
+func lesson() -> StringName:
+	return _lessons[0] if step == Step.DONE and not _lessons.is_empty() else &""
+
+
+func _teach(key: StringName) -> void:
+	if _lessons.has(key):
+		return
+	_lessons.append(key)
+	if _lessons.size() == 1:
+		_start_lesson()
+
+
+func _start_lesson() -> void:
+	_lesson_t = 0.0
+	_t = 0.0
+	_pop = 1.0
+	if _find_nodes():
+		_hands_were = Vector2i(_caster.hand_element[0], _caster.hand_element[1])
+	_refresh()
+
+
+## Aprendida o retirada: no vuelve.
+func _end_lesson(learned: bool) -> void:
+	GameState.progression.learned[_lessons.pop_front()] = 1
+	if learned:
+		AudioDirector.play_sfx(OK_SFX, -10.0, 1.3)
+	_start_lesson()
+
+
+## Con el cielo abierto el panel no se ve: la lección espera.
+func _tick_lesson(delta: float) -> void:
+	if lesson() == &"" or not _find_nodes() or _grimoire.is_open:
+		return
+	_lesson_t += delta
+	if _lesson_done(lesson()):
+		_end_lesson(true)
+	elif _lesson_t >= Lessons.seconds(lesson()):
+		_end_lesson(false)
+
+
+func _lesson_done(key: StringName) -> bool:
+	if key == Lessons.ELEMENT:
+		return Vector2i(_caster.hand_element[0], _caster.hand_element[1]) != _hands_were
+	var i: int = _art_index(key)
+	if i < 0:
+		return false
+	var active: SpellArt = _caster.arts.active()
+	return (
+		_caster.arts.cooldown_left(i) > 0.0 or (active != null and active.def == SpellArts.DEFS[i])
+	)
+
+
+func _art_index(key: StringName) -> int:
+	for i: int in SpellArts.DEFS.size():
+		if Lessons.art_key(SpellArts.DEFS[i].unlock_upgrade) == key:
+			return i
+	return -1
+
+
+## Un golpe ha rebotado por falta de nivel.
+func _on_too_weak(layer: CrystalLayerDef) -> void:
+	if step == Step.DONE and not Lessons.is_done(GameState.progression, Lessons.HARD_LAYER):
+		_hard_layer = layer
+		_teach(Lessons.HARD_LAYER)
+
+
+## Mezclar dos elementos distintos da por sabidas las dos lecciones de elementos.
+func _on_combine_started(recipe: SpellRecipe) -> void:
+	if recipe == null or recipe.elements.size() < 2 or recipe.elements[0] == recipe.elements[1]:
+		return
+	GameState.progression.learned[Lessons.MIX] = 1
+	if lesson() == Lessons.MIX:
+		_end_lesson(true)
+	else:
+		_lessons.erase(Lessons.MIX)
+
+
+func _lesson_title(key: StringName) -> String:
+	match key:
+		Lessons.HARD_LAYER:
+			return tr("SUBE LA POTENCIA DE TUS HECHIZOS")
+		Lessons.ELEMENT:
+			return (
+				tr("%s Y %s: ELEMENTO DE CADA MANO")
+				% [SpellBar.key_of(&"cycle_element_left"), SpellBar.key_of(&"cycle_element_right")]
+			)
+		Lessons.MIX:
+			return tr("JUNTA DOS ELEMENTOS DISTINTOS")
+	var i: int = _art_index(key)
+	if i < 0:
+		return ""
+	var d: ArtDef = SpellArts.DEFS[i]
+	return tr("PULSA %s: %s") % [SpellBar.key_of(d.action), tr(d.display_name).to_upper()]
+
+
+func _lesson_sub(key: StringName) -> String:
+	match key:
+		Lessons.HARD_LAYER:
+			return tr("Cada estrella es un nivel, y esta capa pide el %d.") % _hard_layer.min_level
+		Lessons.ELEMENT:
+			return tr("Una mano para cada uno. O los dos iguales.")
+		Lessons.MIX:
+			return tr("Los dos clics a la vez. Se apunta en el Libro (B).")
+		&"":
+			return ""
+	return tr("Gasta mucha Reserva y tarda en volver. Merece la pena.")
+
+
+# --- Pasos ---------------------------------------------------------------------------------------
 
 
 ## El primer clic vale con cualquier mano; el segundo, con la otra.
@@ -287,7 +447,7 @@ func _refresh() -> void:
 			if _first_side == 0
 			else tr("CLIC IZQUIERDO: TU OTRA MANO")
 		),
-		Step.COMBINE: tr("LOS DOS CLICS A LA VEZ: JUNTA TUS HECHIZOS"),
+		Step.COMBINE: tr("LOS DOS CLICS A LA VEZ"),
 		Step.PICKUP: tr("RECOGE EL PEDACITO"),
 		Step.CRUSH: tr("DÁSELO AL TRAGÓN"),
 		Step.EARN: _mana_goal(FIRST_UPGRADE),
@@ -299,21 +459,28 @@ func _refresh() -> void:
 		Step.APPROACH: tr("Sigue el camino. De cerca es aún más grande."),
 		Step.CAST_LEFT: tr("Tu mano izquierda guarda una chispa. Más o menos."),
 		Step.CAST_RIGHT: tr("A lo mejor ésta tiene más ganas."),
-		Step.COMBINE: tr("Mantén para cargar y suelta. Juntas son menos tímidas."),
+		Step.COMBINE: tr("Junta tus hechizos: mantén para cargar y suelta."),
 		Step.PICKUP: tr("Todo cristal cuenta. Hasta ése."),
-		Step.CRUSH: tr("Sigue el rombo: está junto al Pilón."),
-		Step.EARN: tr("Junta hechizos, recoge y dale de comer."),
-		Step.BUY: tr("Inscribe «Potencia»: tu magia hará 2 de daño."),
-		Step.EARN_FIREBALL: tr("Consigue maná para mejorar la Bola de Fuego."),
-		Step.BUY_FIREBALL: tr("Inscribe la primera mejora de Bola de Fuego."),
+		Step.CRUSH: tr("Es ese hámster enorme. Cristal entra, maná sale."),
+		Step.EARN: tr("Junta las manos, recoge y dale de comer. Otra vez."),
+		Step.BUY: tr("Tus mejoras son estrellas. Compra «Chispa»: 2 de daño."),
+		Step.EARN_FIREBALL: tr("Lanzar gasta Reserva. Si se acaba, espera: vuelve sola."),
+		Step.BUY_FIREBALL: tr("Compra la estrella «Bola de Fuego»: tus manos juntas."),
 	}
-	_title.text = titles.get(step, "")
-	_sub.text = subs.get(step, "")
-	var shown: bool = step != Step.DOOR and step != Step.DONE
+	var learning: StringName = lesson()
+	_title.text = _lesson_title(learning) if learning != &"" else str(titles.get(step, ""))
+	_sub.text = _lesson_sub(learning) if learning != &"" else str(subs.get(step, ""))
+	var shown: bool = _has_panel()
+	visible = shown
 	_title.visible = shown
 	_sub.visible = shown
 	_layout()
 	queue_redraw()
+
+
+## Hay un paso o una lección que enseñar.
+func _has_panel() -> bool:
+	return lesson() != &"" if step == Step.DONE else step != Step.DOOR
 
 
 ## El panel crece con el texto (cada idioma mide distinto) y se queda centrado.
@@ -336,7 +503,8 @@ func _layout() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_pop = maxf(0.0, _pop - delta * 3.0)
-	visible = step != Step.DOOR and step != Step.DONE
+	_tick_lesson(delta)
+	visible = _has_panel()
 	if step == Step.APPROACH:
 		var player: Node3D = get_tree().get_first_node_in_group(&"player") as Node3D
 		if (
@@ -351,7 +519,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if step == Step.DONE or step == Step.DOOR:
+	if not _has_panel():
 		return
 	var r: Rect2 = _box.grow(_pop * 4.0)
 	draw_rect(r.grow(2), C_BG)
@@ -360,6 +528,9 @@ func _draw() -> void:
 	draw_rect(Rect2(r.position + Vector2(0, r.size.y - 2), Vector2(r.size.x, 2)), C_GOLD)
 	var icon_at: Vector2 = r.position + Vector2(9, 6)
 	var blink: bool = int(_t * 3.0) % 2 == 0
+	if step == Step.DONE:
+		_draw_lesson_icon(lesson(), icon_at, blink)
+		return
 	# Sólo QUÉ hacer: las teclas las enseña el aviso de la mira cuando hace falta.
 	match step:
 		Step.CAST_LEFT:
@@ -374,6 +545,34 @@ func _draw() -> void:
 			_icon(MANA_ICON, icon_at + Vector2(1, 4 - (1 if blink else 0)), C_PINK)
 		_:
 			_icon(BOOK_ICON, icon_at + Vector2(1, 4 - (1 if blink else 0)), C_GOLD)
+
+
+func _draw_lesson_icon(key: StringName, at: Vector2, blink: bool) -> void:
+	match key:
+		Lessons.HARD_LAYER:
+			_icon(BOOK_ICON, at + Vector2(1, 4 - (1 if blink else 0)), C_GOLD)
+		Lessons.ELEMENT:
+			var side: StringName = &"cycle_element_left" if blink else &"cycle_element_right"
+			_key_cap(at + Vector2(0, 4 - (1 if blink else 0)), SpellBar.key_of(side), C_GOLD)
+		Lessons.MIX:
+			_mouse(at, blink, blink)
+		_:
+			var i: int = _art_index(key)
+			if i >= 0:
+				var d: ArtDef = SpellArts.DEFS[i]
+				var up := Vector2(0, 4 - (1 if blink else 0))
+				_key_cap(at + up, SpellBar.key_of(d.action), d.color if blink else C_TEXT)
+
+
+## Tecla pixel art con su letra.
+func _key_cap(at: Vector2, text: String, col: Color) -> void:
+	draw_rect(Rect2(at, Vector2(18, 20)), C_BG)
+	draw_rect(Rect2(at + Vector2(1, 1), Vector2(16, 18)), col.darkened(0.35))
+	draw_rect(Rect2(at + Vector2(1, 1), Vector2(16, 15)), col)
+	var font: Font = UiFonts.TITLE
+	var w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFonts.HEAD).x
+	var pen: Vector2 = at + Vector2(roundf(9.0 - w * 0.5), 13)
+	draw_string(font, pen, text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFonts.HEAD, C_BG)
 
 
 ## Ratón pixel art con el botón izquierdo / derecho encendido.

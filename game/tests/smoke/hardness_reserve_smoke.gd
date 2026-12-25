@@ -12,6 +12,8 @@ const EARLY_LEVEL: int = 3
 const EARLY_DAMAGE: float = 19.0
 ## Lo más hondo (m) que puede llegar ese agujero: la Corteza y poco más.
 const EARLY_DEPTH: float = 9.0
+## Lo más que se lleva del cristal un solo golpe de la Forja Solar de nivel 15 contra la Corteza.
+const NUKE_MAX_RATIO: float = 0.05
 
 var _ok: bool = true
 var _gs: Node
@@ -32,6 +34,7 @@ func _initialize() -> void:
 	_check_layers()
 	_check_foot()
 	await _check_hole()
+	_check_overflow()
 	_check_maths()
 	await _check_casting()
 	print("hardness_reserve_smoke: ", "OK" if _ok else "FALLA")
@@ -102,6 +105,20 @@ func _check_hole() -> void:
 	_check(layer == MANTLE, "en el fondo asoma el Manto")
 	var deep: float = crystal.call(&"dig", end["position"], end["normal"], 400.0, true, 1.0, 8)
 	_check(deep > 0.0, "con nivel 8 el Manto sí cede")
+
+
+## Un golpe enorme en la Corteza no se lleva las capas de dentro como si fueran Corteza.
+func _check_overflow() -> void:
+	var crystal: Node3D = current_scene.get_node(^"WorldView/WorldViewport/MotherCrystal")
+	var prog: Progression = _gs.get(&"progression")
+	var surf: Dictionary = crystal.call(&"surface_toward", Vector3(110, 60, 0))
+	var before: int = prog.essence
+	crystal.call(&"dig", surf["position"], surf["normal"], 3_360_000.0, true, 1.0, 15)
+	var gone: float = float(before - prog.essence) / float(prog.total_essence)
+	_check(
+		gone > 0.005 and gone < NUKE_MAX_RATIO,
+		"un golpe de nivel 15 en la Corteza quita el %.1f %%" % (gone * 100.0)
+	)
 
 
 ## Espera a que las mallas y colisiones del hueco estén al día.
@@ -178,7 +195,8 @@ func _check_panel(caster: Node, reserve: ManaReserve) -> void:
 	reserve.fill()
 	await create_timer(1.0).timeout
 	var value: Label = panel.get(&"_value")
-	_check(value.text == "100 / 100", "enseña la Reserva (%s)" % value.text)
+	_check(value.text == "100", "enseña la Reserva (%s)" % value.text)
+	_check(value.modulate.a < 0.01, "con la Reserva llena, sin número")
 	caster.call(&"set_debug_level", 4)
 	caster.set(&"_cooldown", PackedFloat32Array([0.0, 0.0]))
 	var portrait: Node = panel.get_node(^"Portrait")

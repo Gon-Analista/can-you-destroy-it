@@ -123,7 +123,7 @@ Cada funcionalidad agrupa su `.tscn`, `.gd`, shaders y assets propios. Lo compar
   vive en recursos (`ElementDef`, `SpellRecipe`, `UpgradeNode`, `CrystalLayerDef`, `BalanceConfig`). Cero
   números mágicos de balance en scripts.
 - **Composición de escenas** pequeñas y reutilizables; "llama hacia abajo, señala hacia arriba".
-- **Números grandes:** la esencia total es 1.000.000 y cabe en `int`. Si un multiplicador lo supera, se satura;
+- **Números grandes:** la esencia total es 3.000.000 y cabe en `int`. Si un multiplicador lo supera, se satura;
   no introducir una librería de números grandes sin necesidad demostrada.
 
 ### 4.3 Autoloads (mínimos)
@@ -357,6 +357,9 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   `tests/smoke/spell_levels_smoke.gd`, los niveles 6 a 15 (Ascensión, Apoteosis y bombas) y los círculos mágicos;
   `tests/smoke/sky_chart_smoke.gd`, que cada mejora tiene su estrella y ninguna se pisa; `grimoire_click_smoke.gd`, el cielo
   con ratón y Tab (con ventana);
+  `tests/smoke/hud_smoke.gd`, la barra de hechizos, la recarga por mano, la barra del Pilón y los iconos de las estaciones
+  (para verlo: `tests/tools/hud_shots.gd`);
+  `tests/smoke/free_mouse_smoke.gd`, el ratón en cada pantalla, Alt y el HUD que se toca (con ventana; ~70 s);
   `tests/smoke/arts_smoke.gd`, las cuatro Artes de principio a fin (y que sin Reserva no salen);
   `tests/smoke/sounds_smoke.gd`, que cada combinación tiene sonidos propios y que las tomas no se repiten;
   `tests/smoke/movement_smoke.gd`, el doble salto y la levitación (no toca la partida guardada);
@@ -378,6 +381,7 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   `tests/smoke/stations_smoke.gd`, el suelo del Santuario (se sube andando, no se atraviesa) y el Tragón
   (abre la boca al llegar y come con un toque de F, sin mirarlo);
   `tests/smoke/debug_menu_smoke.gd`, que "comprar todo" del menú de depuración lo deja todo al máximo;
+  `tests/smoke/crystal_regrow_smoke.gd`, que el cristal se regenera (también con el Núcleo expuesto) y queda activado;
   `tests/smoke/settings_smoke.gd`, que las opciones nuevas (FOV, VSync, FPS, invertir Y...) se guardan y se
   aplican, también en pausa;
   `tests/smoke/crystal_ledger_smoke.gd`, que el cristal que queda es el que dice el contador y que el Núcleo se

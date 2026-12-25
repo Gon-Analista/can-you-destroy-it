@@ -1,7 +1,7 @@
 extends SceneTree
-## Dones del Renacer en partida (CrystalGifts y GameState): el Ojo del Cristal multiplica el golpe
-## que le da (y sólo ese), resuena y se cierra; la Estrella fugaz cae y deja fragmentos; la Hucha
-## encantada paga su parte del maná guardado. No toca la partida guardada.
+## Dones del Renacer en partida (CrystalGifts y GameState): la Racha ardiente sube el
+## daño del golpe; la Estrella fugaz cae y deja fragmentos; la Hucha encantada paga su parte del
+## maná guardado. No toca la partida guardada.
 ## godot --headless --path game --script res://tests/smoke/gifts_smoke.gd
 
 const CRYSTAL_PATH: NodePath = ^"WorldView/WorldViewport/MotherCrystal"
@@ -17,7 +17,7 @@ func _initialize() -> void:
 	gs.call(&"reset")
 	var legacy := Legacy.new()
 	legacy.rebirths = 1
-	legacy.levels[&"legacy_eye"] = 3
+	legacy.levels[&"legacy_fury"] = 1
 	legacy.levels[&"legacy_star"] = 1
 	legacy.levels[&"legacy_interest"] = 1
 	gs.set(&"legacy", legacy)
@@ -37,25 +37,21 @@ func _initialize() -> void:
 	root.get_node(^"Events").connect(
 		&"shooting_star_landed", func(_at: Vector3) -> void: _landed = true
 	)
-	# Ojo del Cristal.
-	_check(VariantCast.to_bool(gifts.call(&"open_eye_now")), "el Ojo se abre en el cristal")
-	var eye: Vector3 = gifts.call(&"eye_position")
-	var mult: float = legacy.value(&"legacy_eye", 0.0)
-	var far: SpellHit = _hit(eye + Vector3(12.0, 0.0, 0.0))
-	gifts.call(&"apply", far)
-	_check(far.damage == 100 and not far.resonant, "lejos del Ojo, golpe normal")
-	var on: SpellHit = _hit(eye)
-	gifts.call(&"apply", on)
+	# Racha ardiente: el golpe con la racha llena pega más; el primero, igual.
+	var first: SpellHit = _hit(Vector3.ZERO)
+	first.streak = 1
+	gifts.call(&"apply", first)
+	_check(first.damage == 100, "sin racha, golpe normal")
+	var hot: SpellHit = _hit(Vector3.ZERO)
+	hot.streak = balance.legacy_fury_full_streak
+	gifts.call(&"apply", hot)
 	_check(
-		on.damage == roundi(100.0 * mult) and on.resonant,
-		"en el Ojo: x%d y resonante (%d)" % [roundi(mult), on.damage]
+		hot.damage == roundi(100.0 * (1.0 + legacy.value(&"legacy_fury", 0.0))),
+		"racha llena: más daño (%d)" % hot.damage
 	)
-	_check(not VariantCast.to_bool(gifts.call(&"eye_open")), "el Ojo se cierra tras el golpe")
-	var again: SpellHit = _hit(eye)
-	gifts.call(&"apply", again)
-	_check(again.damage == 100, "cerrado no multiplica")
-	await _wait(balance.legacy_eye_respawn_sec + 2.5)
-	_check(VariantCast.to_bool(gifts.call(&"eye_open")), "se vuelve a abrir en otro sitio")
+	# Los puntos de luz azul y la columna de luz ya no existen (molestaban a la vista).
+	_check(gifts.get_node_or_null(^"CrystalEye") == null, "sin Ojo del Cristal")
+	_check(gifts.get_node_or_null(^"StarBeacon") == null, "sin columna de luz")
 	# Estrella fugaz.
 	_check(VariantCast.to_bool(gifts.call(&"drop_star_now")), "cae una Estrella fugaz")
 	await _wait(2.5)

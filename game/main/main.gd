@@ -424,22 +424,18 @@ func _setup_autoplay() -> void:
 					_ending.altar().open()
 			)
 		elif a.begins_with("--legacy="):
-			# --legacy=eye:3,star:1: ya renacido, con esos Dones del Renacer (id sin "legacy_").
+			# --legacy=fury:3,star:1: ya renacido, con esos Dones del Renacer (id sin "legacy_").
 			var legacy: Legacy = GameState.legacy
 			legacy.rebirths = maxi(legacy.rebirths, 1)
 			for part: String in a.get_slice("=", 1).split(","):
 				legacy.levels[StringName("legacy_" + part.get_slice(":", 0))] = int(
 					part.get_slice(":", 1)
 				)
-		elif a.begins_with("--eye") or a.begins_with("--star"):
-			# --eye / --star[=s]: abre el Ojo del Cristal (donde mira la cámara) o hace caer una
-			# Estrella fugaz a los s.
+		elif a.begins_with("--star"):
+			# --star[=s]: hace caer una Estrella fugaz a los s.
 			var gifts: CrystalGifts = _world.get_node(^"MotherCrystal/Gifts")
 			var at: float = float(a.get_slice("=", 1)) if a.contains("=") else 3.4
-			var call: Callable = (
-				gifts.open_eye_at_aim if a.begins_with("--eye") else gifts.drop_star_now
-			)
-			get_tree().create_timer(at).timeout.connect(func() -> void: call.call())
+			get_tree().create_timer(at).timeout.connect(func() -> void: gifts.drop_star_now())
 		elif a == "--complete":
 			# --complete: la partida ya terminada (el valle de fiesta, sin cristal).
 			_ending.demo_complete.call_deferred()
@@ -656,10 +652,10 @@ func _input(event: InputEvent) -> void:
 	if (
 		event is InputEventMouseButton
 		and event.is_pressed()
+		and (event as InputEventMouseButton).button_index <= MOUSE_BUTTON_MIDDLE
 		and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
-		and not (_hud.get_node(^"Grimoire") as Grimoire).is_open
-		and not _hud.menu.is_open()
-		and not _hud.debug_menu.is_open()
+		and not _hud.mouse_screen_open()
+		and not _hud.free_mouse.over_hud()
 	):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()

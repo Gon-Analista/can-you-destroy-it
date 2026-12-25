@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1")
-total_essence = 1000000
+total_essence = 3000000
 spark_damage = 1
 spark_cooldown_sec = 1.5
 cast_buffer_sec = 0.3
@@ -30,7 +30,7 @@ mana_yield_mult = PackedFloat32Array(1, 1, 2, 2.8, 2.6, 1.4)
 pylon_bolt_damage_min = 2
 pylon_bolt_damage_max = 30
 pylon_bolt_charge_sec = 0.9
-tear_essence = 11000.0
+tear_essence = 33000.0
 tear_chance_max = 0.35
 tear_pity_sec = 110.0
 tear_active_gap_sec = 6.0

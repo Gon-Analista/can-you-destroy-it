@@ -119,6 +119,20 @@ func ignite(
 	set_process(true)
 
 
+## Apaga todos los focos de golpe.
+func extinguish() -> void:
+	for i: int in SLOTS:
+		_left[i] = 0.0
+		_put_out(i)
+
+
+func _put_out(i: int) -> void:
+	_embers[i].emitting = false
+	_smoke[i].emitting = false
+	_audio[i].stop()
+	_roots[i].visible = false
+
+
 func _process(delta: float) -> void:
 	var any: bool = false
 	for i: int in SLOTS:
@@ -141,9 +155,6 @@ func _process(delta: float) -> void:
 			_tick[i] = _tick_sec[i]
 			burned.emit(_damage[i], _roots[i].global_position)
 		if _left[i] <= 0.0:
-			_embers[i].emitting = false
-			_smoke[i].emitting = false
-			_audio[i].stop()
-			_roots[i].visible = false
+			_put_out(i)
 	if not any:
 		set_process(false)

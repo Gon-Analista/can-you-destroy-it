@@ -36,6 +36,16 @@ static func grip(layer: int, level: int) -> PackedFloat32Array:
 	return out
 
 
+## Lo que vale (0..1) el daño que no cabe en un cráter de la capa `layer`: el de la capa más dura
+## de `allowed` respecto a ella.
+static func overflow(layer: int, level: int, allowed: int) -> float:
+	var hardest: float = GameState.LAYERS[layer].bite(level)
+	for i: int in GameState.LAYERS.size():
+		if (allowed >> i) & 1 == 1:
+			hardest = minf(hardest, GameState.LAYERS[i].bite(level))
+	return hardest / GameState.LAYERS[layer].bite(level)
+
+
 ## Por qué ha rebotado un golpe de nivel `level` en `layer`, ya traducido.
 static func why(layer: CrystalLayerDef, level: int) -> String:
 	if level < layer.min_level and not layer.immune:
