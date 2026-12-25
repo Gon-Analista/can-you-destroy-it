@@ -29,7 +29,10 @@ extends Resource
 @export_range(0.01, 1.0) var world_scale: float = 1.0
 ## Daño total bien ejecutado, en veces el de dos manos de ese nivel cargadas a tope.
 @export var damage_mult: float = 10.0
-## Cortes, rayos del cielo, metros del sol o segundos del dragón: uno por nivel (1..15).
+## Ajuste del daño por nivel (1..15): un Arte que da de lleno en las capas duras aprovecha menos que
+## otro el mismo daño. Vacío, 1.
+@export var trim_by_level: PackedFloat32Array = PackedFloat32Array()
+## Cortes, metros del haz, metros del sol o segundos del dragón: uno por nivel (1..15).
 @export var amount_by_level: PackedFloat32Array = PackedFloat32Array()
 ## Suena al empezarla, por encima de todo (`tools/sfx/world.py`).
 @export var begin_sfx: AudioStream
@@ -42,3 +45,10 @@ func amount(level: int) -> float:
 	if amount_by_level.is_empty():
 		return 1.0
 	return amount_by_level[clampi(level, 1, amount_by_level.size()) - 1]
+
+
+## Daño de nivel `level`, en veces el de dos manos.
+func strength(level: int) -> float:
+	if trim_by_level.is_empty():
+		return damage_mult
+	return damage_mult * trim_by_level[clampi(level, 1, trim_by_level.size()) - 1]

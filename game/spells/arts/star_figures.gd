@@ -3,6 +3,9 @@ extends RefCounted
 ## Las figuras que hace dibujar la Constelación: puntos (x a la derecha, y arriba, de -1 a 1) en el
 ## orden de un solo trazo que acaba donde empezó. Con el nivel salen otras más enrevesadas.
 
+## Las estrellas que tiene la mayor.
+const MAX_POINTS: int = 9
+
 const GEM: Array[Vector2] = [
 	Vector2(0.0, -1.0),
 	Vector2(-1.0, 0.25),

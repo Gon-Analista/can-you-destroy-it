@@ -5,8 +5,9 @@ extends SpellArt
 ## vetas de fuego y pega más; siempre con su color de sol. Los dos a la vez: crece sin parar, con
 ## un latido en cada cuarto. Al soltarlo (tecla, tiempo o ya perfecto) baja él solo, despacio y
 ## cada vez más deprisa, mientras tú sigues lanzando; se hunde en el cristal fundiéndolo y estalla.
+## Del cráter saltan entonces ocho llamaradas en arco que caen alrededor y vuelven a golpear.
 
-enum Phase { NONE, FORGE, FALL, SINK }
+enum Phase { NONE, FORGE, FALL, SINK, BLAZE }
 
 const SUN_SHADER: Shader = preload("res://spells/arts/art_sun.gdshader")
 const GLOW_SHADER: Shader = preload("res://fx/hd/hd_glow.gdshader")
@@ -31,8 +32,22 @@ const ADMIRE_SEC: float = 0.7
 const FALL_SEC: float = 2.1
 const SINK_SEC: float = 0.75
 const SINK_TICKS: int = 5
-## Parte del daño que hace fundiéndose; el resto, el estallido.
-const MELT_SHARE: float = 0.25
+## Reparto del daño: fundiéndose, el estallido y, a partes iguales, las llamaradas.
+const MELT_SHARE: float = 0.2
+const BOOM_SHARE: float = 0.45
+const BLAZE_SHARE: float = 0.35
+## Llamaradas del estallido: segundos hasta la primera, entre una y otra, de vuelo y de apagarse.
+const BLAZE_FIRST: float = 0.3
+const BLAZE_EVERY: float = 0.14
+const BLAZE_FLY: float = 0.5
+const BLAZE_FADE: float = 0.55
+## Desde este nivel (los de las bombas) hay una segunda oleada, que cae más lejos.
+const BLAZE_TWICE_LEVEL: int = 13
+const BLAZE_FAR: float = 1.5
+## Hasta dónde llegan, en radios del sol, y con cuánto se conforman si ahí ya no hay cristal.
+const BLAZE_REACH := Vector2(1.25, 2.1)
+const BLAZE_FITS: Array[float] = [1.0, 0.75, 0.5, 0.3, 0.12]
+const BLAZE_SFX: AudioStream = preload("res://audio/sfx/sfx_sun_begin_01.ogg")
 ## Daño sin alimentar ni comprimir y lo que suma cada cosa (llena, 1).
 const RAW: float = 0.2
 ## Lo que se ve de más respecto al radio con el que golpea; discos de plasma y llamaradas.
@@ -78,6 +93,9 @@ var _from: Vector3
 var _target: Vector3
 var _normal: Vector3 = Vector3.UP
 var _collider: Object
+## Dónde cae cada llamarada (`position`, `normal`, `collider`) y cuántas han caído.
+var _landings: Array[Dictionary] = []
+var _landed: int = 0
 
 
 func _ready() -> void:
@@ -350,6 +368,9 @@ func _process(delta: float) -> void:
 				arts.shake(0.5)
 		Phase.SINK:
 			_sink()
+		Phase.BLAZE:
+			_blaze()
+			return
 	_show()
 	if phase == Phase.NONE:
 		_stop()
@@ -370,9 +391,9 @@ func _sink() -> void:
 		arts.strike(arts.make_hit(self, at, _normal, share, true), _collider)
 	if k < 1.0:
 		return
-	phase = Phase.NONE
+	_begin_blaze()
 	var hit: SpellHit = arts.make_hit(
-		self, _target - _normal * radius() * 0.5, _normal, quality() * (1.0 - MELT_SHARE), false
+		self, _target - _normal * radius() * 0.5, _normal, quality() * BOOM_SHARE, false
 	)
 	hit.size = lerpf(1.0, 1.8, mass)
 	hit.fx_scale *= lerpf(0.7, 1.2, mass)
@@ -383,7 +404,103 @@ func _sink() -> void:
 	arts.stage.leave(self, 2.4)
 
 
+## El sol ya no está: quedan las llamaradas. Se decide ahora dónde caerá cada una.
+func _begin_blaze() -> void:
+	phase = Phase.BLAZE
+	_age = 0.0
+	_landed = 0
+	_landings.clear()
+	_loop.stop()
+	_embers.emitting = false
+	for mi: MeshInstance3D in _body() + [_tail]:
+		mi.visible = false
+	var waves: int = 2 if level >= BLAZE_TWICE_LEVEL else 1
+	for i: int in FLARES * waves:
+		# De tres en tres octavos: saltan a un lado y a otro en vez de dar la vuelta en orden.
+		var a: float = TAU * float(i * 3) / float(FLARES) + 0.35
+		var far: float = full_radius() * (BLAZE_REACH.x if i % 2 == 0 else BLAZE_REACH.y)
+		if i >= FLARES:
+			a += PI / float(FLARES)
+			far *= BLAZE_FAR
+		_landings.append(_landing_at(Vector2.from_angle(a) * far))
+
+
+## El cristal que el mago ve a `off` metros del golpe; si ahí no hay, más cerca. Se mira
+## desde el ojo: con el sol en una aguja pequeña, las llamaradas alcanzan el cristal de detrás.
+func _landing_at(off: Vector2) -> Dictionary:
+	var eye: Vector3 = arts.camera.global_position
+	var see: Basis = Basis.looking_at(_target - eye)
+	for k: float in BLAZE_FITS:
+		var over: Vector3 = _target + (see.x * off.x + see.y * off.y) * k
+		var ray: Dictionary = arts.cast_ray(eye, eye + (over - eye).normalized() * 400.0)
+		if SpellArts.on_crystal(ray):
+			return ray
+	return {"position": _target, "normal": _normal, "collider": _collider}
+
+
+func _body() -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = [_sun, _corona, _rays]
+	out.append_array(_discs)
+	return out
+
+
+## Las llamaradas saltan del cráter, vuelan en arco y golpean donde caen.
+func _blaze() -> void:
+	var eye: Vector3 = arts.camera.global_position
+	var r: float = full_radius()
+	for mi: MeshInstance3D in _flares:
+		mi.visible = false
+	for i: int in _landings.size():
+		var t: float = _age - BLAZE_FIRST - BLAZE_EVERY * float(i)
+		var fly: float = clampf(t / BLAZE_FLY, 0.0, 1.0)
+		var out: float = clampf((t - BLAZE_FLY) / BLAZE_FADE, 0.0, 1.0)
+		if t >= BLAZE_FLY and _landed == i:
+			_landed += 1
+			_blaze_hit(_landings[i])
+		if t <= 0.0 or out >= 1.0:
+			continue
+		var flare: MeshInstance3D = _flares[i % FLARES]
+		flare.visible = true
+		var to: Vector3 = _landings[i]["position"]
+		var high: float = maxf(_target.distance_to(to) * 0.75, r * 0.7)
+		var pts := PackedVector3Array()
+		for k: int in 19:
+			# El arco crece desde el cráter y, ya caído, se recoge detrás de su punta.
+			var u: float = lerpf(out, fly, float(k) / 18.0)
+			pts.append(_target.lerp(to, u) + _normal * high * sin(u * PI))
+		SpellArt.draw_ribbon(flare, pts, r * 0.32 * (1.0 - 0.5 * out), eye)
+		var m: ShaderMaterial = SpellArt.mat(flare)
+		m.set_shader_parameter(&"clock", _clock)
+		m.set_shader_parameter(&"fade", 1.0 - out)
+		m.set_shader_parameter(&"energy", 1.5)
+	var left: float = 1.0 - clampf(_age / _blaze_sec(), 0.0, 1.0)
+	FireGlow.put(self, _target + _normal * r, minf(r * 9.0, 140.0), def.color, left)
+	if left <= 0.0:
+		phase = Phase.NONE
+		_stop()
+
+
+func _blaze_sec() -> float:
+	return BLAZE_FIRST + BLAZE_EVERY * float(_landings.size() - 1) + BLAZE_FLY + BLAZE_FADE
+
+
+func _blaze_hit(at: Dictionary) -> void:
+	var share: float = quality() * BLAZE_SHARE / float(_landings.size())
+	var spot: Vector3 = at["position"]
+	var normal: Vector3 = at["normal"]
+	var collider: Object = at["collider"]
+	if not is_instance_valid(collider):
+		collider = arts.crystal()
+	arts.strike(arts.make_hit(self, spot, normal, share, true), collider)
+	AudioDirector.play_sfx(
+		BLAZE_SFX, -7.0, 0.8 + 0.06 * float(mini(_landed, FLARES)), AudioDirector.VALLEY_BUS
+	)
+	arts.shake(0.16)
+
+
 func _show() -> void:
+	for mi: MeshInstance3D in [_sun, _corona, _rays]:
+		mi.visible = true
 	var r: float = show_radius()
 	_shown_radius = lerpf(_shown_radius, r, 1.0 - exp(-get_process_delta_time() * 9.0))
 	r = _shown_radius

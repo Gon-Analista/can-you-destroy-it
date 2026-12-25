@@ -1,7 +1,9 @@
 extends SceneTree
 ## Mide lo que arranca cada Arte de verdad: esencia y fotograma más lento, a varios niveles.
 ## godot --headless --path game --fixed-fps 30 -s res://tests/tools/arts_measure.gd --
-##   [--levels=8,11,15] [--arts=solar_forge,...]
+##   [--levels=8,11,15] [--arts=solar_forge,...] [--trim=1.5] [--yaw=0.1]
+## `--trim` sustituye al ajuste por nivel del Arte (`trim_by_level`): para buscar el que toca.
+## `--yaw` fija hacia dónde mira (si no, al azar): para comparar todas en el mismo sitio.
 ## Con XDG_DATA_HOME en una carpeta vacía: si no, sigue la partida guardada y mide un cristal
 ## ya gastado.
 ## Sin tipos de las Artes: un script de arranque no puede nombrar clases que usan autoloads.
@@ -35,13 +37,17 @@ func _run() -> void:
 	var script: Script = _arts.get_script()
 	_defs = script.get_script_constant_map()["DEFS"]
 	_arts.set(&"free_cast", true)
+	var trim: float = float(_arg("trim", "0"))
+	if trim > 0.0:
+		for d: ArtDef in _defs:
+			d.trim_by_level = PackedFloat32Array([trim])
 	var progression: Object = root.get_node(^"GameState").get(&"progression")
 	for text: String in _arg("levels", "8,11,15").split(","):
 		var level: int = int(text)
 		caster.call(&"set_debug_level", level)
 		for name: String in _arg("arts", _names()).split(","):
 			# A un lado cada vez, para no caer en el hoyo del anterior.
-			head.rotation.y = randf_range(-0.12, 0.12)
+			head.rotation.y = float(_arg("yaw", str(randf_range(-0.12, 0.12))))
 			await _wait(10)
 			var before: int = progression.get(&"essence")
 			var worst: float = await _play(StringName(name))
