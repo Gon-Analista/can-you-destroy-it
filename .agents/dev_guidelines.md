@@ -427,7 +427,8 @@ gdlint game && gdformat --check game
   cómo se probó, capturas o GIF si es visual, pendientes y problemas conocidos. La entrada más reciente va arriba.
 - **Cada cambio que pasa a `main` tiene que llegar solo a los jugadores** (decisión del equipo, 2026-12-25): tras el push,
   comprobar que "Publicar actualización" termina bien en GitHub Actions (`docs/actualizaciones.md`). Si falla, arreglarlo
-  es parte de la tarea. Antes del push, `python3 tools/check_refs.py`: si falla, el .exe de itch.io no se compila. Si el cambio obliga a descargar el juego entero otra vez, avisar.
+  es parte de la tarea. Antes del push, `python3 tools/check_parzel.py`: si falla, el .exe de itch.io no se compila (Parzel no
+  admite plugins del editor). Si el cambio obliga a descargar el juego entero otra vez, avisar.
 - Al terminar, comentar el push al equipo con un resumen (el mismo de la entrada del changelog).
 - No subir `game/.godot/` ni builds (`.gitignore`).
 - Mantener al día `project_context.md` (estado del repo, registro de decisiones) en el mismo commit que el cambio.
@@ -436,7 +437,7 @@ gdlint game && gdformat --check game
 
 | Addon | Versión | Licencia | Para qué |
 |---|---|---|---|
-| `build_stamp` | 1.0 | propio | Sella cada exportación con la fecha de su último commit para las actualizaciones automáticas. |
+| *(ninguno todavía)* | | | |
 
 Recursos de terceros (fuentes) en `CREDITS.md`.
 

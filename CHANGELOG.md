@@ -2,6 +2,18 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · Sin plugins del editor, para que Parzel compile el .exe
+
+**Qué cambia** (compilación #62 fallida: "Tu proyecto activa plugins del editor").
+
+- Se quita el plugin que fechaba cada copia. Ahora la copia descargada baja lo publicado la primera vez que se abre, y la fecha
+  la pone la publicación (la del commit).
+- Al descargar el juego otra vez, el paquete de la copia anterior se tira.
+- `tools/check_parzel.py` (antes `check_refs.py`) comprueba también los plugins.
+
+**Cómo se probó:** exportada con Godot 4.7.2 en una copia sin git ni plugins: se abre, se actualiza, se reinicia y queda al día.
+**Pendiente:** ver que Parzel compila este commit.
+
 ## 2026-12-25 · El .exe de itch.io vuelve a compilarse
 
 **Qué cambia** (pedido del equipo: "¿por qué sale hace más de 5 horas la update?").

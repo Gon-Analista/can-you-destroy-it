@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Comprueba que todo `res://archivo.ext` que se nombra en game/ está en el commit.
+"""Comprueba lo que se sabe que rechaza Parzel, el servicio que compila el .exe para itch.io:
 
-El servicio que compila el .exe para itch.io (Parzel) rechaza el commit si falta alguno, aunque el
-juego lo cree al exportar o esté en un comentario. Esos archivos se nombran sin escribir la ruta
-entera: "res://" + "build.json".
+- nombrar en game/ un `res://archivo.ext` que no está en el commit, aunque el juego lo cree después o
+  sea un comentario (se nombra sin escribir la ruta entera: "res://" + "archivo.cfg");
+- tener plugins del editor activados.
 
 Uso:
-    python3 tools/check_refs.py
+    python3 tools/check_parzel.py
 """
 import re
 import subprocess
@@ -33,9 +33,12 @@ def main() -> None:
                 missing.setdefault(ref, set()).add(name)
     for ref, users in missing.items():
         print(f"res://{ref} no está en el commit (lo nombra {', '.join(sorted(users))})")
-    if missing:
+    plugins = "[editor_plugins]" in (GAME / "project.godot").read_text("utf-8")
+    if plugins:
+        print("project.godot activa plugins del editor")
+    if missing or plugins:
         sys.exit(1)
-    print("check_refs: OK")
+    print("check_parzel: OK")
 
 
 if __name__ == "__main__":

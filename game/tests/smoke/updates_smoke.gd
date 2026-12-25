@@ -24,15 +24,13 @@ func _initialize() -> void:
 	updates.set(&"dir", DIR)
 	var updater: Node = (load(SCRIPT) as GDScript).new()
 	root.add_child(updater)
-	_check(updates.get(&"built") == 0, "el editor no lleva sello")
 	var found: Dictionary = await updater.call(&"find")
 	_check(found.is_empty(), "el editor no busca actualizaciones")
 	_check(updater.get(&"status") == EDITOR, "y lo dice")
-	updates.set(&"built", 1)
+	updates.set(&"enabled", true)
 	updates.set(&"url", "http://127.0.0.1:1")
 	await updater.call(&"find")
 	_check(updater.get(&"status") == OFFLINE, "sin red, lo dice")
-	updates.set(&"built", 0)
 
 	var sha: String = "novedad".sha256_text()
 	var files: Dictionary = {SAME: FileAccess.get_sha256("res://" + SAME), NEW: sha}
@@ -51,11 +49,20 @@ func _initialize() -> void:
 
 	_check(updater.call(&"_write_pack", DIR.path_join("pack_9.pck"), plan, cache), "paquete")
 	var state: Dictionary = {
-		"pack": "pack_9.pck", "built": 9, "engine": updates.call(&"engine_version"), "boots": 2
+		"pack": "pack_9.pck",
+		"base": "otra copia",
+		"built": 9,
+		"engine": updates.call(&"engine_version"),
+		"boots": 0,
 	}
 	_write(DIR.path_join("state.json"), JSON.stringify(state))
 	_mount(updates)
-	_check(updates.get(&"built") == 1, "un paquete que no arranca se descarta")
+	_check(updates.get(&"built") == 0, "con otra copia del juego, el paquete no vale")
+	state["base"] = updates.call(&"base_id")
+	state["boots"] = 2
+	_write(DIR.path_join("state.json"), JSON.stringify(state))
+	_mount(updates)
+	_check(updates.get(&"built") == 0, "un paquete que no arranca se descarta")
 	state["boots"] = 0
 	_write(DIR.path_join("state.json"), JSON.stringify(state))
 	_mount(updates)
@@ -67,7 +74,7 @@ func _initialize() -> void:
 
 
 func _mount(updates: Node) -> void:
-	updates.set(&"built", 1)
+	updates.set(&"built", 0)
 	updates.call(&"_mount")
 
 

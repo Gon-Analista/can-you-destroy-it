@@ -9,7 +9,7 @@ signal status_changed
 ## Avance de la descarga, de 0 a 1.
 signal progressed(ratio: float)
 
-enum Status { CHECKING, CURRENT, OFFLINE, FAILED, REJECTED, REINSTALL, EDITOR, UNSTAMPED }
+enum Status { CHECKING, CURRENT, OFFLINE, FAILED, REJECTED, REINSTALL, EDITOR }
 
 ## Lo que cuenta el título de cada `Status`.
 # i18n
@@ -21,7 +21,6 @@ const STATUS_TEXTS: PackedStringArray = [
 	"LA ÚLTIMA ACTUALIZACIÓN NO ARRANCABA",
 	"HAY UNA VERSIÓN NUEVA: DESCARGA EL JUEGO OTRA VEZ",
 	"DESDE EL EDITOR NO SE ACTUALIZA SOLO",
-	"ESTA COPIA NO SE ACTUALIZA SOLA",
 ]
 ## Segundos que se espera a saber si hay algo nuevo, y a cada archivo.
 const FIND_TIMEOUT: float = 8.0
@@ -47,12 +46,13 @@ func describe() -> String:
 	return tr("VERSIÓN %s") % stamp + " - " + text
 
 
-## Lo publicado, si es más nuevo que lo que se está ejecutando; si no, vacío. Deja en `status` el
-## porqué (CHECKING si hay algo que instalar).
+## Lo publicado, si es más nuevo que el paquete en uso; si no, vacío. Deja en `status` el porqué
+## (CHECKING si hay algo que instalar). Una copia recién descargada no sabe de cuándo es: siempre
+## toma lo publicado, que serán pocos archivos si ya venía al día.
 func find() -> Dictionary:
 	status = Status.CHECKING
-	if Updates.url == "" or Updates.built == 0:
-		status = Status.EDITOR if OS.has_feature("editor") else Status.UNSTAMPED
+	if Updates.url == "" or not Updates.enabled:
+		status = Status.EDITOR
 		return {}
 	var body: PackedByteArray = await _fetch(Updates.url.path_join("manifest.json"), FIND_TIMEOUT)
 	var json := JSON.new()
@@ -99,6 +99,7 @@ func _install(manifest: Dictionary) -> bool:
 		return false
 	Updates._state = {
 		"pack": pack,
+		"base": Updates.base_id(),
 		"built": int(manifest["built"]),
 		"engine": Updates.engine_version(),
 		"files": (plan["fetch"] as Dictionary).keys() + (plan["keep"] as Array),
