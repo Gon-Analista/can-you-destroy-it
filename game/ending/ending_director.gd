@@ -76,6 +76,7 @@ func _ready() -> void:
 	_world.add_child(_blast)
 	_build_overlay()
 	Events.grimoire_final_revealed.connect(func() -> void: _set_tension(1.0, 3.0))
+	Events.crystal_regrown.connect(_on_crystal_regrown)
 	Events.menu_closed.connect(_on_menu_closed)
 	var prog: Progression = GameState.progression
 	if prog.game_complete:
@@ -335,6 +336,13 @@ func _on_menu_closed() -> void:
 	if GameState.core_exposed and not prog.game_complete and not _screen.is_open():
 		if _reveal.state == CoreReveal.State.EXPOSED:
 			AudioDirector.play_theme(TENSION_MUSIC, -7.0)
+
+
+## El Núcleo vuelve a quedar dentro del cristal: el valle y la música, como antes.
+func _on_crystal_regrown() -> void:
+	if _day_night.tension > 0.0 or (_tension_tween and _tension_tween.is_running()):
+		_set_tension(0.0, 1.5)
+	AudioDirector.stop_theme(1.5)
 
 
 func _show_pending() -> void:

@@ -163,7 +163,7 @@ func _ready() -> void:
 	add_child(_chunks)
 	_chunks.setup(volume, _material, _body)
 	var meshes: Dictionary[int, Array] = pre[&"meshes"]
-	_chunks.apply_all(meshes)
+	_chunks.apply_all(meshes, pre[&"resumed"])
 	_shards = ShardPool.new()
 	_shards.name = "Shards"
 	add_child(_shards)
@@ -217,6 +217,7 @@ func _ready() -> void:
 	_burn_fire.name = "Burn"
 	_burn_fire.burned.connect(_on_burn_tick)
 	add_child(_burn_fire)
+	CrystalRegrowth.attach(self)
 	for i: int in MAX_BURNS:
 		_burns.append(Vector4(0, 0, 0, -1))
 		_burn_radius.append(0.0)
@@ -674,6 +675,21 @@ func add_crack(at: Vector3, radius: float) -> void:
 	_cracks[_crack_index] = Vector4(at.x, at.y, at.z, radius)
 	_crack_index = (_crack_index + 1) % MAX_CRACKS
 	_material.set_shader_parameter("cracks", _cracks)
+
+
+## Para CrystalRegrowth: vuelve a estar entero; fuera grietas, quemaduras, zonas débiles y cuentas.
+func mend() -> void:
+	_essence_acc = 0.0
+	_layer = 0
+	_hit_layer = 0
+	_cracks.fill(Vector4.ZERO)
+	_material.set_shader_parameter("cracks", _cracks)
+	_burns.fill(Vector4(0, 0, 0, -1))
+	_material.set_shader_parameter("burns", _burns)
+	_weak_pos.fill(Vector4(0, 0, 0, -1))
+	_weak_end.fill(-1.0)
+	_push_weak()
+	flash(0.6)
 
 
 ## Para CrystalGeodes: un sonido de acento del cristal.

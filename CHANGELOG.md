@@ -34,6 +34,23 @@ aumentar").
 **Cómo se probó:** las 40 de `tests/smoke`; sólo falla `grimoire_click_smoke`, con las mismas 3 comprobaciones que en
   `main`. `hardness_reserve_smoke` mide el golpe de nivel 15 y `progression_smoke` carga una partida antigua.
 **Pendiente:** jugar una partida entera a mano.
+## 2026-12-25 · Un botón para que el cristal se regenere
+
+**Qué cambia** (pedido del equipo: "en el menú debug un botón para que el cristal se regenere después de romperse, cada 5
+segundos" y "que una vez lo actives se quede activada").
+
+- **REGENERAR CADA 5 S**, en la fila CRISTAL del menú de depuración (Alt+F1): a los 5 segundos de empezar a romperse, el cristal
+  vuelve a estar entero, y así cada vez. También con el Núcleo expuesto: se ve 5 segundos y el cristal lo vuelve a tapar.
+- **Se queda activado** al cerrar el menú y al volver a abrir el juego, hasta que se apague con el mismo botón.
+- La esencia vuelve al máximo y las geodas se cierran; el maná, el Pilón, las mejoras y la bolsa no cambian. Si el cristal crece
+  encima del mago, lo saca fuera; las Lágrimas que quedarían dentro vuelan a la mano.
+- Espera mientras se carga o vuela la Gran Convergencia. Con la partida terminada no regenera.
+
+**Captura**: `docs/capturas/cristal_se_regenera.jpg`.
+
+**Cómo se probó:** nueva prueba `tests/smoke/crystal_regrow_smoke.gd` (regenera varias veces, también desde el Núcleo, y las mallas
+  quedan como al empezar); siguen pasando las del cristal, el final, las Lágrimas, el menú, las opciones y el arranque.
+**Pendiente:** medir en un PC con tarjeta gráfica si se nota un tirón al regenerar un cristal muy roto.
 
 ## 2026-12-25 · El juego se actualiza solo al abrirlo
 

@@ -378,6 +378,7 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   `tests/smoke/stations_smoke.gd`, el suelo del Santuario (se sube andando, no se atraviesa) y el Tragón
   (abre la boca al llegar y come con un toque de F, sin mirarlo);
   `tests/smoke/debug_menu_smoke.gd`, que "comprar todo" del menú de depuración lo deja todo al máximo;
+  `tests/smoke/crystal_regrow_smoke.gd`, que el cristal se regenera (también con el Núcleo expuesto) y queda activado;
   `tests/smoke/settings_smoke.gd`, que las opciones nuevas (FOV, VSync, FPS, invertir Y...) se guardan y se
   aplican, también en pausa;
   `tests/smoke/crystal_ledger_smoke.gd`, que el cristal que queda es el que dice el contador y que el Núcleo se

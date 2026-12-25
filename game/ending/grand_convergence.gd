@@ -135,6 +135,11 @@ func is_armed() -> bool:
 	return state == State.ARMED or state == State.CHARGING
 
 
+## Cargándose o ya volando hacia el Núcleo.
+func is_casting() -> bool:
+	return state == State.CHARGING or state == State.FIRED
+
+
 ## Demo y depuración: mira al Núcleo, carga y suelta solo.
 func auto_cast() -> void:
 	auto = true

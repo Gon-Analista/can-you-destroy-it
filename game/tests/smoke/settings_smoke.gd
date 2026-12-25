@@ -39,6 +39,7 @@ func _check_persistence() -> void:
 	a.set(&"menu_hint_seen", true)
 	a.set(&"art_style", 0)
 	a.set(&"hand_style", 0)
+	a.set(&"crystal_regrow", true)
 	var vols: Dictionary = a.get(&"bus_volumes")
 	vols["Music"] = 0.35
 	vols["UI"] = 0.5
@@ -63,6 +64,7 @@ func _check_persistence() -> void:
 	_check(VariantCast.to_bool(b.get(&"menu_hint_seen")), "ayuda del menú vista guardada")
 	_check(VariantCast.to_int(b.get(&"art_style")) == 0, "estilo gráfico guardado")
 	_check(VariantCast.to_int(b.get(&"hand_style")) == 0, "estilo de las manos guardado")
+	_check(VariantCast.to_bool(b.get(&"crystal_regrow")), "regenerar el cristal guardado")
 	var vb: Dictionary = b.get(&"bus_volumes")
 	_check(is_equal_approx(VariantCast.to_float(vb["Music"]), 0.35), "volumen de música guardado")
 	_check(is_equal_approx(VariantCast.to_float(vb["UI"]), 0.5), "volumen de interfaz guardado")
