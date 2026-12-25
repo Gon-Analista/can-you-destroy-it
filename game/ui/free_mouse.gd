@@ -49,10 +49,11 @@ func _ready() -> void:
 	theme = GameMenu.make_theme()
 	active = false
 	_hud = get_parent() as Hud
+	# Debajo de los botones: abajo están la barra de hechizos y sus teclas.
 	_help = _label()
-	_help.position = Vector2(120, 345)
+	_help.position = Vector2(234, 86)
 	_help.size = Vector2(400, UiFonts.LINE)
-	_help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_help.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_add_button(&"open_grimoire")
 	_add_button(&"open_spellbook")
 	_add_button(&"ui_cancel")

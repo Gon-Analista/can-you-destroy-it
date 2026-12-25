@@ -2,6 +2,19 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · Diez cambios a la vez, unidos
+
+**Qué cambia** (pedido del equipo: "cuando se termine todo, a main"): entran juntas las diez entradas de abajo. Al unirlas:
+
+- El ratón libre toca los huecos de la barra de hechizos nueva para cambiar el elemento de cada mano y la gema; su ayuda pasa
+  debajo de los botones, porque abajo tapaba las teclas de la barra.
+- El tutorial toma las teclas de `SpellBar`, y el texto en español de las bombas ya no habla del hongo.
+- El Corte Dimensional de nivel 15, medido con el cristal nuevo: 375.457 de 3.000.000 (un 13 %).
+
+**Cómo se probó:** las 44 de `tests/smoke`, con todo unido. `veins_pylon_smoke` ("el rayo quita esencia") falla a veces, igual que
+  en `main` antes de esto; `milestones_smoke` falló una vez con la máquina cargada y pasó al repetirla.
+**Pendiente:** jugarlo en un PC con tarjeta gráfica.
+
 ## 2026-12-25 · Más sitio para el Tragón, el Pilón y la Jaula
 
 **Qué cambia** (pedido del equipo: "está muy saturado ahí, lo alejaría un poco, y que el contenedor esté algo más separado").
