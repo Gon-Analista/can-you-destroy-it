@@ -361,8 +361,8 @@ func _draw_levitation() -> void:
 ## Maná que daría ahora todo lo que hay en la bolsa (con la Pureza y el rendimiento del cristal).
 static func _bag_worth() -> int:
 	var total: int = 0
-	for type: ShardType in ShardPool.ALL_TYPES:
-		var n: int = GameState.progression.bag.get(type.id, 0)
+	for type: ShardType in ShardPool.bag_types():
+		var n: int = GameState.progression.bag.get(type.bag_key(), 0)
 		if n > 0:
 			total += n * GameState.shard_value(type)
 	return total

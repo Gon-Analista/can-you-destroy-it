@@ -125,7 +125,7 @@ func claim_index(f: Familiar) -> int:
 
 
 func shard_mesh(type: ShardType) -> ArrayMesh:
-	return _shard_meshes[type]
+	return _shard_meshes[type.size_type()]
 
 
 ## Dónde se pone cada familiar sobre la boca del Tragón (en corro, para no pisarse).

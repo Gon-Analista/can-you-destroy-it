@@ -100,7 +100,7 @@ MAX_PIECES, MAX_EXTRA = 10, 3  # ShardPool
 TEAR_MAIN_FRACTION = 0.75
 VEIN_FOCUS = 0.6  # parte de los golpes que el jugador da en la vena de su elemento (capa de venas)
 VEIN_BONUS = None  # CrystalLayerDef.vein_bonus; None = el de data/crystal/layer_resonant_veins.tres
-MOVEMENT_UPGRADES = {"double_jump", "levitation", "crystal_impulse"}
+MOVEMENT_UPGRADES = {"double_jump", "levitation", "crystal_impulse", "swift_step", "free_flight"}
 MILESTONE_STATS = {"autocast", "vortex_radius", "facet_mult"}  # Lanzamiento continuo, Vórtice, Rompefacetas
 # Constantes del código del juego (no son datos de diseño), copiadas tal cual:
 CUT_FRACTION = 0.25  # wind_blades.gd: cada tajo del viento, repartido en muescas (cuenta como saltos)
@@ -757,6 +757,7 @@ class Game:
         self._layer = next(
             (d for d in self.balance["_layers"] if done < float(d["to_ratio"])), self.balance["_layers"][-1]
         )
+        self._purity *= float(self._layer.get("mana_mult", 1.0))  # GameState.shard_value
 
     def bite(self) -> float:
         """CrystalLayerDef.bite: parte del daño que muerde la capa un hechizo de nivel `_level`."""
@@ -770,6 +771,11 @@ class Game:
         """BalanceConfig.mana_cost, con lo que devuelve de media la resonancia (_refund)."""
         table = self.balance.get("mana_cost_by_level") or [1.0]
         return base * float(table[max(1, min(level, len(table))) - 1]) * self._refund
+
+    def recipe_cost(self, s: State, r: Recipe) -> float:
+        """SpellCaster.recipe_cost: como mucho la barra entera."""
+        full = self.stat(s, "reserve_max", float(self.balance.get("reserve_max", 100.0)))
+        return min(self.mana_cost(r.mana_cost, self.recipe_level(s, r)), full * self._refund)
 
     def reserve_share(self, s: State, cost_rate: float) -> float:
         """Parte del tiempo que se puede atacar gastando `cost_rate` de Reserva por segundo: lanzando
@@ -1160,7 +1166,7 @@ class Game:
             if b0:
                 tot = yadd(tot, b0[1:5], t_rest)
             tot = yadd(ZERO, tot, 1.0 / period)
-            cost = self.mana_cost(r.mana_cost, self.recipe_level(s, r))
+            cost = self.recipe_cost(s, r)
             cost += (b1[7] * t_buff if b1 else 0.0) + (b0[7] * t_rest if b0 else 0.0)
             out.append((f"{r.id}[{b1[0] if b1 else '-'}]",) + tot + (True, r.id, cost / period))
         # Tormenta Elemental (elemental_storm.gd): sólo una a la vez (buff_lockout_sec). Rotación:
@@ -1179,7 +1185,7 @@ class Game:
                 if b0:
                     tot = yadd(tot, b0[1:5], period - cycle)
                 tot = yadd(ZERO, tot, 1.0 / period)
-                cost = self.mana_cost(r.mana_cost, self.recipe_level(s, r))
+                cost = self.recipe_cost(s, r)
                 cost += b0[7] * (period - cycle) if b0 else 0.0
                 out.append((f"{r.id}[{b0[0] if b0 else '-'}]",) + tot + (True, r.id, cost / period))
         return out
@@ -1203,7 +1209,7 @@ class Game:
             return self.mana_cost(el.mana_cost, self.level_of(s, el))
 
         def r_cost(r: Recipe) -> float:
-            return self.mana_cost(r.mana_cost, self.recipe_level(s, r))
+            return self.recipe_cost(s, r)
 
         # Lanzamiento continuo: manteniendo, cada mano sale al recargar (sin el tope de clics a mano).
         cap = math.inf if self.stat(s, "autocast", 0.0) > 0.5 else P["max_rate"]
@@ -1402,6 +1408,8 @@ class Game:
             t, lv = self.tier(s, el), self.level_of(s, el)
             dmg = max(1, t.damage) * 2.0 * float(a["damage_mult"]) * max(1.0, float(table[lv - 1]))
             dmg *= ART_GROWTH ** (lv - 1)
+            trim = a.get("trim_by_level") or [1.0]
+            dmg *= float(trim[min(lv, len(trim)) - 1])  # ArtDef.strength
             self._level = lv
             period = float(a["cooldown_sec"]) * cdm + ART_IDLE
             hit = self.hit_yield(max(1.0, dmg / ART_HITS), t, 1.0, 1, 0.0, vein=None)

@@ -15,6 +15,8 @@ extends Resource
 ## (entre los dos, cada nivel muerde un poco más). Ver `bite`.
 @export var min_level: int = 1
 @export var full_level: int = 1
+## Maná que dan sus fragmentos respecto a los de la Corteza (el Pilón se llena igual).
+@export var mana_mult: float = 1.0
 ## Sólo cede ante hechizos combinados (Corazón Cristalino, GDD 6).
 @export var needs_combo: bool = false
 ## No cede ante nada (el Núcleo, hasta la Gran Convergencia).

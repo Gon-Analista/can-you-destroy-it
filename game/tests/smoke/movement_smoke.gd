@@ -1,7 +1,8 @@
 extends SceneTree
 ## Saltar no frena, ni andando ni corriendo. Mejoras de movimiento: sin ellas no hay doble salto;
 ## con Doble salto se sube más; con Levitación, manteniendo Espacio tras el doble salto se sigue
-## subiendo y se gasta la carga, que se recarga al pisar suelo. Sin daño por caída.
+## subiendo y se gasta la carga, que se recarga al pisar suelo. Sin daño por caída. Paso veloz
+## acelera la carrera; con Vuelo libre se va hacia donde se mira, se planea y no se sale del valle.
 ## godot --headless --path game --script res://tests/smoke/movement_smoke.gd
 
 var _ok: bool = true
@@ -79,6 +80,8 @@ func _initialize() -> void:
 			break
 	_check(player.is_on_floor(), "cae 20 m y aterriza sin daño")
 	_check(player.is_on_floor(), "aterriza sin problema (sin daño por caída)")
+	await _swift_step(player, start, levels)
+	await _free_flight(player, levels)
 	print("movement_smoke: ", "OK" if _ok else "FALLO")
 	quit(0 if _ok else 1)
 
@@ -143,6 +146,77 @@ func _moving_jump(player: CharacterBody3D, start: Vector3, run: bool) -> Vector2
 	player.rotation.y = 0.0
 	_check(flew and grounded > 10, "despega y aterriza en marcha")
 	return Vector2(before, slowest)
+
+
+## Paso veloz al máximo: el doble de carrera, y saltar tampoco la frena.
+func _swift_step(player: CharacterBody3D, start: Vector3, levels: Dictionary) -> void:
+	levels[&"swift_step"] = 5
+	root.get_node(^"Events").emit_signal(&"upgrade_bought", &"swift_step", 5)
+	var speeds: Vector2 = await _moving_jump(player, start, true)
+	_check(
+		speeds.x > 15.5 and speeds.y > speeds.x - 0.2,
+		"Paso veloz dobla la carrera (%.2f -> %.2f m/s)" % [speeds.x, speeds.y]
+	)
+	levels[&"swift_step"] = 0
+
+
+func _free_flight(player: CharacterBody3D, levels: Dictionary) -> void:
+	levels[&"free_flight"] = 1
+	levels[&"levitation"] = 6
+	root.get_node(^"Events").emit_signal(&"upgrade_bought", &"free_flight", 1)
+	var head: Node3D = player.get_node(^"Head")
+	# Lejos del cristal, mirando 30 grados hacia arriba.
+	player.global_position = Vector3(0.0, 60.0, 150.0)
+	player.rotation.y = deg_to_rad(90.0)
+	head.rotation.x = deg_to_rad(30.0)
+	player.velocity = Vector3.ZERO
+	await _ticks(2)  # aún contaba como en el suelo
+	player.set(&"_double_jumped", true)
+	player.set(&"levitation_fuel", player.get(&"levitation_max"))
+	var from: Vector3 = player.global_position
+	Input.action_press(&"jump")
+	Input.action_press(&"move_forward")
+	await _ticks(90)
+	var way: Vector3 = player.global_position - from
+	_check(
+		way.length() > 10.0 and rad_to_deg(way.angle_to(Vector3(-0.866, 0.5, 0.0))) < 6.0,
+		"se vuela hacia donde se mira (%s)" % way
+	)
+	Input.action_release(&"jump")
+	Input.action_release(&"move_forward")
+	player.set(&"levitation_fuel", 1.0)
+	await _ticks(90)
+	_check(player.velocity.y >= -5.01 and player.velocity.y < -4.0, "al soltar, planea")
+	_check(VariantCast.to_float(player.get(&"levitation_fuel")) > 3.0, "y la carga vuelve")
+	player.set(&"levitation_fuel", player.get(&"levitation_max"))
+	# Contra el borde del valle y el techo del cielo.
+	player.global_position = Vector3(-WorldLayout.VALLEY_LIMIT + 3.0, 60.0, 150.0)
+	Input.action_press(&"jump")
+	Input.action_press(&"move_forward")
+	await _ticks(90)
+	_check(player.global_position.x >= -WorldLayout.VALLEY_LIMIT, "no se sale del valle")
+	Input.action_release(&"move_forward")
+	player.global_position.y = WorldLayout.SKY_LIMIT - 3.0
+	await _ticks(90)
+	_check(player.global_position.y < WorldLayout.SKY_LIMIT + 1.0, "ni se va al espacio")
+	# Pegado al suelo y mirando al frente sigue volando; mirando abajo, aterriza.
+	head.rotation.x = 0.0
+	player.global_position = Vector3(0.0, Valley.ground_height(0.0, 97.0) + 1.0, 97.0)
+	player.rotation.y = deg_to_rad(120.0)
+	Input.action_press(&"move_forward")
+	await _ticks(30)
+	_check(VariantCast.to_bool(player.get(&"levitating")), "roza el suelo sin dejar de volar")
+	head.rotation.x = deg_to_rad(-50.0)
+	await _ticks(60)
+	_check(player.is_on_floor() and not player.get(&"levitating"), "mirando abajo, aterriza")
+	Input.action_release(&"jump")
+	Input.action_release(&"move_forward")
+	player.rotation.y = 0.0
+
+
+func _ticks(n: int) -> void:
+	for i: int in n:
+		await physics_frame
 
 
 func _check(cond: bool, what: String) -> void:

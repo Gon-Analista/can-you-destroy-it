@@ -212,6 +212,7 @@ func _check_game() -> void:
 	# Soltar antes de tiempo: se queda en la etapa a la que llegó.
 	await create_timer(recipe.cooldown_sec + 0.2).timeout
 	stages.clear()
+	_fill_reserve()
 	_check(VariantCast.to_bool(caster.call(&"try_begin_combine")), "otra vez a juntar")
 	await create_timer(dur * 0.5).timeout
 	var halfway: ChargeStages = caster.call(&"charge_stages")

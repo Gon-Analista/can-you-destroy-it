@@ -48,6 +48,9 @@ const VORTEX_LIFT: float = 0.35
 const VORTEX_END_RADIUS: float = 3.2
 const VORTEX_GLOW := Color(0.55, 0.9, 1.0, 1.0)
 
+static var _rich: Dictionary[Vector2i, ShardType] = {}  # ver `in_layer`
+static var _bag_types: Array[ShardType] = []
+
 @export var pool_size: int = 128
 @export var freeze_after_sec: float = 5.0
 @export var clink_players: int = 8
@@ -184,6 +187,35 @@ func _setup_audio() -> void:
 	add_child(_pickup_voice)
 
 
+## El fragmento `type` tal como sale de la capa `layer` (-1 = de ninguna): los de las capas duras
+## dan más maná (`CrystalLayerDef.mana_mult`).
+static func in_layer(type: ShardType, layer: int) -> ShardType:
+	if layer < 0 or layer >= GameState.LAYERS.size():
+		return type
+	var def: CrystalLayerDef = GameState.LAYERS[layer]
+	if def.mana_mult <= 1.0:
+		return type
+	var key := Vector2i(ALL_TYPES.find(type), layer)
+	if not _rich.has(key):
+		_rich[key] = type.from_layer(def.id, def.mana_mult)
+	return _rich[key]
+
+
+## Todo lo que puede haber en la bolsa, de menos a más maná.
+static func bag_types() -> Array[ShardType]:
+	if _bag_types.is_empty():
+		for type: ShardType in ALL_TYPES:
+			for layer: int in GameState.LAYERS.size():
+				var t: ShardType = in_layer(type, layer)
+				if not _bag_types.has(t):
+					_bag_types.append(t)
+		_bag_types.sort_custom(
+			func(a: ShardType, b: ShardType) -> bool:
+				return float(a.value) * a.mana_mult < float(b.value) * b.mana_mult
+		)
+	return _bag_types
+
+
 ## Fragmentos que suelta un golpe que vale `worth` (su daño): el tipo es el mayor cuyo
 ## `min_damage` se alcanza (el doble de su valor, así salen de 2 a 9 piezas), la cuenta es
 ## worth / valor y lo que sobra sale en hasta MAX_EXTRA trocitos más pequeños. Devuelve pares
@@ -254,7 +286,7 @@ func spawn(
 		_orbit_t[i] = -1.0
 		_orbit_kind[i] = 0
 		var variant: int = randi() % MESH_VARIANTS
-		_types[i] = type
+		_types[i] = in_layer(type, layer)
 		_meshes[i].mesh = _type_meshes[t_index][variant]
 		_meshes[i].material_override = mat
 		_cols[i].shape = _type_shapes[t_index][variant]
@@ -299,7 +331,7 @@ func debris_material(layer: int) -> Material:
 func count_of(type: ShardType) -> int:
 	var n: int = 0
 	for i: int in pool_size:
-		if _shards[i].visible and _types[i] == type and _collect_t[i] <= 0.0:
+		if _shards[i].visible and _types[i].size_type() == type and _collect_t[i] <= 0.0:
 			n += 1
 	return n
 
@@ -510,7 +542,7 @@ func vortex_pull(index: int, sec: float) -> bool:
 	_orbit_t[index] = 0.0
 	_orbit_kind[index] = 1
 	_meshes[index].set_instance_shader_parameter("highlight", 1.0)
-	if _types[index] != RESONANT:
+	if _types[index].size_type() != RESONANT:
 		_halos[index].material_override = _vortex_halo()
 	_halos[index].visible = true
 	set_physics_process(true)
@@ -604,7 +636,7 @@ func _update_orbit(i: int, delta: float) -> void:
 	_orbit_t[i] = -1.0
 	_meshes[i].set_instance_shader_parameter("highlight", 0.0)
 	if vortex:
-		_halos[i].visible = _types[i] == RESONANT
+		_halos[i].visible = _types[i].size_type() == RESONANT
 		vortexed.emit(i)
 	else:
 		swallowed.emit(i)

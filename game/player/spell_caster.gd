@@ -641,11 +641,15 @@ func single_cost(side: int) -> float:
 	return GameState.BALANCE.mana_cost(element_of(side).mana_cost, level_of(side))
 
 
-## Lo que gasta de la Reserva una combinación.
+## Lo que gasta de la Reserva una combinación: como mucho la barra entera, para que siempre se
+## pueda lanzar aunque no se haya mejorado la Reserva.
 func recipe_cost(recipe: SpellRecipe) -> float:
 	if debug_no_cooldown or recipe == null:
 		return 0.0
-	return GameState.BALANCE.mana_cost(recipe.mana_cost, charge_level(recipe))
+	return minf(
+		GameState.BALANCE.mana_cost(recipe.mana_cost, charge_level(recipe)),
+		GameState.reserve.max_value
+	)
 
 
 ## No hay Reserva para lanzar: un "pff" y la barra que se queja, sin repetirse a cada fotograma.

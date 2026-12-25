@@ -2,6 +2,78 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · Los hechizos gastan más maná y el cristal duro da más
+
+**Qué cambia** (pedido del equipo: "hay que hacer que los hechizos gasten más maná" y "los cristales más duros deben dar
+más maná, obviamente").
+
+- **Los hechizos sueltos gastan alrededor del 70 % más** de Reserva a nivel bajo, y más del doble al nivel 15: la primera
+  barra da para unas 19 Chispas (antes 33).
+- **Los combinados y las Artes, de un 30 % más** a nivel bajo a un 67 % más a nivel 15 (`mana_cost_by_level`).
+- **Un combinado cuesta como mucho la barra entera.** Antes, una triple de nivel alto sin mejorar la Reserva no se podía
+  lanzar nunca.
+- **Cada fragmento da más maná cuanto más dura es su capa** (`CrystalLayerDef.mana_mult`): Corteza x1, Manto x1,3, Venas
+  x1,8 y Corazón x2,5. El Pilón se llena igual. La bolsa recuerda de qué capa es cada uno (`ShardPool.in_layer`).
+- **Los niveles 11 a 15 se abren antes:** con el 18, 30, 42, 55 y 70 % del cristal roto (antes 22, 40, 55, 70 y 82 %). Con
+  el gasto nuevo, el simulador pasaba más de 10 minutos sin nada que comprar.
+- **Simulador:** el jugador normal pasa de 198 a 180 min y el eficiente de 147 a 142, porque el maná de más en las capas
+  duras y los niveles que se abren antes pesan más que el gasto nuevo.
+  Con el movimiento y las Artes de esta misma actualización: 181 y 148 min (el simulador ya cuenta `trim_by_level`).
+
+**Cómo se probó:** 45 de las 47 de `tests/smoke`. `free_mouse_smoke` y `grimoire_click_smoke` ya fallaban en este entorno sin
+  este cambio. `hardness_reserve_smoke` mide el gasto, el maná por capa y la bolsa.
+**Pendiente:** jugar una partida entera a mano.
+
+## 2026-12-25 · Al final de la partida se corre el doble y se vuela
+
+**Qué cambia** (pedido del equipo: "el movimiento en late game es muy malo"). Con todo comprado se corría igual que al empezar
+(8 m/s) y la levitación se quedaba a 115 m de los 210 del cristal. Dos estrellas nuevas en la constelación del Mago:
+
+- **Paso veloz** (5 niveles, tras el Doble salto): hasta el doble de carrera (16 m/s) y de subida levitando. Andar gana la mitad.
+- **Vuelo libre** (60.000, con Levitación y el Pilón al 30 %): manteniendo Espacio se vuela hacia donde se mira, a 10 m/s o 14 con
+  Shift, por la velocidad del Paso veloz (hasta 28). Al soltar se planea y la carga vuelve en 8 s. Rozar el cristal no corta el
+  vuelo; para aterrizar, mirar abajo.
+- Ya no se puede salir del suelo del valle: a pie o volando, se frena en el borde y un poco por encima de la punta.
+
+| Con todo comprado | Antes | Ahora |
+|---|---|---|
+| 3 s corriendo | 23 m | 46 m |
+| Subir levitando | 115 m y se acaba la carga | 205 m en 16 s |
+| Cruzar 190 m volando | unos 24 s | 8 s |
+
+![Vuelo: antes y ahora](docs/capturas/vuelo_libre.jpg)
+
+**Cómo se probó:** `movement_smoke` cubre las dos mejoras, el planeo, el borde y el techo; `tests/tools/move_measure.gd` da la tabla.
+**Pendiente:** jugarlo con ratón de verdad: las velocidades y precios están elegidos midiendo, no jugando.
+
+## 2026-12-25 · El sol estalla en llamaradas y la Constelación dispara un cañón estelar
+
+**Qué cambia** (pedido del equipo: "el corte dimensional es demasiado bueno, pero en vez de nerfearlo hay que mejorar el sol […] y
+el de dibujar las estrellas es claramente el peor, visualmente y en cuanto a daño"). El Corte y el Dragón no se tocan.
+
+- **Constelación**: al cerrar la figura empieza una minicinemática de cinco segundos. Lo dibujado sube, se abre un trozo de noche y
+  cientos de estrellas lo construyen trazo a trazo; la figura se tumba hacia el cristal, unos anillos de runas forman el cañón y el
+  haz graba tu dibujo en el cristal antes del estallido. A medio cerrar sigue siendo un rayo por trazo, sin cañón.
+- **Forja Solar**: tras el estallido saltan del cráter ocho llamaradas en arco que caen alrededor y vuelven a golpear. Desde el
+  nivel 13, dos oleadas.
+- El daño de las dos se ajusta nivel a nivel (`ArtDef.trim_by_level`). Esencia que quita un lanzamiento:
+
+| Nivel | Corte (igual) | Sol antes | Sol ahora | Constelación antes | Constelación ahora |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 130 | 117 | 149 | 75 | 133 |
+| 5 | 405 | 385 | 496 | 335 | 450 |
+| 8 | 1.876 | 1.978 | 2.331 | 1.600 | 2.000 |
+| 11 | 13.290 | 15.550 | 15.615 | 9.390 | 13.592 |
+| 15 | 356.227 | 146.320 | 504.183 | 73.739 | 409.467 |
+
+En los niveles 13 y 14 la Constelación se queda en unos tres cuartos del Corte; a cambio gasta menos maná y se recarga antes.
+
+![El cañón estelar](docs/capturas/arte_constelacion.jpg)
+
+![El sol y sus llamaradas](docs/capturas/arte_sol.jpg)
+
+**Cómo se probó:** todas las pruebas de humo; `arts_smoke` comprueba ahora el cañón, la figura a medias y las llamaradas. Vistas en
+el juego completo a nivel 8. `arts_measure` acepta `--trim` y `--yaw` para medir siempre en el mismo sitio.
 ## 2026-12-25 · El Tragón, con las patas cortitas
 
 **Qué cambia** (pedido del equipo: "las patas del hámster son como muy largas, se ve raro"): las de delante son redondas y quedan

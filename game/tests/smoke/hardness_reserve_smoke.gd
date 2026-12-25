@@ -33,6 +33,7 @@ func _initialize() -> void:
 	paused = false
 	_check_layers()
 	_check_foot()
+	_check_rich()
 	await _check_hole()
 	_check_overflow()
 	_check_maths()
@@ -65,6 +66,28 @@ func _check_layers() -> void:
 			inner.bite(inner.full_level) > inner.bite(inner.min_level),
 			"%s cede más cuanto más nivel" % inner.id
 		)
+
+
+## Los fragmentos de una capa más dura dan más maná, pero llenan igual el Pilón.
+func _check_rich() -> void:
+	var layers: Array = _gs.get(&"LAYERS")
+	var pool: GDScript = load("res://crystal/shard_pool.gd")
+	var chunk: ShardType = pool.get(&"CHUNK")
+	var last: int = _gs.call(&"shard_value", chunk)
+	for i: int in range(MANTLE, HEART + 1):
+		var layer: CrystalLayerDef = layers[i]
+		var rich: ShardType = pool.call(&"in_layer", chunk, i)
+		var worth: int = _gs.call(&"shard_value", rich)
+		_check(
+			worth > last and rich.value == chunk.value,
+			"%s: el mismo fragmento da %d de maná (antes %d)" % [layer.id, worth, last]
+		)
+		last = worth
+	var heart: ShardType = pool.call(&"in_layer", chunk, HEART)
+	_gs.call(&"collect_shard", chunk, Vector3.ZERO)
+	_gs.call(&"collect_shard", heart, Vector3.ZERO)
+	_check(_gs.call(&"take_for_delivery") == heart, "la bolsa recuerda de qué capa es cada uno")
+	_check(_gs.call(&"take_for_delivery") == chunk, "y entrega primero el que más da")
 
 
 ## A ras de suelo el centro es tan duro como arriba: no se pasa por debajo del Manto.
@@ -163,10 +186,14 @@ func _check_casting() -> void:
 	events.connect(&"reserve_empty", func(cost: float) -> void: _starved.append(cost))
 	var single: float = caster.call(&"single_cost", 0)
 	_check(single > 0.0, "un hechizo suelto cuesta %.1f" % single)
+	_check(
+		reserve.max_value / single < 20.0,
+		"la barra da para %.0f chispas seguidas" % (reserve.max_value / single)
+	)
 	var costliest: float = 0.0
 	for recipe: SpellRecipe in caster.get(&"RECIPES"):
 		if recipe.mana_cost > 0.0:
-			costliest = maxf(costliest, recipe.mana_cost)
+			costliest = maxf(costliest, caster.call(&"recipe_cost", recipe))
 	_check(
 		costliest > single * 5.0 and costliest <= reserve.max_value,
 		"y el combinado más caro, %.0f de %.0f" % [costliest, reserve.max_value]

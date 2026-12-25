@@ -11,6 +11,7 @@ to_ratio = 0.99
 hardness = 45.0
 min_level = 9
 full_level = 12
+mana_mult = 2.5
 col_highlight = Color(1.0, 1.0, 1.0, 1)
 col_light = Color(0.86, 0.93, 1.0, 1)
 col_mid = Color(0.66, 0.78, 0.96, 1)

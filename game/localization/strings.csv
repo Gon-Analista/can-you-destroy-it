@@ -62,7 +62,7 @@ CIERRA AQUÍ,CIERRA AQUÍ,CLOSE HERE
 MANTÉN EL CLIC Y SIGUE LA FIGURA,MANTÉN EL CLIC Y SIGUE LA FIGURA,HOLD CLICK AND TRACE THE SHAPE
 "SIN SOLTAR, HASTA LA ESTRELLA QUE BRILLA","SIN SOLTAR, HASTA LA ESTRELLA QUE BRILLA","KEEP HOLDING, REACH THE GLOWING STAR"
 MANTÉN EL CLIC PARA SEGUIR DIBUJANDO,MANTÉN EL CLIC PARA SEGUIR DIBUJANDO,HOLD CLICK TO KEEP DRAWING
-VUELVE A LA PRIMERA Y CAE EL CIELO,VUELVE A LA PRIMERA Y CAE EL CIELO,BACK TO THE FIRST: THE SKY FALLS
+VUELVE A LA PRIMERA Y DISPARA EL CIELO,VUELVE A LA PRIMERA Y DISPARA EL CIELO,BACK TO THE FIRST: THE SKY FIRES
 NO HAY FRAGMENTOS SUELTOS EN EL VALLE,NO HAY FRAGMENTOS SUELTOS EN EL VALLE,NO LOOSE SHARDS IN THE VALLEY
 GRAVEDAD: %d FRAGMENTOS,GRAVEDAD: %d FRAGMENTOS,GRAVITY: %d SHARDS
 +%d FRAGMENTOS DEL POZO,+%d FRAGMENTOS DEL POZO,+%d SHARDS FROM THE WELL
@@ -711,12 +711,12 @@ Arcano absoluto,Arcano absoluto,Absolute Arcana
 Cataclismo arcano,Cataclismo arcano,Arcane Cataclysm
 Extinción del vacío,Extinción del vacío,Void Extinction
 Fin del Mundo: Arcano,Fin del Mundo: Arcano,World's End: Arcane
-"Arte (tecla C). El tiempo se frena: aparece una figura y la dibujas de un trazo, sin soltar el clic. Al cerrarla, el cielo entero descarga dentro. Sube con la Potencia del Rayo.","Arte (tecla C). El tiempo se frena: aparece una figura y la dibujas de un trazo, sin soltar el clic. Al cerrarla, el cielo entero descarga dentro. Sube con la Potencia del Rayo.","Art (C key). Time slows down: a shape appears and you draw it in one stroke, without releasing the click. Close it and the whole sky strikes inside. Grows with Lightning Power."
+"Arte (tecla C). El tiempo se frena: aparece una figura y la dibujas de un trazo, sin soltar el clic. Al cerrarla, sube al cielo hecha de estrellas y dispara un cañón que la graba en el cristal. Sube con la Potencia del Rayo.","Arte (tecla C). El tiempo se frena: aparece una figura y la dibujas de un trazo, sin soltar el clic. Al cerrarla, sube al cielo hecha de estrellas y dispara un cañón que la graba en el cristal. Sube con la Potencia del Rayo.","Art (C key). Time slows down: a shape appears and you draw it in one stroke, without releasing the click. Close it and it rises into the sky made of stars, then fires a cannon that carves it into the crystal. Grows with Lightning Power."
 Sin aprender,Sin aprender,Not learned
 Aprendida,Aprendida,Learned
 "Arte (tecla X). El tiempo se para: mantén el clic y tira tajos en el aire, uno por cada giro del ratón. Cuando vuelve a correr, cada uno corta el cristal por su línea y el trozo resbala y se cae. Sube con la Potencia del Arcano.","Arte (tecla X). El tiempo se para: mantén el clic y tira tajos en el aire, uno por cada giro del ratón. Cuando vuelve a correr, cada uno corta el cristal por su línea y el trozo resbala y se cae. Sube con la Potencia del Arcano.","Art (X key). Time stops: hold the click and slash the air, one cut for every turn of the mouse. When time resumes, each one slices the crystal along its line and the piece slides off and falls. Grows with Arcane Power."
 "Arte (tecla V). Un dragón de hielo persigue tu mirada unos segundos, perfora el cristal a dentelladas y lo congela. Tus manos siguen libres. Sube con la Potencia de la Escarcha.","Arte (tecla V). Un dragón de hielo persigue tu mirada unos segundos, perfora el cristal a dentelladas y lo congela. Tus manos siguen libres. Sube con la Potencia de la Escarcha.","Art (V key). An ice dragon chases your gaze for a few seconds, biting through the crystal and freezing it. Your hands stay free. Grows with Frost Power."
-"Arte (tecla Z). Forja un sol en lo alto: clic izquierdo lo alimenta, clic derecho lo comprime. Luego baja solo y se hunde en el cristal mientras sigues lanzando. Sube con la Potencia de la Chispa.","Arte (tecla Z). Forja un sol en lo alto: clic izquierdo lo alimenta, clic derecho lo comprime. Luego baja solo y se hunde en el cristal mientras sigues lanzando. Sube con la Potencia de la Chispa.","Art (Z key). Forge a sun up high: left click feeds it, right click compresses it. Then it comes down by itself and sinks into the crystal while you keep casting. Grows with Spark Power."
+"Arte (tecla Z). Forja un sol en lo alto: clic izquierdo lo alimenta, clic derecho lo comprime. Luego baja solo mientras sigues lanzando, se hunde en el cristal y estalla en llamaradas. Sube con la Potencia de la Chispa.","Arte (tecla Z). Forja un sol en lo alto: clic izquierdo lo alimenta, clic derecho lo comprime. Luego baja solo mientras sigues lanzando, se hunde en el cristal y estalla en llamaradas. Sube con la Potencia de la Chispa.","Art (Z key). Forge a sun up high: left click feeds it, right click compresses it. Then it comes down by itself while you keep casting, sinks into the crystal and bursts into solar flares. Grows with Spark Power."
 Lanzamiento continuo,Lanzamiento continuo,Continuous Casting
 "Mantén pulsado un botón y esa mano lanza sola a su ritmo: tiembla, crepita y no para hasta que sueltas. Con una mano en ráfaga, pulsa la otra y se juntan.","Mantén pulsado un botón y esa mano lanza sola a su ritmo: tiembla, crepita y no para hasta que sueltas. Con una mano en ráfaga, pulsa la otra y se juntan.","Hold a button and that hand casts on its own at its own pace: it trembles, crackles and keeps going until you let go. With one hand in a burst, press the other and they join."
 Clic a clic,Clic a clic,Click by click
@@ -810,6 +810,10 @@ daño x%.2f,daño x%.2f,damage x%.2f
 Bola colosal,Bola colosal,Colossal fireball
 "La Bola de Fuego se hincha al salir de las manos: explosión, cráter y fuego mucho más grandes.","La Bola de Fuego se hincha al salir de las manos: explosión, cráter y fuego mucho más grandes.","The Fireball swells as it leaves your hands: a much bigger blast, crater and fire."
 tamaño x%.2f,tamaño x%.2f,size x%.2f
+Vuelo libre,Vuelo libre,Free flight
+"Mantén ESPACIO tras el doble salto y vuela hacia donde miras, con WASD. Al soltarlo planeas y la carga vuelve poco a poco.","Mantén ESPACIO tras el doble salto y vuela hacia donde miras, con WASD. Al soltarlo planeas y la carga vuelve poco a poco.","Hold SPACE after the double jump and fly wherever you look, with WASD. Let go to glide while your charge slowly returns."
+Sólo subes,Sólo subes,Straight up only
+Vuelas hacia donde miras,Vuelas hacia donde miras,Fly where you look
 "La escarcha se endurece: más daño, más rápida y congela más grande. Desde el nivel 6 sale de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","La escarcha se endurece: más daño, más rápida y congela más grande. Desde el nivel 6 sale de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","Frost hardens: more damage, faster and a bigger freeze. From level 6 it leaves your hand through rune circles. As more of the crystal breaks, Ascension (11), Apotheosis (12) and the three bombs open: Cataclysm (13), Extinction (14) and World's End (15)."
 Hielo,Hielo,Ice
 Glaciar,Glaciar,Glacier
@@ -880,6 +884,10 @@ El báculo canaliza mejor: las combinaciones triples se cargan antes.,El báculo
 carga x%.2f,carga x%.2f,charge x%.2f
 Gema viva,Gema viva,Living Gem
 La gema del báculo arde más: las combinaciones triples golpean más fuerte y su carga suma círculos.,La gema del báculo arde más: las combinaciones triples golpean más fuerte y su carga suma círculos.,The staff's gem burns brighter: triple combinations hit harder and their charge adds circles.
+Paso veloz,Paso veloz,Swift step
+El viento te lleva: corres mucho más deprisa y levitando subes más rápido.,El viento te lleva: corres mucho más deprisa y levitando subes más rápido.,The wind carries you: you run much faster and levitate upwards faster.
+x%.2f de velocidad,x%.2f de velocidad,x%.2f speed
+Paso normal,Paso normal,Normal pace
 Telequinesis,Telequinesis,Telekinesis
 Los fragmentos cercanos vuelan solos a tus manos si te cabe alguno.,Los fragmentos cercanos vuelan solos a tus manos si te cabe alguno.,Nearby shards fly to your hands on their own if you have room.
 atrae a %d m,atrae a %d m,pulls from %d m

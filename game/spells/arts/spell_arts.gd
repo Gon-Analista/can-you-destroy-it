@@ -280,7 +280,7 @@ func full_damage(d: ArtDef, level: int) -> float:
 	var bonus: float = ChargeStages.full_bonus(
 		level, GameState.BALANCE.full_charge_bonus_by_level, 1.0
 	)
-	return maxf(1.0, damage) * 2.0 * d.damage_mult * bonus * pow(LEVEL_GROWTH, float(level - 1))
+	return maxf(1.0, damage) * 2.0 * d.strength(level) * bonus * pow(LEVEL_GROWTH, float(level - 1))
 
 
 ## Golpe de un Arte: `share` del daño total. `minor`: sin congelado ni toma de cine.
