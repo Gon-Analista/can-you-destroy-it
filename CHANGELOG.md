@@ -2,6 +2,23 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · El tutorial, al día
+
+**Qué cambia** (pedido del equipo: "hay que actualizar el tutorial inicial").
+
+- **El tutorial del principio habla del juego de ahora**: el Tragón, el cielo de mejoras (Tab) y la Reserva. Dice menos y no
+  depende de dónde están las estaciones ni de luces o rótulos.
+- **El cielo se abre por la estrella que pide el tutorial.** Antes señalaba la mejora más barata: con 20 de maná el panel
+  pedía la Bola de Fuego y el cielo apuntaba a otra.
+- **Lecciones sueltas** (`core/lessons.gd`), una vez cada una y cuando pasa de verdad: subir la Potencia al rebotar en una capa
+  dura, Q y E con el segundo elemento, mezclarlo, y la tecla de cada Arte al aprenderla. Se quitan al hacerlo o solas (10 s la
+  de la capa dura, 25 s las demás). No salen al renacer.
+- Tres consejos nuevos en la pantalla de carga (Reserva, capas y Artes) y la tabla de controles del README.
+
+**Captura**: `docs/capturas/tutorial_nuevo.jpg` (se hace con `tests/tools/tutorial_shots.gd`).
+
+**Cómo se probó:** `tutorial_smoke` recorre el tutorial entero y todas las lecciones; el resto de `tests/smoke`, bien.
+
 ## 2026-12-25 · El juego se actualiza solo al abrirlo
 
 **Qué cambia** (pedido del equipo: "actualizaciones automáticas con Cloudflare, que se actualice al entrar").

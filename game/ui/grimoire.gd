@@ -112,6 +112,10 @@ func open(at_sanctum: bool) -> void:
 	_cheer_t = 0.0
 	# Mira a la mejora más barata que se pueda comprar (o a la última constelación que se miró).
 	var best: UpgradeNode = GameState.cheapest_affordable()
+	# En el tutorial, a la que pide el tutorial (aunque haya otra más barata).
+	var tutorial: Tutorial = get_tree().get_first_node_in_group(&"tutorial") as Tutorial
+	if tutorial and tutorial.wanted_upgrade():
+		best = tutorial.wanted_upgrade()
 	if best:
 		_page = StarChart.page_of(best)
 	if from_scratch:
