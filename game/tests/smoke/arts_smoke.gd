@@ -107,19 +107,22 @@ func _dragon(i: int) -> void:
 func _constellation(i: int) -> void:
 	var before: int = _progression.essence
 	var stars: Node = _art(&"constellation")
-	var head: Node3D = root.get_node(^"Main/WorldView/WorldViewport/Player/Head")
 	_check(_begin(i), "Constelación: empieza")
 	await _frames(3)
 	_check(Engine.time_scale < 0.5, "el tiempo se frena (%.2f)" % Engine.time_scale)
-	var home: float = head.rotation.x
-	for at: Vector2 in [Vector2(-7, 2), Vector2(7, 2), Vector2(0, 12), Vector2(-7, 2)]:
-		head.rotation = Vector3(home + deg_to_rad(at.y), deg_to_rad(at.x), 0.0)
-		await _frames(2)
-		stars.call(&"place")
-	head.rotation = Vector3(home, 0.0, 0.0)
-	_check(
-		VariantCast.to_bool(stars.get(&"closed")), "pinchar la primera estrella cierra la figura"
-	)
+	var total: int = _pips(stars).y
+	# Sin el clic no se dibuja nada.
+	for k: int in 2:
+		stars.call(&"point", stars.call(&"star_uv", k))
+	_check(_pips(stars).x == 0, "sin apretar no se dibuja")
+	stars.call(&"point", stars.call(&"star_uv", 0))
+	stars.call(&"press", true)
+	# Al revés también vale, y de un solo trazo.
+	for k: int in total:
+		_check(not VariantCast.to_bool(stars.get(&"closed")), "aún no está cerrada (%d)" % k)
+		stars.call(&"point", stars.call(&"star_uv", total - 1 - k))
+		await _frames(1)
+	_check(VariantCast.to_bool(stars.get(&"closed")), "volver a la primera cierra la figura")
 	await _until(func() -> bool: return not _busy(), 2.0)
 	_check(is_equal_approx(Engine.time_scale, 1.0) or _frozen(), "el tiempo vuelve")
 	await _wait(3.0)
@@ -159,9 +162,17 @@ func _cut(i: int) -> void:
 	_check(Engine.time_scale < 0.05, "el tiempo se para (%.3f)" % Engine.time_scale)
 	_draw_cut(cut, Vector2(0.3, 0.3), Vector2(0.7, 0.6))
 	_draw_cut(cut, Vector2(0.7, 0.3), Vector2(0.3, 0.6))
+	# Un solo trazo en zigzag, sin soltar: un corte por cada recta.
+	cut.call(&"point", Vector2(0.3, 0.7))
+	cut.call(&"start_cut")
+	for to: Vector2 in [Vector2(0.45, 0.35), Vector2(0.55, 0.7), Vector2(0.7, 0.35)]:
+		var from: Vector2 = cut.call(&"cursor_uv")
+		for k: int in 8:
+			cut.call(&"point", from.lerp(to, float(k + 1) / 8.0))
+	cut.call(&"end_cut")
 	var pips: Vector2i = cut.call(&"pips")
 	_check(_openness() > 0.0, "el cielo del Arte se abre")
-	_check(pips.x == 2, "dos cortes dibujados (%d)" % pips.x)
+	_check(pips.x == 5, "dos cortes sueltos y tres de un trazo (%d)" % pips.x)
 	_check(_progression.essence == before, "con el tiempo parado no golpean")
 	_arts.call(&"finish")
 	var falling: Node = cut.get_node(^"FallingCrystal")
@@ -233,3 +244,8 @@ func _starved(i: int) -> void:
 	_check(_begin(i), "con la Reserva llena, sí")
 	_check(reserve.value < 5.0, "y se lleva la barra (quedan %.1f)" % reserve.value)
 	_arts.call(&"cancel")
+
+
+## Estrellas o cortes hechos y totales.
+func _pips(art: Node) -> Vector2i:
+	return art.call(&"pips")

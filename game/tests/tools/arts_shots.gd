@@ -42,7 +42,8 @@ func _run() -> void:
 	# Sin oleadas ni el aviso de «capa nueva» (sale una vez por partida, con cualquier hechizo).
 	if OS.get_cmdline_user_args().has("--calm"):
 		get_first_node_in_group(&"mother_crystal").set(&"_next_surge", INF)
-		(root.get_node(^"GameState").get(&"progression") as Object).set(&"deepest_layer", 3)
+		var progression: Object = root.get_node(^"GameState").get(&"progression")
+		progression.set(&"deepest_layer", 3)
 	var hud: Control = main.get(&"_hud")
 	hud.visible = OS.get_cmdline_user_args().has("--hud")
 	get_first_node_in_group(&"day_night").set(&"day_length_sec", 1.0e9)
@@ -106,45 +107,40 @@ func _play_frost_dragon(_dragon: Node, head: Node3D) -> void:
 		await _shoot(26)
 
 
-func _play_constellation(stars: Node, head: Node3D) -> void:
-	var home: Vector3 = head.rotation
-	var star: Array[Vector2] = [
-		Vector2(0, 13),
-		Vector2(8, -6),
-		Vector2(-13, 6),
-		Vector2(13, 6),
-		Vector2(-8, -6),
-		Vector2(0, 13)
-	]
-	var from: Vector3 = home
-	for v: Vector2 in star:
-		var to: Vector3 = home + Vector3(deg_to_rad(v.y), deg_to_rad(-v.x), 0.0)
-		for i: int in 6:
-			head.rotation = from.lerp(to, float(i + 1) / 6.0)
+func _play_constellation(stars: Node, _head: Node3D) -> void:
+	await _shoot(10)
+	stars.call(&"press", true)
+	var total: int = _pips(stars).y
+	for k: int in total:
+		var from: Vector2 = stars.call(&"star_uv", k)
+		var to: Vector2 = stars.call(&"star_uv", k + 1)
+		var side: Vector2 = (to - from).orthogonal() * 0.05
+		for i: int in 8:
+			var u: float = float(i + 1) / 8.0
+			stars.call(&"point", from.lerp(to, u) + side * sin(u * PI))
 			await _shoot(1)
-		stars.call(&"place")
-		from = to
-		await _shoot(2)
-	for i: int in 6:
-		head.rotation = from.lerp(home, float(i + 1) / 6.0)
-		await _shoot(1)
 
 
+## Un solo trazo en zigzag, sin soltar el clic: cada giro es otro corte.
 func _play_dimensional_cut(cut: Node, _head: Node3D) -> void:
 	var pips: Vector2i = cut.call(&"pips")
 	var total: int = mini(pips.y, int(_arg("cuts", "10")))
 	await _shoot(8)
+	var path: Array[Vector2] = [Vector2(0.25, 0.3)]
 	for k: int in total:
-		var a: float = 0.25 + float(k) * 2.2
-		var c := Vector2(0.5 + 0.05 * sin(k * 2.0), 0.4)
-		var half := Vector2(cos(a) * 0.23, sin(a) * 0.28)
-		cut.call(&"point", c - half)
-		cut.call(&"start_cut")
-		for i: int in 7:
-			var u: float = float(i + 1) / 7.0
-			var bend: Vector2 = Vector2(-half.y, half.x) * sin(u * PI) * 0.25
-			cut.call(&"point", c - half + half * 2.0 * u + bend)
+		var x: float = 0.25 + 0.5 * float(k + 1) / float(total)
+		path.append(Vector2(x, 0.62 if k % 2 == 0 else 0.22))
+	cut.call(&"point", path[0])
+	cut.call(&"start_cut")
+	for k: int in total:
+		for i: int in 6:
+			cut.call(&"point", path[k].lerp(path[k + 1], float(i + 1) / 6.0))
 			await _shoot(1)
-		cut.call(&"end_cut")
-		await _shoot(2)
+	cut.call(&"end_cut")
+	await _shoot(2)
 	_arts.call(&"finish")
+
+
+## Estrellas o cortes hechos y totales.
+func _pips(art: Node) -> Vector2i:
+	return art.call(&"pips")

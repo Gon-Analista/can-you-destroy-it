@@ -2,6 +2,26 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · Tajos encadenados, constelaciones que se dibujan y un sol con manchas
+
+**Qué cambia** (pedido del equipo: "el corte deberías poder mantenerlo para hacer distintos cortes", "que te haga dibujar una forma
+sin soltar el mouse" y "al sol le falta más detalle").
+
+- **Corte Dimensional**: con el clic mantenido, cada giro del ratón cierra un tajo y empieza el siguiente. Hay más: de 5 a 10
+  según el nivel (antes de 3 a 10). El daño total no cambia.
+- **Constelación**: ya no se clavan estrellas a clics. Aparece una figura (estrella, gema, rayo, corona, corazón, gato y estrellas
+  de 7, 8 y 9 puntas según el nivel) y se dibuja de un trazo sin soltar. Al cerrarla vuela hasta el cristal y cae el cielo. Si se
+  suelta el clic se sigue desde la última estrella.
+- **Forja Solar**: la superficie tiene plasma revuelto, zonas rojo oscuro, manchas, filamentos y vetas doradas. Sigue sin blanco.
+
+![Constelación](docs/capturas/arte_constelacion.jpg)
+![Corte Dimensional](docs/capturas/arte_corte.jpg)
+![Forja Solar](docs/capturas/arte_sol.jpg)
+
+**Cómo se probó:** todas las pruebas de humo; `arts_smoke` dibuja una figura al revés y tres tajos de un solo trazo, y
+`arts_sky_smoke`, mirando al cielo y soltando a la mitad. Daño medido a nivel 8 y 15: el mismo que antes. Grabado en el juego.
+**Pendiente:** nada.
+
 ## 2026-12-25 · Absorber cristales ya no molesta
 
 **Qué cambia** (pedido del equipo: "el sonido de absorber cristales sigue siendo demasiado molesto", "quita bastante la epicidad").

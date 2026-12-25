@@ -44,7 +44,7 @@ func _run() -> void:
 			head.rotation.y = randf_range(-0.12, 0.12)
 			await _wait(10)
 			var before: int = progression.get(&"essence")
-			var worst: float = await _play(StringName(name), head)
+			var worst: float = await _play(StringName(name))
 			var got: int = before - VariantCast.to_int(progression.get(&"essence"))
 			print("%s nivel %d: esencia %d, peor fotograma %.0f ms" % [name, level, got, worst])
 	quit(0)
@@ -57,7 +57,7 @@ func _names() -> String:
 	return ",".join(out)
 
 
-func _play(id: StringName, head: Node3D) -> float:
+func _play(id: StringName) -> float:
 	for i: int in _defs.size():
 		var def: ArtDef = _defs[i]
 		if def.id == id:
@@ -72,14 +72,10 @@ func _play(id: StringName, head: Node3D) -> float:
 			await _wait(156)
 			_arts.call(&"finish")
 		&"constellation":
-			var home: Vector3 = head.rotation
+			art.call(&"press", true)
 			for k: int in total:
-				var a: float = TAU * float(k) / float(total)
-				head.rotation = home + Vector3(cos(a), sin(a), 0.0) * 0.1
+				art.call(&"point", art.call(&"star_uv", k + 1))
 				await _wait(3)
-				art.call(&"place")
-			head.rotation = home
-			_arts.call(&"finish")
 		&"dimensional_cut":
 			for k: int in total:
 				var half := Vector2.from_angle(float(k) * 2.2) * 0.2

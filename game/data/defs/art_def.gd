@@ -29,7 +29,7 @@ extends Resource
 @export_range(0.01, 1.0) var world_scale: float = 1.0
 ## Daño total bien ejecutado, en veces el de dos manos de ese nivel cargadas a tope.
 @export var damage_mult: float = 10.0
-## Cortes, estrellas, metros del sol o segundos del dragón: uno por nivel (1..15).
+## Cortes, rayos del cielo, metros del sol o segundos del dragón: uno por nivel (1..15).
 @export var amount_by_level: PackedFloat32Array = PackedFloat32Array()
 ## Suena al empezarla, por encima de todo (`tools/sfx/world.py`).
 @export var begin_sfx: AudioStream

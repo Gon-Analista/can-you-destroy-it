@@ -180,6 +180,10 @@ func quality() -> float:
 	return RAW + MASS_WORTH * mass + PRESS_WORTH * density
 
 
+func needs_view() -> bool:
+	return true
+
+
 func gauges() -> Vector2:
 	return Vector2(mass, density)
 
