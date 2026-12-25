@@ -15,6 +15,25 @@ Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev
 
 **Cómo se probó:** capturas desde la casucha, el camino y el cristal, y las pruebas rápidas de estaciones, entrega, familiares,
   hitos, bichos, tutorial, movimiento y final.
+## 2026-12-25 · El cristal aguanta mucho más y ganar cuesta más
+
+**Qué cambia** (pedido del equipo: "el cristal aún es muy fácil de romper, quizás lo requerido para ganar debería
+aumentar").
+
+- **Fallo arreglado:** el daño que no cabía en el cráter se cobraba en cualquier capa con la dureza de la de fuera. Una
+  Forja Solar de nivel 15 contra la Corteza (3,36 millones de daño) rompía el 99 % del cristal de un golpe. Ahora lo que
+  no cabe cuenta con la dureza de la capa más dura que ceda, y el número y los fragmentos también
+  (`MotherCrystal.dig`, `CrystalHardness.overflow`): hacen falta 34 golpes así.
+- **El triple de esencia:** de 1.000.000 a 3.000.000 (`BalanceConfig.total_essence`), y el Pilón pide lo mismo.
+- **Capas de dentro más duras:** Manto x4 (antes x3,5), Venas x18 (antes x9) y Corazón x45 (antes x15).
+- **Los niveles 11 a 15 cuestan de 2 a 3,5 veces más.**
+- **La Gran Convergencia pide 8 Lágrimas** (antes 3). Una Lágrima cae cada 33.000 de esencia del Corazón (antes 11.000).
+- **Las partidas guardadas conservan su porcentaje** de cristal y de Pilón, y su maná.
+- **Simulador:** jugador normal de 117 a 164 min, eficiente de 90 a 128.
+
+**Cómo se probó:** las 40 de `tests/smoke`; sólo falla `grimoire_click_smoke`, con las mismas 3 comprobaciones que en
+  `main`. `hardness_reserve_smoke` mide el golpe de nivel 15 y `progression_smoke` carga una partida antigua.
+**Pendiente:** jugar una partida entera a mano.
 
 ## 2026-12-25 · El juego se actualiza solo al abrirlo
 

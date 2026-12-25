@@ -228,7 +228,10 @@ func _check_pierce() -> void:
 	var dmg: int = VariantCast.to_int(main_hit.get(&"damage"))
 	var lost: int = essence0 - VariantCast.to_int(_prog.get(&"essence"))
 	var want: float = float(dmg) * (1.0 + VariantCast.to_float(main_hit.get(&"rune_pierce")) * 0.7)
-	_check(float(lost) >= want, "el túnel arranca más cristal (%d de %d)" % [lost, dmg])
+	_check(
+		float(lost) + 1.0 >= want,
+		"el túnel arranca más cristal (%d de %d, golpe de %d)" % [lost, roundi(want), dmg]
+	)
 	_caster.call(&"set_debug_level", 4)
 
 

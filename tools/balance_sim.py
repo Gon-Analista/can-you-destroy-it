@@ -523,6 +523,7 @@ def apply_tuning(t, elements, recipes, upgrades, balance) -> None:
     - UPGRADES = {"bag": {"costs": [...], "values": [...]}} (un id nuevo necesita "stat").
     - BALANCE = {"pylon_bolt_damage_max": 600, ...}  (BalanceConfig)
     - FAMILIARS = {"collector": {"carry": 3}, "caster": {"damage_mult": 0.6}}  (FamiliarDef)
+    - LAYERS = {"resonant_veins": {"hardness": 9.0}}  (CrystalLayerDef)
     - CONSTANTS = {"VEIN_BONUS": 0.5}  (constantes de este simulador que copian datos del juego;
       VEIN_BONUS = None usa el de layer_resonant_veins.tres)
     """
@@ -551,6 +552,8 @@ def apply_tuning(t, elements, recipes, upgrades, balance) -> None:
     balance.update(getattr(t, "BALANCE", {}))
     for fid, spec in getattr(t, "FAMILIARS", {}).items():
         balance.setdefault("_familiars", {}).setdefault(fid, {}).update(spec)
+    for lid, spec in getattr(t, "LAYERS", {}).items():
+        next(d for d in balance["_layers"] if d["id"] == lid).update(spec)
     for k, v in getattr(t, "CONSTANTS", {}).items():
         globals()[k] = v
 
@@ -1546,7 +1549,7 @@ class Game:
 
 
 def simulate(game: Game, verbose: bool = False, max_hours: float = 6.0):
-    s = State()
+    s = State(essence=game.total)
     game._cache.clear()  # attacks() depende del perfil (P)
     log: list[tuple[float, str, int, int]] = []
     runes_log: list[tuple[float, tuple]] = []
@@ -1635,14 +1638,14 @@ def simulate(game: Game, verbose: bool = False, max_hours: float = 6.0):
     return s, log, timeline
 
 
-def objective(s: State, log) -> float:
+def objective(game: Game, s: State, log) -> float:
     """Cuánto se aleja una partida de las reglas: huecos de más y duración fuera de 2-3 h."""
     times = [0.0] + [e[0] for e in log]
     bad = 0.0
     for a, b in zip(times, times[1:]):
         limit = 60.0 if a < 3600 else 180.0
         bad += max(0.0, (b - a) - limit) ** 1.5
-    if s.essence > 0.011 * 1_000_000:
+    if s.essence > 0.011 * game.total:
         bad += 1e7  # no se acaba
     bad += (abs(s.t - GOAL_SEC) / 60.0) ** 2 * 50
     return bad
@@ -1677,7 +1680,7 @@ def summary(game: Game, s: State, log, timeline, name: str) -> dict:
             (round(100 - e / game.total * 100, 1) for _t, _m, e, p, _a in timeline if p >= game.total - 0.5),
             None,
         ),
-        "nota": round(objective(s, log)),
+        "nota": round(objective(game, s, log)),
         "rangos_min": {rid: round(m, 1) for m, rid in s.ranks},
         "maná_por_s": income,
         "lagrimas": tear_summary(game, s, log),
@@ -1786,7 +1789,7 @@ def report(game: Game, s: State, log, timeline, show_log: bool) -> None:
         problems.append(f"al llegar al Núcleo faltan nodos del Núcleo: {', '.join(ts['sin_comprar'])}")
     if not 2 * 3600 <= s.t <= 3 * 3600:
         problems.append(f"la partida dura {s.t / 3600:.2f} h (GDD: 2-3 h)")
-    print(f"Nota (0 = perfecto; huecos de más y duración lejos de 2,5 h): {objective(s, log):.0f}")
+    print(f"Nota (0 = perfecto; huecos de más y duración lejos de 2,5 h): {objective(game, s, log):.0f}")
     print("\nReglas del GDD: " + ("todo bien" if not problems else ""))
     for p in problems:
         print("  - " + p)
