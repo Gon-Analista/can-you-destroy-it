@@ -2,6 +2,18 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · El menú de pausa, en el centro
+
+**Qué cambia** (pedido del equipo: "el menú de pausa no está centrado, como que se fue para abajo").
+
+- **La pausa y las opciones salen centradas** en la pantalla, tengan los botones que tengan. Antes empezaban siempre a la
+  misma altura y cada botón nuevo (RENACER, DEPURACIÓN) las alargaba hacia abajo.
+
+**Captura** (antes a la izquierda, ahora a la derecha): `docs/capturas/pausa_centrada_antes_ahora.jpg`.
+
+**Cómo se probó:** `boot_smoke.gd` comprueba ahora el centrado (con el código de antes falla), y capturas del juego con la
+  pausa de 5 y 6 botones y las opciones.
+
 ## 2026-12-25 · El juego se actualiza solo al abrirlo
 
 **Qué cambia** (pedido del equipo: "actualizaciones automáticas con Cloudflare, que se actualice al entrar").
