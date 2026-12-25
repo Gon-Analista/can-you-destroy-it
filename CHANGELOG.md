@@ -2,6 +2,28 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · Al final de la partida se corre el doble y se vuela
+
+**Qué cambia** (pedido del equipo: "el movimiento en late game es muy malo"). Con todo comprado se corría igual que al empezar
+(8 m/s) y la levitación se quedaba a 115 m de los 210 del cristal. Dos estrellas nuevas en la constelación del Mago:
+
+- **Paso veloz** (5 niveles, tras el Doble salto): hasta el doble de carrera (16 m/s) y de subida levitando. Andar gana la mitad.
+- **Vuelo libre** (60.000, con Levitación y el Pilón al 30 %): manteniendo Espacio se vuela hacia donde se mira, a 10 m/s o 14 con
+  Shift, por la velocidad del Paso veloz (hasta 28). Al soltar se planea y la carga vuelve en 8 s. Rozar el cristal no corta el
+  vuelo; para aterrizar, mirar abajo.
+- Ya no se puede salir del suelo del valle: a pie o volando, se frena en el borde y un poco por encima de la punta.
+
+| Con todo comprado | Antes | Ahora |
+|---|---|---|
+| 3 s corriendo | 23 m | 46 m |
+| Subir levitando | 115 m y se acaba la carga | 205 m en 16 s |
+| Cruzar 190 m volando | unos 24 s | 8 s |
+
+![Vuelo: antes y ahora](docs/capturas/vuelo_libre.jpg)
+
+**Cómo se probó:** `movement_smoke` cubre las dos mejoras, el planeo, el borde y el techo; `tests/tools/move_measure.gd` da la tabla.
+**Pendiente:** jugarlo con ratón de verdad: las velocidades y precios están elegidos midiendo, no jugando.
+
 ## 2026-12-25 · Saltar ya no frena al mago
 
 **Qué cambia** (pedido del equipo: "el salto que ya no relentice al personaje"). Correr sólo contaba con los pies en el suelo: al

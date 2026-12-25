@@ -364,7 +364,8 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   `tests/smoke/free_mouse_smoke.gd`, el ratón en cada pantalla, Alt y el HUD que se toca (con ventana; ~70 s);
   `tests/smoke/arts_smoke.gd`, las cuatro Artes de principio a fin (y que sin Reserva no salen);
   `tests/smoke/sounds_smoke.gd`, que cada combinación tiene sonidos propios y que las tomas no se repiten;
-  `tests/smoke/movement_smoke.gd`, que saltar no frena, el doble salto y la levitación (no toca la partida guardada);
+  `tests/smoke/movement_smoke.gd`, que saltar no frena, el doble salto, la levitación, Paso veloz y Vuelo libre (no toca la
+  partida guardada; `tests/tools/move_measure.gd` mide velocidades y alturas con todo comprado);
   `tests/smoke/tutorial_smoke.gd`, el tutorial del principio de punta a punta (no toca la partida guardada);
   `tests/smoke/arcane_smoke.gd`, el Arcano, sus ecos, la Gravedad y la Resonancia Arcana;
   `tests/smoke/familiars_smoke.gd`, los familiares recolectores y hechiceros, y lo que le llevan al Tragón;
