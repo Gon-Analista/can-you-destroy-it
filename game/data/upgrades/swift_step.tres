@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="UpgradeNode" format=3]
+
+[ext_resource type="Script" path="res://data/defs/upgrade_node.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"swift_step"
+display_name = "Paso veloz"
+description = "El viento te lleva: corres mucho más deprisa y levitando subes más rápido."
+branch = 3
+element = &""
+star_pos = Vector2i(384, 206)
+costs = PackedInt32Array(450, 3800, 16000, 45000, 90000)
+prerequisites = Array[StringName]([&"double_jump"])
+stat = &"move_speed_mult"
+values = PackedFloat32Array(1, 1.15, 1.3, 1.5, 1.75, 2)
+value_format = "x%.2f de velocidad"
+level_names = PackedStringArray("Paso normal")

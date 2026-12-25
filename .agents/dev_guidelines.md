@@ -366,7 +366,8 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   `tests/smoke/sounds_smoke.gd`, que cada combinación tiene sonidos propios y que las tomas no se repiten;
   `tests/smoke/hut_smoke.gd`, que los colliders de la casucha cubren muebles y trastos (al mover uno en `hut.py`, moverlo también
   en `apprentice_hut.gd`), que el caldero no toca la cama y que se sale andando;
-  `tests/smoke/movement_smoke.gd`, que saltar no frena, el doble salto y la levitación (no toca la partida guardada);
+  `tests/smoke/movement_smoke.gd`, que saltar no frena, el doble salto, la levitación, Paso veloz y Vuelo libre (no toca la
+  partida guardada; `tests/tools/move_measure.gd` mide velocidades y alturas con todo comprado);
   `tests/smoke/tutorial_smoke.gd`, el tutorial del principio de punta a punta (no toca la partida guardada);
   `tests/smoke/arcane_smoke.gd`, el Arcano, sus ecos, la Gravedad y la Resonancia Arcana;
   `tests/smoke/familiars_smoke.gd`, los familiares recolectores y hechiceros, y lo que le llevan al Tragón;

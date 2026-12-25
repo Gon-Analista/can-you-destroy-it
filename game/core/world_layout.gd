@@ -11,6 +11,10 @@ extends RefCounted
 
 ## Radio aproximado de la base del racimo (m), para dejar libre el suelo a su alrededor.
 const CRYSTAL_FOOTPRINT: float = 78.0
+## Hasta dónde se puede ir desde el centro: el suelo (480 m de lado) se acaba poco después. Y lo
+## más alto que se vuela: algo por encima de la punta del cristal.
+const VALLEY_LIMIT: float = 230.0
+const SKY_LIMIT: float = 240.0
 ## La casucha del aprendiz: la puerta (lado -z) da al cristal.
 const HUT := Vector3(0.0, 0.0, 109.0)
 ## Dentro de la casucha, mirando a la puerta.

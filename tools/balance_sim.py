@@ -100,7 +100,7 @@ MAX_PIECES, MAX_EXTRA = 10, 3  # ShardPool
 TEAR_MAIN_FRACTION = 0.75
 VEIN_FOCUS = 0.6  # parte de los golpes que el jugador da en la vena de su elemento (capa de venas)
 VEIN_BONUS = None  # CrystalLayerDef.vein_bonus; None = el de data/crystal/layer_resonant_veins.tres
-MOVEMENT_UPGRADES = {"double_jump", "levitation", "crystal_impulse"}
+MOVEMENT_UPGRADES = {"double_jump", "levitation", "crystal_impulse", "swift_step", "free_flight"}
 MILESTONE_STATS = {"autocast", "vortex_radius", "facet_mult"}  # Lanzamiento continuo, Vórtice, Rompefacetas
 # Constantes del código del juego (no son datos de diseño), copiadas tal cual:
 CUT_FRACTION = 0.25  # wind_blades.gd: cada tajo del viento, repartido en muescas (cuenta como saltos)

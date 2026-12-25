@@ -28,6 +28,8 @@ const UPGRADES: Array[UpgradeNode] = [
 	preload("res://data/upgrades/double_jump.tres"),
 	preload("res://data/upgrades/levitation.tres"),
 	preload("res://data/upgrades/crystal_impulse.tres"),
+	preload("res://data/upgrades/swift_step.tres"),
+	preload("res://data/upgrades/free_flight.tres"),
 	preload("res://data/upgrades/spark_size.tres"),
 	preload("res://data/upgrades/fireball_size.tres"),
 	preload("res://data/upgrades/frost_size.tres"),

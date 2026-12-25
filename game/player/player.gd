@@ -31,6 +31,15 @@ const STARGAZE_PITCH_DEG: float = 76.0
 @export var levitate_accel: float = 20.0
 ## Segundos de suelo para recargar la levitación entera.
 @export var levitate_recharge_sec: float = 1.1
+## Vuelo libre (mejora): se vuela hacia donde se mira, a esta velocidad (con Shift, la segunda).
+@export var flight_speed: float = 10.0
+@export var flight_sprint_speed: float = 14.0
+@export var flight_accel: float = 38.0
+## Al soltar Espacio con Vuelo libre se planea: caída máxima (m/s) y segundos para recargar entera.
+@export var glide_fall_speed: float = 5.0
+@export var glide_recharge_sec: float = 8.0
+## Mirando más abajo que esto (grados), volar contra el suelo es aterrizar.
+@export var flight_land_pitch_deg: float = -20.0
 @export var jump_buffer_sec: float = 0.12
 ## Distancia entre pasos (m) andando; corriendo los pasos se alargan.
 @export var step_length: float = 1.7
@@ -77,6 +86,12 @@ var _steps: AudioStreamRandomizer
 var _has_double_jump: bool = false
 var _air_jumps: int = 0
 var _double_jumped: bool = false
+## Paso veloz (mejora): multiplica la carrera y la levitación; andar sube la mitad, para no pasarse
+## de largo en las estaciones.
+var _speed_mult: float = 1.0
+var _walk_mult: float = 1.0
+var _has_flight: bool = false
+var _gliding: bool = false
 ## Flanco de Espacio a mano: `is_action_just_pressed` se pierde a veces entre fotogramas de física.
 var _jump_was_held: bool = false
 var _jump_tap: bool = false
@@ -125,6 +140,9 @@ func _apply_upgrades(celebrate: bool = false) -> void:
 	if lev > levitation_max:
 		levitation_fuel = lev
 	levitation_max = lev
+	_speed_mult = GameState.stat(&"move_speed_mult", 1.0)
+	_walk_mult = 1.0 + (_speed_mult - 1.0) * 0.5
+	_has_flight = GameState.stat(&"free_flight", 0.0) > 0.5
 
 
 ## Impulso del cristal (mejora): cada golpe que llega al cristal estando en el aire devuelve
@@ -186,7 +204,7 @@ func _build_jet() -> void:
 	add_child(_jet_audio)
 
 
-## Doble salto y levitación (mejoras del Grimorio).
+## Doble salto, levitación y vuelo libre (mejoras del Grimorio).
 func _air_moves(on_floor: bool, delta: float) -> void:
 	if on_floor:
 		_air_jumps = 1 if _has_double_jump else 0
@@ -211,10 +229,13 @@ func _air_moves(on_floor: bool, delta: float) -> void:
 		and levitation_max > 0.0
 		and levitation_fuel > 0.0
 		and Input.is_action_pressed(&"jump")
-		and (levitating or velocity.y < 2.0)
+		and (levitating or _has_flight or velocity.y < 2.0)
 	)
 	if want:
-		velocity.y = move_toward(velocity.y, levitate_speed, levitate_accel * delta)
+		if not _has_flight:
+			velocity.y = move_toward(
+				velocity.y, levitate_speed * _speed_mult, levitate_accel * _speed_mult * delta
+			)
 		levitation_fuel = maxf(0.0, levitation_fuel - delta)
 		_fall_speed = 0.0
 		if levitation_fuel <= 0.0:
@@ -231,6 +252,14 @@ func _air_moves(on_floor: bool, delta: float) -> void:
 		else:
 			tw.tween_property(_jet_audio, "volume_db", -60.0, 0.35)
 			tw.tween_callback(_jet_audio.stop)
+	# Planear: al soltar Espacio se cae despacio y la carga vuelve poco a poco.
+	_gliding = _has_flight and _double_jumped and not on_floor and not levitating
+	if _gliding:
+		velocity.y = maxf(velocity.y, -glide_fall_speed)
+		if not Input.is_action_pressed(&"jump"):
+			levitation_fuel = minf(
+				levitation_max, levitation_fuel + levitation_max / glide_recharge_sec * delta
+			)
 	refill_flash = maxf(0.0, refill_flash - delta * 4.0)
 	if levitating:
 		# Más agudo cuanto menos carga queda: se nota que se acaba.
@@ -293,9 +322,37 @@ func _stargaze(on: bool, sec: float) -> void:
 		_gaze_tween.tween_callback(func() -> void: _gaze_tween = null)
 
 
+## Vuelo libre: hacia donde se mira (WASD); sin teclas de dirección, hacia arriba.
+func _fly(input: Vector2, sprinting: bool, delta: float) -> void:
+	var wish := Vector3.UP * levitate_speed
+	if input != Vector2.ZERO:
+		var gaze: Basis = global_basis * Basis(Vector3.RIGHT, _head.rotation.x)
+		wish = (gaze * Vector3(input.x, 0.0, input.y)).normalized()
+		wish *= flight_sprint_speed if sprinting else flight_speed
+	velocity = velocity.move_toward(wish * _speed_mult, flight_accel * _speed_mult * delta)
+
+
+## El valle se acaba en un borde sin suelo y el cielo no tiene nada más arriba: ahí se frena.
+func _keep_in_valley() -> void:
+	var edge: float = WorldLayout.VALLEY_LIMIT
+	for axis: int in [Vector3.AXIS_X, Vector3.AXIS_Z]:
+		if absf(global_position[axis]) > edge:
+			global_position[axis] = clampf(global_position[axis], -edge, edge)
+			velocity[axis] = 0.0
+	if global_position.y > WorldLayout.SKY_LIMIT:
+		velocity.y = minf(velocity.y, 0.0)
+
+
 func _physics_process(delta: float) -> void:
-	var on_floor: bool = is_on_floor()
-	if not on_floor:
+	# Volando se roza el cristal sin aterrizar, salvo que se baje a propósito.
+	var skimming: bool = (
+		levitating
+		and _has_flight
+		and rad_to_deg(_head.rotation.x) > flight_land_pitch_deg
+		and Input.is_action_pressed(&"jump")
+	)
+	var on_floor: bool = is_on_floor() and not skimming
+	if not on_floor and not (levitating and _has_flight):
 		velocity.y -= _gravity * delta
 		_fall_speed = maxf(_fall_speed, -velocity.y)
 	_coyote = coyote_sec if on_floor else maxf(0.0, _coyote - delta)
@@ -319,18 +376,29 @@ func _physics_process(delta: float) -> void:
 	)
 	# Correr: sólo hacia delante (como en casi todos los FPS). También en el aire: saltar no frena.
 	var sprinting: bool = not _locked and Input.is_action_pressed(&"sprint") and input.y < -0.3
-	var speed: float = sprint_speed if sprinting else walk_speed
-	var wish: Vector3 = (global_basis * Vector3(input.x, 0.0, input.y)).normalized() * speed
-	# En el aire se controla menos (levitando, algo más).
-	var accel: float = acceleration * (1.0 if on_floor else (0.7 if levitating else 0.35))
-	var horizontal := Vector3(velocity.x, 0.0, velocity.z).move_toward(wish, accel * delta)
-	velocity.x = horizontal.x
-	velocity.z = horizontal.z
+	if levitating and _has_flight:
+		_fly(input, sprinting, delta)
+	else:
+		var speed: float = sprint_speed * _speed_mult if sprinting else walk_speed * _walk_mult
+		var wish: Vector3 = (global_basis * Vector3(input.x, 0.0, input.y)).normalized() * speed
+		# En el aire se controla menos (levitando o planeando, algo más).
+		var grip: float = 1.0 if on_floor else (0.7 if levitating or _gliding else 0.35)
+		var accel: float = acceleration * _speed_mult * grip
+		var flat := Vector3(velocity.x, 0.0, velocity.z).move_toward(wish, accel * delta)
+		velocity.x = flat.x
+		velocity.z = flat.z
+	var pace: float = Vector2(velocity.x, velocity.z).length()
 	move_and_slide()
-	_land_and_steps(horizontal.length(), sprinting, delta)
-	_hands.move_speed = horizontal.length() if is_on_floor() else 0.0
+	_keep_in_valley()
+	_land_and_steps(pace, sprinting, delta)
+	# Más deprisa se dan zancadas más largas, no más pasos por segundo.
+	_hands.move_speed = pace / _stride_mult(sprinting) if is_on_floor() else 0.0
 	_hands.airborne = not is_on_floor()
 	_update_pickup(delta)
+
+
+func _stride_mult(sprinting: bool) -> float:
+	return _speed_mult if sprinting else _walk_mult
 
 
 ## Pasos sobre la hierba, cabeceo de cámara, campo de visión al correr y caída al aterrizar.
@@ -345,15 +413,18 @@ func _land_and_steps(speed: float, sprinting: bool, delta: float) -> void:
 		_fall_speed = 0.0
 		_step_dist = 0.0
 	_was_on_floor = on_floor
-	_camera.sprint = move_toward(_camera.sprint, 1.0 if sprinting else 0.0, delta * 4.0)
+	# Cuanto más rápido se corre, más se abre la vista.
+	var rush: float = _speed_mult if sprinting else 0.0
+	_camera.sprint = move_toward(_camera.sprint, rush, delta * 4.0)
+	var longer: float = _stride_mult(sprinting)
 	if on_floor and speed > 0.5:
 		_step_dist += speed * delta
-		_bob_phase += speed * delta * PI / step_length
-		var stride: float = step_length * (1.25 if sprinting else 1.0)
+		_bob_phase += speed * delta * PI / (step_length * longer)
+		var stride: float = step_length * longer * (1.25 if sprinting else 1.0)
 		if _step_dist >= stride:
 			_step_dist = 0.0
 			AudioDirector.play_sfx(_steps, -8.0 if sprinting else -11.0)
-	var amp: float = clampf(speed / walk_speed, 0.0, 1.8) if on_floor else 0.0
+	var amp: float = clampf(speed / (walk_speed * longer), 0.0, 1.8) if on_floor else 0.0
 	_camera.bob = Vector2(cos(_bob_phase) * 0.012, absf(sin(_bob_phase)) * 0.02) * amp
 
 

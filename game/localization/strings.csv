@@ -810,6 +810,10 @@ daño x%.2f,daño x%.2f,damage x%.2f
 Bola colosal,Bola colosal,Colossal fireball
 "La Bola de Fuego se hincha al salir de las manos: explosión, cráter y fuego mucho más grandes.","La Bola de Fuego se hincha al salir de las manos: explosión, cráter y fuego mucho más grandes.","The Fireball swells as it leaves your hands: a much bigger blast, crater and fire."
 tamaño x%.2f,tamaño x%.2f,size x%.2f
+Vuelo libre,Vuelo libre,Free flight
+"Mantén ESPACIO tras el doble salto y vuela hacia donde miras, con WASD. Al soltarlo planeas y la carga vuelve poco a poco.","Mantén ESPACIO tras el doble salto y vuela hacia donde miras, con WASD. Al soltarlo planeas y la carga vuelve poco a poco.","Hold SPACE after the double jump and fly wherever you look, with WASD. Let go to glide while your charge slowly returns."
+Sólo subes,Sólo subes,Straight up only
+Vuelas hacia donde miras,Vuelas hacia donde miras,Fly where you look
 "La escarcha se endurece: más daño, más rápida y congela más grande. Desde el nivel 6 sale de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","La escarcha se endurece: más daño, más rápida y congela más grande. Desde el nivel 6 sale de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","Frost hardens: more damage, faster and a bigger freeze. From level 6 it leaves your hand through rune circles. As more of the crystal breaks, Ascension (11), Apotheosis (12) and the three bombs open: Cataclysm (13), Extinction (14) and World's End (15)."
 Hielo,Hielo,Ice
 Glaciar,Glaciar,Glacier
@@ -880,6 +884,10 @@ El báculo canaliza mejor: las combinaciones triples se cargan antes.,El báculo
 carga x%.2f,carga x%.2f,charge x%.2f
 Gema viva,Gema viva,Living Gem
 La gema del báculo arde más: las combinaciones triples golpean más fuerte y su carga suma círculos.,La gema del báculo arde más: las combinaciones triples golpean más fuerte y su carga suma círculos.,The staff's gem burns brighter: triple combinations hit harder and their charge adds circles.
+Paso veloz,Paso veloz,Swift step
+El viento te lleva: corres mucho más deprisa y levitando subes más rápido.,El viento te lleva: corres mucho más deprisa y levitando subes más rápido.,The wind carries you: you run much faster and levitate upwards faster.
+x%.2f de velocidad,x%.2f de velocidad,x%.2f speed
+Paso normal,Paso normal,Normal pace
 Telequinesis,Telequinesis,Telekinesis
 Los fragmentos cercanos vuelan solos a tus manos si te cabe alguno.,Los fragmentos cercanos vuelan solos a tus manos si te cabe alguno.,Nearby shards fly to your hands on their own if you have room.
 atrae a %d m,atrae a %d m,pulls from %d m

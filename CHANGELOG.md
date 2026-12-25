@@ -23,6 +23,28 @@ más maná, obviamente").
   aquí sin este cambio. `hardness_reserve_smoke` mide el gasto, el maná por capa y la bolsa.
 **Pendiente:** jugar una partida entera a mano.
 
+## 2026-12-25 · Al final de la partida se corre el doble y se vuela
+
+**Qué cambia** (pedido del equipo: "el movimiento en late game es muy malo"). Con todo comprado se corría igual que al empezar
+(8 m/s) y la levitación se quedaba a 115 m de los 210 del cristal. Dos estrellas nuevas en la constelación del Mago:
+
+- **Paso veloz** (5 niveles, tras el Doble salto): hasta el doble de carrera (16 m/s) y de subida levitando. Andar gana la mitad.
+- **Vuelo libre** (60.000, con Levitación y el Pilón al 30 %): manteniendo Espacio se vuela hacia donde se mira, a 10 m/s o 14 con
+  Shift, por la velocidad del Paso veloz (hasta 28). Al soltar se planea y la carga vuelve en 8 s. Rozar el cristal no corta el
+  vuelo; para aterrizar, mirar abajo.
+- Ya no se puede salir del suelo del valle: a pie o volando, se frena en el borde y un poco por encima de la punta.
+
+| Con todo comprado | Antes | Ahora |
+|---|---|---|
+| 3 s corriendo | 23 m | 46 m |
+| Subir levitando | 115 m y se acaba la carga | 205 m en 16 s |
+| Cruzar 190 m volando | unos 24 s | 8 s |
+
+![Vuelo: antes y ahora](docs/capturas/vuelo_libre.jpg)
+
+**Cómo se probó:** `movement_smoke` cubre las dos mejoras, el planeo, el borde y el techo; `tests/tools/move_measure.gd` da la tabla.
+**Pendiente:** jugarlo con ratón de verdad: las velocidades y precios están elegidos midiendo, no jugando.
+
 ## 2026-12-25 · El Tragón, con las patas cortitas
 
 **Qué cambia** (pedido del equipo: "las patas del hámster son como muy largas, se ve raro"): las de delante son redondas y quedan

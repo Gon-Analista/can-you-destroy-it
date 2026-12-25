@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="UpgradeNode" format=3]
+
+[ext_resource type="Script" path="res://data/defs/upgrade_node.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"free_flight"
+display_name = "Vuelo libre"
+description = "Mantén ESPACIO tras el doble salto y vuela hacia donde miras, con WASD. Al soltarlo planeas y la carga vuelve poco a poco."
+branch = 3
+element = &""
+star_pos = Vector2i(292, 40)
+costs = PackedInt32Array(60000)
+prerequisites = Array[StringName]([&"levitation", &"pylon:0.3"])
+stat = &"free_flight"
+values = PackedFloat32Array(0, 1)
+value_format = "%s"
+level_names = PackedStringArray("Sólo subes", "Vuelas hacia donde miras")
