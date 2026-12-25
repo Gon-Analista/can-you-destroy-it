@@ -20,7 +20,7 @@ func _initialize() -> void:
 	var updates: Node = root.get_node(^"Updates")
 	await process_frame
 	updates.set(&"dir", DIR)
-	updates.set(&"built", 1)
+	updates.set(&"enabled", true)
 	var updater: Node = (load("res://title/updater.gd") as GDScript).new()
 	root.add_child(updater)
 	var ok: bool = false

@@ -23,15 +23,18 @@ Se instala una vez (hecho el 2026-12-25 en `https://can-you-destroy-it.pages.dev
 
 ## El .exe de itch.io
 
-Lo compila otro servicio (Parzel) con cada push a `main`, y es lo que descarga quien no tiene el juego. Rechaza el commit
-si el código nombra un `res://archivo` que no está en él: `python3 tools/check_refs.py` lo comprueba y hay que pasarlo antes
-de cada push. Usa Godot 4.7.2; el workflow, la misma versión. Si un push no compila, el aviso sale en su pestaña *Resumen*.
+Lo compila otro servicio (Parzel) con cada push a `main`, y es lo que descarga quien no tiene el juego. Rechaza el commit si
+el código nombra un `res://archivo` que no está en él o si hay plugins del editor activados: `python3 tools/check_parzel.py` lo
+comprueba y hay que pasarlo antes de cada push. Usa Godot 4.7.2; el workflow, la misma versión. Si un push no compila, el
+aviso sale en su pestaña *Resumen*.
+
+Esa copia no lleva fecha. La primera vez que se abre baja lo publicado (unos pocos archivos si ya venía al día) y desde
+entonces sabe qué versión es. Si se descarga otra copia, el paquete de la anterior se tira (`Updates.base_id`).
 
 ## Cómo funciona
 
 | Pieza | Qué hace |
 |---|---|
-| `game/addons/build_stamp/` | Sella cada exportación con la fecha de su último commit (`res://build.json`). Sin sello (editor) no se busca nada. |
 | `tools/publish_update.py` | Convierte la exportación en `manifest.json` (ruta → huella sha256) y un archivo por huella. |
 | `game/autoload/updates.gd` | Primer autoload: monta el paquete guardado en `user://updates/` antes que nada. No llega con las actualizaciones: tocarlo lo mínimo. |
 | `game/title/updater.gd` | Busca, baja, comprueba las huellas y junta el paquete. Sí llega con las actualizaciones. |

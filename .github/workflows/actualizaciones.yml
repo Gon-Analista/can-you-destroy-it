@@ -8,7 +8,7 @@ on:
     paths:
       - "game/**"
       - "tools/publish_update.py"
-      - "tools/check_refs.py"
+      - "tools/check_parzel.py"
       - ".github/workflows/actualizaciones.yml"
   workflow_dispatch:
 
@@ -34,8 +34,8 @@ jobs:
       - uses: actions/checkout@v7
 
       # Si falla, tampoco se compila el .exe de itch.io.
-      - name: Comprobar que no falta ningún archivo
-        run: python3 tools/check_refs.py
+      - name: Comprobar que Parzel lo admite
+        run: python3 tools/check_parzel.py
 
       - name: Instalar Godot
         run: |

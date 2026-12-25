@@ -52,10 +52,6 @@ window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 window/stretch/scale_mode="fractional"
 
-[editor_plugins]
-
-enabled=PackedStringArray("res://addons/build_stamp/plugin.cfg")
-
 [input]
 
 cast_left={
