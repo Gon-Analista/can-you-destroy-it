@@ -2,6 +2,19 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · El título dice qué versión es y por qué no se actualiza
+
+**Qué cambia** (pedido del equipo: "¿por qué entré y no se me actualizó?").
+
+- **Pulsar JUGAR muy rápido ya no se salta la actualización**: si aún se está buscando, espera ("BUSCANDO NOVEDADES") y la instala.
+- **Abajo en el título** salen la fecha de la versión y su estado: al día, sin conexión, no se pudo bajar, hay que descargar el
+  juego otra vez, o que desde el editor no se actualiza solo. Antes fallaba en silencio.
+- Buscar y bajar pasa a `title/updater.gd`, que llega con las propias actualizaciones; `autoload/updates.gd`, que sólo llega con
+  una descarga nueva, se queda con lo mínimo.
+
+**Cómo se probó:** un juego exportado de la primera versión con actualizaciones pasa a ésta, y sin conexión lo dice. `updates_smoke`,
+  `boot_smoke`, `localization_smoke` y `settings_smoke` bien.
+
 ## 2026-12-25 · Diez cambios a la vez, unidos
 
 **Qué cambia** (pedido del equipo: "cuando se termine todo, a main"): entran juntas las diez entradas de abajo. Al unirlas:

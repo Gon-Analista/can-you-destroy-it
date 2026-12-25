@@ -1,5 +1,5 @@
 extends SceneTree
-## Comprueba lo que hay publicado en Cloudflare con el mismo código que usa el juego (`Updates`):
+## Comprueba lo que hay publicado en Cloudflare con el mismo código que usa el juego (`Updater`):
 ## lo encuentra, baja una muestra de archivos, comprueba sus huellas y monta el paquete.
 ## godot --headless --path game --script res://tests/tools/updates_live.gd -- --built=<fecha>
 ## `--built=` es la fecha que tiene que estar publicada (la de build/updates/manifest.json).
@@ -21,18 +21,20 @@ func _initialize() -> void:
 	await process_frame
 	updates.set(&"dir", DIR)
 	updates.set(&"built", 1)
+	var updater: Node = (load("res://title/updater.gd") as GDScript).new()
+	root.add_child(updater)
 	var ok: bool = false
 	for i: int in TRIES:
-		var manifest: Dictionary = await updates.call(&"find")
+		var manifest: Dictionary = await updater.call(&"find")
 		if int(manifest.get("built", 0)) == expected:
-			ok = await _install_sample(updates, manifest)
+			ok = await _install_sample(updates, updater, manifest)
 			break
 		await create_timer(WAIT_SEC).timeout
 	print("updates_live: ", updates.get(&"url"), " ", "OK" if ok else "FALLO")
 	quit(0 if ok else 1)
 
 
-func _install_sample(updates: Node, manifest: Dictionary) -> bool:
+func _install_sample(updates: Node, updater: Node, manifest: Dictionary) -> bool:
 	var all: Dictionary = manifest["files"]
 	var paths: Array = all.keys()
 	paths.shuffle()
@@ -40,7 +42,7 @@ func _install_sample(updates: Node, manifest: Dictionary) -> bool:
 	for path: String in paths.slice(0, SAMPLE):
 		some[path] = all[path]
 	manifest["files"] = some
-	if not await updates.call(&"install", manifest):
+	if not await updater.call(&"install", manifest):
 		return false
 	updates.call(&"_mount")
 	return updates.get(&"built") == int(manifest["built"])

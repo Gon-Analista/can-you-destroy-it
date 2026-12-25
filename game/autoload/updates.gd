@@ -1,14 +1,12 @@
 extends Node
-## Actualizaciones automáticas (ver docs/actualizaciones.md). Al entrar, el título llama a
-## `find()`; si lo publicado en Cloudflare es más nuevo, `install()` baja sólo los archivos que
-## cambian, los junta en un paquete en user://updates/ y el juego se reinicia con él puesto.
+## Actualizaciones automáticas, la parte fija (ver docs/actualizaciones.md): al arrancar monta el
+## paquete que bajó `Updater` (title/updater.gd) y lleva la cuenta de cuál es.
 ##
 ## Es el primer autoload a propósito: `_init` monta el paquete antes de que se cargue nada más.
-## Este archivo es lo único que siempre sale del juego instalado, así que no puede nombrar otras
-## clases del proyecto. Si algo falla (sin red, archivo roto...) se juega con lo que ya hay.
-
-## Avance de la descarga, de 0 a 1.
-signal progressed(ratio: float)
+## Este archivo es lo único que siempre sale del juego instalado: no puede nombrar otras clases
+## del proyecto y sus cambios no llegan con las actualizaciones. Por eso lo demás está en
+## `Updater`, que sí llega, y que convive con cualquier versión anterior de este archivo: no
+## renombrar ni quitar nada de aquí, tampoco lo que empieza por `_`.
 
 const URL_SETTING: String = "application/updates/url"
 const STAMP_PATH: String = "res://build.json"
@@ -44,11 +42,6 @@ const SHADER_TYPES: PackedStringArray = [
 	"samplerCube",
 	"samplerExternalOES",
 ]
-## Segundos que se espera a saber si hay algo nuevo, y a cada archivo.
-const FIND_TIMEOUT: float = 5.0
-const FILE_TIMEOUT: float = 60.0
-const PARALLEL: int = 6
-const TRIES: int = 3
 ## Arranques seguidos sin llegar al título tras los que se tira el paquete.
 const MAX_FAILED_BOOTS: int = 2
 
@@ -120,52 +113,6 @@ func confirm_boot() -> void:
 			DirAccess.remove_absolute(dir.path_join(file))
 
 
-## Lo publicado, si es más nuevo que lo que se está ejecutando; si no, vacío.
-func find() -> Dictionary:
-	if url == "" or built == 0:
-		return {}
-	var body: PackedByteArray = await _fetch(url.path_join("manifest.json"), FIND_TIMEOUT)
-	var manifest: Dictionary = _parse(body.get_string_from_utf8())
-	if not manifest.get("files") is Dictionary:
-		return {}
-	var version: int = int(manifest.get("built", 0))
-	if version <= built or version == int(_state.get("bad", 0)):
-		return {}
-	var names: PackedStringArray = PackedStringArray(manifest.get("autoloads", []))
-	if str(manifest.get("engine", "")) != engine_version() or names != _autoloads:
-		push_warning("Hay una versión nueva, pero hay que descargar el juego entero otra vez.")
-		return {}
-	return manifest
-
-
-## Baja lo que cambia y deja listo el paquete. true: hay que reiniciar (`restart`).
-func install(manifest: Dictionary) -> bool:
-	var files: Dictionary = manifest["files"]
-	var plan: Dictionary = {}
-	var task: int = WorkerThreadPool.add_task(_plan.bind(files, plan))
-	while not WorkerThreadPool.is_task_completed(task):
-		await get_tree().process_frame
-	WorkerThreadPool.wait_for_task_completion(task)
-	var cache: String = dir.path_join("files")
-	DirAccess.make_dir_recursive_absolute(cache)
-	if not await _download(plan["fetch"], cache):
-		return false
-	var pack: String = "pack_%d.pck" % int(manifest["built"])
-	if not _write_pack(dir.path_join(pack), plan, cache):
-		return false
-	_state = {
-		"pack": pack,
-		"built": int(manifest["built"]),
-		"engine": engine_version(),
-		"files": (plan["fetch"] as Dictionary).keys() + (plan["keep"] as Array),
-	}
-	if not _save_state():
-		return false
-	for file: String in DirAccess.get_files_at(cache):
-		DirAccess.remove_absolute(cache.path_join(file))
-	return true
-
-
 func restart() -> void:
 	var args: PackedStringArray = OS.get_cmdline_args()
 	var user_args: PackedStringArray = OS.get_cmdline_user_args()
@@ -180,92 +127,6 @@ func restart() -> void:
 static func engine_version() -> String:
 	var info: Dictionary = Engine.get_version_info()
 	return "%d.%d" % [info["major"], info["minor"]]
-
-
-## Compara lo publicado con lo que ve el juego ahora. `fetch`: ruta -> huella de lo que hay que
-## bajar; `keep`: lo que ya trajo el paquete anterior y sigue valiendo. (Corre en otro hilo.)
-func _plan(files: Dictionary, plan: Dictionary) -> void:
-	var fetch: Dictionary = {}
-	var keep: Array = []
-	var mine: Dictionary = {}
-	for path: String in _state.get("files", []):
-		mine[path] = true
-	for path: String in files:
-		var here: String = "res://" + path
-		if not FileAccess.file_exists(here) or FileAccess.get_sha256(here) != files[path]:
-			fetch[path] = files[path]
-		elif mine.has(path):
-			keep.append(path)
-	plan["fetch"] = fetch
-	plan["keep"] = keep
-
-
-## Baja a `cache` lo que falte, varios archivos a la vez. Lo ya bajado se aprovecha si se cortó.
-func _download(fetch: Dictionary, cache: String) -> bool:
-	var pending: Array[String] = []
-	for sha: String in fetch.values():
-		if sha not in pending and FileAccess.get_sha256(cache.path_join(sha)) != sha:
-			pending.append(sha)
-	var job: Dictionary = {"left": pending, "total": pending.size(), "active": 0, "ok": true}
-	for i: int in mini(PARALLEL, pending.size()):
-		job["active"] += 1
-		_download_worker(job, cache)
-	while job["active"] > 0:
-		await get_tree().process_frame
-	return job["ok"]
-
-
-func _download_worker(job: Dictionary, cache: String) -> void:
-	var left: Array[String] = job["left"]
-	while job["ok"] and not left.is_empty():
-		var sha: String = left.pop_back()
-		if not await _download_file(sha, cache.path_join(sha)):
-			job["ok"] = false
-		progressed.emit(1.0 - float(left.size() + job["active"] - 1) / job["total"])
-	job["active"] -= 1
-
-
-func _download_file(sha: String, to: String) -> bool:
-	for i: int in TRIES:
-		var body: PackedByteArray = await _fetch(url.path_join("f").path_join(sha), FILE_TIMEOUT)
-		var ctx := HashingContext.new()
-		ctx.start(HashingContext.HASH_SHA256)
-		if not body.is_empty():
-			ctx.update(body)
-		if ctx.finish().hex_encode() != sha:
-			continue
-		var file: FileAccess = FileAccess.open(to, FileAccess.WRITE)
-		return file != null and (body.is_empty() or file.store_buffer(body))
-	return false
-
-
-## GET sencillo; vacío si algo va mal.
-func _fetch(address: String, timeout: float) -> PackedByteArray:
-	var http := HTTPRequest.new()
-	http.timeout = timeout
-	http.use_threads = true
-	add_child(http)
-	var body: PackedByteArray = []
-	if http.request(address) == OK:
-		var answer: Array = await http.request_completed
-		if answer[0] == HTTPRequest.RESULT_SUCCESS and answer[1] == HTTPClient.RESPONSE_OK:
-			body = answer[3]
-	http.queue_free()
-	return body
-
-
-func _write_pack(path: String, plan: Dictionary, cache: String) -> bool:
-	var packer := PCKPacker.new()
-	if packer.pck_start(path) != OK:
-		return false
-	var fetch: Dictionary = plan["fetch"]
-	for file: String in fetch:
-		if packer.add_file("res://" + file, cache.path_join(fetch[file])) != OK:
-			return false
-	for file: String in plan["keep"]:
-		if packer.add_file("res://" + file, "res://" + file) != OK:
-			return false
-	return packer.flush() == OK
 
 
 ## Los ajustes de project.godot (teclas nuevas, parámetros globales de los shaders...) se leen

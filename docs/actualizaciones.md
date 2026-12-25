@@ -27,8 +27,9 @@ Se instala una vez (hecho el 2026-12-25 en `https://can-you-destroy-it.pages.dev
 |---|---|
 | `game/addons/build_stamp/` | Sella cada exportación con su fecha (`res://build.json`). Sin sello (editor) no se busca nada. |
 | `tools/publish_update.py` | Convierte la exportación en `manifest.json` (ruta → huella sha256) y un archivo por huella. |
-| `game/autoload/updates.gd` | Primer autoload: monta el paquete guardado en `user://updates/` antes que nada; busca, baja, comprueba las huellas y lo junta. |
-| `game/title/title_screen.gd` | `_start_loading`: busca con el título ya a la vista y enseña la descarga. |
+| `game/autoload/updates.gd` | Primer autoload: monta el paquete guardado en `user://updates/` antes que nada. No llega con las actualizaciones: tocarlo lo mínimo. |
+| `game/title/updater.gd` | Busca, baja, comprueba las huellas y junta el paquete. Sí llega con las actualizaciones. |
+| `game/title/title_screen.gd` | `_start_loading`: busca con el título ya a la vista y enseña la descarga. Abajo, la versión y su estado (`Updater.describe`). |
 
 - Vale para cualquier juego instalado, sea de la fecha que sea: compara con lo que tiene cada uno.
 - Los ajustes de `project.godot` (teclas nuevas, parámetros globales de shaders) también viajan.

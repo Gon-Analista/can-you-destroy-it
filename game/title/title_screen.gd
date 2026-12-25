@@ -17,6 +17,10 @@ var _main_box: VBoxContainer
 var _options_box: OptionsMenu
 var _t: float = 0.0
 var _leaving: bool = false
+## Se pulsó JUGAR mientras aún se buscaban novedades.
+var _play_after_check: bool = false
+var _updater: Updater
+var _version: Label
 var _confirm_new: bool = false
 var _motes: Array[Vector4] = []
 var _glints: Array[Vector3] = []
@@ -60,6 +64,16 @@ func _ready() -> void:
 	_options_box.locale_switched.connect(_relocalize)
 	AudioDirector.stop_world()
 	AudioDirector.play_theme(GameMenu.TITLE_MUSIC)
+	_updater = Updater.new()
+	add_child(_updater)
+	_version = _label("")
+	_version.add_theme_font_override(&"font", UiFonts.BOLD)
+	_version.add_theme_font_size_override(&"font_size", UiFonts.SMALL)
+	_version.position = Vector2(0, 342)
+	_version.size = Vector2(640, UiFonts.LINE)
+	add_child(_version)
+	_updater.status_changed.connect(_show_version)
+	_show_version()
 	_rebuild()
 	_start_loading()
 	# --title-play (sólo debug): pulsa JUGAR solo a los 1,5 s (capturas de la pantalla de carga).
@@ -67,26 +81,44 @@ func _ready() -> void:
 		get_tree().create_timer(1.5).timeout.connect(_play)
 
 
-## Con el título ya a la vista: busca novedades (`Updates`) y, si no hay, empieza a cargar el
-## juego en otro hilo. Si se pulsa JUGAR antes de saberlo, se juega y ya se verá al volver a entrar.
+## Con el título ya a la vista: busca novedades (`Updater`) y, si no hay, empieza a cargar el
+## juego en otro hilo. Si se pulsa JUGAR antes de saberlo, se espera aquí (`_play`).
 func _start_loading() -> void:
 	await get_tree().process_frame
 	Updates.confirm_boot()
-	var news: Dictionary = await Updates.find()
-	if not is_inside_tree() or _leaving:
+	var news: Dictionary = await _updater.find()
+	if not is_inside_tree():
 		return
-	if not news.is_empty():
-		_leaving = true
-		var cover: LoadingCover = LoadingCover.open(get_tree(), true)
-		cover.set_progress(0.02, "TRAYENDO LAS NOVEDADES")
-		Updates.progressed.connect(cover.set_progress)
-		if await Updates.install(news):
-			Updates.restart()
-			return
-		Updates.progressed.disconnect(cover.set_progress)
+	if not news.is_empty() and await _install(news):
+		return
+	if _play_after_check:
+		SceneFlow.to_game(get_tree())
+	else:
+		SceneFlow.preload_game()
+
+
+## Baja las novedades con la pantalla de carga y reinicia. false: no se pudo, se sigue como estaba.
+func _install(news: Dictionary) -> bool:
+	_leaving = true
+	var cover: LoadingCover = LoadingCover.open(get_tree(), true)
+	cover.set_progress(0.02, "TRAYENDO LAS NOVEDADES")
+	_updater.progressed.connect(cover.set_progress)
+	if await _updater.install(news):
+		Updates.restart()
+		return true
+	_updater.progressed.disconnect(cover.set_progress)
+	if not _play_after_check:
 		cover.finish()
 		_leaving = false
-	SceneFlow.preload_game()
+	return false
+
+
+func _show_version() -> void:
+	_version.text = _updater.describe()
+	var urgent: bool = _updater.status == Updater.Status.REINSTALL
+	_version.add_theme_color_override(
+		&"font_color", GameMenu.C_GOLD_LIGHT if urgent else GameMenu.C_CYAN
+	)
 
 
 ## Hay partida que continuar.
@@ -164,7 +196,11 @@ func _label(text: String) -> Label:
 
 func _play() -> void:
 	_leaving = true
-	SceneFlow.to_game(get_tree())
+	if _updater.status == Updater.Status.CHECKING:
+		_play_after_check = true
+		LoadingCover.open(get_tree(), true).set_progress(0.02, "BUSCANDO NOVEDADES")
+	else:
+		SceneFlow.to_game(get_tree())
 
 
 func _ask_new_game() -> void:
@@ -208,6 +244,7 @@ func _show_main() -> void:
 func _relocalize() -> void:
 	_rebuild()
 	_logo.relocalize()
+	_show_version()
 	Events.locale_changed.emit()
 
 
