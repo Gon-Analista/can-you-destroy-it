@@ -84,6 +84,7 @@ func _ready() -> void:
 	apply_video()
 	apply_art_style()
 	changed.connect(apply_art_style)
+	GameCursor.install(get_tree())
 
 
 ## Pasa el estilo gráfico a los shaders.

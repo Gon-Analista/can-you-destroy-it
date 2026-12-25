@@ -437,7 +437,7 @@ func _refresh_hands(celebrate: bool, only_side: int = -1) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if not FreeMouse.playing():
 		return
 	if event.is_action_pressed(&"cycle_element_left"):
 		cycle_element(0)
@@ -446,6 +446,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		cycle_element(1)
 		return
 	if _staff_input(event):
+		return
+	# Con el ratón suelto los clics son para el HUD.
+	if FreeMouse.active:
 		return
 	for side: int in 2:
 		if event.is_action_pressed(ACTIONS[side]):

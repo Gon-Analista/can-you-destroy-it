@@ -357,6 +357,7 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   `tests/smoke/spell_levels_smoke.gd`, los niveles 6 a 15 (Ascensión, Apoteosis y bombas) y los círculos mágicos;
   `tests/smoke/sky_chart_smoke.gd`, que cada mejora tiene su estrella y ninguna se pisa; `grimoire_click_smoke.gd`, el cielo
   con ratón y Tab (con ventana);
+  `tests/smoke/free_mouse_smoke.gd`, el ratón en cada pantalla, Alt y el HUD que se toca (con ventana; ~70 s);
   `tests/smoke/arts_smoke.gd`, las cuatro Artes de principio a fin (y que sin Reserva no salen);
   `tests/smoke/sounds_smoke.gd`, que cada combinación tiene sonidos propios y que las tomas no se repiten;
   `tests/smoke/movement_smoke.gd`, el doble salto y la levitación (no toca la partida guardada);

@@ -656,10 +656,10 @@ func _input(event: InputEvent) -> void:
 	if (
 		event is InputEventMouseButton
 		and event.is_pressed()
+		and (event as InputEventMouseButton).button_index <= MOUSE_BUTTON_MIDDLE
 		and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
-		and not (_hud.get_node(^"Grimoire") as Grimoire).is_open
-		and not _hud.menu.is_open()
-		and not _hud.debug_menu.is_open()
+		and not _hud.mouse_screen_open()
+		and not _hud.free_mouse.over_hud()
 	):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()

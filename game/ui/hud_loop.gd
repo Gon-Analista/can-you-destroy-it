@@ -162,6 +162,33 @@ func bind(camera: Camera3D) -> void:
 	_tears.bind(camera)
 
 
+## Dónde está ahora cada cosa que se puede tocar con el ratón suelto (vacío: no se ve).
+func wizard_rect() -> Rect2:
+	return Rect2(wizard.position, wizard.size) if wizard.visible else Rect2()
+
+
+func mana_rect() -> Rect2:
+	var w: float = _mana_text_width() + 28.0
+	return Rect2(632.0 - w, MANA_Y - 2.0, w, UiFonts.HEAD_LINE + 4.0)
+
+
+func hand_tag_rect(side: int) -> Rect2:
+	return _tag_rect(_hand_tags[side])
+
+
+func staff_tag_rect() -> Rect2:
+	return _tag_rect(_staff_tag)
+
+
+func _tag_rect(l: Label) -> Rect2:
+	if not l.visible:
+		return Rect2()
+	var w: float = _text_w(l)
+	var right: bool = l.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT
+	var x: float = l.position.x + (l.size.x - w if right else 0.0)
+	return Rect2(x - 3.0, l.position.y, w + 6.0, LINE)
+
+
 func _on_delivered(value: int) -> void:
 	_bar_flash = 1.0
 	_mana_punch = 1.0

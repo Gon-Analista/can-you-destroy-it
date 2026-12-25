@@ -236,6 +236,7 @@ func _key_list(page: VBoxContainer) -> void:
 	items.append(tr("B: LIBRO DE COMBINACIONES"))
 	items.append(tr("Z / X / C / V: ARTES, CUANDO LAS APRENDAS"))
 	items.append(tr("ESC: MENÚ Y OPCIONES"))
+	items.append(tr("ALT: SOLTAR EL RATÓN"))
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override(&"h_separation", 12)
