@@ -384,7 +384,7 @@ def _(r, i):
 
 
 # =================================================================== Artes
-# Los cuatro hechizos con tecla propia (X, Z, C, V): los más espectaculares del juego. Cada una tiene
+# Los seis hechizos con tecla propia (Z, X, C, V, T, G): los más espectaculares del juego. Cada una tiene
 # su entrada, su cuerpo y un final de 7 a 11 s con orquesta y coro; `levels.json` las pone por encima
 # de cualquier combinación.
 def _wail(r, n, dur, tail=0.6):
@@ -626,6 +626,124 @@ def _(r, d):
 @sfx("sfx_frost_dragon_impact", 3, lvl="impact_default")
 def _(r, i):
     return strike(r, norm(Mix(3).add(ice_shatter(r, 1.0, 2.6)).add(bend(src("oga/roar-3", 0, None, -10), 2, -4), 0, -8).x), 0.7, "valley", 3.4)
+
+
+@sfx("sfx_titan_begin", 1, 2)
+def _(r, i):
+    """El prado se abre: tambores hondos, metales y roca que cruje."""
+    m = Mix(5.4).add(boom(r, 1.0, 4.0), 0, 0).add(rock_slam(r, 1.0, 2.6), 0.04, -2).add(fade(stone_bed(r, 4.0), 0.1, 2.2), 0.1, -3)
+    for j, a in enumerate((0.0, 0.5, 0.95, 1.3)):
+        m.add(drum(r, -7 + j), a, -3 + 0.5 * j)
+    m.add(_tutti(r, (-17, -12, -5), 3.6), 0.02, -4).add(_wail(r, -5, 4.0), 0.3, -8).add(debris(r, 3.6, 26), 0.3, -9)
+    return m.done("valley", -9, 1.6, 1.6)
+
+
+@sfx("sfx_titan_roar", 1, 2)
+def _(r, i):
+    """Voz de montaña: rugidos bajadísimos con piedra moliendo dentro."""
+    m = Mix(4.6).add(bend(src("oga/roar-3", 0, None, -16), 2, -5), 0, 0).add(bend(src("oga/roar-2", 0, None, -14), 1, -4), 0.06, -2, 0.3)
+    m.add(fade(rate(stone_bed(r, 2.6), -6), 0.1, 1.6), 0.05, -4).add(play(r, "bone", -24, 3.0), 0, -4).add(play(r, "horn", -17, 2.6), 0.05, -8)
+    return m.add(boom(r, 0.7, 3.0), 0, -4).add(fade(rumble(r, 3.4), 0.2, 2.0), 0, -5).done("valley", -8, 2.1, 1.6)
+
+
+@sfx("sfx_titan_swing", 1, 3)
+def _(r, i):
+    m = Mix(1.4).add(rate(gust(r, 1.0, 1.2), -7), 0, 0).add(rate(src("bb/005-whoosh-slow", 0.3, 1.1), -9), 0, -2)
+    return m.add(fade(stone_bed(r, 0.7), 0.05, 0.4), 0, -9).done("valley", -15, 1.4, 0.3)
+
+
+@sfx("sfx_titan_punch", 1, 4)
+def _(r, i):
+    """Un puño del tamaño de una casa contra el cristal."""
+    m = Mix(3.2).add(rock_slam(r, 1.0, 2.2), 0, 0).add(boom(r, 0.9, 2.4), 0, 0).add(hit(pick(r, PUNCH), -9), 0, -1)
+    m.add(ice_shatter(r, 0.8, 1.6), 0.03, -4).add(drum(r, -8), 0, -2)
+    return m.add(debris(r, 1.8, 26), 0.15, -9).done("valley", -12, 1.7, 0.9)
+
+
+@sfx("sfx_titan_lift", 1)
+def _(r, i):
+    """Arranca una montaña: 2,1 s que crecen y se cortan en el golpe."""
+    m = Mix(2.12).add(swell(fit(bend(rumble(r, 3.0), -4, 5), 2.1), 1.4), 0, -1).add(swell(stone_bed(r, 2.1), 0.8), 0, -1)
+    m.add(rock_slam(r, 0.9, 1.8), 0.12, -2).add(debris(r, 1.8, 30), 0.2, -7)
+    m.add(swell(bend(_chordhit(r, "bone", (-17, -12, -5), 3.0), -5, 2)[: int(2.1 * SR)], 1.2), 0, -5)
+    return m.done("valley", -14, 1.5, 0.03)
+
+
+@sfx("sfx_titan_burst", 1, 3)
+def _(r, i):
+    """La montaña entera revienta contra el cristal."""
+    m = Mix(11.0)
+    for a, k in ((0.0, 1.0), (0.3, 0.95), (0.75, 0.85), (1.3, 0.7)):
+        m.add(rock_slam(r, k, 3.0), a, -1 - 2.2 * a, 0.5 * (a > 0) * (-1) ** int(a * 7)).add(boom(r, k, 4.5), a, -2.5 * a)
+    m.add(ice_shatter(r, 1.0, 5.0), 0.02, -3).add(_thunder(r, 0.8, 5.0), 0, -7).add(decay(src("sp/misc_cineboom", 1.3), 2.8, 0.9), 0, -1)
+    m.add(_tutti(r, (-17, -12, -5, 0, 4), 6.0), 0.02, -1).add(_wail(r, 7, 7.5), 0.05, -5)
+    for j in range(5):
+        m.add(drum(r, -9 + j % 2), 0.45 + 0.42 * j, -5 - 1.5 * j)
+    m.add(decay(rumble(r, 10.5, 24, 160), 3.2, 1.4), 0, -2)
+    return m.add(debris(r, 8.0, 30), 0.6, -7).done("valley", -9, 1.9, 3.0)
+
+
+@sfx("sfx_titan_crumble", 1, 2)
+def _(r, i):
+    m = Mix(4.4).add(fade(stone_bed(r, 3.4), 0.05, 2.2), 0, 0).add(debris(r, 3.6, 34), 0, -2).add(decay(rumble(r, 4.0), 1.4, 0.6), 0, -4)
+    for j in range(5):
+        m.add(rock_slam(r, 0.6 - 0.07 * j, 1.6), 0.25 + 0.3 * j + r.uniform(0, 0.1), -4 - j, 0.6 * (-1) ** j)
+    return m.done("valley", -12, 1.4, 1.2)
+
+
+@sfx("sfx_stone_titan_impact", 3, lvl="impact_default")
+def _(r, i):
+    return strike(r, norm(Mix(3).add(rock_slam(r, 1.0, 2.4)).add(ice_shatter(r, 0.7, 2.0), 0.02, -5).x), 0.8, "valley", 3.4)
+
+
+@sfx("sfx_hurricane_begin", 1, 2)
+def _(r, i):
+    """El cielo entero toma aire."""
+    m = Mix(5.6).add(gather(r, norm(_twister(r, 1.6, 3)), 0.9), 0, -2).add(fade(_twister(r, 4.6, -5), 0.4, 2.6), 0.5, 0).add(boom(r, 0.8, 3.0), 0.9, -2)
+    m.add(_chordhit(r, "horn", (-12, -5, 2), 3.6, 0.12), 0.5, -4).add(_chordhit(r, "violin", (0, 7, 14), 4.2, 0.08), 0.5, -6)
+    return m.add(_wail(r, 14, 4.2), 0.6, -6).done("sky", -8, 1.4, 1.8)
+
+
+@bed("amb_hurricane_loop", 8)
+def _(r, d):
+    low = norm(rate(wind_bed(r, d * 0.62), -8))
+    return norm(fit(low, d) + _twister(r, d, 0)[: int(d * SR)] * 0.7 + rumble(r, d, 26, 120) * 0.6 + norm(choir(r, -5, d, True)) * 0.3)
+
+
+@sfx("sfx_hurricane_lap", 1, 3)
+def _(r, i):
+    """Una vuelta más: ráfaga que cruza y una nota que el juego sube."""
+    m = Mix(2.0).add(sweep_pan(gust(r, 1.0, 1.5), -0.9, 0.9), 0, 0).add(play(r, "violin", 0, 1.5), 0.05, -8).add(play(r, "bell", 12, 1.4), 0.05, -13)
+    return m.add(boom(r, 0.5, 1.6), 0.05, -4).done("valley", -11, 1.3, 0.6)
+
+
+@sfx("sfx_hurricane_calm", 1)
+def _(r, i):
+    """El viento se corta: medio segundo que se vacía, cristal que canta y nada más."""
+    m = Mix(2.3).add(fade(bend(_twister(r, 0.8), 0, -14), 0.0, 0.6), 0, -2).add(rev(swell(rev(glass_tone(r, 14, 1.9)), 1)), 0.25, -7)
+    return m.add(_chordhit(r, "glass", (14, 21, 26), 1.7, 0.09), 0.35, -10).add(ice_creak(r, 0.9), 0.5, -13).done("sky", -7, 1.0, 0.9)
+
+
+@sfx("sfx_hurricane_lance", 1, 4)
+def _(r, i):
+    m = Mix(1.6).add(rate(src(pick(r, AIR), 0, None, 2), 3), 0, -2).add(ice_shatter(r, 0.8, 1.2), 0.03, 0).add(hit(pick(r, PUNCH), -5), 0.03, -4)
+    return m.add(boom(r, 0.45, 1.0), 0.03, -5).done("valley", -14, 1.5, 0.4)
+
+
+@sfx("sfx_hurricane_burst", 1, 3)
+def _(r, i):
+    """El ojo se desploma: columna de aire, cristal en trizas y el eco que barre el valle."""
+    m = Mix(10.8).add(boom(r, 1.0, 5.0), 0, 0).add(ice_shatter(r, 1.0, 5.0), 0, -1).add(rock_slam(r, 0.9, 2.6), 0, -4)
+    for j in range(4):
+        m.add(sweep_pan(gust(r, 1.0, 2.4), -0.9 * (-1) ** j, 0.9 * (-1) ** j), 0.02 + 0.38 * j, -1.5 * j)
+    m.add(_thunder(r, 0.8, 5.0), 0, -8).add(_tutti(r, (-12, -5, 2, 7), 6.0), 0.02, -1).add(_wail(r, 14, 7.8), 0.03, -3)
+    m.add(decay(_twister(r, 8.5, -4), 2.6, 1.0), 0.1, -3).add(decay(rumble(r, 9.5, 26, 170), 2.6, 1.0), 0, -4)
+    return m.add(_chordhit(r, "glass", (14, 19, 26), 3.6, 0.14), 0.9, -11).done("valley", -8, 1.8, 3.0)
+
+
+@sfx("sfx_hurricane_eye_impact", 3, lvl="impact_default")
+def _(r, i):
+    return strike(r, norm(Mix(3).add(gust(r, 1.0, 2.0)).add(ice_shatter(r, 0.9, 2.2), 0.01, -2).x), 0.6, "valley", 3.2)
 
 
 # =================================================================== canalización, Vórtice y movimiento

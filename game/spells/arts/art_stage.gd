@@ -7,7 +7,7 @@ extends Node3D
 ## Corte Dimensional). Sólo se ve: el daño es de cada Arte. Todo es un pool fijo.
 
 ## Cielos, en el orden de `mode` del shader.
-enum Backdrop { VOID, ECLIPSE, NIGHT, AURORA }
+enum Backdrop { VOID, ECLIPSE, NIGHT, AURORA, STRATA, CYCLONE }
 
 const SKY_SHADER: Shader = preload("res://spells/arts/art_sky.gdshader")
 const MOOD_SHADER: Shader = preload("res://spells/arts/art_mood.gdshader")
@@ -215,6 +215,11 @@ func flare(amount: float) -> void:
 func leave(art: SpellArt, delay: float = 0.0) -> void:
 	if _owner_art == art:
 		_leaving = maxf(delay, 0.001)
+
+
+## Gira la tormenta del cielo (`Backdrop.CYCLONE`) hasta `angle` rad.
+func turn_sky(angle: float) -> void:
+	SpellArt.mat(_sky).set_shader_parameter(&"turn", angle)
 
 
 ## Qué parte del cielo está tapada (tests).

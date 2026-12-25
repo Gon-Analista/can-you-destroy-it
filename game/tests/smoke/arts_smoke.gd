@@ -31,7 +31,7 @@ func _run() -> void:
 
 	var script: Script = _arts.get_script()
 	var defs: Array = script.get_script_constant_map()["DEFS"]
-	_check(defs.size() == 4, "hay cuatro Artes")
+	_check(defs.size() == 6, "hay seis Artes, una por rama")
 	for i: int in defs.size():
 		var d: ArtDef = defs[i]
 		_check(d.amount_by_level.size() == ElementDef.MAX_LEVEL, "%s: 15 niveles" % d.id)
@@ -45,6 +45,8 @@ func _run() -> void:
 	await _constellation(2)
 	await _cut(3)
 	await _cancelled(3)
+	await _titan(4)
+	await _hurricane(5)
 	await _nuke(caster)
 	await _stage_closes()
 	_starved(1)
@@ -206,6 +208,54 @@ func _cut(i: int) -> void:
 	await _until(func() -> bool: return not VariantCast.to_bool(falling.call(&"is_busy")), 14.0)
 	_check(not VariantCast.to_bool(falling.call(&"is_busy")), "y las piezas caen y se rompen")
 	_check(is_equal_approx(Engine.time_scale, 1.0) or _frozen(), "el tiempo vuelve a correr")
+
+
+func _titan(i: int) -> void:
+	var before: int = _progression.essence
+	var titan: Node = _art(&"stone_titan")
+	_check(_begin(i), "Titán: sale")
+	titan.call(&"press", 0, true)
+	titan.call(&"press", 1, true)
+	await _until(func() -> bool: return _pips(titan).x >= 2, 6.0)
+	_check(_pips(titan).x >= 2, "con los dos clics apretados pega con los dos puños")
+	await _until(func() -> bool: return _progression.essence < before, 3.0)
+	_check(_progression.essence < before, "los puños dañan el cristal")
+	await _until(func() -> bool: return not _busy(), 10.0)
+	_check(_pips(titan).x == _pips(titan).y, "da todos sus golpes y suelta las manos")
+	var punched: int = _progression.essence
+	_check(not _begin(i), "con uno en pie no sale otro")
+	await _until(func() -> bool: return VariantCast.to_int(titan.get(&"phase")) == 5, 6.0)
+	_check(_progression.essence < punched, "la montaña golpea sola")
+	await _until(func() -> bool: return VariantCast.to_int(titan.get(&"phase")) == 0, 6.0)
+	_check(VariantCast.to_int(titan.get(&"phase")) == 0, "y se desmorona")
+	# Deshecho a medias también se recoge.
+	_check(_begin(i), "Titán: otra vez")
+	await _wait(0.3)
+	_arts.call(&"cancel")
+	await _until(func() -> bool: return VariantCast.to_int(titan.get(&"phase")) == 0, 6.0)
+	_check(VariantCast.to_int(titan.get(&"phase")) == 0, "cancelado, se recoge")
+
+
+func _hurricane(i: int) -> void:
+	var before: int = _progression.essence
+	var storm: Node = _art(&"hurricane_eye")
+	_check(_begin(i), "Huracán: empieza")
+	for k: int in 12:
+		storm.call(&"swirl", Vector2(20.0 if k % 2 == 0 else -20.0, 0.0))
+	_check(VariantCast.to_float(storm.call(&"power")) < 0.05, "ir y venir no es dar vueltas")
+	for k: int in 90:
+		storm.call(&"swirl", Vector2.from_angle(float(k) * -0.35) * 12.0)
+		await _frames(1)
+	_check(_pips(storm).x >= 4, "las vueltas cuentan, también al revés (%d)" % _pips(storm).x)
+	for k: int in 90:
+		storm.call(&"swirl", Vector2.from_angle(float(k) * -0.35) * 12.0)
+	_check(VariantCast.to_float(storm.call(&"power")) >= 1.0, "y lo llevan al máximo")
+	await _until(func() -> bool: return not _busy(), 4.0)
+	_check(not _busy(), "al máximo se suelta solo")
+	await _until(func() -> bool: return VariantCast.to_int(storm.get(&"phase")) == 5, 8.0)
+	_check(_progression.essence < before, "las lanzas y el ojo dañan el cristal")
+	await _until(func() -> bool: return VariantCast.to_int(storm.get(&"phase")) == 0, 5.0)
+	_check(VariantCast.to_int(storm.get(&"phase")) == 0, "y el huracán se apaga")
 
 
 ## Un menú abierto a media canalización devuelve el tiempo y no lanza nada.

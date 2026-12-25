@@ -86,7 +86,9 @@ func _run() -> void:
 		"art_solar_forge",
 		"art_frost_dragon",
 		"art_constellation",
-		"art_dimensional_cut"
+		"art_dimensional_cut",
+		"art_stone_titan",
+		"art_hurricane_eye"
 	]:
 		prog.upgrade_levels[StringName(id)] = 1
 	var hands: Array = _caster.get(&"hand_element")

@@ -2,10 +2,11 @@ extends SceneTree
 ## Graba las Artes en partida, manejadas solas (dibuja cortes, forja el sol, une estrellas...).
 ## xvfb-run godot --path game --resolution 1280x720 --fixed-fps 30 --script
 ##   res://tests/tools/arts_shots.gd -- --autoplay --no-cast --out=/tmp/artes
-##   --arts=solar_forge,frost_dragon,constellation,dimensional_cut [--level=8] [--every=3]
+##   --arts=solar_forge,frost_dragon,constellation,dimensional_cut,stone_titan,hurricane_eye [--level=8] [--every=3]
 ##   [--after=110] [--hud] [--pitch=5] [--calm] [--warm=4]
 ##   [--cuts=10]
 ## `--calm`: el cristal no se resquebraja (en una partida nueva, su destello tapa el hechizo).
+## `--z`: a cuánto del centro del cristal se pone el mago (104: al pie; 150: se ve entero).
 ## `--warm`: fotogramas que se dibujan con el calentamiento en marcha.
 ## `--cuts`: cuántos tajos del Corte Dimensional (el primero, casi llano).
 ## `nuke` en --arts: sólo la bomba (NukeBlast) sobre lo que se mira, sin hechizo.
@@ -48,7 +49,7 @@ func _run() -> void:
 	hud.visible = OS.get_cmdline_user_args().has("--hud")
 	get_first_node_in_group(&"day_night").set(&"day_length_sec", 1.0e9)
 	var player: Node3D = main.get_node(^"WorldView/WorldViewport/Player")
-	var p := Vector3(-6.0, 0.0, 104.0)
+	var p := Vector3(-6.0, 0.0, float(_arg("z", "104")))
 	p.y = Valley.ground_height(p.x, p.z) + 0.2
 	player.global_position = p
 	player.rotation.y = deg_to_rad(-3.0)
@@ -57,6 +58,9 @@ func _run() -> void:
 	var caster: Node = player.call(&"get_caster")
 	_arts = caster.get(&"arts")
 	_arts.set(&"free_cast", true)
+	var seen: Dictionary = _arts.call(&"aim")
+	var spot: Vector3 = seen["position"]
+	print("blanco a %.0f m" % spot.distance_to(p))
 	_every = int(_arg("every", "3"))
 	var script: Script = _arts.get_script()
 	var defs: Array = script.get_script_constant_map()["DEFS"]
@@ -119,6 +123,24 @@ func _play_constellation(stars: Node, _head: Node3D) -> void:
 			var u: float = float(i + 1) / 8.0
 			stars.call(&"point", from.lerp(to, u) + side * sin(u * PI))
 			await _shoot(1)
+
+
+func _play_stone_titan(titan: Node, _head: Node3D) -> void:
+	titan.call(&"press", 0, true)
+	titan.call(&"press", 1, true)
+	while VariantCast.to_bool(_arts.call(&"is_channeling")):
+		await _shoot(1)
+
+
+## Ocho vueltas de ratón, con su cursor.
+func _play_hurricane_eye(storm: Node, _head: Node3D) -> void:
+	await _shoot(20)
+	for k: int in 145:
+		var event := InputEventMouseMotion.new()
+		event.relative = Vector2.from_angle(float(k) * 0.36) * 18.0
+		storm.call(&"input", event)
+		await _shoot(1)
+	_arts.call(&"finish")
 
 
 ## Un solo trazo en zigzag, sin soltar el clic: cada giro es otro corte.
