@@ -41,6 +41,20 @@ uniform vec3 hole_radii = vec3(1.0);
 uniform vec4 lip_color : source_color = vec4(0.86, 0.42, 0.45, 1.0);
 #endif
 
+#ifdef FUR
+// Pelaje por capas: la misma malla, cada vez más hinchada, y en cada capa sólo quedan las puntas que
+// llegan. `layer` 0..1; `fur_length` en metros. De lejos (FUR_FAR) no hace falta y se acorta.
+instance uniform float layer = 0.0;
+uniform float fur_length = 0.1;
+varying float v_fur;
+varying float v_clump;
+#endif
+#if defined(FUR) || defined(FUR_ROOT)
+const float FUR_NEAR = 16.0;
+const float FUR_FAR = 24.0;
+varying float v_near;
+#endif
+
 varying float v_gloss;
 // Posición y normal del modelo: la pintura va pegada al bicho y no resbala al andar.
 varying vec3 v_pos;
@@ -52,7 +66,7 @@ void vertex() {
 	v_nrm = NORMAL;
 #ifdef FACE_BEND
 	v_rest = VERTEX;
-	if (gape + gape_wide > 0.001) {
+	if (gape + gape_wide + puff.x + puff.y + abs(gulp.y) > 0.001) {
 		// La normal se rehace con dos puntos vecinos, también estirados.
 		vec3 t1 = normalize(cross(NORMAL, abs(NORMAL.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0)));
 		vec3 t2 = cross(NORMAL, t1);
@@ -69,6 +83,24 @@ void vertex() {
 		v_pos = VERTEX;
 	}
 #endif
+#if defined(FUR) || defined(FUR_ROOT)
+	v_near = smoothstep(FUR_FAR, FUR_NEAR, distance(CAMERA_POSITION_WORLD, MODEL_MATRIX[3].xyz));
+#endif
+#ifdef FUR
+	// Ni en los mechones sueltos ni pegado a la boca y la nariz.
+	v_clump = art_noise3(VERTEX * vec3(9.0, 4.0, 9.0) + 5.0);
+	v_fur = (1.0 - step(0.01, UV.x)) * v_near;
+	vec3 flow = vec3(0.0, -1.0, 0.25);
+#ifdef FACE_BEND
+	vec3 snout = v_rest - vec3(0.0, 2.7, -1.72);
+	float face = length(snout / vec3(1.0, 0.8, 1.0));
+	v_fur *= mix(0.12, 1.0, smoothstep(0.28, 1.1, face)) * mix(0.35, 1.0, smoothstep(0.3, 0.75, v_rest.y));
+	// En la cara el pelo sale peinado desde el hocico.
+	flow = mix(normalize(snout + 0.001) + vec3(0.0, -0.3, 0.0), flow, smoothstep(0.8, 1.7, face));
+#endif
+	flow -= NORMAL * dot(flow, NORMAL);
+	VERTEX += normalize(NORMAL + flow * (0.35 + 0.9 * layer)) * fur_length * layer * v_fur;
+#endif
 	if (uv_data) {
 		v_gloss = max(wet, UV.y);
 		float phase = MODEL_MATRIX[3].x * 1.7 + MODEL_MATRIX[3].z;
@@ -78,6 +110,18 @@ void vertex() {
 }
 
 void fragment() {
+#ifdef FUR
+#ifdef FACE_BEND
+	vec3 root = v_rest;
+#else
+	vec3 root = v_pos;
+#endif
+	// Hebras alargadas hacia abajo, en mechones de distinto largo.
+	float hair = art_noise3(root * vec3(46.0, 15.0, 46.0));
+	if (v_fur < 0.02 || hair * 0.75 + v_clump * 0.45 < 0.28 + layer * 0.62) {
+		discard;
+	}
+#endif
 #ifdef SKIN_HOLE
 	if (length((v_pos - hole_center) / hole_radii) < 1.0) {
 		discard;
@@ -101,10 +145,16 @@ void fragment() {
 	c = mix(c, max(mix(vec3(grey), c, vivid), 0.0) * 0.9, art_style);
 	vec3 n = normalize(v_nrm);
 	// Un bicho mide menos de un metro: las manchas del valle, a su tamaño.
-#ifdef FACE_BEND
+#ifdef FUR
+	// Raíces en sombra y puntas al sol, con hebras más claras y más oscuras.
+	c *= mix(0.74, 1.12, layer) * (0.9 + 0.22 * hair);
+#elif defined(FACE_BEND)
 	c = art_paint(c, v_rest * 4.5, n, art_style * paint);
 #else
 	c = art_paint(c, v_pos * 4.5, n, art_style * paint);
+#endif
+#ifdef FUR_ROOT
+	c *= mix(1.0, 0.8, v_near);
 #endif
 	float under = smoothstep(0.35, -0.8, n.y) * art_style * paint;
 	c *= mix(vec3(1.0), vec3(0.66, 0.66, 0.88), under);
