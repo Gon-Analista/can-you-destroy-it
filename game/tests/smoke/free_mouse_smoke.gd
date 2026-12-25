@@ -133,21 +133,29 @@ func _playing() -> void:
 
 ## Los huecos de las manos cambian de elemento, si hay más de uno.
 func _spell_bar() -> void:
-	var bar: SpellBar = _hud.get_node(^"Loop/SpellBar")
-	var caster: SpellCaster = bar.caster
-	bar.layout()
-	_check(not bar.click_rect(&"cycle_element_left").has_area(), "con un elemento, nada que tocar")
+	var bar: Control = _hud.get_node(^"Loop/SpellBar")
+	var caster: Node = bar.get(&"caster")
+	_check(not _slot(bar, &"cycle_element_left").has_area(), "con un elemento, nada que tocar")
 	var prog: Progression = root.get_node(^"GameState").get(&"progression")
 	prog.upgrade_levels[&"awaken_frost"] = 1
-	bar.layout()
 	await _tap_alt()
-	for side: int in 2:
-		var were: ElementDef = caster.element_of(side)
-		await _click(bar.click_rect(SpellBar.CYCLE_ACTIONS[side]).get_center())
+	for action: StringName in [&"cycle_element_left", &"cycle_element_right"]:
+		var side: int = int(action == &"cycle_element_right")
+		var were: Resource = caster.call(&"element_of", side)
+		# Sin dibujar, los huecos no se colocan solos: `_slot` lo pide y la zona va detrás.
+		var at: Vector2 = _slot(bar, action).get_center()
 		await process_frame
-		_check(caster.element_of(side) != were, "tocar el hueco %d cambia su elemento" % side)
+		await _click(at)
+		await process_frame
+		_check(caster.call(&"element_of", side) != were, "tocar %s cambia el elemento" % action)
 	_check(_loose(), "y el ratón sigue suelto")
 	await _tap_alt()
+
+
+func _slot(bar: Control, action: StringName) -> Rect2:
+	bar.call(&"layout")
+	var r: Rect2 = bar.call(&"click_rect", action)
+	return r
 
 
 func _check_cursor() -> void:
