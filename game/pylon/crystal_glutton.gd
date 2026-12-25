@@ -6,8 +6,8 @@ extends Node3D
 ## 2. Un toque de F en cualquier sitio cerca de él, sin mirarlo, y toda la bolsa sale volando a su
 ##    boca, cada vez más deprisa. Cada cristal conserva su tamaño de verdad de la mano a la panza.
 ## 3. Los mastica (un ruido por tamaño: de un "ñic" con la astilla a los mofletes a reventar con el
-##    pedrusco) y
-##    caen a su panza transparente, donde se amontonan y se deshacen.
+##    pedrusco), se le van llenando los mofletes y caen a su panza transparente, donde se amontonan
+##    y se deshacen. Al acabarse la bolsa se lo traga todo de un gran "GLUP", salta y baila.
 ## 4. Cada uno sale como un bulto de maná por la ventosa de su trasero y el tubo (`ManaHose`) lo
 ##    lleva al Pilón, que lo cobra al llegar (`ManaPylon.receive_mana`).
 ## Aquí está la lógica (bolsa, bocados, digestión, sonidos); el cuerpo es `GluttonBody`.
@@ -39,9 +39,26 @@ const BURP_SFX: Array[AudioStream] = [
 	preload("res://audio/sfx/sfx_glutton_burp_01.ogg"),
 	preload("res://audio/sfx/sfx_glutton_burp_02.ogg"),
 	preload("res://audio/sfx/sfx_glutton_burp_03.ogg"),
+	preload("res://audio/sfx/sfx_glutton_burp_04.ogg"),
+	preload("res://audio/sfx/sfx_glutton_burp_05.ogg"),
 ]
+## El gran trago (corto y largo), la risita de contento y el culetazo al caer del salto.
+const GULP_SFX: Array[AudioStream] = [
+	preload("res://audio/sfx/sfx_glutton_gulp_01.ogg"),
+	preload("res://audio/sfx/sfx_glutton_gulp_02.ogg"),
+]
+const HAPPY_SFX: AudioStream = preload("res://audio/sfx/sfx_glutton_happy_01.ogg")
+const LAND_SFX: AudioStream = preload("res://audio/sfx/sfx_glutton_land_01.ogg")
+## Cristales (de los pequeños; un pedrusco cuenta por varios) del primer eructo y del más bestia.
+const BURP_MIN: float = 4.0
+const BURP_MAX: float = 240.0
 const BELLY_SFX: AudioStream = preload("res://audio/sfx/amb_glutton_belly_loop.ogg")
 const MORSELS: int = 96
+## Lo que hay que comer (suma de radios, m) para llenar los mofletes, y para que haya gran trago.
+const STUFF_LOAD: float = 3.2
+const GULP_LOAD: float = 0.5
+## Sin bocados nuevos durante este rato (s), traga.
+const GULP_WAIT: float = 0.22
 ## Radio (m) del cristal más grande: con él se miden el bocado, el ruido y el respingo (0..1).
 const BIG_RADIUS: float = 1.1
 ## Capa propia: frena al mago y a los fragmentos, pero los hechizos lo atraviesan (es grande, está
@@ -84,10 +101,14 @@ var _feeding: bool = false
 var _feed_t: float = 0.0
 var _feed_timer: float = 0.0
 var _digest_acc: float = 0.0
-## Cristales y tamaño máximo (0..1) de esta comilona, para el eructo del final.
+## Cristales de esta comilona, lo que pesan todos y el tamaño del mayor (0..1), para el eructo.
 var _meal: int = 0
 var _meal_big: float = 0.0
+var _meal_weight: float = 0.0
 var _burp_in: float = -1.0
+## Lo que lleva en los mofletes (suma de radios, m) y lo que falta para tragárselo (s).
+var _stuff: float = 0.0
+var _gulp_in: float = 0.0
 var _was_near: bool = false
 var _greet_t: float = 0.0
 var _eat_gap: float = 0.0
@@ -96,10 +117,13 @@ var _chomp_gap: float = 0.0
 var _squirt_gap: float = 0.0
 var _crumbs: GPUParticles3D
 var _stars: GPUParticles3D
+var _hearts: GPUParticles3D
+var _dust: GPUParticles3D
 var _mouth_player: AudioStreamPlayer3D
 var _voice_player: AudioStreamPlayer3D
 var _rump_player: AudioStreamPlayer3D
 var _belly_player: AudioStreamPlayer3D
+var _burp_player: AudioStreamPlayer3D
 var _rng := RandomNumberGenerator.new()
 
 
@@ -137,6 +161,8 @@ func _ready() -> void:
 	_body = GluttonBody.new()
 	_body.name = "Body"
 	add_child(_body)
+	_body.gulped.connect(_on_gulped)
+	_body.landed.connect(_on_landed)
 	_hose = ManaHose.new()
 	_hose.name = "Hose"
 	add_child(_hose)
@@ -223,6 +249,7 @@ func warm_up() -> void:
 
 
 func _process(delta: float) -> void:
+	_hose.lift(_body.lift())
 	_eat_gap = maxf(0.0, _eat_gap - delta)
 	_chomp_gap = maxf(0.0, _chomp_gap - delta)
 	_squirt_gap = maxf(0.0, _squirt_gap - delta)
@@ -378,7 +405,11 @@ func _swallow(m: Morsel) -> void:
 	var size: float = _size_of(m.shape)
 	if not m.warm:
 		_meal += 1
+		_meal_weight += 1.0 + 3.0 * size
 		_meal_big = maxf(_meal_big, size)
+		_stuff += m.shape.radius
+		_gulp_in = GULP_WAIT
+		_body.stuffed = 1.0 - exp(-_stuff / STUFF_LOAD)
 	_burp_in = -1.0
 	# Muerde a un ritmo que se lee (ñam, ñam, ñam), y siempre con los grandes.
 	if (_chomp_gap <= 0.0 or size > 0.45) and not _big_one_coming():
@@ -409,7 +440,8 @@ func _play_eat(type: ShardType, size: float) -> void:
 	_eat_gap = lerpf(0.22, 0.45, size)
 	_eat_size = size
 	_mouth_player.stream = SoundTakes.of(EAT_SFX[type.id])
-	_mouth_player.pitch_scale = _rng.randf_range(0.94, 1.07)
+	# Con la boca llena suena más gordo.
+	_mouth_player.pitch_scale = _rng.randf_range(0.96, 1.07) * lerpf(1.04, 0.84, _body.stuffed)
 	_mouth_player.play()
 
 
@@ -453,7 +485,11 @@ func _turn(m: Morsel, dt: float) -> void:
 
 func _place(m: Morsel, k: float) -> void:
 	var b := Basis(m.rot).scaled(Vector3.ONE * maxf(k, 0.001))
-	m.node.transform = Transform3D(b, m.pos - b * m.shape.center)
+	var at: Vector3 = m.pos - b * m.shape.center
+	if m.phase != Phase.FLYING:
+		# Lo que lleva dentro salta con él.
+		at.y += _body.lift()
+	m.node.transform = Transform3D(b, at)
 
 
 # --- Digestión ------------------------------------------------------------------------------
@@ -546,6 +582,7 @@ func _update_mood(delta: float) -> void:
 		_body.look_at_point = to_global(next.pos)
 	elif _player:
 		_body.look_at_point = _player.global_position + Vector3.UP * 1.5
+	_update_gulp(delta)
 	_update_burp(delta)
 	# Las tripas suenan mientras digiere.
 	var want: float = -7.0 if _inside > 0 else -50.0
@@ -556,7 +593,47 @@ func _update_mood(delta: float) -> void:
 		_belly_player.stop()
 
 
-## Cuando se lo acaba todo, eructa: más cuanto más y más grande haya comido.
+## Se acabó la bolsa: vacía los mofletes de un gran trago. Lo poco que trae un familiar, sin fiesta.
+func _update_gulp(delta: float) -> void:
+	if _stuff <= 0.0 or _incoming > 0 or _feeding:
+		return
+	_gulp_in -= delta
+	if _gulp_in > 0.0:
+		return
+	if _stuff >= GULP_LOAD:
+		var power: float = clampf(_stuff / (STUFF_LOAD * 1.6), 0.0, 1.0)
+		_body.gulp(maxf(power, _meal_big * 0.8))
+		_say(GULP_SFX[0 if power < 0.4 else 1], 1.0)
+	else:
+		_body.stuffed = 0.0
+	_stuff = 0.0
+
+
+## El trago llega a la panza: salta de contento y suelta corazones.
+func _on_gulped(power: float) -> void:
+	_body.celebrate(power)
+	_hearts.amount_ratio = lerpf(0.2, 1.0, power)
+	_hearts.restart()
+	_mouth_player.stream = SoundTakes.of(HAPPY_SFX)
+	_mouth_player.pitch_scale = lerpf(1.12, 0.96, power)
+	_mouth_player.play()
+
+
+## Cae del salto: tiembla el suelo y levanta polvo (la sacudida respeta la accesibilidad).
+func _on_landed(power: float) -> void:
+	if power < 0.3:
+		return
+	_dust.amount_ratio = power
+	_dust.restart()
+	_rump_player.stream = SoundTakes.of(LAND_SFX)
+	_rump_player.pitch_scale = lerpf(1.15, 0.92, power)
+	_rump_player.play()
+	var cam := get_viewport().get_camera_3d() as CameraRig
+	if cam and player_in_range():
+		cam.add_trauma(0.16 * power)
+
+
+## Cuando se lo acaba todo, eructa tan fuerte como lo que ha comido (`burp_power`).
 func _update_burp(delta: float) -> void:
 	if _burp_in < 0.0 or _meal == 0:
 		return
@@ -564,17 +641,46 @@ func _update_burp(delta: float) -> void:
 	if _burp_in > 0.0:
 		return
 	_burp_in = -1.0
-	var power: float = clampf(maxf(_meal_big, float(_meal) / 60.0), 0.0, 1.0)
 	# Un par de astillas que trae un familiar no dan para eructar.
 	if _meal >= 3 or _meal_big > 0.4:
-		_body.burp(power)
-		_say(BURP_SFX[0 if power < 0.35 else (1 if power < 0.75 else 2)], 1.0)
-		_stars.amount_ratio = lerpf(0.3, 1.0, power)
-		_stars.restart()
-		if player_in_range():
-			Events.hint.emit(tr("¡BUUURP! %d CRISTALES") % _meal, Color("#ff7ad9"))
+		_burp(burp_power(_meal_weight))
 	_meal = 0
 	_meal_big = 0.0
+	_meal_weight = 0.0
+
+
+## Fuerza del eructo (0..1) según lo que pesa la comilona. En logaritmo: de 5 a 15 cristales se nota
+## tanto como de 50 a 150.
+static func burp_power(weight: float) -> float:
+	return clampf(log(maxf(weight, 1.0) / BURP_MIN) / log(BURP_MAX / BURP_MIN), 0.0, 1.0)
+
+
+## Más cristales: más volumen, más grave y largo, la boca más abierta, y a partir de una bolsa
+## buena tiembla la cámara, se ondula el aire y se tumba la hierba.
+func _burp(power: float) -> void:
+	_body.burp(power)
+	_burp_player.stream = SoundTakes.of(BURP_SFX[mini(int(power * 5.0), 4)])
+	_burp_player.volume_db = lerpf(-9.0, 3.0, power)
+	_burp_player.unit_size = lerpf(10.0, 40.0, power)
+	_burp_player.play()
+	_stars.amount_ratio = lerpf(0.15, 1.0, power)
+	_stars.explosiveness = lerpf(0.9, 0.2, power)
+	var push: ParticleProcessMaterial = _stars.process_material
+	push.initial_velocity_max = lerpf(3.0, 11.0, power)
+	_stars.restart()
+	if power > 0.35:
+		var mouth: Vector3 = mouth_position()
+		var k: float = inverse_lerp(0.35, 1.0, power)
+		ScreenDistortion.shock(mouth, lerpf(3.0, 14.0, k), lerpf(0.25, 0.9, k), lerpf(0.5, 1.1, k))
+		WorldReactions.gust(mouth, lerpf(8.0, 40.0, k), lerpf(0.25, 0.9, k))
+		var cam := get_viewport().get_camera_3d() as CameraRig
+		if cam and _player_distance() < greet_radius * 2.0:
+			cam.add_trauma(lerpf(0.12, 0.6, k))
+	if player_in_range():
+		var text: String = tr("¡BUUURP! %d CRISTALES") % _meal
+		Events.hint.emit(
+			text.replace("UUU", "U".repeat(1 + roundi(power * 11.0))), Color("#ff7ad9")
+		)
 
 
 func _say(sound: AudioStream, pitch: float) -> void:
@@ -637,6 +743,45 @@ func _build_fx() -> void:
 	pm.spread = 24.0
 	pm.damping_min = 2.0
 	pm.damping_max = 3.5
+	# Corazones que suben despacio al tragar y polvo al caer del salto.
+	_hearts = _particles(
+		16, 1.7, PackedColorArray([Color("#ff2f6a"), Color("#ff5f92"), Color("#ff3fb4")]), 0.36
+	)
+	_hearts.position = GluttonBody.HEAD_CENTER + Vector3(0.0, 0.9, -0.9)
+	_hearts.explosiveness = 0.55
+	_set_texture(_hearts, PixelTextures.heart())
+	pm = _hearts.process_material
+	pm.emission_sphere_radius = 1.1
+	pm.direction = Vector3.UP
+	pm.spread = 40.0
+	pm.gravity = Vector3(0.0, 0.8, 0.0)
+	pm.initial_velocity_min = 1.2
+	pm.initial_velocity_max = 2.6
+	pm.damping_min = 0.8
+	pm.damping_max = 1.4
+	_dust = _particles(
+		30, 0.8, PackedColorArray([Color("#d9c09a"), Color("#c2a47c"), Color("#efe0c0")]), 0.17
+	)
+	_dust.position = Vector3(0.0, 0.15, 0.0)
+	_set_texture(_dust, PixelTextures.chip())
+	pm = _dust.process_material
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
+	pm.emission_ring_axis = Vector3.UP
+	pm.emission_ring_radius = 2.2
+	pm.emission_ring_inner_radius = 1.7
+	pm.emission_ring_height = 0.1
+	pm.direction = Vector3.UP
+	pm.spread = 80.0
+	pm.gravity = Vector3(0.0, -3.0, 0.0)
+	pm.initial_velocity_min = 1.0
+	pm.initial_velocity_max = 2.6
+	pm.radial_velocity_min = 1.5
+	pm.radial_velocity_max = 3.0
+
+
+static func _set_texture(p: GPUParticles3D, texture: Texture2D) -> void:
+	var mat: StandardMaterial3D = (p.draw_pass_1 as QuadMesh).material
+	mat.albedo_texture = texture
 
 
 func _particles(
@@ -693,6 +838,7 @@ func _build_audio() -> void:
 	_voice_player.max_polyphony = 2
 	_rump_player = _speaker("Rump", Vector3(0.0, 1.0, 2.2), 12.0, -8.0)
 	_rump_player.max_polyphony = 3
+	_burp_player = _speaker("Burp", GluttonBody.MOUTH, 16.0, -3.0)
 	_belly_player = _speaker("Belly", GluttonBody.BELLY_CENTER, 9.0, -50.0)
 	_belly_player.stream = BELLY_SFX  # bucle activado en la importación
 
