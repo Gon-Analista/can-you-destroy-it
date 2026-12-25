@@ -135,6 +135,20 @@ func _free(x: float, z: float, margin: float) -> bool:
 	)
 
 
+## True si algo alto en (x, z) taparía al Tragón a quien sale de la casucha o viene por el camino.
+func _blocks_glutton_view(x: float, z: float) -> bool:
+	var glutton: Vector3 = WorldLayout.pylon_point(WorldLayout.GLUTTON_LOCAL)
+	var fan := PackedVector2Array(
+		[
+			Vector2(glutton.x, glutton.z + 3.0),
+			Vector2(glutton.x, glutton.z - 5.0),
+			Vector2(WorldLayout.HUT.x, _hub().z),
+			Vector2(WorldLayout.HUT.x, WorldLayout.HUT.z - 3.0),
+		]
+	)
+	return Geometry2D.is_point_in_polygon(Vector2(x, z), fan)
+
+
 func _build_paths() -> void:
 	var hub: Vector3 = _hub()
 	var ends: Array[Vector3] = [
@@ -265,7 +279,9 @@ func _build_rocks_and_props() -> void:
 			var size: float = _rng.randf_range(0.4, 1.4) * (1.5 if k == 0 else 1.0)
 			p.y = _ground(p.x, p.z) + size * 0.12
 			var list: Array = rocks[_rng.randi_range(0, ROCKS - 1)]
-			list.append(_planted(p, Vector3(size, size * _rng.randf_range(0.8, 1.1), size)))
+			var rock := _planted(p, Vector3(size, size * _rng.randf_range(0.8, 1.1), size))
+			if not _blocks_glutton_view(p.x, p.z):
+				list.append(rock)
 	for k: int in ROCKS:
 		_scatter("Rocks%d" % k, NATURE, StringName("Rock%d" % k), rocks[k], _terrain)
 	# Setas rojas en corros cerca del bosque.
