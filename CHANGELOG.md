@@ -26,6 +26,8 @@ En los niveles 13 y 14 la Constelación se queda en unos tres cuartos del Corte;
 
 ![El cañón estelar](docs/capturas/arte_constelacion.jpg)
 
+![El sol y sus llamaradas](docs/capturas/arte_sol.jpg)
+
 **Cómo se probó:** todas las pruebas de humo; `arts_smoke` comprueba ahora el cañón, la figura a medias y las llamaradas. Vistas en
 el juego completo a nivel 8. `arts_measure` acepta `--trim` y `--yaw` para medir siempre en el mismo sitio.
 ## 2026-12-25 · El Tragón, con las patas cortitas
