@@ -132,6 +132,7 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
   (`user://crystal_volume.bin`). Tamaño actual: ~210 m de alto, base de ~150 m (escala 3,3203125 en el script, celda de 1,25 m).
 - **Casucha del aprendiz** (`world/apprentice_hut.gd`): se empieza dentro y el cristal no se ve hasta abrir la
   puerta (F); el HUD esconde la esencia y el Pilón hasta entonces.
+  Muebles, techo, tejado y trastos de fuera chocan con formas simples puestas a mano (cajas y cilindros).
   `ShardPool` con 64 fragmentos físicos reciclados en 3 tamaños según el daño (astilla, fragmento, fragmento
   grande), que se congelan al quedarse quietos, se resaltan al apuntarlos y vuelan a la mano al recogerlos.
 - **Mago** (`player/`): primera persona (ratón + WASD), manos 2D de Sprite AI; cada mano lleva una llamita de
