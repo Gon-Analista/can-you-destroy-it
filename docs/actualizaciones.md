@@ -25,7 +25,7 @@ Se instala una vez (hecho el 2026-12-25 en `https://can-you-destroy-it.pages.dev
 
 | Pieza | Qué hace |
 |---|---|
-| `game/addons/build_stamp/` | Sella cada exportación con su fecha (`res://build.json`). Sin sello (editor) no se busca nada. |
+| `game/addons/build_stamp/` | Sella cada exportación con la fecha de su último commit (`res://build.json`). Sin sello (editor) no se busca nada. |
 | `tools/publish_update.py` | Convierte la exportación en `manifest.json` (ruta → huella sha256) y un archivo por huella. |
 | `game/autoload/updates.gd` | Primer autoload: monta el paquete guardado en `user://updates/` antes que nada. No llega con las actualizaciones: tocarlo lo mínimo. |
 | `game/title/updater.gd` | Busca, baja, comprueba las huellas y junta el paquete. Sí llega con las actualizaciones. |

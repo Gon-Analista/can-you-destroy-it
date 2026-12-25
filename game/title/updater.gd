@@ -26,9 +26,6 @@ const STATUS_TEXTS: PackedStringArray = [
 ## Segundos que se espera a saber si hay algo nuevo, y a cada archivo.
 const FIND_TIMEOUT: float = 8.0
 const FILE_TIMEOUT: float = 60.0
-## Certificados raíz de Mozilla (paquete certifi). Windows sólo instala los suyos cuando los usa un
-## programa propio, así que en muchos PC falta el de Cloudflare y Godot no podía conectar.
-const CA_BUNDLE: String = "res://title/ca_bundle.crt"
 const PARALLEL: int = 6
 const TRIES: int = 3
 
@@ -177,7 +174,6 @@ func _fetch(address: String, timeout: float) -> PackedByteArray:
 	var http := HTTPRequest.new()
 	http.timeout = timeout
 	http.use_threads = true
-	http.set_tls_options(TLSOptions.client(load(CA_BUNDLE) as X509Certificate))
 	add_child(http)
 	var body: PackedByteArray = []
 	if http.request(address) == OK:

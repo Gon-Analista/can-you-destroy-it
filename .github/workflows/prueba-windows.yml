@@ -18,16 +18,17 @@ jobs:
           unzip -q /tmp/g.zip -d /tmp/godot; sudo mv /tmp/godot/Godot_* /usr/local/bin/godot
           D=~/.local/share/godot/export_templates/4.7.stable; mkdir -p $D
           unzip -jq /tmp/t.zip 'templates/windows_release_x86_64*' templates/version.txt -d $D
-          mkdir -p /tmp/viejo out/juego
-          cp -r game /tmp/viejo/
+          mkdir -p /tmp/viejo out/viejo out/nuevo
+          git archive 71647d8 game | tar x -C /tmp/viejo
           sed -i 's/int(Time.get_unix_time_from_system())/1000/' /tmp/viejo/game/addons/build_stamp/plugin.gd
-          cp game/title/ca_bundle.crt .github/tmp/tls.gd out/
           godot --headless --path /tmp/viejo/game --import >/dev/null 2>&1
-          godot --headless --path /tmp/viejo/game --export-release "Windows Desktop" $PWD/out/juego/juego.exe 2>&1 | tail -3
+          godot --headless --path /tmp/viejo/game --export-release "Windows Desktop" $PWD/out/viejo/juego.exe 2>&1 | tail -1
           godot --headless --path game --import >/dev/null 2>&1
-          godot --headless --path game --export-pack Linux $PWD/j.zip 2>&1 | tail -2
+          godot --headless --path game --export-pack Linux $PWD/j.zip 2>&1 | tail -1
           python3 tools/publish_update.py j.zip out/updates
-          ls -la out/juego
+          unzip -p j.zip build.json; echo; git log -1 --format=%ct
+          sed -i 's/{"built": _commit_time()}/{"built": 1000}/' game/addons/build_stamp/plugin.gd
+          godot --headless --path game --export-release "Windows Desktop" $PWD/out/nuevo/juego.exe 2>&1 | tail -1
       - uses: actions/upload-artifact@v6
         with: { name: out, path: out, retention-days: 1, include-hidden-files: true }
   windows:
@@ -38,7 +39,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        origen: [cloudflare, rama]
+        include:
+          - { base: viejo, origen: cloudflare }
+          - { base: viejo, origen: rama }
+          - { base: nuevo, origen: rama }
     steps:
       - uses: actions/download-artifact@v7
         with: { name: out, path: out }
@@ -46,11 +50,8 @@ jobs:
           ARG=(); if [ "${{ matrix.origen }}" = rama ]; then
             python -m http.server 8127 -d out/updates >/dev/null 2>&1 &
             sleep 3; ARG=(-- --updates-url=http://127.0.0.1:8127); fi
-          curl -fsSL -o g.zip https://github.com/godotengine/godot/releases/download/4.7-stable/Godot_v4.7-stable_win64.exe.zip
-          python -m zipfile -e g.zip g; ls g
-          timeout 60 g/Godot_v4.7-stable_win64_console.exe --headless --script "$(cygpath -w $PWD/out/tls.gd)" -- "$(cygpath -m $PWD/out/ca_bundle.crt)" 2>&1 | grep -v "BUG\|string_name" || true
           U="$APPDATA/Godot/app_userdata/Can you destroy it-"
-          cd out/juego; ls -la
+          cd out/${{ matrix.base }}; ls -la
           echo "== primera vez"
           timeout 120 ./juego.exe --headless --log-file r1.log "${ARG[@]}" || echo "salida $?"; grep -v "BUG\|string_name" r1.log
           sleep 8; echo "== reiniciado solo:"; tasklist | grep -i juego || echo no

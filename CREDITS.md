@@ -46,8 +46,3 @@ No hay voces ni sonidos generados con IA. La música es propia (`tools/music_*.p
 El resto del arte es propio, generado por código en este repo (`game/core/mesh_kit.gd`, `game/world/`, `game/crystal/`).
 
 `docs/referencias/` contiene imágenes de referencia, no se usan como recursos del juego.
-
-## Certificados
-
-`game/title/ca_bundle.crt` es la lista de certificados raíz de **Mozilla**, tomada de `certifi` 2026.10.18 (MPL 2.0) sin los
-comentarios. La usa el juego para conectar con sus actualizaciones.

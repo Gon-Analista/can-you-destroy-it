@@ -433,7 +433,7 @@ gdlint game && gdformat --check game
 
 | Addon | Versión | Licencia | Para qué |
 |---|---|---|---|
-| `build_stamp` | 1.0 | propio | Sella cada exportación con su fecha para las actualizaciones automáticas. |
+| `build_stamp` | 1.0 | propio | Sella cada exportación con la fecha de su último commit para las actualizaciones automáticas. |
 
 Recursos de terceros (fuentes) en `CREDITS.md`.
 
