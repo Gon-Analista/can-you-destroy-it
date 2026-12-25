@@ -95,6 +95,12 @@ static func ground_hit(hit: SpellHit) -> void:
 		AudioDirector.impact_space(hit)
 
 
+## Un soplo que no es de un hechizo (el eructo del Tragón): sólo tumba la hierba.
+static func gust(pos: Vector3, reach: float, strength: float) -> void:
+	if _inst:
+		_inst.wave_at(pos, reach, strength)
+
+
 func _exit_tree() -> void:
 	if _inst == self:
 		_inst = null

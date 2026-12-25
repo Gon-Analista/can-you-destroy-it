@@ -23,6 +23,26 @@ espectacular, lo mismo para los demás hechizos, en las manos me refiero").
 arranque, báculo, Artes y final; capturas en el juego a nivel 7 y 15 de los seis elementos.
 **Pendiente:** jugarlo en un equipo con gráfica; aquí se ve por software y no mide FPS.
 
+## 2026-12-25 · El Tragón, con pelaje de verdad y un eructo a la altura de la comilona
+
+**Qué cambia** (pedido del equipo: "hacer el hámster de mejor calidad y que sea más satisfactorio darle comida", "que se tire un
+  eructo igual de fuerte que la cantidad de cristales que le des").
+
+- **Modelo nuevo**: pelo por capas, ojos con iris, pupila y párpados, cejas, bigotes, orejas con pelusilla y patitas con dedos y
+  almohadillas. Los mofletes son ya de la misma piel que la cara.
+- **Comer**: cada bocado va a un moflete y se le van llenando; con la boca llena suena más gordo. Al acabarse la bolsa se lo traga
+  todo de un "GLUP" que se ve bajar, salta, cae de culo y baila entre corazones.
+- **El eructo crece con lo que ha comido** (`CrystalGlutton.burp_power`): cinco tamaños de sonido, y volumen, duración y boca sin
+  escalones. Desde una bolsa buena tiembla la cámara, se ondula el aire y se tumba la hierba.
+- El maná llega al Pilón igual de rápido que antes: la fiesta no retrasa nada.
+- El pelo no se dibuja a más de 25 m y lleva menos capas con menos detalle del valle.
+
+**Captura**: `docs/capturas/tragon.gif`.
+
+**Cómo se probó:** grabado en el valle con 50 cristales; pruebas rápidas de entrega, estaciones, sonidos, familiares, bichos, hitos,
+  tutorial, final y reacciones del valle.
+**Pendiente:** oírlo jugando y medir los FPS con el pelo de cerca en un PC de verdad (aquí no hay tarjeta gráfica).
+
 ## 2026-12-25 · Saltar ya no frena al mago
 
 **Qué cambia** (pedido del equipo: "el salto que ya no relentice al personaje"). Correr sólo contaba con los pies en el suelo: al
