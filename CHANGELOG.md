@@ -2,6 +2,25 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · Los hechizos que eran el mismo rayo ahora son cinco distintos
+
+**Qué cambia** (pedido del equipo: "hay varios hechizos que son como un rayo de algo al soltarlo y es aburrido, no crece mucho con
+los niveles y son como lo mismo con otro color"). Del nivel 1 al 15:
+
+- **Lanza de Hielo**: una andanada de lanzas que se clavan una tras otra y revientan todas a la vez. De 1 a 9 lanzas.
+- **Lanza Cargada**: una lanza que sube, cae y queda clavada como pararrayos; el cielo le descarga encima. De 1 a 8 rayos.
+- **Eco de Hielo**: tras la andanada, dos cercos de círculos arcanos rodean el blanco y clavan lanzas fantasma. De 3 a 9 por cerco.
+- **Haz de Plasma**: fuego de una mano y rayo de la otra se trenzan e hinchan un orbe que estalla al final. De 2 a 8 hebras.
+- **Tormenta de Arena**: remolinos que corren por el suelo, muelen donde miras y chocan entre sí. De 1 a 5, y hasta el triple de altos.
+- Cargar los cuatro primeros ahora también compensa algo. El daño se reparte entre las piezas.
+
+![Antes y ahora](docs/capturas/hechizos_rayo.jpg)
+
+**Cómo se probó:** todas las pruebas de humo y la nueva `ray_spells_smoke`; capturas en el juego a nivel 3 y 15. Esencia medida por
+nivel: parecida a la de antes hasta el 9; al 15, las lanzas y el plasma quitan bastante más, siempre por debajo de la Tormenta de
+Arena, que queda como estaba. El simulador de balance no termina antes que con la versión anterior.
+**Pendiente:** jugarlo en un equipo con gráfica; aquí se ve por software y no mide FPS.
+
 ## 2026-12-25 · Tajos encadenados, constelaciones que se dibujan y un sol con manchas
 
 **Qué cambia** (pedido del equipo: "el corte deberías poder mantenerlo para hacer distintos cortes", "que te haga dibujar una forma

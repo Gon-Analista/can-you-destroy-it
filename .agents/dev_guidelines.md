@@ -355,6 +355,8 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   `tests/smoke/combos_smoke.gd`, que cada pareja de elementos tiene combinación y que las diez se lanzan,
   se descubren y dañan el cristal (carga la escena; ~1 min);
   `tests/smoke/spell_levels_smoke.gd`, los niveles 6 a 15 (Ascensión, Apoteosis y bombas) y los círculos mágicos;
+  `tests/smoke/ray_spells_smoke.gd`, que Lanza de Hielo, Lanza Cargada, Eco de Hielo, Haz de Plasma y Tormenta de Arena
+  crecen con el nivel y se apagan solos (`tests/tools/combo_measure.gd` mide la esencia que quita cada combinación por nivel);
   `tests/smoke/sky_chart_smoke.gd`, que cada mejora tiene su estrella y ninguna se pisa; `grimoire_click_smoke.gd`, el cielo
   con ratón y Tab (con ventana);
   `tests/smoke/hud_smoke.gd`, la barra de hechizos, la recarga por mano, la barra del Pilón y los iconos de las estaciones

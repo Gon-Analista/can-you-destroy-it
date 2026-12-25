@@ -126,6 +126,9 @@ func _deliver(
 		_circles.stamp(
 			origin + down * 3.0, down, 4.5, recipe.circle_color, recipe.circle_hot, 0.7, 4.0
 		)
+	elif base.grow_count.y > 0:
+		# Eco de Hielo: el eco no repite la andanada, cerca el blanco (ver IceSpears.surround).
+		_deliver_recipe.call(base, echo, charge)
 	elif base.delivery == SpellRecipe.Delivery.FRONT or base.delivery == SpellRecipe.Delivery.LANCE:
 		var spot: Vector2 = SPOTS[k % SPOTS.size()]
 		var origin: Vector3 = (

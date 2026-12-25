@@ -401,10 +401,11 @@ def write_element(eid, spec):
 
 # Una receta: elementos, textos, entrega, números, aspecto y sonidos.
 RECIPES = [
-    dict(id="ice_lance", min_power=0.9, payoff=0.0, name="Lanza de Hielo", elements=["frost", "frost"], delivery=3,
-         description="Una lanza de hielo que perfora un túnel hondo en el cristal y deja sus paredes congeladas.",
+    dict(id="ice_lance", min_power=0.9, payoff=0.35, name="Lanza de Hielo", elements=["frost", "frost"], delivery=3,
+         description="Una andanada de lanzas de hielo: se clavan una tras otra y revientan todas a la vez. Con cada nivel son más "
+                     "y más grandes.",
          riddle="El frío que se junta con el frío no rompe: atraviesa.",
-         dmg=1.6, pierce=7.0, freeze=True, charge=0.8, cooldown=2.2, visual="vfx_ice_lance",
+         dmg=1.6, pierce=7.0, freeze=True, grow=(1, 9), grow_size=(4.5, 13.0), charge=0.8, cooldown=2.2, visual="vfx_ice_lance",
          circle=(0.6, 0.9, 1.4), hot=(1.2, 1.4, 1.6),
          tier=dict(damage=5, speed=70.0, wobble=0.0, shards_min=2, shards_max=3, impact_particles=40, light_energy=4.0,
                    crack_radius=1.2, shake=0.18, orb_scale=6.0, trail_width=0.5, trail_length=0.3,
@@ -440,18 +441,20 @@ RECIPES = [
                    crack_radius=1.0, shake=0.08, orb_scale=4.5, trail_width=0.35, trail_length=0.2,
                    core=(0.9, 0.95, 1), glow=(0.55, 0.65, 1), tint=(0.8, 0.85, 1),
                    ramp=[(1.9, 2.1, 2.6), (0.8, 1.2, 2.0), (0.45, 0.6, 1.5), (0.25, 0.3, 1.0), (0.1, 0.1, 0.5)])),
-    dict(id="plasma", min_power=0.9, payoff=0.0, name="Haz de Plasma", elements=["spark", "bolt"], delivery=4,
-         description="Un haz continuo de plasma que sigue tu mirilla durante un segundo y medio: barre el cristal.",
+    dict(id="plasma", min_power=0.9, payoff=0.35, name="Haz de Plasma", elements=["spark", "bolt"], delivery=4,
+         description="Hebras de plasma trenzadas que hinchan un orbe sobre el cristal: arrástralo con la mirilla y, al final, "
+                     "estalla. Con el nivel, más hebras y un orbe mayor.",
          riddle="El fuego que no se apaga y el rayo que no se va: mantenlos y no sueltes la mirada.",
-         dmg=7.42, beam=1.6, charge=0.9, cooldown=3.4, visual="vfx_plasma", circle=(1.5, 0.5, 1.4), hot=(1.8, 1.4, 1.8),
+         dmg=7.42, beam=1.6, grow=(2, 8), grow_size=(2.0, 7.0), charge=0.9, cooldown=3.4, visual="vfx_plasma", circle=(1.5, 0.5, 1.4), hot=(1.8, 1.4, 1.8),
          tier=dict(damage=4, speed=200.0, wobble=0.0, shards_min=1, shards_max=1, impact_particles=18, light_energy=3.0,
                    crack_radius=0.9, shake=0.05, orb_scale=6.0, trail_width=0.3, trail_length=0.1,
                    core=(1, 0.9, 1), glow=(1, 0.4, 0.9), tint=(1, 0.6, 1),
                    ramp=[(2.6, 2.0, 2.6), (2.0, 0.8, 1.8), (1.2, 0.35, 1.3), (0.6, 0.18, 0.9), (0.25, 0.06, 0.45)])),
-    dict(id="charged_lance", min_power=0.85, payoff=0.0, name="Lanza Cargada", elements=["frost", "bolt"], delivery=3,
-         description="Hielo cargado de rayo: perfora muy hondo, salta en chispas por el túnel y suelta fragmentos mayores.",
+    dict(id="charged_lance", min_power=0.85, payoff=0.35, name="Lanza Cargada", elements=["frost", "bolt"], delivery=3,
+         description="Una lanza que se clava como un pararrayos: el cielo le descarga encima y cada rayo la hunde más. Con el "
+                     "nivel caen más rayos. Suelta fragmentos mayores.",
          riddle="Si el hielo atraviesa, ¿qué hará con un rayo dentro?",
-         dmg=2.9, pierce=11.0, chain=2, shard_bonus=1, charge=1.0, cooldown=2.8, visual="vfx_charged_lance",
+         dmg=2.9, pierce=11.0, chain=2, rod=True, grow=(1, 8), grow_size=(8.0, 24.0), shard_bonus=1, charge=1.0, cooldown=2.8, visual="vfx_charged_lance",
          circle=(0.8, 1.4, 1.2), hot=(1.5, 1.7, 1.5),
          tier=dict(damage=6, speed=90.0, wobble=0.0, shards_min=2, shards_max=3, impact_particles=44, light_energy=5.0,
                    crack_radius=1.3, shake=0.22, orb_scale=7.0, trail_width=0.6, trail_length=0.3,
@@ -489,9 +492,9 @@ RECIPES = [
                    light_energy=3.0, crack_radius=1.8, shake=0.3, orb_scale=8.0, trail_width=1.1, trail_length=0.4,
                    trail_smoke=0.5, core=(1, 0.9, 1), glow=(1, 0.35, 0.8), tint=(1, 0.55, 0.95),
                    ramp=[(2.6, 2.0, 2.6), (2.0, 0.75, 1.5), (1.3, 0.3, 1.1), (0.55, 0.12, 0.75), (0.2, 0.05, 0.35)])),
-    dict(id="echo_ice", min_power=0.85, payoff=0.0, name="Eco de Hielo", elements=["arcane", "frost"], delivery=3,
-         description="Una Lanza de Hielo y dos ecos que la siguen por el mismo túnel (o por el que mires): el cristal se "
-                     "congela por dentro.",
+    dict(id="echo_ice", min_power=0.85, payoff=0.35, name="Eco de Hielo", elements=["arcane", "frost"], delivery=3,
+         description="Tras la andanada de lanzas, dos cercos de círculos arcanos se abren alrededor del blanco y sus lanzas "
+                     "fantasma se clavan desde todos los lados.",
          riddle="Lo que atraviesa una vez, ¿por qué no tres? Pregúntale al eco del frío.",
          dmg=3.58, echo_of="ice_lance", echo_count=2, echo_delay=0.3, echo_damage=0.6, charge=0.9, cooldown=2.8,
          visual="vfx_echo_ice", circle=(0.9, 0.7, 1.8), hot=(1.6, 1.5, 2.2),
@@ -572,10 +575,11 @@ RECIPES = [
                    crack_radius=1.0, shake=0.1, orb_scale=5.0, trail_width=0.4, trail_length=0.1,
                    core=(1, 1, 0.9), glow=(0.7, 1, 0.6), tint=(0.85, 1, 0.75),
                    ramp=[(2.6, 2.9, 2.6), (1.6, 2.4, 1.4), (0.8, 1.6, 1.0), (0.35, 0.8, 0.7), (0.1, 0.3, 0.3)])),
-    dict(id="sandstorm", name="Tormenta de Arena", elements=["wind", "earth"], delivery=4,
-         description="Un chorro de arena que lija el cristal mientras lo sigues con la mirilla; arranca fragmentos grandes.",
+    dict(id="sandstorm", name="Tormenta de Arena", elements=["wind", "earth"], delivery=11,
+         description="Remolinos de arena y piedras que corren por el suelo hasta el cristal y lo muelen donde mires; al final "
+                     "chocan entre sí. Con el nivel son más y más altos. Arrancan fragmentos grandes.",
          riddle="La piedra no vuela... salvo que la muelas en arena y soples.",
-         dmg=7.0, beam=1.8, shard_bonus=1, charge=1.0, cooldown=3.4, visual="vfx_sandstorm",
+         dmg=6.3, beam=1.8, grow=(1, 5), grow_size=(11.0, 34.0), shard_bonus=1, charge=1.0, cooldown=3.4, visual="vfx_sandstorm",
          circle=(1.4, 1.1, 0.6), hot=(1.8, 1.6, 1.1),
          tier=dict(damage=4, speed=200.0, wobble=0.0, shards_min=1, shards_max=2, shard_scale=1.2, impact_particles=22,
                    light_energy=2.0, crack_radius=1.0, shake=0.08, orb_scale=6.0, trail_width=0.5, trail_length=0.15,
@@ -715,6 +719,10 @@ def write_recipe(r):
     if r.get("echo_of"):
         res += [f'echo_of = &"{r["echo_of"]}"', f"echo_count = {r['echo_count']}",
                 f"echo_delay = {r['echo_delay']}", f"echo_damage = {r['echo_damage']}"]
+    if r.get("rod"):
+        res.append("lightning_rod = true")
+    if r.get("grow"):
+        res += ["grow_count = Vector2i(%d, %d)" % r["grow"], "grow_size = Vector2(%s, %s)" % r["grow_size"]]
     if r.get("cuts"):
         res += [f"cut_count = {r['cuts']}", f"cut_length = {r['cut_length']}"]
     if r.get("slabs"):

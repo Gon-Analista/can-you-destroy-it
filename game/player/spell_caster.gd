@@ -72,6 +72,7 @@ const FORWARD_DELIVERIES: Array[SpellRecipe.Delivery] = [
 	SpellRecipe.Delivery.FRONT,
 	SpellRecipe.Delivery.LANCE,
 	SpellRecipe.Delivery.BEAM,
+	SpellRecipe.Delivery.TWISTER,
 	SpellRecipe.Delivery.GROUND,
 	SpellRecipe.Delivery.NOVA,
 	SpellRecipe.Delivery.MAGNET,
