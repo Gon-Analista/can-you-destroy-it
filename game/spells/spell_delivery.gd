@@ -8,11 +8,8 @@ extends Node
 ## dónde y cómo. Lo que sale de las manos lleva además las runas inscritas (RuneCaster).
 
 const FIZZLE_SFX: AudioStream = preload("res://audio/sfx/sfx_spark_fizzle_01.ogg")
-const PLASMA_SFX: AudioStream = preload("res://audio/sfx/amb_plasma_loop.ogg")
 const PROJECTILE_POOL: int = 24
 const COMBO_PROJECTILE_POOL: int = 6
-## Cada cuánto golpea el Haz de Plasma (s).
-const BEAM_TICK: float = 0.09
 ## La nube de la Tormenta: metros por delante de la cara del cristal y cuánto sube sobre el
 ## blanco por metro de distancia al mago (con un mínimo).
 const STORM_FRONT: float = 4.0
@@ -47,12 +44,10 @@ var _storm: ElementalStorm
 var _nova: Supernova
 var _magnet: MagnetSlam
 var _orbital: OrbitalBeam
-var _beam_player: AudioStreamPlayer
+var _spears: IceSpears
+var _plasma: PlasmaBeam
+var _sand: SandTwister
 var _rng := RandomNumberGenerator.new()
-## Haz de Plasma en curso: segundos que le quedan, golpe de plantilla y reloj de golpes.
-var _beam_left: float = 0.0
-var _beam_hit: SpellHit
-var _beam_tick: float = 0.0
 
 
 ## `aim` y `hand_origin` son del lanzador: apuntar por el centro de la pantalla y el punto de la
@@ -88,12 +83,18 @@ func setup(cam: Camera3D, circles: MagicCircles, aim: Callable, hand_origin: Cal
 	runes.name = "Runes"
 	add_child(runes)
 	runes.setup(self, _hand_origin)
-	_beam_player = AudioStreamPlayer.new()
-	_beam_player.name = "BeamLoop"
-	_beam_player.bus = &"SFX"
-	_beam_player.stream = PLASMA_SFX
-	add_child(_beam_player)
-	set_process(false)
+	_spears = IceSpears.new()
+	_spears.name = "IceSpears"
+	add_child(_spears)
+	_spears.setup(self, _circles, _aim, _hand_origin)
+	_plasma = PlasmaBeam.new()
+	_plasma.name = "PlasmaBeam"
+	add_child(_plasma)
+	_plasma.setup(self, _aim, _hand_origin)
+	_sand = SandTwister.new()
+	_sand.name = "SandTwister"
+	add_child(_sand)
+	_sand.setup(self, _aim)
 
 
 func make_projectile(node_name: String) -> SparkProjectile:
@@ -142,13 +143,9 @@ func deliver(recipe: SpellRecipe, hit: SpellHit, charge: float) -> void:
 		SpellRecipe.Delivery.RAIN:
 			_deliver_rain(recipe, hit)
 		SpellRecipe.Delivery.BEAM:
-			_beam_hit = hit
-			_beam_left = recipe.beam_sec
-			_beam_tick = 0.0
-			_beam_player.pitch_scale = 1.0
-			_beam_player.volume_db = -4.0
-			_beam_player.play()
-			set_process(true)
+			_plasma.start(hit, charge)
+		SpellRecipe.Delivery.TWISTER:
+			_sand.start(hit, charge)
 		SpellRecipe.Delivery.GROUND:
 			hit.speed_mult = _speed_for(GROUND_SPEED, charge)
 			_deliver_ground(hit, charge)
@@ -159,7 +156,7 @@ func deliver(recipe: SpellRecipe, hit: SpellHit, charge: float) -> void:
 			flat = flat.normalized() if flat.length() > 0.1 else Vector3.FORWARD
 			var center: Vector3 = camera.global_position + flat * 6.0 + Vector3.UP * 0.6
 			_gravity.open(center, (camera.global_position - center).normalized(), recipe, _circles)
-			_trauma(0.3)
+			shake(0.3)
 		SpellRecipe.Delivery.STORM:
 			var aim: Dictionary = _aim.call()
 			var target: Vector3 = aim["position"]
@@ -176,8 +173,12 @@ func deliver(recipe: SpellRecipe, hit: SpellHit, charge: float) -> void:
 			var hand: Vector3 = _hand_origin.call(BOTH_HANDS)
 			var collider: Object = aim["collider"]
 			_storm.start(recipe, hit, cloud, target, normal, hand, collider)
-			_trauma(0.45)
+			shake(0.45)
 		_:
+			if recipe.grow_count.y > 0:
+				hit.speed_mult = _speed_for(LANCE_SPEED, charge)
+				_spears.cast(hit, charge)
+				return
 			var projectile: SparkProjectile = free_projectile(combo_projectiles)
 			if projectile:
 				# Misma carga que el orbe entre las manos (ver WizardHands): sale sin cambiar
@@ -302,50 +303,13 @@ func _deliver_ground(hit: SpellHit, charge: float) -> void:
 		projectile.orb_charge = lerpf(0.4, 1.0, charge)
 		var collider: Object = r["collider"]
 		projectile.launch(from + flat * ahead, hit.position, hit, collider)
-	_trauma(0.5)
+	shake(0.5)
 
 
-## Haz de Plasma: golpea cada BEAM_TICK donde apunte la mirilla mientras dure.
-func _process(delta: float) -> void:
-	if _beam_left <= 0.0:
-		set_process(false)
-		return
-	_beam_left -= delta
-	_beam_tick -= delta
-	var origin: Vector3 = _hand_origin.call(BOTH_HANDS)
-	var aim: Dictionary = _aim.call()
-	var c: MotherCrystal = crystal()
-	if c:
-		var aim_at: Vector3 = aim["position"]
-		c.draw_beam(
-			origin,
-			aim_at,
-			_beam_hit.recipe.circle_color,
-			SparkProjectile.charged_scale(_beam_hit.fx_scale) * _beam_hit.size
-		)
-	if _beam_tick <= 0.0:
-		_beam_tick = BEAM_TICK
-		var collider: Object = null if CritterHerd.beam(_beam_hit, aim) else aim["collider"]
-		if collider is Node and (collider as Node).has_meta(&"mother_crystal"):
-			var sub := SpellHit.new()
-			sub.tier = _beam_hit.tier
-			sub.recipe = _beam_hit.recipe
-			sub.element = &"spark"
-			sub.minor = true
-			sub.size = _beam_hit.size
-			sub.level = _beam_hit.level
-			sub.damage = maxi(
-				1,
-				roundi(float(_beam_hit.damage) * BEAM_TICK / maxf(_beam_hit.recipe.beam_sec, 0.1))
-			)
-			sub.position = aim["position"]
-			sub.normal = aim["normal"]
-			sub.direction = (sub.position - origin).normalized()
-			var target_crystal: MotherCrystal = (collider as Node).get_meta(&"mother_crystal")
-			target_crystal.receive_hit(sub)
-	_trauma(delta * 0.6)
-	if _beam_left <= 0.0:
-		_beam_player.stop()
+## Lo que se ve de un hechizo de nivel `level` soltado con carga `charge` (`SpellHit.fx_scale`):
+## crece con el nivel aunque cargarlo apenas premie el daño (los de toque no crecían nada).
+static func grown_fx(fx_scale: float, level: int, charge: float) -> float:
+	return maxf(fx_scale, 1.0 + 0.9 * SpellRecipe.growth(level) * clampf(charge, 0.3, 1.0))
 
 
 ## Multiplicador de velocidad para la carga `charge` (0..1) entre `range.x` y `range.y`.
@@ -353,36 +317,42 @@ static func _speed_for(range_xy: Vector2, charge: float) -> float:
 	return lerpf(range_xy.x, range_xy.y, clampf(charge, 0.0, 1.0))
 
 
-func _trauma(amount: float) -> void:
+func shake(amount: float) -> void:
 	if camera is CameraRig:
 		(camera as CameraRig).add_trauma(amount)
 
 
 func _on_projectile_arrived(projectile: SparkProjectile) -> void:
-	if projectile.hit.warmup or CritterHerd.intercept(projectile.hit, projectile.target_collider):
-		return
-	var collider: Object = projectile.target_collider
+	land(projectile.hit, projectile.target_collider)
+
+
+## El golpe `hit` llega a `collider`: un bicho, el cristal o la hierba. True si dio en el cristal.
+func land(hit: SpellHit, collider: Object) -> bool:
+	if hit.warmup or CritterHerd.intercept(hit, collider):
+		return false
 	if collider is Node and (collider as Node).has_meta(&"mother_crystal"):
 		var c: MotherCrystal = (collider as Node).get_meta(&"mother_crystal")
-		var r: SpellRecipe = projectile.hit.recipe
-		if r and r.delivery == SpellRecipe.Delivery.NOVA and not projectile.hit.minor:
+		var r: SpellRecipe = hit.recipe
+		if r and r.delivery == SpellRecipe.Delivery.NOVA and not hit.minor:
 			# La estrella no estalla al llegar: se contrae y luego revienta (ver Supernova).
-			_nova.ignite(projectile.hit, c, camera)
-			return
-		if r and r.delivery == SpellRecipe.Delivery.MAGNET and not projectile.hit.minor:
+			_nova.ignite(hit, c, camera)
+			return true
+		if r and r.delivery == SpellRecipe.Delivery.MAGNET and not hit.minor:
 			# La carga imanta el cristal: le arranca losas y se las devuelve (ver MagnetSlam).
-			_magnet.grip(projectile.hit, c, camera)
-			return
-		c.receive_hit(projectile.hit)
+			_magnet.grip(hit, c, camera)
+			return true
+		c.receive_hit(hit)
 		if r and r.delivery == SpellRecipe.Delivery.RESONANCE:
-			c.resonance_pulse(projectile.hit)
-	elif projectile.hit.recipe and projectile.hit.recipe.delivery == SpellRecipe.Delivery.STORM:
-		_storm.ground_impact(projectile.hit)
+			c.resonance_pulse(hit)
+		return true
+	if hit.recipe and hit.recipe.delivery == SpellRecipe.Delivery.STORM:
+		_storm.ground_impact(hit)
 	else:
 		AudioDirector.play_sfx(FIZZLE_SFX, -6.0)
-		Events.spell_fizzled.emit(projectile.hit.position)
+		Events.spell_fizzled.emit(hit.position)
 		# Un combinado en la hierba no daña, pero el valle sí se entera.
-		WorldReactions.ground_hit(projectile.hit)
+		WorldReactions.ground_hit(hit)
+	return false
 
 
 ## Pantalla de carga: lanza un proyectil de cada aspecto distinto (niveles de cada elemento y
@@ -412,6 +382,9 @@ func warm_up(target: Vector3, elements: Array[ElementDef], recipes: Array[SpellR
 	_storm.warm_up(target)
 	_nova.warm_up(target, camera)
 	_magnet.warm_up(target)
+	_spears.warm_up(target)
+	_plasma.warm_up(from, target)
+	_sand.warm_up(target)
 	runes.warm_up(target)
 
 

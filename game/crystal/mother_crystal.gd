@@ -631,12 +631,9 @@ func draw_bolt(from: Vector3, to: Vector3, width: float, col: Color, life: float
 	_arcs.bolt_between(from, to, width, col * 1.6, life)
 
 
-## Haz de Plasma: vaina rosa gruesa casi recta y un núcleo blanco fino. `width`: escala (Tamaño
-## y lo cargado que salió).
-func draw_beam(from: Vector3, to: Vector3, col: Color, width: float = 1.0) -> void:
-	var c := Color(col.r, col.g, col.b) * 0.75
-	_arcs.bolt_between(from, to, 0.32 * width, c, 0.08, 0.06, false)
-	_arcs.bolt_between(from, to, 0.08 * width, Color(1.3, 1.1, 1.3), 0.08, 0.03, false)
+## Estallido sin daño en `at` (lanzas que se deshacen, el orbe de plasma que revienta).
+func burst(at: Vector3, normal: Vector3, tier: SpellTier, scale_k: float, style: int = -1) -> void:
+	_hd_fx.play(at, normal, tier, false, true, scale_k, style)
 
 
 ## Resonancia Arcana: todo el cristal vibra (ver CrystalCombos.resonance_pulse).

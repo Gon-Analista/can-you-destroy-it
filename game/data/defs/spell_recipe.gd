@@ -9,13 +9,17 @@ extends Resource
 ## FRONT: proyectil desde las manos. SKY: círculos en el cielo sobre el blanco y cae desde arriba
 ## (Meteoro, Trueno). RAIN: lluvia desde el cielo sobre una zona. LANCE: perfora un túnel hondo.
 ## BEAM: rayo continuo que sigue la mirilla. GROUND: onda por el suelo que hace estallar la base.
-## MAGNET: imanta el cristal, le arranca `slab_count` losas y se las estampa de vuelta. GRAVITY: pozo de gravedad que se traga en espiral
+## MAGNET: imanta el cristal, le arranca `slab_count` losas y se las estampa de vuelta.
+## GRAVITY: pozo de gravedad que se traga en espiral
 ## todos los fragmentos sueltos del valle. RESONANCE: golpe que hace vibrar el cristal entero y
 ## deja unos segundos en los que todo golpe es resonante.
 ## STORM (triple): una nube de tormenta sobre el blanco que descarga rayos, granizo y fuego
 ## durante `storm_sec`. NOVA (triple): una estrella vuela al blanco, se contrae y estalla.
+## TWISTER: remolinos que corren por el suelo hasta el cristal y lo muelen donde mires (`beam_sec`).
 ## Los Ecos no son una entrega: usan la de la receta que repiten (`echo_of`).
-enum Delivery { FRONT, SKY, RAIN, LANCE, BEAM, GROUND, MAGNET, GRAVITY, RESONANCE, STORM, NOVA }
+enum Delivery {
+	FRONT, SKY, RAIN, LANCE, BEAM, GROUND, MAGNET, GRAVITY, RESONANCE, STORM, NOVA, TWISTER
+}
 
 @export var id: StringName
 @export var display_name: String
@@ -83,11 +87,20 @@ enum Delivery { FRONT, SKY, RAIN, LANCE, BEAM, GROUND, MAGNET, GRAVITY, RESONANC
 @export var slab_sec: float = 0.0
 ## BEAM: segundos que dura el haz.
 @export var beam_sec: float = 0.0
+## LANCE: al clavarse hace de pararrayos (ver IceSpears): `grow_count` rayos la hunden más.
+@export var lightning_rod: bool = false
 ## Fragmentos un tamaño más grandes (Tierra, Lanza Cargada).
 @export var shard_bonus: int = 0
 ## Color de sus círculos mágicos.
 @export var circle_color: Color = Color(1.0, 0.6, 0.2)
 @export var circle_hot: Color = Color(1.0, 0.95, 0.75)
+
+@export_group("Crece con el nivel")
+## Cuántas piezas lleva a nivel 1 y al máximo: lanzas de la andanada, rayos que caen en la lanza,
+## hebras del haz, remolinos. (0, 0) = no crece así. El daño total se reparte entre ellas.
+@export var grow_count := Vector2i.ZERO
+## Tamaño (m) de cada pieza a nivel 1 y al máximo.
+@export var grow_size := Vector2.ZERO
 
 @export_group("Arcano")
 ## Eco de X (GDD 5.2): id de la receta que repite. Sale X como siempre (con este aspecto) y
@@ -159,6 +172,35 @@ func damage_for(
 	var power: float = lerpf(min_power, 1.0, clampf(charge, 0.0, 1.0)) * maxf(bonus, 1.0)
 	var total: int = left_damage + right_damage + (staff_damage if is_triple() else 0)
 	return maxi(1, roundi(float(total) * damage_multiplier * power))
+
+
+## 0 a nivel 1, 1 al máximo.
+static func growth(level: int) -> float:
+	return clampf(float(level - 1) / float(ElementDef.MAX_LEVEL - 1), 0.0, 1.0)
+
+
+func count_at(level: int) -> int:
+	return roundi(lerpf(grow_count.x, grow_count.y, growth(level)))
+
+
+func size_at(level: int) -> float:
+	return lerpf(grow_size.x, grow_size.y, growth(level))
+
+
+## Reparte `total` según `weights` sin perder ni inventar daño por el redondeo.
+static func split_damage(total: int, weights: PackedFloat32Array) -> PackedInt32Array:
+	var sum: float = 0.0
+	for w: float in weights:
+		sum += w
+	var out := PackedInt32Array()
+	var run: float = 0.0
+	var given: int = 0
+	for w: float in weights:
+		run += w
+		var upto: int = roundi(float(total) * run / maxf(sum, 0.0001))
+		out.append(upto - given)
+		given = upto
+	return out
 
 
 ## True si sale mejor de toque que cargado (lo dice el Libro de Combinaciones).

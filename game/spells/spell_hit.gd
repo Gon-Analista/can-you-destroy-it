@@ -64,3 +64,27 @@ var rune_pierce: float = 0.0
 var rune_depth: float = 0.0
 ## Chispa de más o rebote de una runa: no vuelve a disparar las runas al lanzarse.
 var rune_spawn: bool = false
+
+
+## Una parte de este golpe con `part_damage`: mismo hechizo, golpe menor. La Perforación de las
+## runas va en cada parte (es una fracción de su daño); el Rebote, quien lo copie a mano.
+func part(part_damage: int) -> SpellHit:
+	var sub := SpellHit.new()
+	sub.tier = tier
+	sub.recipe = recipe
+	sub.element = element
+	sub.damage = part_damage
+	sub.minor = true
+	sub.echo = echo
+	sub.size = size
+	sub.level = level
+	sub.fx_scale = fx_scale
+	sub.apotheosis = apotheosis
+	sub.by_player = by_player
+	sub.familiar = familiar
+	sub.rune_pierce = rune_pierce
+	sub.rune_depth = rune_depth
+	sub.position = position
+	sub.normal = normal
+	sub.direction = direction
+	return sub

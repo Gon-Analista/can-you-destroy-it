@@ -55,6 +55,9 @@ func _run() -> void:
 		caster.call(&"set_debug_level", int(_arg("level", "6")))
 		var dir: String = out.path_join(spell.replace("+", "_"))
 		DirAccess.make_dir_recursive_absolute(dir)
+		var reserve: ManaReserve = root.get_node(^"GameState").get(&"reserve")
+		reserve.resize(1000.0, 0.0)
+		reserve.fill()
 		for i: int in 100:
 			if caster.call(&"_hand_ready", 0) and caster.call(&"_hand_ready", 1):
 				break

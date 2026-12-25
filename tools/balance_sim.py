@@ -117,7 +117,7 @@ TK_INTERVAL = 0.14  # player.gd telekinesis_interval_sec: un fragmento cada 0,14
 TK_FULL_REACH = 12.0  # radio con el que la Telequinesis alcanza todo lo que cae (el del último nivel)
 POOL_SIZE, GRAVITY_BATCH = 128, 100  # shard_pool.gd pool_size; fragmentos que se juntan para la Gravedad
 # SpellRecipe.Delivery
-FRONT, SKY, RAIN, LANCE, BEAM, GROUND, MAGNET, GRAVITY, RESONANCE, STORM, NOVA = range(11)
+FRONT, SKY, RAIN, LANCE, BEAM, GROUND, MAGNET, GRAVITY, RESONANCE, STORM, NOVA, TWISTER = range(12)
 HAIL_PER_VOLLEY = 2  # elemental_storm.gd: bolas de granizo de cada ráfaga
 STORM_PARTNERS = 8  # combinaciones que se prueban junto a la Tormenta
 STAFF_UPGRADE = "staff"  # StaffCombos.UNLOCK_UPGRADE
