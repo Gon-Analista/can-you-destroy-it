@@ -317,10 +317,8 @@ func _physics_process(delta: float) -> void:
 		if _locked
 		else Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
 	)
-	# Correr: sólo hacia delante (como en casi todos los FPS) y con las manos libres de carga.
-	var sprinting: bool = (
-		not _locked and Input.is_action_pressed(&"sprint") and input.y < -0.3 and on_floor
-	)
+	# Correr: sólo hacia delante (como en casi todos los FPS). También en el aire: saltar no frena.
+	var sprinting: bool = not _locked and Input.is_action_pressed(&"sprint") and input.y < -0.3
 	var speed: float = sprint_speed if sprinting else walk_speed
 	var wish: Vector3 = (global_basis * Vector3(input.x, 0.0, input.y)).normalized() * speed
 	# En el aire se controla menos (levitando, algo más).
