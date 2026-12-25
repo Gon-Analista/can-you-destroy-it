@@ -387,6 +387,7 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-25 | **El Corte Dimensional separa piezas enteras** (`CrystalCleaver`, `FallingCrystal`): el plano del tajo (ojo y trazo) saca del volumen, en otro hilo, la punta que quede suelta o una losa del tamaño de su daño; pasa por `MotherCrystal.apply_carve` y cae con su propia malla. Sin `ArtStage.finale`. | Pedido del equipo: un tajo limpio, no una explosión. Partir en dos el Cristal Madre entero acabaría la partida de un golpe: el tamaño lo pone el daño. |
 | 2026-12-25 | **Las Artes se explican en pantalla** (`SpellArt.guide`, `pointer`) y se lanzan aunque no haya cristal delante (`SpellArts.landing`). | Pedido del equipo: la Constelación no se entendía y el Corte parecía no funcionar. |
 | 2026-12-25 | **Fuera el Ojo del Cristal y la columna de luz de la Estrella fugaz**: el Don del Ojo pasa a `data/legacy/retired/` y devuelve sus Ecos al cargar; la estrella sigue cayendo, sin haz que la marque. | Pedido del equipo: "esas cosas azules sacalas" y "no sé qué es ese pilar de luz, pero sacalo". Un punto débil invisible no tendría sentido, así que se retira entero. |
+| 2026-12-25 | Las manos mandan sobre los efectos: los rayos de `SpellCinema` les pasan por detrás y la luz de los hechizos sobre ellas tiene tope. El Vórtice no dibuja nada alrededor del mago. | Pedido del equipo: "tus manos se deben ver claramente", "esa aura alrededor tuyo es demasiado". |
 
 ## 10. Preguntas abiertas
 

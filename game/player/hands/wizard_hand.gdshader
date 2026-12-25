@@ -34,6 +34,9 @@ float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453);
 }
 
+// Tope de la luz de un hechizo sobre la mano: pegada a la palma, sin él, la quemaba en blanco.
+const float LAMP_MAX = 0.55;
+
 varying vec3 v_shade;
 
 void fragment() {
@@ -101,5 +104,9 @@ void light() {
 	// Dos bandas: media luz y luz plena, con el borde apenas difuminado.
 	float k = smoothstep(-0.12, 0.10, d) * 0.62 + smoothstep(0.38, 0.62, d) * 0.38;
 	vec3 lit = mix(LIGHT_IS_DIRECTIONAL ? v_shade * 0.45 : vec3(0.0), vec3(1.0), k);
-	DIFFUSE_LIGHT += lit * LIGHT_COLOR * ATTENUATION / PI;
+	vec3 power = LIGHT_COLOR * ATTENUATION / PI;
+	if (!LIGHT_IS_DIRECTIONAL) {
+		power *= LAMP_MAX / (LAMP_MAX + max(power.r, max(power.g, power.b)));
+	}
+	DIFFUSE_LIGHT += lit * power;
 }

@@ -13,6 +13,18 @@ shader_type canvas_item;
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
 
+// Silueta de las manos (HandsMask): los rayos y el oscurecido les pasan por detrás.
+global uniform sampler2D hands_mask : filter_nearest;
+global uniform vec2 world_view_shift;
+// 1 con las manos a la vista; 0 si no se dibujan (la silueta se queda en su último fotograma).
+uniform float hands_shown = 0.0;
+// Lo que les queda a las manos de la luz de los rayos y del oscurecido de la carga.
+const float HAND_RAYS = 0.12;
+const float HAND_FOCUS = 0.1;
+// Rayos prismáticos: cuánto color de arco iris llevan y su fuerza respecto a los normales.
+const float PRISM_TINT = 0.5;
+const float PRISM_LIGHT = 0.4;
+
 uniform float focus = 0.0;
 uniform vec2 focus_center = vec2(0.5, 0.75);
 
@@ -158,13 +170,16 @@ void fragment() {
 		col.b = textureLod(screen_tex, uv - o, 0.0).b;
 	}
 	float l = luma(col);
+	// El umbral deja fuera los aros y chispas de carga, que van en el mismo visor a medio alfa.
+	float hand = hands_shown > 0.5
+		? smoothstep(0.78, 0.95, texture(hands_mask, uv - world_view_shift).a) : 0.0;
 
 	// Foco de la carga: oscurece y apaga el mundo, menos el centro del hechizo y lo que brilla.
 	if (focus > 0.0) {
 		float rf = length((uv - focus_center) * asp);
 		float edge = smoothstep(0.08, 0.95, rf);
 		float bright = smoothstep(0.78, 0.98, l);
-		float k = focus * (1.0 - bright);
+		float k = focus * (1.0 - bright) * mix(1.0, HAND_FOCUS, hand);
 		vec3 cool = vec3(l) * vec3(0.78, 0.8, 1.0);
 		col = mix(col, cool, k * 0.5);
 		col *= 1.0 - k * (0.22 + 0.48 * edge);
@@ -177,9 +192,9 @@ void fragment() {
 		vec3 rc = rays_color.rgb;
 		if (prism > 0.0) {
 			float ang = atan(d.y, d.x) / 6.2831853;
-			rc = mix(rc, hue_rgb(ang * 3.0 + rays_spin * 0.12) * 1.2 + 0.15, prism);
+			rc = mix(rc, hue_rgb(ang * 3.0 + rays_spin * 0.12) * 1.2 + 0.15, prism * PRISM_TINT);
 		}
-		vec3 light = rc * f * rays;
+		vec3 light = rc * f * rays * mix(1.0, PRISM_LIGHT, prism) * mix(1.0, HAND_RAYS, hand);
 		// Suma de luz con hombro suave: nunca quema todo a blanco.
 		col = 1.0 - (1.0 - col) * exp(-light * 1.4);
 	}
