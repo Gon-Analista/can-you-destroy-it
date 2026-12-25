@@ -1408,6 +1408,8 @@ class Game:
             t, lv = self.tier(s, el), self.level_of(s, el)
             dmg = max(1, t.damage) * 2.0 * float(a["damage_mult"]) * max(1.0, float(table[lv - 1]))
             dmg *= ART_GROWTH ** (lv - 1)
+            trim = a.get("trim_by_level") or [1.0]
+            dmg *= float(trim[min(lv, len(trim)) - 1])  # ArtDef.strength
             self._level = lv
             period = float(a["cooldown_sec"]) * cdm + ART_IDLE
             hit = self.hit_yield(max(1.0, dmg / ART_HITS), t, 1.0, 1, 0.0, vein=None)

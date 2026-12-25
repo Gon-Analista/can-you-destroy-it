@@ -18,9 +18,10 @@ más maná, obviamente").
   el gasto nuevo, el simulador pasaba más de 10 minutos sin nada que comprar.
 - **Simulador:** el jugador normal pasa de 198 a 180 min y el eficiente de 147 a 142, porque el maná de más en las capas
   duras y los niveles que se abren antes pesan más que el gasto nuevo.
+  Con el movimiento y las Artes de esta misma actualización: 181 y 148 min (el simulador ya cuenta `trim_by_level`).
 
-**Cómo se probó:** 44 de las 47 de `tests/smoke`. `free_mouse_smoke`, `grimoire_click_smoke` y `ray_spells_smoke` ya fallaban
-  aquí sin este cambio. `hardness_reserve_smoke` mide el gasto, el maná por capa y la bolsa.
+**Cómo se probó:** 45 de las 47 de `tests/smoke`. `free_mouse_smoke` y `grimoire_click_smoke` ya fallaban en este entorno sin
+  este cambio. `hardness_reserve_smoke` mide el gasto, el maná por capa y la bolsa.
 **Pendiente:** jugar una partida entera a mano.
 
 ## 2026-12-25 · Al final de la partida se corre el doble y se vuela
