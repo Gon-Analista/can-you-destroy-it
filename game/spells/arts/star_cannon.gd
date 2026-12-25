@@ -35,9 +35,9 @@ const END_AT: float = FIRE_AT + FIRE_SEC
 ## La figura en el cielo: metros sobre el mago, cuánto se acerca al blanco (parte de lo lejos que
 ## está, y tope en metros) y su radio (parte de la altura).
 const HEIGHT: float = 240.0
-const LEAN: float = 0.5
-const LEAN_MAX: float = 90.0
-const SPAN: float = 0.5
+const LEAN: float = 0.22
+const LEAN_MAX: float = 60.0
+const SPAN: float = 0.43
 ## Aros del ánima: hueco entre ellos (parte del camino al blanco) y radio de cada uno (del de la
 ## figura). El haz se ve más ancho de lo que graba.
 const RING_STEP: float = 0.165
@@ -54,6 +54,7 @@ var _t: float = -1.0
 var _clock: float = 0.0
 ## La figura (unidades de su radio), de dónde sube cada estrella y el recorrido del haz.
 var _shape: PackedVector2Array = PackedVector2Array()
+var _sizes: PackedFloat32Array = PackedFloat32Array()
 var _from: PackedVector3Array = PackedVector3Array()
 var _path: PackedVector3Array = PackedVector3Array()
 var _target: Vector3
@@ -77,6 +78,8 @@ var _rays: Array[MeshInstance3D] = []
 var _scar: MeshInstance3D
 var _sparks: GPUParticles3D
 var _bars: Array[ColorRect] = []
+## El nombre de la constelación, en la franja de arriba.
+var _label: Label
 var _loop: AudioStreamPlayer
 
 
@@ -120,6 +123,14 @@ func _ready() -> void:
 		bar.anchor_bottom = bar.anchor_top
 		canvas.add_child(bar)
 		_bars.append(bar)
+	_label = Label.new()
+	_label.add_theme_font_override(&"font", UiFonts.BOLD)
+	_label.add_theme_color_override(&"font_color", def.hot)
+	_label.add_theme_color_override(&"font_shadow_color", Color.BLACK)
+	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_label.anchor_right = 1.0
+	canvas.add_child(_label)
 	_hide()
 	set_process(false)
 
@@ -194,16 +205,18 @@ static func lead() -> float:
 	return END_AT
 
 
-## `shape`: la figura en el orden del trazo; `from`: dónde está ahora cada estrella; `path`: por
-## dónde pasa el haz en el cristal (el último punto vuelve al primero); `width`: ancho del haz (m).
+## `shape`: la figura en el orden del trazo; `sizes`: lo grande que es cada estrella; `from`: dónde
+## está ahora cada una; `path`: por dónde pasa el haz en el cristal; `width`: ancho del haz (m).
 func launch(
 	shape: PackedVector2Array,
+	sizes: PackedFloat32Array,
 	from: PackedVector3Array,
 	path: PackedVector3Array,
 	target: Vector3,
 	width: float
 ) -> void:
 	_shape = shape
+	_sizes = sizes
 	_from = from
 	_path = path
 	_target = target
@@ -236,11 +249,18 @@ func _place() -> void:
 
 ## Reparte las estrellas por los trazos, en su orden; unas pocas quedan sueltas alrededor.
 func _scatter_stars() -> void:
-	var n: int = _shape.size()
+	var n: int = _shape.size() - 1
+	var whole: float = 0.0
+	for i: int in n:
+		whole += _shape[i].distance_to(_shape[i + 1])
 	for i: int in STARS:
-		var u: float = float(i) / float(STARS)
-		var leg: int = mini(int(u * float(n)), n - 1)
-		var p: Vector2 = _shape[leg].lerp(_shape[(leg + 1) % n], randf())
+		# Las mismas por metro en todos los trazos: si no, los cortos serían una mancha.
+		var u: float = float(i) / float(STARS) * whole
+		var leg: int = 0
+		while leg < n - 1 and u > _shape[leg].distance_to(_shape[leg + 1]):
+			u -= _shape[leg].distance_to(_shape[leg + 1])
+			leg += 1
+		var p: Vector2 = _shape[leg].lerp(_shape[leg + 1], randf())
 		var lone: bool = i % 7 == 0
 		p += (
 			Vector2.from_angle(randf() * TAU) * (randf_range(0.1, 0.5) if lone else randf() * 0.045)
@@ -252,6 +272,11 @@ func _scatter_stars() -> void:
 		_stars.multimesh.set_instance_custom_data(
 			i, Color(turn, big, randf_range(0.3, 1.0), randf())
 		)
+
+
+## Nombre (sin traducir) que se lee mientras se construye.
+func caption(text: String) -> void:
+	_label.text = tr(text)
 
 
 func stop() -> void:
@@ -270,6 +295,7 @@ func _hide() -> void:
 		mi.visible = false
 	for bar: ColorRect in _bars:
 		bar.visible = false
+	_label.visible = false
 
 
 func _process(delta: float) -> void:
@@ -307,7 +333,7 @@ func _process(delta: float) -> void:
 
 ## Una nota por trazo construido y un golpe seco por aro que sale.
 func _sing(gather: float, charge: float) -> void:
-	var n: int = _shape.size()
+	var n: int = _shape.size() - 1
 	while _notes < n and gather >= (float(_notes) + 0.9) / float(n):
 		var scale_up: Array[float] = [1.0, 1.125, 1.25, 1.5, 1.667, 2.0, 2.25, 2.5, 3.0]
 		AudioDirector.play_sfx(NOTE_SFX, -2.0, 0.75 * scale_up[_notes % scale_up.size()])
@@ -351,17 +377,26 @@ func _draw_figure(pose: Transform3D, gather: float, charge: float, gone: float) 
 		spots.append(_from[i].lerp(spot, rise) + Vector3.UP * sin(rise * PI) * _size * 0.35)
 	var glow: float = (1.0 + 0.5 * charge) * (1.0 - gone) * HdFx.flash_scale
 	for i: int in n:
-		var lit: float = clampf(gather * float(n) - float(i), 0.0, 1.0)
+		var lit: float = clampf(gather * float(n - 1) - float(i), 0.0, 1.0)
+		if i == n - 1:
+			lit = clampf(gather * float(n - 1) - float(n - 2), 0.0, 1.0)  # se enciende con el último trazo
 		var pop: float = exp(-pow((lit - 1.0) * 5.0, 2.0)) * (1.0 - smoothstep(0.98, 1.0, gather))
 		_nodes[i].visible = gone < 1.0
 		_nodes[i].global_position = spots[i]
-		_nodes[i].scale = Vector3.ONE * eye.distance_to(spots[i]) * (0.13 + 0.07 * lit + 0.1 * pop)
+		_nodes[i].scale = (
+			Vector3.ONE
+			* eye.distance_to(spots[i])
+			* (0.13 + 0.07 * lit + 0.1 * pop)
+			* maxf(_sizes[i], 0.001)
+		)
 		(_nodes[i].material_override as ShaderMaterial).set_shader_parameter(
 			&"intensity", (1.2 + 1.2 * lit) * glow
 		)
 		# Mientras sube es el dibujo de la mano; arriba se vuelve a trazar, ya de estrellas.
-		_lines[i].visible = gone < 1.0
-		var to: Vector3 = spots[(i + 1) % n]
+		_lines[i].visible = gone < 1.0 and i < n - 1
+		if i == n - 1:
+			break
+		var to: Vector3 = spots[i + 1]
 		var pts := PackedVector3Array()
 		for k: int in 9:
 			pts.append(spots[i].lerp(to, float(k) / 8.0))
@@ -428,14 +463,14 @@ func _draw_beam(charge: float, fire: float, gone: float) -> void:
 		)
 		return
 	var n: int = _path.size()
-	var u: float = fire * float(n)
+	var u: float = fire * float(n - 1)
 	var i: int = mini(int(u), n - 1)
-	_tip = _path[i].lerp(_path[(i + 1) % n], clampf(u - float(i), 0.0, 1.0))
+	_tip = _path[i].lerp(_path[mini(i + 1, n - 1)], clampf(u - float(i), 0.0, 1.0))
 	if fire >= 1.0:
 		_tip = _target
 	var loop := PackedVector3Array()
-	for k: int in n + 1:
-		var p: Vector3 = _path[k % n]
+	for k: int in n:
+		var p: Vector3 = _path[k]
 		loop.append(p + (eye - p).normalized() * 0.8)
 	SpellArt.draw_ribbon(_scar, loop, 0.35 * _width + eye.distance_to(_target) * 0.004, eye, false)
 	var sm: ShaderMaterial = SpellArt.mat(_scar)
@@ -498,6 +533,14 @@ func _direct(delta: float, charge: float, gone: float) -> void:
 	_bars[1].offset_top = -tall
 	for bar: ColorRect in _bars:
 		bar.visible = tall > 0.5
+	# Letra de píxel: siempre en múltiplos de su tamaño.
+	var high: float = get_tree().root.get_visible_rect().size.y
+	var letter: int = maxi(roundi(high / 360.0 * 2.0), 1) * UiFonts.SMALL
+	_label.add_theme_font_size_override(&"font_size", letter)
+	_label.offset_top = high * (1.0 - BARS) - float(letter) * 1.8
+	var shown: float = smoothstep(RISE_SEC, RISE_SEC + 0.6, _t)
+	_label.modulate.a = shown * (1.0 - smoothstep(FIRE_AT - 0.3, FIRE_AT, _t))
+	_label.visible = _label.modulate.a > 0.0
 	if _t > FIRE_AT:
 		arts.shake(delta * 2.4 * (1.0 - gone))
 	if gone > 0.0:

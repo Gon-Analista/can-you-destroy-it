@@ -4,10 +4,11 @@ extends SceneTree
 ##   res://tests/tools/arts_shots.gd -- --autoplay --no-cast --out=/tmp/artes
 ##   --arts=solar_forge,frost_dragon,constellation,dimensional_cut,stone_titan,hurricane_eye [--level=8] [--every=3]
 ##   [--after=110] [--hud] [--pitch=5] [--calm] [--warm=4]
-##   [--cuts=10]
+##   [--cuts=10] [--figure=5]
 ## `--calm`: el cristal no se resquebraja (en una partida nueva, su destello tapa el hechizo).
 ## `--z`: a cuánto del centro del cristal se pone el mago (104: al pie; 150: se ve entero).
 ## `--warm`: fotogramas que se dibujan con el calentamiento en marcha.
+## `--figure`: qué constelación (índice en StarFigures.SKY).
 ## `--cuts`: cuántos tajos del Corte Dimensional (el primero, casi llano).
 ## `nuke` en --arts: sólo la bomba (NukeBlast) sobre lo que se mira, sin hechizo.
 
@@ -77,6 +78,7 @@ func _run() -> void:
 			var nuke: Node = _arts.get(&"nuke")
 			nuke.call(&"blast", a["position"], d.color, d.hot, level)
 		else:
+			_arts.call(&"art", &"constellation").set(&"asked", int(_arg("figure", "-1")))
 			for i: int in defs.size():
 				var def: ArtDef = defs[i]
 				if def.id == StringName(name):

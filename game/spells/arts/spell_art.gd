@@ -60,6 +60,11 @@ func guide() -> String:
 	return def.how
 
 
+## Lo que se está haciendo, si tiene nombre propio, sin traducir (rótulo arriba).
+func subject() -> String:
+	return ""
+
+
 ## Punto (global) que el HUD señala con una flecha y su rótulo, o `Vector3.INF`.
 func pointer() -> Vector3:
 	return Vector3.INF

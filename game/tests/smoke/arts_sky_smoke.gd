@@ -61,7 +61,7 @@ func _stars(i: int) -> void:
 			stars.call(&"press", true)
 		await _frames(1)
 	_check(said.size() == 4, "cada paso dice algo distinto (%d)" % said.size())
-	_check(VariantCast.to_bool(stars.get(&"closed")), "la figura se cierra en el aire")
+	_check(VariantCast.to_bool(stars.get(&"closed")), "la figura se completa en el aire")
 	await _until(func() -> bool: return not stars.is_processing(), 8.0)
 	_check(not stars.is_processing(), "y descarga hasta el final")
 

@@ -58,11 +58,19 @@ MESA DE RUNAS: SELLADA HASTA EL PILÓN AL %d %%,MESA DE RUNAS: SELLADA HASTA EL 
 ¡LA MESA DE RUNAS DESPIERTA! (JUNTO AL SANTUARIO),¡LA MESA DE RUNAS DESPIERTA! (JUNTO AL SANTUARIO),THE RUNE TABLE AWAKENS! (BY THE SANCTUM)
 [F] VITRINA DEL BÁCULO,[F] VITRINA DEL BÁCULO,[F] STAFF DISPLAY CASE
 EMPIEZA AQUÍ,EMPIEZA AQUÍ,START HERE
-CIERRA AQUÍ,CIERRA AQUÍ,CLOSE HERE
+TERMINA AQUÍ,TERMINA AQUÍ,FINISH HERE
 MANTÉN EL CLIC Y SIGUE LA FIGURA,MANTÉN EL CLIC Y SIGUE LA FIGURA,HOLD CLICK AND TRACE THE SHAPE
 "SIN SOLTAR, HASTA LA ESTRELLA QUE BRILLA","SIN SOLTAR, HASTA LA ESTRELLA QUE BRILLA","KEEP HOLDING, REACH THE GLOWING STAR"
 MANTÉN EL CLIC PARA SEGUIR DIBUJANDO,MANTÉN EL CLIC PARA SEGUIR DIBUJANDO,HOLD CLICK TO KEEP DRAWING
-VUELVE A LA PRIMERA Y DISPARA EL CIELO,VUELVE A LA PRIMERA Y DISPARA EL CIELO,BACK TO THE FIRST: THE SKY FIRES
+LLEGA A LA ÚLTIMA Y DISPARA EL CIELO,LLEGA A LA ÚLTIMA Y DISPARA EL CIELO,REACH THE LAST ONE: THE SKY FIRES
+CRUZ DEL SUR,CRUZ DEL SUR,SOUTHERN CROSS
+CASIOPEA,CASIOPEA,CASSIOPEIA
+OSA MAYOR,OSA MAYOR,BIG DIPPER
+LIRA,LIRA,LYRA
+CISNE,CISNE,CYGNUS
+ORIÓN,ORIÓN,ORION
+LEO,LEO,LEO
+ESCORPIO,ESCORPIO,SCORPIUS
 NO HAY FRAGMENTOS SUELTOS EN EL VALLE,NO HAY FRAGMENTOS SUELTOS EN EL VALLE,NO LOOSE SHARDS IN THE VALLEY
 GRAVEDAD: %d FRAGMENTOS,GRAVEDAD: %d FRAGMENTOS,GRAVITY: %d SHARDS
 +%d FRAGMENTOS DEL POZO,+%d FRAGMENTOS DEL POZO,+%d SHARDS FROM THE WELL
@@ -715,7 +723,7 @@ Arcano absoluto,Arcano absoluto,Absolute Arcana
 Cataclismo arcano,Cataclismo arcano,Arcane Cataclysm
 Extinción del vacío,Extinción del vacío,Void Extinction
 Fin del Mundo: Arcano,Fin del Mundo: Arcano,World's End: Arcane
-"Arte (tecla C). El tiempo se frena: aparece una figura y la dibujas de un trazo, sin soltar el clic. Al cerrarla, sube al cielo hecha de estrellas y dispara un cañón que la graba en el cristal. Sube con la Potencia del Rayo.","Arte (tecla C). El tiempo se frena: aparece una figura y la dibujas de un trazo, sin soltar el clic. Al cerrarla, sube al cielo hecha de estrellas y dispara un cañón que la graba en el cristal. Sube con la Potencia del Rayo.","Art (C key). Time slows down: a shape appears and you draw it in one stroke, without releasing the click. Close it and it rises into the sky made of stars, then fires a cannon that carves it into the crystal. Grows with Lightning Power."
+"Arte (tecla C). El tiempo se frena: aparece una constelación de verdad y la dibujas de un trazo, sin soltar el clic. Al completarla, llena el cielo y dispara un cañón que la graba en el cristal. Sube con la Potencia del Rayo.","Arte (tecla C). El tiempo se frena: aparece una constelación de verdad y la dibujas de un trazo, sin soltar el clic. Al completarla, llena el cielo y dispara un cañón que la graba en el cristal. Sube con la Potencia del Rayo.","Art (C key). Time slows down: a real constellation appears and you draw it in one stroke, without releasing the click. Complete it and it fills the sky, then fires a cannon that carves it into the crystal. Grows with Lightning Power."
 Sin aprender,Sin aprender,Not learned
 Aprendida,Aprendida,Learned
 "Arte (tecla X). El tiempo se para: mantén el clic y tira tajos en el aire, uno por cada giro del ratón. Cuando vuelve a correr, cada uno corta el cristal por su línea y el trozo resbala y se cae. Sube con la Potencia del Arcano.","Arte (tecla X). El tiempo se para: mantén el clic y tira tajos en el aire, uno por cada giro del ratón. Cuando vuelve a correr, cada uno corta el cristal por su línea y el trozo resbala y se cae. Sube con la Potencia del Arcano.","Art (X key). Time stops: hold the click and slash the air, one cut for every turn of the mouse. When time resumes, each one slices the crystal along its line and the piece slides off and falls. Grows with Arcane Power."

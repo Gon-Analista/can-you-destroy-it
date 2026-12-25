@@ -120,12 +120,12 @@ func _constellation(i: int) -> void:
 	_check(_pips(stars).x == 0, "sin apretar no se dibuja")
 	stars.call(&"point", stars.call(&"star_uv", 0))
 	stars.call(&"press", true)
-	# Al revés también vale, y de un solo trazo.
-	for k: int in total:
-		_check(not VariantCast.to_bool(stars.get(&"closed")), "aún no está cerrada (%d)" % k)
-		stars.call(&"point", stars.call(&"star_uv", total - 1 - k))
+	_check(_pips(stars).x == 1, "la primera se enciende al apretar")
+	for k: int in range(1, total):
+		_check(not VariantCast.to_bool(stars.get(&"closed")), "aún no está completa (%d)" % k)
+		stars.call(&"point", stars.call(&"star_uv", k))
 		await _frames(1)
-	_check(VariantCast.to_bool(stars.get(&"closed")), "volver a la primera cierra la figura")
+	_check(VariantCast.to_bool(stars.get(&"closed")), "llegar a la última completa la figura")
 	await _until(func() -> bool: return not _busy(), 2.0)
 	_check(is_equal_approx(Engine.time_scale, 1.0) or _frozen(), "el tiempo vuelve")
 	var cannon: Node = stars.get(&"_cannon")
@@ -144,10 +144,13 @@ func _constellation(i: int) -> void:
 func _open_figure(i: int, stars: Node, cannon: Node) -> void:
 	_check(_begin(i), "se puede dibujar otra")
 	await _frames(3)
-	stars.call(&"point", stars.call(&"star_uv", 0))
+	# Se puede empezar por la otra punta.
+	var last: int = _pips(stars).y - 1
+	stars.call(&"point", stars.call(&"star_uv", last))
 	stars.call(&"press", true)
-	stars.call(&"point", stars.call(&"star_uv", 1))
+	stars.call(&"point", stars.call(&"star_uv", last - 1))
 	await _frames(1)
+	_check(_pips(stars).x == 2, "también se dibuja al revés")
 	var before: int = _progression.essence
 	_arts.call(&"finish")
 	_check(not VariantCast.to_bool(cannon.call(&"is_busy")), "a medias no hay cañón")
