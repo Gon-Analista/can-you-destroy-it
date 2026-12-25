@@ -6,13 +6,13 @@ extends SceneTree
 ##   [--meal=splinter:8,boulder:1] [--at=0.5,1.2,2] [--view=front|side|back|top] [--film=4]
 
 const VIEWS: Dictionary[String, Array] = {
-	"front": [Vector3(9.8, 1.9, -5.4), Vector3(3.4, 2.1, 0.1)],
-	"face": [Vector3(8.9, 1.75, -3.2), Vector3(4.6, 2.0, 0.2)],
-	"mouth": [Vector3(7.8, 2.45, -2.1), Vector3(5.96, 2.62, -0.68)],
-	"lips": [Vector3(8.3, 1.9, -0.5), Vector3(5.96, 2.62, -0.68)],
-	"side": [Vector3(5.2, 1.9, -8.2), Vector3(2.6, 2.2, 0.4)],
-	"back": [Vector3(0.4, 2.2, 8.0), Vector3(3.0, 1.8, 0.6)],
-	"gap": [Vector3(-0.5, 2.0, -7.5), Vector3(2.6, 2.0, 0.6)],
+	"front": [Vector3(13.7, 1.9, -5.4), Vector3(7.3, 2.1, 0.1)],
+	"face": [Vector3(12.8, 1.75, -3.2), Vector3(8.5, 2.0, 0.2)],
+	"mouth": [Vector3(11.7, 2.45, -2.1), Vector3(9.86, 2.62, -0.68)],
+	"lips": [Vector3(12.2, 1.9, -0.5), Vector3(9.86, 2.62, -0.68)],
+	"side": [Vector3(9.1, 1.9, -8.2), Vector3(6.5, 2.2, 0.4)],
+	"back": [Vector3(4.3, 2.2, 8.0), Vector3(6.9, 1.8, 0.6)],
+	"gap": [Vector3(3.4, 2.0, -7.5), Vector3(6.5, 2.0, 0.6)],
 }
 
 

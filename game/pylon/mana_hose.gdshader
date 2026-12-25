@@ -9,6 +9,8 @@ const int BLOBS = 12;
 uniform vec2 blobs[BLOBS];
 // Largo del tubo (m), para que los bultos midan lo mismo en cualquier tramo.
 uniform float hose_length = 9.05;
+// Lo que sube el extremo de la ventosa al saltar (m).
+uniform float lift = 0.0;
 uniform vec4 c_surface : source_color = vec4(0.79, 0.96, 1.0, 1.0);
 uniform vec4 c_top : source_color = vec4(1.0, 0.48, 0.85, 1.0);
 uniform vec4 c_deep : source_color = vec4(0.36, 0.22, 0.62, 1.0);
@@ -33,6 +35,7 @@ void vertex() {
 	// Por los extremos (ventosa y brida) no abulta.
 	float free = smoothstep(0.0, 0.05, UV.x) * smoothstep(1.0, 0.96, UV.x);
 	VERTEX += NORMAL * bulge * free;
+	VERTEX.y += lift * (1.0 - smoothstep(0.0, 0.3, UV.x));
 }
 
 void fragment() {

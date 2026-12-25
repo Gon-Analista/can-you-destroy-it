@@ -1,11 +1,11 @@
 class_name ManaVortex
 extends Node3D
-## El Vórtice (nodo hito de la Telequinesis, GDD 2.2 y 7: "atraer fragmentos -> envío directo al
-## Pilón -> Vórtice"). Con `vortex` inscrito, un remolino de maná gira alrededor del mago: cada
+## El Vórtice (nodo hito de la Telequinesis: "atraer fragmentos -> Vórtice -> envío directo al
+## Tragón"). Con `vortex` inscrito, un remolino de maná gira alrededor del mago: cada
 ## `vortex_interval_sec` atrapa el fragmento suelto más cercano dentro de `vortex_radius` (que ya
 ## haya caído y que no vaya a buscar un familiar) y lo sube en espiral hasta el mago
-## (`ShardPool.vortex_pull`); al llegar va al Tragón por el envío directo, como lo que se recoge
-## (`Player.gravity_collect`). Las Lágrimas del Núcleo no son fragmentos del pool: el Vórtice no
+## (`ShardPool.vortex_pull`); al llegar va a la bolsa, o al Tragón con el Envío directo, como lo que
+## se recoge (`Player.gravity_collect`). Sin Envío directo sólo atrapa lo que cabe en la bolsa. Las Lágrimas del Núcleo no son fragmentos del pool: el Vórtice no
 ## las toca (se recogen a mano, como pide el GDD 6.1).
 ##
 ## Se ve en los fragmentos, que brillan en su espiral, y se oye: un viento grave que
@@ -93,9 +93,9 @@ func _catch_shards(radius: float, delta: float) -> void:
 		# Un fragmento reciclado por el pool a media espiral no avisa: se recuenta a veces.
 		_recount = 0.5
 		_in_flight = _shards.orbiting_count(1)
-	_timer -= delta
+	_timer = maxf(_timer - delta, -bal.vortex_interval_sec)
 	var claims: PackedInt32Array = _flock.claims if _flock else _no_claims
-	while _timer <= 0.0 and _in_flight < bal.vortex_max_in_flight:
+	while _timer <= 0.0 and _in_flight < bal.vortex_max_in_flight and _has_room():
 		_timer += bal.vortex_interval_sec
 		var i: int = _shards.loose_near(global_position, radius, claims, bal.vortex_settle_sec)
 		if i < 0:
@@ -106,6 +106,13 @@ func _catch_shards(radius: float, delta: float) -> void:
 		var sec: float = lerpf(bal.vortex_spiral_min_sec, bal.vortex_spiral_max_sec, sqrt(k))
 		if _shards.vortex_pull(i, sec * randf_range(0.9, 1.1)):
 			_in_flight += 1
+
+
+## Cabe otro, contando los que ya vienen girando. Con el Envío directo no hay bolsa que llenar.
+func _has_room() -> bool:
+	if GameState.has_direct_send():
+		return true
+	return GameState.progression.bag_count() + _in_flight < GameState.bag_capacity()
 
 
 ## Un fragmento terminó la espiral: al Tragón (o a la bolsa) como lo que recoge el mago.
@@ -123,4 +130,4 @@ func _on_upgrade_bought(id: StringName, _level: int) -> void:
 	_awake_seen = true
 	AudioDirector.play_sfx(AWAKEN_SFX, -2.0)
 	_activity = 1.0
-	Events.hint.emit(tr("¡VÓRTICE! LOS FRAGMENTOS SUELTOS VUELAN SOLOS AL TRAGÓN"), C_CYAN)
+	Events.hint.emit(tr("¡VÓRTICE! LOS FRAGMENTOS SUELTOS VUELAN SOLOS A TU BOLSA"), C_CYAN)

@@ -6,12 +6,12 @@
 script = ExtResource("1")
 id = &"direct_send"
 display_name = "Envío directo"
-description = "Tu telequinesis llega lejos: lo que recoges vuela solo a la boca del Tragón, sin pasar por la bolsa."
+description = "El último truco del Búho: lo que recoges vuela solo a la boca del Tragón, sin pasar por la bolsa. Se acabaron los viajes."
 branch = 3
 element = &"owl"
-star_pos = Vector2i(306, 150)
-costs = PackedInt32Array(1200)
-prerequisites = Array[StringName]([&"telekinesis"])
+star_pos = Vector2i(384, 96)
+costs = PackedInt32Array(500000)
+prerequisites = Array[StringName]([&"vortex", &"pylon:0.75"])
 stat = &"direct_send"
 values = PackedFloat32Array(0, 1)
 value_format = "%s"

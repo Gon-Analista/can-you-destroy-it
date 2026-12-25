@@ -25,6 +25,8 @@ const D: float = 4.2
 const H: float = 2.7
 const DOOR_W: float = 1.2
 const DOOR_H: float = 2.15
+## Centro del caldero, en el suelo (como en `hut.py`).
+const CAULDRON := Vector3(-W * 0.5 + 0.8, 0.15, -0.64)
 ## Distancia a la puerta desde la que se puede abrir.
 const REACH: float = 2.2
 
@@ -51,6 +53,8 @@ func _ready() -> void:
 	_toon.set_shader_parameter("gloss_map", 1.0)
 	_build_house()
 	_build_collision()
+	_build_furniture_collision()
+	_build_outside_collision()
 	_build_door()
 	_build_lights()
 	_ambience = AudioStreamPlayer3D.new()
@@ -219,9 +223,80 @@ func _build_collision() -> void:
 	)
 
 
+## Muebles y trastos de dentro, con formas simples algo más grandes que el modelo: la cámara no
+## llega a meterse. La alfombra, las hierbas y los cristalitos (por encima de la cabeza) no chocan.
+func _build_furniture_collision() -> void:
+	var hw: float = W * 0.5
+	var hd: float = D * 0.5
+	var body := StaticBody3D.new()
+	body.name = "FurnitureBody"
+	add_child(body)
+	# Cama y cabecero.
+	_box_shape(body, Vector3(-hw + 0.58, 0.44, hd - 1.12), Vector3(1.16, 0.6, 1.96))
+	_box_shape(body, Vector3(-hw + 0.58, 0.62, hd - 0.15), Vector3(1.16, 1.24, 0.3))
+	# El caldero, hasta el cucharón: nadie se sube a la poción.
+	_cylinder_shape(body, CAULDRON, 0.5, 1.05)
+	# Mesa con sus trastos y taburete.
+	_box_shape(body, Vector3(hw - 0.75, 0.52, -hd + 1.1), Vector3(1.16, 0.76, 0.8))
+	_box_shape(body, Vector3(hw - 0.75, 1.0, -hd + 1.1), Vector3(1.05, 0.3, 0.66))
+	_cylinder_shape(body, Vector3(hw - 0.97, 0.14, -hd + 1.76), 0.22, 0.42)
+	# Baldas con los frascos y los libros.
+	_box_shape(body, Vector3(hw - 0.18, 1.68, 0.62), Vector3(0.36, 1.14, 1.54))
+	# Chimenea: hogar con la repisa, lo que hay encima y el tiro.
+	_box_shape(body, Vector3(1.3, 0.66, hd - 0.33), Vector3(1.66, 1.32, 0.66))
+	_box_shape(body, Vector3(1.3, 1.45, hd - 0.28), Vector3(1.4, 0.3, 0.4))
+	_box_shape(body, Vector3(1.3, 2.0, hd - 0.21), Vector3(1.04, 1.4, 0.42))
+	# Montón de libros del suelo.
+	_box_shape(body, Vector3(0.4, 0.3, hd - 0.42), Vector3(0.4, 0.34, 0.48))
+	# Escoba, capa y gorro del perchero.
+	_cylinder_shape(body, Vector3(-DOOR_W * 0.5 - 0.51, 0.14, -hd + 0.2), 0.18, 1.65)
+	_box_shape(body, Vector3(-hw + 0.13, 1.25, -1.62), Vector3(0.26, 1.24, 0.9))
+	_box_shape(body, Vector3(-hw + 0.21, 1.93, -1.15), Vector3(0.42, 0.5, 0.44))
+
+
+## Lo que hay arrimado a la casa por fuera, y el tejado (por dentro hace de techo).
+func _build_outside_collision() -> void:
+	var hw: float = W * 0.5
+	var hd: float = D * 0.5
+	var body := StaticBody3D.new()
+	body.name = "OutsideBody"
+	add_child(body)
+	# Tejado: un cono truncado que envuelve el ala y el sombrero.
+	var points := PackedVector3Array()
+	# Altura y radio de cada anillo (el de abajo, algo bajo: la cámara no llega a las vigas).
+	for ring: Vector2 in [Vector2(H - 0.05, 3.9), Vector2(H + 0.4, 3.3), Vector2(H + 3.5, 0.6)]:
+		for k: int in 16:
+			var a: float = TAU * float(k) / 16.0
+			points.append(Vector3(cos(a) * ring.y, ring.x, sin(a) * ring.y))
+	var roof := ConvexPolygonShape3D.new()
+	roof.points = points
+	_add_shape(body, roof, Vector3.ZERO)
+	# Jardineras de las ventanas.
+	for sx: float in [-1.0, 1.0]:
+		_box_shape(body, Vector3(sx * (hw + 0.4), 1.05, 0.0), Vector3(0.4, 0.5, 1.24))
+	# Barril de lluvia, leña apilada, calabaza y farol.
+	_cylinder_shape(body, Vector3(-hw - 0.62, 0.0, hd - 0.55), 0.36, 0.82)
+	_box_shape(body, Vector3(-1.15, 0.27, hd + 0.62), Vector3(1.02, 0.54, 0.6))
+	_cylinder_shape(body, Vector3(-DOOR_W * 0.5 - 0.62, 0.0, -hd - 0.62), 0.24, 0.42)
+	_cylinder_shape(body, Vector3(DOOR_W * 0.5 + 0.78, 0.0, -hd - 0.7), 0.13, 2.6)
+	_cylinder_shape(body, Vector3(DOOR_W * 0.5 + 0.55, 1.78, -hd - 0.7), 0.18, 0.55)
+
+
 func _box_shape(body: StaticBody3D, center: Vector3, size: Vector3) -> void:
 	var shape := BoxShape3D.new()
 	shape.size = size
+	_add_shape(body, shape, center)
+
+
+## Cilindro de pie, con la base en `base`.
+func _cylinder_shape(body: StaticBody3D, base: Vector3, radius: float, height: float) -> void:
+	var shape := CylinderShape3D.new()
+	shape.radius = radius
+	shape.height = height
+	_add_shape(body, shape, base + Vector3(0.0, height * 0.5, 0.0))
+
+
+func _add_shape(body: StaticBody3D, shape: Shape3D, center: Vector3) -> void:
 	var col := CollisionShape3D.new()
 	col.shape = shape
 	col.position = center
@@ -260,7 +335,7 @@ func _build_lights() -> void:
 	_candle_light.name = "Candle"
 	# Farol de la entrada y resplandor de la poción.
 	_add_light(Color("#ffc878"), 0.8, 4.0, Vector3(DOOR_W * 0.5 + 0.55, 1.96, -hd - 0.9))
-	_add_light(C_GREEN, 0.25, 1.6, Vector3(-W * 0.5 + 0.8, 1.05, -0.2))
+	_add_light(C_GREEN, 0.25, 1.6, CAULDRON + Vector3(0.0, 0.9, 0.0))
 	# Velas: la de la mesa y la de la repisa de la chimenea.
 	for at: Vector3 in [Vector3(W * 0.5 - 0.39, 1.085, -hd + 0.9), Vector3(0.7, 1.495, hd - 0.37)]:
 		var flame: MeshInstance3D = ModelKit.add(
