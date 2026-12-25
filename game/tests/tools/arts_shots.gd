@@ -42,7 +42,7 @@ func _run() -> void:
 	# Sin oleadas ni el aviso de «capa nueva» (sale una vez por partida, con cualquier hechizo).
 	if OS.get_cmdline_user_args().has("--calm"):
 		get_first_node_in_group(&"mother_crystal").set(&"_next_surge", INF)
-		get_first_node_in_group(&"mother_crystal").set(&"_layer", 3)
+		(root.get_node(^"GameState").get(&"progression") as Object).set(&"deepest_layer", 3)
 	var hud: Control = main.get(&"_hud")
 	hud.visible = OS.get_cmdline_user_args().has("--hud")
 	get_first_node_in_group(&"day_night").set(&"day_length_sec", 1.0e9)

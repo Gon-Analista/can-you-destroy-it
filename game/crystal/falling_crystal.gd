@@ -17,8 +17,9 @@ const POOL: int = 10
 ## rehaga su malla.
 const HANG_SEC: float = 0.16
 const STAGGER: float = 0.14
-const REMESH_MAX: float = 0.8
-## Resbala por el corte: aceleración (m/s2), hasta cuánto (parte de su radio) y como mucho cuánto.
+const REMESH_MAX: float = 0.5
+## Resbala por el corte: aceleración (m/s2; más si es grande, que se note de lejos), hasta
+## cuánto (parte de su radio) y como mucho cuántos segundos.
 const SLIDE: float = 15.0
 const SLIDE_PART: float = 0.2
 const SLIDE_MAX: float = 1.1
@@ -235,7 +236,7 @@ func _layer(piece: CrystalCleaver.Piece) -> int:
 
 func _slide(p: Part, delta: float) -> void:
 	# Arranca muy despacio: se ve la línea antes de que se mueva.
-	p.vel += p.slide * SLIDE * delta * smoothstep(0.0, 0.35, p.age)
+	p.vel += p.slide * SLIDE * maxf(1.0, p.radius / 18.0) * delta * smoothstep(0.0, 0.35, p.age)
 	p.at += p.vel * delta
 	_place(p)
 	if p.at.distance_to(p.from) >= p.radius * SLIDE_PART or p.age >= SLIDE_MAX:
