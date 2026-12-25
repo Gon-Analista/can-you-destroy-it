@@ -20,6 +20,7 @@ boot_splash/use_filter=false
 boot_splash/image="res://branding/splash.png"
 config/icon="res://branding/icon.png"
 config/windows_native_icon="res://branding/icon.ico"
+updates/url=""
 
 [audio]
 
@@ -27,6 +28,7 @@ buses/default_bus_layout="res://audio/default_bus_layout.tres"
 
 [autoload]
 
+Updates="*res://autoload/updates.gd"
 Events="*res://autoload/events.gd"
 Settings="*res://autoload/settings.gd"
 GameState="*res://autoload/game_state.gd"
@@ -49,6 +51,10 @@ window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 window/stretch/scale_mode="fractional"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/build_stamp/plugin.cfg")
 
 [input]
 
