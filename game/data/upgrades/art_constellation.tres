@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"art_constellation"
 display_name = "Constelación"
-description = "Arte (tecla C). El tiempo se frena: clava estrellas en el cristal y únelas. Si cierras la figura, el cielo entero descarga dentro. Sube con la Potencia del Rayo."
+description = "Arte (tecla C). El tiempo se frena: aparece una figura y la dibujas de un trazo, sin soltar el clic. Al cerrarla, el cielo entero descarga dentro. Sube con la Potencia del Rayo."
 branch = 0
 element = &"bolt"
 star_pos = Vector2i(118, 222)

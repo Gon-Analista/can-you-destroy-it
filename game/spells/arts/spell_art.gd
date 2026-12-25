@@ -10,6 +10,8 @@ var arts: SpellArts
 var level: int = 1
 ## Segundos reales que lleva la canalización.
 var elapsed: float = 0.0
+## Cursor propio en la pantalla (0..1), en las Artes que dibujan con el ratón.
+var _cursor: Vector2 = Vector2(0.5, 0.5)
 
 
 ## Empieza. Devuelve false si no puede (no se cobra).
@@ -61,6 +63,30 @@ func guide() -> String:
 ## Punto (global) que el HUD señala con una flecha y su rótulo, o `Vector3.INF`.
 func pointer() -> Vector3:
 	return Vector3.INF
+
+
+## Rótulo de esa flecha, sin traducir.
+func pointer_text() -> String:
+	return ""
+
+
+## Se dibuja o crece algo delante de la mira: el HUD aparta hacia abajo lo que tapa.
+func needs_view() -> bool:
+	return false
+
+
+## Mueve el cursor lo que se mueve el ratón. Devuelve lo que se ha salido de la pantalla (píxeles).
+func _slide_cursor(relative: Vector2) -> Vector2:
+	var size: Vector2 = arts.camera.get_viewport().get_visible_rect().size
+	var to: Vector2 = _cursor + relative * Settings.mouse_sensitivity * 1.1 / size
+	_cursor = to.clamp(Vector2(0.06, 0.08), Vector2(0.94, 0.92))
+	return (to - _cursor) * size
+
+
+## Hacia dónde apunta el cursor desde el ojo.
+func _cursor_dir() -> Vector3:
+	var size: Vector2 = arts.camera.get_viewport().get_visible_rect().size
+	return arts.camera.project_ray_normal(_cursor * size)
 
 
 ## Pantalla de carga: enseña sus efectos en `at` para compilar los shaders.

@@ -46,13 +46,18 @@ func _stars(i: int) -> void:
 	_check(_begin(i), "Constelación: empieza mirando al cielo")
 	await _frames(3)
 	var said: Dictionary[String, bool] = {}
-	var home: float = _head.rotation.x
-	for at: Vector2 in [Vector2(-9, 0), Vector2(9, 0), Vector2(0, 12), Vector2(-9, 0)]:
-		_head.rotation = Vector3(home + deg_to_rad(at.y), deg_to_rad(at.x), 0.0)
-		await _frames(2)
+	var total: int = _pips(stars).y
+	said[str(stars.call(&"guide"))] = true
+	stars.call(&"press", true)
+	for k: int in total:
+		stars.call(&"point", stars.call(&"star_uv", k + 1))
 		said[str(stars.call(&"guide"))] = true
-		stars.call(&"place")
-	_head.rotation = Vector3(home, 0.0, 0.0)
+		if k == 1:
+			# Soltar no borra lo hecho: se sigue desde ahí.
+			stars.call(&"press", false)
+			said[str(stars.call(&"guide"))] = true
+			stars.call(&"press", true)
+		await _frames(1)
 	_check(said.size() == 4, "cada paso dice algo distinto (%d)" % said.size())
 	_check(VariantCast.to_bool(stars.get(&"closed")), "la figura se cierra en el aire")
 	await _until(func() -> bool: return not stars.is_processing(), 8.0)
@@ -118,3 +123,8 @@ func _check(cond: bool, what: String) -> void:
 	if not cond:
 		_ok = false
 		push_error("FALLO: " + what)
+
+
+## Estrellas o cortes hechos y totales.
+func _pips(art: Node) -> Vector2i:
+	return art.call(&"pips")

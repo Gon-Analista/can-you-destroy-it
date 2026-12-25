@@ -1,7 +1,8 @@
 class_name DimensionalCut
 extends SpellArt
 ## Corte Dimensional (Arcano): el tiempo se para y el ratón pasa a ser una hoja. Mantén el clic y
-## arrastra para tirar tajos en el aire; se quedan flotando delante de ti, finos y rectos. Al
+## arrastra para tirar tajos en el aire: cada giro del ratón cierra uno y empieza el siguiente, sin
+## soltar (`_turn`). Se quedan flotando delante de ti, finos y rectos. Al
 ## terminar (todos hechos, la tecla, clic derecho o el tiempo) el mundo arranca y salen uno detrás
 ## de otro. Con el último la pantalla se parte un instante por tus trazos y vuelve el silencio: cada
 ## tajo ha dejado sólo una línea, y entonces lo cortado resbala por ella y se cae (FallingCrystal).
@@ -24,6 +25,8 @@ const REACH: float = 260.0
 const STEP: float = 0.022
 const MAX_LEN: float = 1.05
 const MIN_LEN: float = 0.09
+## Rodeo (rad de más frente a ir en línea recta) con el que el trazo ha girado y empieza otro.
+const TURN: float = 0.07
 ## Rayos repartidos a lo largo de cada corte para saber dónde da.
 const SAMPLES: int = 9
 ## Medio ancho (m) de la hoja: flotando y, al volar, lo que gana por metro.
@@ -76,7 +79,6 @@ class Cut:
 var _cuts: Array[Cut] = []
 var _drawing: Cut
 var _made: Array[Cut] = []
-var _cursor: Vector2 = Vector2(0.5, 0.5)
 var _clock: float = 0.0
 var _done: bool = false
 ## Segundos desde que salieron (-1: no hay ninguno en vuelo) y los reales de la pantalla partida.
@@ -151,11 +153,7 @@ func input(event: InputEvent) -> bool:
 
 ## El cursor recorre la pantalla; en los bordes empuja la mirada.
 func _move(relative: Vector2) -> void:
-	var size: Vector2 = arts.camera.get_viewport().get_visible_rect().size
-	var to: Vector2 = _cursor + relative * Settings.mouse_sensitivity * 1.1 / size
-	var inside: Vector2 = to.clamp(Vector2(0.06, 0.08), Vector2(0.94, 0.92))
-	_cursor = inside
-	var over: Vector2 = (to - inside) * size
+	var over: Vector2 = _slide_cursor(relative)
 	if over.length_squared() > 0.01:
 		var player: Node = get_tree().get_first_node_in_group(&"player")
 		if player and player.has_method(&"look"):
@@ -167,11 +165,6 @@ func _move(relative: Vector2) -> void:
 func point(uv: Vector2) -> void:
 	_cursor = uv
 	_extend()
-
-
-func _cursor_dir() -> Vector3:
-	var size: Vector2 = arts.camera.get_viewport().get_visible_rect().size
-	return arts.camera.project_ray_normal(_cursor * size)
 
 
 func start_cut() -> void:
@@ -206,8 +199,32 @@ func _extend() -> void:
 		_drawing.dirs.append(last)
 		_drawing.length += STEP
 		gap = last.angle_to(to)
-	if _drawing.length >= MAX_LEN:
+	_turn()
+	if _drawing and _drawing.length >= MAX_LEN:
 		end_cut()
+		start_cut()  # sigue con el clic puesto: otro desde aquí
+
+
+## Si el trazo ha doblado, el corte acaba en la esquina y lo que sigue ya es el siguiente.
+func _turn() -> void:
+	var dirs: PackedVector3Array = _drawing.dirs
+	var last: int = dirs.size() - 1
+	var corner: int = 0
+	var longest: float = 0.0
+	for i: int in range(1, last):
+		var way: float = dirs[0].angle_to(dirs[i]) + dirs[i].angle_to(dirs[last])
+		if way > longest:
+			longest = way
+			corner = i
+	if longest - dirs[0].angle_to(dirs[last]) < TURN:
+		return
+	_drawing.dirs = dirs.slice(0, corner + 1)
+	_drawing.length = dirs[0].angle_to(dirs[corner])
+	end_cut()
+	start_cut()
+	if _drawing:
+		_drawing.dirs = dirs.slice(corner)
+		_drawing.length = STEP * float(last - corner)
 
 
 func end_cut() -> void:

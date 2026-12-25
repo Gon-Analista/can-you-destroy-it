@@ -1,10 +1,11 @@
 class_name ArtSlots
 extends Control
 ## Lo que se ve al canalizar un Arte (`SpellArts`), junto a la mira: el tiempo que queda, qué hacer
-## ahora (`SpellArt.guide`) y lo hecho (cortes, estrellas). En la Forja Solar todo se aparta a los
-## lados y abajo, para ver crecer el sol: cuánto se ha alimentado (izquierda) y comprimido (derecha).
-## La Constelación señala con una flecha la estrella que cierra la figura y el Corte Dimensional tiene
-## su propio cursor. Las teclas y la recarga de las Artes están en `SpellBar`. Todo a píxel entero.
+## ahora (`SpellArt.guide`) y lo hecho (cortes, estrellas). Si hay algo que ver delante
+## (`SpellArt.needs_view`: el sol, la figura de estrellas) todo baja. La Forja Solar tiene además a
+## los lados cuánto se ha alimentado (izquierda) y comprimido (derecha). La Constelación señala con
+## una flecha la estrella que toca; ella y el Corte Dimensional tienen su propio cursor. Las teclas
+## y la recarga de las Artes están en `SpellBar`. Todo a píxel entero.
 
 const C_BACK := Color("#14183a")
 const C_DIM := Color("#6a78b8")
@@ -51,7 +52,7 @@ func _draw_channel(a: SpellArt) -> void:
 	var d: ArtDef = a.def
 	# Tiempo que queda.
 	var g: Vector2 = a.gauges()
-	var low_y: float = GAUGE_LOW if g.x >= 0.0 else 0.0
+	var low_y: float = GAUGE_LOW if a.needs_view() else 0.0
 	var bar := Rect2(c + Vector2(-TIME_W * 0.5, 30.0 + low_y), Vector2(TIME_W, 3.0))
 	draw_rect(bar.grow(1.0), C_BACK)
 	var left: float = arts.time_left_ratio()
@@ -59,16 +60,20 @@ func _draw_channel(a: SpellArt) -> void:
 	draw_rect(
 		Rect2(bar.position, Vector2(roundf(TIME_W * left), 3.0)), Color.WHITE if low else d.color
 	)
-	_text(tr(a.guide()), c + Vector2(0.0, 48.0 + low_y if low_y > 0.0 else 62.0), d.hot)
+	_text(
+		tr(a.guide()),
+		c + Vector2(0.0, 48.0 + low_y if low_y > 0.0 and a.pips().y == 0 else 62.0 + low_y * 0.9),
+		d.hot
+	)
 	# Cortes o estrellas: una muesca por cada uno.
 	var pips: Vector2i = a.pips()
 	for i: int in pips.y:
 		var x: float = roundf(c.x + (float(i) - float(pips.y - 1) * 0.5) * 7.0)
-		var p := Vector2(x, c.y + 40.0)
+		var p := Vector2(x, c.y + 38.0 + low_y)
 		for w: int in [0, 1, 2, 1, 0]:
 			draw_rect(Rect2(p - Vector2(w + 1, 1), Vector2(w * 2 + 3, 3)), C_BACK)
 			p.y += 1.0
-		p = Vector2(x, c.y + 40.0)
+		p = Vector2(x, c.y + 38.0 + low_y)
 		for w: int in [0, 1, 2, 1, 0]:
 			draw_rect(
 				Rect2(p - Vector2(w, 0), Vector2(w * 2 + 1, 1)), d.hot if i < pips.x else C_DIM
@@ -90,7 +95,7 @@ func _draw_channel(a: SpellArt) -> void:
 		draw_rect(Rect2(p, Vector2.ONE), Color.WHITE)
 
 
-## Flecha que bota encima del punto que señala el Arte (la estrella que cierra la figura).
+## Flecha que bota encima del punto que señala el Arte (la estrella que toca).
 func _draw_pointer(a: SpellArt, d: ArtDef) -> void:
 	var world: Vector3 = a.pointer()
 	var cam: Camera3D = arts.camera
@@ -104,7 +109,8 @@ func _draw_pointer(a: SpellArt, d: ArtDef) -> void:
 		draw_rect(Rect2(at - Vector2(i + 1, i + 1), Vector2(i * 2 + 3, 3)), C_BACK)
 	for i: int in 5:
 		draw_rect(Rect2(at - Vector2(i, i), Vector2(i * 2 + 1, 1)), Color.WHITE)
-	_text(tr("CIERRA AQUÍ"), at + Vector2(0.0, -9.0), d.hot)
+	if a.pointer_text() != "":
+		_text(tr(a.pointer_text()), at + Vector2(0.0, -9.0), d.hot)
 
 
 func _draw_gauge(at: Vector2, k: float, color: Color, text: String) -> void:
