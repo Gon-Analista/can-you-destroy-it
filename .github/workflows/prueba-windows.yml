@@ -47,11 +47,11 @@ jobs:
           U="$APPDATA/Godot/app_userdata/Can you destroy it-"
           cd out/juego; ls -la
           echo "== primera vez"
-          timeout 120 ./juego.console.exe --headless "${ARG[@]}" || echo "salida $?"
+          timeout 120 ./juego.exe --headless --log-file r1.log "${ARG[@]}" || echo "salida $?"; cat r1.log
           sleep 8; echo "== reiniciado solo:"; tasklist | grep -i juego || echo no
           taskkill //F //IM juego.exe //T || true
           ls -la "$U/updates"; head -c 200 "$U/updates/state.json"; echo; grep -o '"boots.*\|"seen.*' "$U/updates/state.json" | head
           echo "== segunda vez"
-          timeout 25 ./juego.console.exe --headless "${ARG[@]}" || echo "salida $?"
+          timeout 25 ./juego.exe --headless --log-file r2.log "${ARG[@]}" || echo "salida $?"; cat r2.log
           taskkill //F //IM juego.exe //T || true
           ls -la "$U/updates"; python -c "import json,sys; d=json.load(open(sys.argv[1])); print({k:v for k,v in d.items() if k!='files'}, len(d.get('files',[])))" "$U/updates/state.json"
