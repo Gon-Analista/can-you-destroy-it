@@ -147,6 +147,7 @@ func try_begin(i: int, by_input: bool = false) -> bool:
 		return false
 	if _cooldown[i] > 0.0:
 		AudioDirector.play_sfx(DENY_SFX, -10.0, 0.9)
+		Events.cast_denied.emit(d.action)
 		Events.hint.emit("%s: %d S" % [tr(d.display_name).to_upper(), ceili(_cooldown[i])], d.color)
 		return false
 	var a: SpellArt = _arts[i]

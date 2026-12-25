@@ -178,7 +178,8 @@ func _check_panel(caster: Node, reserve: ManaReserve) -> void:
 	reserve.fill()
 	await create_timer(1.0).timeout
 	var value: Label = panel.get(&"_value")
-	_check(value.text == "100 / 100", "enseña la Reserva (%s)" % value.text)
+	_check(value.text == "100", "enseña la Reserva (%s)" % value.text)
+	_check(value.modulate.a < 0.01, "con la Reserva llena, sin número")
 	caster.call(&"set_debug_level", 4)
 	caster.set(&"_cooldown", PackedFloat32Array([0.0, 0.0]))
 	var portrait: Node = panel.get_node(^"Portrait")

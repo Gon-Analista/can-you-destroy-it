@@ -3,8 +3,8 @@ extends Control
 ## Guía de objetivos: dice adónde ir sin repetir instrucciones (pedido del jugador: "mejor que te
 ## guíe donde debes"). Sustituye a los marcadores sueltos del HUD hacia el Tragón y el
 ## Santuario.
-## - Sobre el objetivo, un rombo de cristal que gira, con los metros debajo y, si es urgente o
-##   acaba de aparecer, su nombre encima. Fuera de la pantalla, una flecha en el borde con los
+## - Sobre el objetivo, un rombo de cristal que gira, con los metros debajo y, si acaba de
+##   aparecer, su nombre encima. Fuera de la pantalla, una flecha en el borde con los
 ##   metros.
 ## - En el mundo (capa de magia HD, `GuideTrail`): columna de luz sobre el objetivo y estela de
 ##   destellos por el suelo, sólo para lo urgente (tutorial, bolsa llena, mejora nueva).
@@ -415,11 +415,12 @@ func _place_labels() -> void:
 		_plate.size = _plate.size.round()
 		return
 	_dist.position = _clamp_label(_dist, _screen + Vector2(0, GEM_LIFT + 12))
-	var tag_on: bool = _tag.text != "" and (_urgent or _tag_t > 0.0)
+	# El nombre sólo al aparecer: después basta el rombo.
+	var tag_on: bool = _tag.text != "" and _tag_t > 0.0
 	if tag_on:
 		_tag.visible = true
 		_tag.add_theme_color_override(&"font_color", col)
-		_tag.modulate.a = _alpha * (1.0 if _urgent else clampf(_tag_t / 0.6, 0.0, 1.0))
+		_tag.modulate.a = _alpha * clampf(_tag_t / 0.6, 0.0, 1.0)
 		_tag.position = _clamp_label(_tag, _screen + Vector2(0, GEM_LIFT - 23 - roundf(_pop * 3.0)))
 
 

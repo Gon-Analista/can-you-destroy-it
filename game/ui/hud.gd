@@ -73,7 +73,8 @@ var _discovery_title: Label
 var _discovery_name: Label
 var _discovery_time: float = 0.0
 var _loop: HudLoop
-## Huecos de las Artes y lo que se ve al canalizarlas.
+## Los hechizos y su recarga, abajo en el centro, y lo que se ve al canalizar un Arte.
+var _spell_bar: SpellBar
 var _art_slots: ArtSlots
 var _grimoire: Grimoire
 var _book: SpellBook
@@ -144,6 +145,9 @@ func _ready() -> void:
 	_loop.name = "Loop"
 	_loop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_loop)
+	_spell_bar = SpellBar.new()
+	_spell_bar.name = "SpellBar"
+	_loop.add_child(_spell_bar)
 	_art_slots = ArtSlots.new()
 	_art_slots.name = "ArtSlots"
 	_loop.add_child(_art_slots)
@@ -213,17 +217,20 @@ func _ready() -> void:
 ## Antes de abrir la puerta de la casucha no se ve el cristal: ni su esencia ni el Pilón.
 func set_intro(on: bool) -> void:
 	_loop.intro = on
+	_spell_bar.visible = not on
 
 
 func bind(camera: Camera3D, caster: SpellCaster) -> void:
 	_camera = camera
 	_caster = caster
 	_loop.bind(camera)
+	_crosshair.caster = caster
+	_spell_bar.caster = caster
 	_art_slots.arts = caster.arts if caster else null
 	_rune_halo.hands = caster.hands if caster else null
 
 
-## Las estaciones del valle cuyo nombre se enseña al acercarse (ver StationLabels).
+## Las estaciones del valle que tienen icono cuando se está lejos (ver StationIcons).
 func bind_world(world: Node) -> void:
 	_loop.stations.bind_world(world)
 
@@ -533,8 +540,6 @@ func _process(delta: float) -> void:
 	_essence.visible = not hide_top
 	_essence_title.visible = not hide_top
 	_update_menu_hint(captured and not menu.is_open(), delta)
-	if _caster:
-		_crosshair.charge = _caster.charge_ratio()
 	# Esencia: el número baja rodando y el texto da un golpe de escala y color.
 	if absf(_shown_essence - _target_essence) > 0.01:
 		_shown_essence = lerpf(_shown_essence, float(_target_essence), 1.0 - exp(-delta * 14.0))

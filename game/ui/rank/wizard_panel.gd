@@ -4,12 +4,12 @@ extends Control
 ## falta para el siguiente y la Reserva, un tubo de maná líquido. Se ve lo que costará el
 ## combinado que se está cargando (el trozo que late); al lanzar, el maná sale volando de la barra
 ## hacia las manos y, al descansar, vuelve en chispas. Si no llega, el panel se sacude en rojo.
+## El número sólo sale mientras la Reserva no está llena. Sin placa ni rótulos: lo justo.
 ## Dibujado a píxel entero, como el resto del HUD.
 
 ## Veces por sesión que se explica con palabras; luego basta la barra.
 const EMPTY_HINTS: int = 3
 const C_SHADOW := Color("#14183a")
-const C_PLATE := Color("#1f2452")
 const C_FILL := Color("#3fb6e8")
 const C_FILL_DARK := Color("#2a6fc0")
 const C_DEEP := Color("#1c2a6b")
@@ -17,14 +17,12 @@ const C_LIGHT := Color("#c9f6ff")
 const C_COST := Color("#ffd27a")
 const C_EMPTY := Color("#ff5a6a")
 const PORTRAIT := Rect2(3, 3, 40, 40)
-## Placa a la derecha del retrato.
-const PLATE := Rect2(44, 3, 114, 43)
-const BAR_POS := Vector2(50, 25)
+const BAR_POS := Vector2(50, 27)
 const BAR_H: int = 8
 ## Ancho (px) de la barra con la Reserva sin mejoras y cuánto crece por cada punto de más.
 const BASE_WIDTH: float = 70.0
 const WIDTH_PER_POINT: float = 0.16
-const XP := Rect2(71, 19, 81, 2)
+const XP := Rect2(71, 19, 60, 2)
 ## Por debajo de esta parte de la Reserva, la barra late.
 const LOW: float = 0.2
 const MOTES: int = 28
@@ -35,7 +33,6 @@ const CAST_AIM := Vector2(150, 110)
 var _portrait: WizardPortrait
 var _badge: RankBadge
 var _level: Label
-var _title: Label
 var _value: Label
 var _shown: float = 1.0
 var _trail: float = 1.0
@@ -69,8 +66,8 @@ func _ready() -> void:
 	_badge.position = Vector2(50, 3)
 	add_child(_badge)
 	_level = _label(UiFonts.TITLE, UiFonts.HEAD, Rect2(0, 33, 16, UiFonts.HEAD_LINE), 1)
-	_title = _label(UiFonts.BOLD, UiFonts.SMALL, Rect2(50, 34, 60, UiFonts.LINE), 0)
-	_value = _label(UiFonts.BOLD, UiFonts.SMALL, Rect2(90, 34, 64, UiFonts.LINE), 2)
+	_value = _label(UiFonts.BOLD, UiFonts.SMALL, Rect2(0, 25, 40, UiFonts.LINE), 0)
+	_value.modulate.a = 0.0
 	_from.resize(MOTES)
 	_to.resize(MOTES)
 	_age.resize(MOTES)
@@ -78,12 +75,6 @@ func _ready() -> void:
 	_last = GameState.reserve.value
 	_xp = _xp_target()
 	Events.reserve_empty.connect(_on_empty)
-	Events.locale_changed.connect(_relocalize)
-	_relocalize()
-
-
-func _relocalize() -> void:
-	_title.text = tr("RESERVA")
 
 
 func _on_empty(cost: float) -> void:
@@ -113,10 +104,11 @@ func _process(delta: float) -> void:
 	# El número rueda con la barra.
 	var near: bool = absf(_shown - r.ratio()) < 0.004
 	var value: float = r.value if near else _shown * r.max_value
-	_value.text = "%d / %d" % [floori(value + 0.001), roundi(r.max_value)]
+	_value.text = str(floori(value + 0.001))
+	_value.position.x = _bar().end.x + 5.0
+	_value.modulate.a = move_toward(_value.modulate.a, float(r.ratio() < 0.999), delta * 3.0)
 	var low: float = _low()
 	_value.add_theme_color_override(&"font_color", C_LIGHT.lerp(C_EMPTY, maxf(_shake, low)))
-	_title.add_theme_color_override(&"font_color", C_FILL.lightened(0.35).lerp(C_EMPTY, _shake))
 	_xp = lerpf(_xp, _xp_target(), 1.0 - exp(-delta * 4.0))
 	_update_wizard()
 	var jolt: float = roundf(sin(_t * 60.0) * 2.0 * _shake)
@@ -220,11 +212,6 @@ func _draw() -> void:
 
 func _draw_frame(def: RankDef) -> void:
 	var rim: Color = def.rim.lerp(C_EMPTY, _shake * 0.8)
-	# Placa: se deja ver el mundo y su borde se apaga hacia la derecha.
-	draw_rect(PLATE, Color(C_PLATE, 0.72))
-	draw_rect(Rect2(PLATE.position, Vector2(PLATE.size.x, 1)), rim.darkened(0.25))
-	draw_rect(Rect2(PLATE.position.x, PLATE.end.y - 1, PLATE.size.x, 1), rim.darkened(0.5))
-	draw_rect(Rect2(PLATE.end.x, PLATE.position.y + 1, 1, PLATE.size.y - 2), rim.darkened(0.4))
 	# Marco del retrato: sombra, metal con luz arriba y una muesca en cada esquina.
 	draw_rect(PORTRAIT.grow(2.5), C_SHADOW, false, 1.0)
 	draw_rect(PORTRAIT.grow(1.5), rim, false, 1.0)
