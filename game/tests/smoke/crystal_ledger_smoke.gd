@@ -11,7 +11,7 @@ const WAVES: Array[Vector2i] = [
 	Vector2i(60, 600),
 	Vector2i(30, 5000),
 	Vector2i(6, 40000),
-	Vector2i(12, 250000)
+	Vector2i(80, 250000)
 ]
 ## Diferencia máxima entre contador y cristal (parte del total).
 const TOLERANCE: float = 0.02

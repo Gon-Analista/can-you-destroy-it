@@ -22,7 +22,8 @@ func _initialize() -> void:
 				if f > 0.0:
 					var wp: Vector3 = v.origin + Vector3(x, y, z) * v.cell
 					total += f * vol * v.layer_density[v.layer_at(wp)]
-	_check(absf(total - 1000000.0) < 25000.0, "la esencia total es ~1.000.000 (%.0f)" % total)
+	var want: float = float(CrystalVolume.BALANCE.total_essence)
+	_check(absf(total / want - 1.0) < 0.025, "la esencia total es ~%.0f (%.0f)" % [want, total])
 	_check(v.layer_at(v.core_center) == 4, "el centro de la base es el Núcleo")
 	_check(v.layer_at(Vector3(0.0, 43.75, 0.0)) == 3, "el eje de la punta es Corazón")
 	# Excavar en la superficie del lado del claro.

@@ -31,7 +31,7 @@
 
 | Término | Significado | Nombre en código |
 |---|---|---|
-| Cristal Madre | El objeto gigante que se destruye. 1.000.000 de Esencia. | `MotherCrystal` |
+| Cristal Madre | El objeto gigante que se destruye. 3.000.000 de Esencia. | `MotherCrystal` |
 | Faceta | Cara plana del cristal; al excavar quedan facetas nuevas. (El GDD hablaba de ≈ 4.000 piezas físicas; se cambió a un volumen excavable, ver decisiones.) | `CrystalVolume` |
 | Capa | Corteza, Manto Geódico, Venas Resonantes, Corazón Cristalino, Núcleo. | `CrystalLayer` |
 | Esencia | Vida restante del cristal. Sólo baja. | `essence` |
@@ -62,7 +62,7 @@ Lanzar hechizo -> cae fragmento -> entregar al Pilón -> ganar maná -> mejorar 
 
 | Parámetro | Valor |
 |---|---|
-| Esencia total del Cristal | 1.000.000 (cabe en `int`, no hace falta BigNumber) |
+| Esencia total del Cristal | 3.000.000 (cabe en `int`, no hace falta BigNumber) |
 | Daño inicial de la chispa | 0 (tutorial: "deshonra de mago"); juntar las dos manos hace 1; la primera Potencia (3 maná) sube a 2 |
 | Capacidad inicial | Bolsa de 15 (sube a 30, 60 y 150) |
 | Distancia Cristal -> Pilón | ≈ 10 m (≈ 4 s caminando) |
@@ -126,7 +126,7 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
   y la malla se rehace por trozos de 16^3 celdas en otros hilos (`CrystalChunks`, surface nets, caras planas).
   Las **capas están por profundidad**: Corteza, Manto Geódico (con 26 bolsas de geoda dentro), Venas Resonantes,
   Corazón (sólo cede ante combinaciones) y Núcleo (no cede); se llega a ellas excavando. La esencia que quita un
-  golpe es el volumen que arranca por la densidad de su capa (las densidades reparten el 1.000.000 como el GDD 6).
+  golpe es el volumen que arranca por la densidad de su capa (las densidades reparten el total como el GDD 6).
   Shader con paleta y dibujo por capa, placas y estrías por fuera, interior que centellea, corazón
   violeta, grietas persistentes (voronoi 3D) y destellos/ondas de impacto. La excavación se guarda aparte
   (`user://crystal_volume.bin`). Tamaño actual: ~210 m de alto, base de ~150 m (escala 3,3203125 en el script, celda de 1,25 m).
@@ -382,6 +382,7 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-24 | **El Tragón sustituye a la trituradora y su palanca** (`CrystalGlutton`, `GluttonBody`, `ManaHose`; modelo de `tools/blender/glutton.py`): un toque de F cerca, sin mirarlo, vacía la bolsa; los cristales no cambian de tamaño, cada tamaño tiene su ruido y el maná se cobra al salir del tubo. Tierno, tipo hámster: sin dientes, voz de hámster y una boca que deforma toda la cara al abrirse (ni la cabeza abatible ni un simple hueco gustaron). Reemplaza las decisiones anteriores sobre tolva y palanca. | Pedido del equipo: entrega mucho más rápida, sin palanca y con gracia. |
 | 2026-12-24 | **El menú de depuración (Alt+F1 y botón DEPURACIÓN de la pausa) está en todas las builds**, también en la final; se quitan `DebugMenu.available()`, `--debug-menu` y la etiqueta `debug_menu`. Las teclas sueltas de debug siguen sólo en desarrollo. | Pedido del equipo: que lo tenga todo el mundo. |
 | 2026-12-25 | **Actualizaciones automáticas** por Cloudflare Pages (`Updates`, primer autoload; `docs/actualizaciones.md`): al abrir se bajan sólo los archivos que cambian y se montan como paquete de recursos. | Comparar archivo a archivo vale para cualquier juego instalado; los parches de Godot (`--export-patch`) piden saber de qué versión exacta se parte. |
+| 2026-12-25 | **Cristal de 3.000.000**, Venas x18 y Corazón x45, niveles 11 a 15 más caros y Gran Convergencia a 8 Lágrimas. El daño que no cabe en el cráter cuenta con la dureza de la capa más dura que ceda (`CrystalHardness.overflow`). La densidad horneada se escala al cargar y el guardado lleva `total_essence`: cambiarla conserva los porcentajes. | Pedido del equipo: el cristal era muy fácil de romper. Un golpe de nivel 15 en la Corteza lo rompía entero. Simulador: normal, de 117 a 164 min. |
 
 ## 10. Preguntas abiertas
 

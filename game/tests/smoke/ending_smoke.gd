@@ -150,9 +150,9 @@ func _world(gs: Node, main: Node) -> void:
 	)
 	gc.call(&"begin_charge")
 	_check(VariantCast.to_int(gc.get(&"state")) == 0, "ni se carga")
-	# Inscrita (3 Lágrimas): los cinco elementos acuden a las manos.
+	# Inscrita con sus Lágrimas: los cinco elementos acuden a las manos.
 	var node: UpgradeNode = load("res://data/upgrades/grand_convergence.tres")
-	prog.tears = 3
+	prog.tears = node.cost_for_level(0)
 	_check(VariantCast.to_bool(gs.call(&"buy_upgrade", node)), "se inscribe con el Núcleo expuesto")
 	waited = 0.0
 	while VariantCast.to_int(gc.get(&"state")) != 2 and waited < 6.0:

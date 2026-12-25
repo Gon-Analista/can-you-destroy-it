@@ -10,6 +10,10 @@ extends RefCounted
 ## compartido: se puede llamar desde otro hilo con una copia (COW) de la rejilla.
 
 const PATH: String = "res://crystal/data/crystal_volume.bin"
+const BALANCE: BalanceConfig = preload("res://data/balance/default_balance.tres")
+## Esencia que reparte el horneado entre las capas (TOTAL_ESSENCE de tools/crystal_volume.py). Al
+## cargar se lleva a la del juego (`BalanceConfig.total_essence`): cambiarla no obliga a hornear.
+const BAKED_ESSENCE: float = 1_000_000.0
 ## Vértices de las 12 aristas de una celda (índices de esquina 0..7, bit 0 = x, 1 = y, 2 = z).
 const EDGES: PackedInt32Array = [
 	0, 1, 2, 3, 4, 5, 6, 7, 0, 2, 1, 3, 4, 6, 5, 7, 0, 4, 1, 5, 2, 6, 3, 7
@@ -50,10 +54,11 @@ func load_baked(path: String = PATH) -> bool:
 	core_center = _vec3(header["core_center"])
 	core_radius = VariantCast.to_float(header["core_radius"])
 	top = VariantCast.to_float(header["top"])
+	var richer: float = float(BALANCE.total_essence) / BAKED_ESSENCE
 	for l: Dictionary in header["layers"]:
 		layer_ids.append(StringName(str(l["id"])))
 		layer_min_depth.append(VariantCast.to_float(l["min_depth"]))
-		layer_density.append(VariantCast.to_float(l["density"]))
+		layer_density.append(VariantCast.to_float(l["density"]) * richer)
 	for g: Dictionary in header["geodes"]:
 		geodes.append({"center": _vec3(g["center"]), "radius": VariantCast.to_float(g["radius"])})
 	var saved_chunks: Array = header["surface_chunks"]
@@ -225,7 +230,7 @@ func highest_solid(from_y: float, allowed: int) -> Vector3:
 ## caída parabólica hasta `radius`. Las capas con su bit a 0 en `allowed` no se tocan (Núcleo...).
 ## Devuelve {"essence": esencia quitada, "by_layer": PackedFloat32Array, "chunks": índices de
 ## trozo tocados}. La esencia sale del volumen sólido perdido (fracción de celda llena) por la
-## densidad de su capa: la misma cuenta con la que se repartió el 1.000.000.
+## densidad de su capa: la misma cuenta con la que se repartió el total.
 ## Con `apply` = false sólo calcula cuánto quitaría (para ajustar `amount` antes); con
 ## `stride` > 1 lo estima mirando una de cada `stride` celdas por eje (cráteres grandes).
 ## `grip`: cuánto muerde en cada capa (0..1; vacío = igual en todas). El cráter se aplana al

@@ -6,6 +6,9 @@ extends RefCounted
 ## - pylon_progress: total entregado al Pilón. Sólo sube. Es la barra de victoria.
 ## - mana: moneda gastable. Entregar suma a pylon_progress Y a mana.
 
+## Esencia total de las partidas guardadas antes de que se guardara `total_essence`.
+const FIRST_TOTAL_ESSENCE: int = 1_000_000
+
 var total_essence: int
 var essence: int
 var pylon_progress: int = 0
@@ -226,6 +229,7 @@ func is_crystal_destroyed() -> bool:
 
 func to_dict() -> Dictionary:
 	return {
+		"total_essence": total_essence,
 		"essence": essence,
 		"pylon_progress": pylon_progress,
 		"mana": mana,
@@ -252,8 +256,13 @@ func to_dict() -> Dictionary:
 
 
 func load_dict(data: Dictionary) -> void:
-	essence = clampi(VariantCast.to_int(data.get("essence", total_essence)), 0, total_essence)
-	pylon_progress = clampi(VariantCast.to_int(data.get("pylon_progress", 0)), 0, total_essence)
+	# Si la esencia total ha cambiado desde que se guardó, se conserva la fracción rota y entregada.
+	var saved_total: int = VariantCast.to_int(data.get("total_essence", FIRST_TOTAL_ESSENCE))
+	var grow: float = float(total_essence) / float(maxi(saved_total, 1))
+	var left: int = VariantCast.to_int(data.get("essence", saved_total))
+	var fed: int = VariantCast.to_int(data.get("pylon_progress", 0))
+	essence = clampi(roundi(float(left) * grow), 0, total_essence)
+	pylon_progress = clampi(roundi(float(fed) * grow), 0, total_essence)
 	mana = maxi(VariantCast.to_int(data.get("mana", 0)), 0)
 	upgrade_levels.clear()
 	var levels: Dictionary = data.get("upgrade_levels", {})

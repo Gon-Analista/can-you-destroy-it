@@ -99,7 +99,7 @@ func _ready() -> void:
 	theme = _make_theme()
 	_essence_title = _label("ESENCIA DEL CRISTAL", SMALL, C_CYAN, HORIZONTAL_ALIGNMENT_CENTER)
 	_place(_essence_title, Control.PRESET_CENTER_TOP, Rect2(-200, 5, 400, UiFonts.LINE))
-	_essence = _label("1.000.000", UiFonts.BIG, C_TEXT, HORIZONTAL_ALIGNMENT_CENTER, true)
+	_essence = _label("3.000.000", UiFonts.BIG, C_TEXT, HORIZONTAL_ALIGNMENT_CENTER, true)
 	_place(_essence, Control.PRESET_CENTER_TOP, Rect2(-100, 15, 200, 28))
 	_essence.pivot_offset = Vector2(100, 14)
 	_pickup_prompt = _label("", SMALL, C_GOLD, HORIZONTAL_ALIGNMENT_CENTER)

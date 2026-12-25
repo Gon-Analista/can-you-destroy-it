@@ -6,6 +6,8 @@ extends Node3D
 ## trozos; las capas (GDD 6) van por profundidad y la esencia que quita un golpe es el volumen que
 ## arranca por la densidad de su capa. Los Dones del Renacer viven en su hijo `Gifts`.
 
+## Parte del golpe que tiene que caber en su cráter para contarlo entero (ver `dig`).
+const OVERFLOW_FIT: float = 0.6
 const CRYSTAL_SHADER: Shader = preload("res://crystal/crystal.gdshader")
 const MAX_HITS: int = 6
 const MAX_CRACKS: int = 16
@@ -354,6 +356,8 @@ func receive_hit(hit: SpellHit) -> void:
 		_too_hard(hit)
 		return
 	hit.layer = _hit_layer
+	# Lo que no cupo en el cráter no cuenta: ni en el número ni en los fragmentos.
+	hit.damage = clampi(roundi(removed), 1, hit.damage)
 	var tier: SpellTier = hit.tier
 	var fx_size: float = hit.size * hit.fx_scale  # lo que se ve (los cargados a tope, más)
 	_hits[_hit_index] = Vector4(hit.position.x, hit.position.y, hit.position.z, _now)
@@ -579,6 +583,12 @@ func dig(
 	if is_zero_approx(VariantCast.to_float(hole["essence"])) and (allowed >> (layer + 1)) & 1 == 0:
 		_hit_layer = layer + 1
 		return -1.0
+	var fit: float = clampf(VariantCast.to_float(hole["essence"]) / goal, 0.0, 1.0)
+	if fit < OVERFLOW_FIT:
+		# No cabe todo en el cráter: el resto lo sacan las réplicas de otras capas, así que se
+		# cuenta con la dureza de la más dura que ceda. Si no, un golpe enorme en la Corteza se
+		# llevaba el Corazón como si fuera Corteza.
+		damage *= fit + (1.0 - fit) * CrystalHardness.overflow(layer, level, allowed)
 	return apply_carve(hole, center, radius, damage)
 
 

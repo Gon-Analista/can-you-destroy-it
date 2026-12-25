@@ -71,6 +71,13 @@ func _init() -> void:
 	var restored := Progression.new(1000)
 	restored.load_dict(p.to_dict())
 	_check(restored.to_dict() == p.to_dict(), "guardar y cargar conserva el estado")
+	# Una partida de cuando el cristal tenía 1.000.000: conserva la fracción rota y entregada.
+	var bigger := Progression.new(3_000_000)
+	bigger.load_dict({"essence": 250_000, "pylon_progress": 600_000, "mana": 77})
+	_check(
+		bigger.essence == 750_000 and bigger.pylon_progress == 1_800_000 and bigger.mana == 77,
+		"partida antigua: mismo % del cristal y del Pilón, mismo maná"
+	)
 
 	_check(
 		restored.discovered_recipes == ([&"fireball"] as Array[StringName]),

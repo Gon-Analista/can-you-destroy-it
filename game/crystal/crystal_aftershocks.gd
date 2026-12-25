@@ -12,7 +12,7 @@ const MAX_RADIUS: float = 17.5
 ## Radio mínimo (m) de una réplica.
 const MIN_RADIUS: float = 3.0
 ## Deuda (esencia) desde la que hay réplicas; la menor la van compensando los golpes siguientes.
-const THRESHOLD: float = 300.0
+const THRESHOLD: float = 900.0
 ## Cuánto puede subir o bajar un golpe su cráter para compensar la deuda (parte del daño).
 const REPAY_MORE: float = 0.5
 const REPAY_LESS: float = 0.4
