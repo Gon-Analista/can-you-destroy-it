@@ -18,7 +18,7 @@ const PLAYER_START := Vector3(0.0, 0.2, 111.2)
 ## El Pilón y su Tragón: al oeste del camino, en un claro libre de los racimos del pie del
 ## cristal (antes, en (5, 58), quedaba encajado detrás de uno). Su frente (la boca del
 ## Tragón, `PYLON_FRONT`) mira al cristal: se llega con la bolsa llena de frente, sin rodearlo.
-const PYLON := Vector3(-19.0, 0.0, 89.0)
+const PYLON := Vector3(-22.0, 0.0, 88.5)
 ## El Tragón, entre el camino y el Pilón y girado hacia fuera: enseña la cara a quien llega y el
 ## trasero al Pilón (local del Pilón), con sitio de sobra para ver el tubo entre los dos.
 ## El de `tools/blender/glutton.py` cuenta con este sitio y este giro.

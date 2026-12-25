@@ -2,6 +2,19 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · El Tragón y su Pilón, lejos del camino
+
+**Qué cambia** (pedido del equipo: "el hámster te pedí alejarlo un poco del camino, y a su pylon también").
+
+- **El Tragón queda a unos 14 m del camino de la casucha** (antes a 11, y a 5 al principio) y el Pilón a 22 (antes a 19).
+- El sendero que sale de delante del cristal llega hasta su boca, con sus faroles.
+- Ninguna roca lo tapa a quien sale de la casucha o viene por el camino.
+
+**Captura**: `docs/capturas/tragon_lejos_del_camino.jpg`.
+
+**Cómo se probó:** capturas desde la casucha, el camino y el cristal, y las pruebas rápidas de estaciones, entrega, familiares,
+  hitos, venas, bichos, tutorial, movimiento y final.
+
 ## 2026-12-25 · Diez cambios a la vez, unidos
 
 **Qué cambia** (pedido del equipo: "cuando se termine todo, a main"): entran juntas las diez entradas de abajo. Al unirlas:
