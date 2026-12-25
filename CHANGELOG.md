@@ -2,7 +2,6 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
-<<<<<<< HEAD
 ## 2026-12-25 · El título dice qué versión es y por qué no se actualiza
 
 **Qué cambia** (pedido del equipo: "¿por qué entré y no se me actualizó?").
@@ -15,9 +14,9 @@ Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev
 - Buscar y bajar pasa a `title/updater.gd`, que llega con las propias actualizaciones; `autoload/updates.gd`, que sólo llega con
   una descarga nueva, se queda con lo mínimo.
 
-**Cómo se probó:** un juego exportado de la primera versión con actualizaciones pasa a ésta, y sin conexión lo dice. `updates_smoke`,
-  `boot_smoke`, `localization_smoke` y `settings_smoke` bien.
-=======
+**Cómo se probó:** en Windows (servidores de GitHub), la primera versión con actualizaciones baja la de Cloudflare, se reinicia y
+  arranca; también pasa a ésta. En Linux, sin conexión lo dice, y pulsar JUGAR antes de tiempo ya la instala. `updates_smoke`, `boot_smoke`, `localization_smoke` y `settings_smoke` bien.
+
 ## 2026-12-25 · El Tragón y su Pilón, lejos del camino
 
 **Qué cambia** (pedido del equipo: "el hámster te pedí alejarlo un poco del camino, y a su pylon también").
@@ -30,7 +29,6 @@ Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev
 
 **Cómo se probó:** capturas desde la casucha, el camino y el cristal, y las pruebas rápidas de estaciones, entrega, familiares,
   hitos, venas, bichos, tutorial, movimiento y final.
->>>>>>> origin/main
 
 ## 2026-12-25 · Diez cambios a la vez, unidos
 

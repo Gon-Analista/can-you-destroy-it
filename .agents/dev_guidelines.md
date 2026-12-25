@@ -425,6 +425,9 @@ gdlint game && gdformat --check game
   se integra en `main` y se sube.
 - **Cada push se documenta en `CHANGELOG.md`** (raíz del repo), en el mismo push: fecha, título, qué cambia,
   cómo se probó, capturas o GIF si es visual, pendientes y problemas conocidos. La entrada más reciente va arriba.
+- **Cada cambio que pasa a `main` tiene que llegar solo a los jugadores** (decisión del equipo, 2026-12-25): tras el push,
+  comprobar que "Publicar actualización" termina bien en GitHub Actions (`docs/actualizaciones.md`). Si falla, arreglarlo
+  es parte de la tarea. Si el cambio obliga a descargar el juego entero otra vez, avisar.
 - Al terminar, comentar el push al equipo con un resumen (el mismo de la entrada del changelog).
 - No subir `game/.godot/` ni builds (`.gitignore`).
 - Mantener al día `project_context.md` (estado del repo, registro de decisiones) en el mismo commit que el cambio.
