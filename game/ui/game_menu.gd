@@ -49,18 +49,25 @@ func _ready() -> void:
 	_theme = make_theme()
 	theme = _theme
 	_main_box = VBoxContainer.new()
-	_main_box.position = Vector2(240, 150)
-	_main_box.size = Vector2(160, 120)
 	_main_box.add_theme_constant_override(&"separation", 6)
 	add_child(_main_box)
 	_options_box = OptionsMenu.new()
 	_options_box.name = "Options"
-	_options_box.position = Vector2(roundf((640.0 - OptionsMenu.W) * 0.5), 82)
 	_options_box.visible = false
 	add_child(_options_box)
 	_options_box.back_requested.connect(_show_main)
 	_options_box.locale_switched.connect(_relocalize)
+	for box: Control in [_main_box, _options_box]:
+		box.minimum_size_changed.connect(_center.bind(box))
+		resized.connect(func() -> void: _center(box))
 	visible = false
+
+
+## Ajusta `box` a su contenido y lo deja en el centro de la pantalla, a píxel entero: la pausa
+## no siempre tiene los mismos botones (RENACER) ni los textos miden igual en cada idioma.
+func _center(box: Control) -> void:
+	box.reset_size()
+	box.position = ((size - box.size) * 0.5).floor()
 
 
 ## Modo demo (capturas): "pause" u "options" (las opciones desde la pausa);
@@ -133,6 +140,7 @@ func _can_pause() -> bool:
 
 func _rebuild_main() -> void:
 	for c: Node in _main_box.get_children():
+		_main_box.remove_child(c)
 		c.queue_free()
 	var pause: Label = _label("PAUSA", UiFonts.TITLE, UiFonts.HEAD, C_GOLD_LIGHT)
 	pause.custom_minimum_size = Vector2(160, 20)
@@ -152,6 +160,7 @@ func _rebuild_main() -> void:
 	_button("DEPURACIÓN", _open_debug)
 	_button("MENÚ PRINCIPAL", _to_title)
 	_button("GUARDAR Y SALIR", _quit)
+	_center(_main_box)
 	await get_tree().process_frame
 	if _main_box.get_child_count() > 0:
 		for c: Node in _main_box.get_children():
@@ -224,6 +233,7 @@ func _quit() -> void:
 func _show_options() -> void:
 	_main_box.visible = false
 	_options_box.visible = true
+	_center(_options_box)
 	_options_box.focus_first()
 
 

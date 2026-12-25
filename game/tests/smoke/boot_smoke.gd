@@ -56,6 +56,7 @@ func _initialize() -> void:
 	menu.call(&"demo_open", "pause")
 	await process_frame
 	_check(paused, "la pausa para el juego")
+	await _check_menu_centered(menu)
 	menu.call(&"_to_title")
 	var frames: int = 0
 	while (current_scene == null or current_scene.name != "TitleScreen") and frames < MAX_FRAMES:
@@ -116,3 +117,32 @@ func _check(cond: bool, what: String) -> void:
 	if not cond:
 		_ok = false
 		printerr("FALLO: ", what)
+
+
+## La pausa queda centrada con los botones que tenga, también si crece o encoge, y las opciones.
+func _check_menu_centered(menu: Node) -> void:
+	var main_box: Control = menu.get(&"_main_box")
+	var options_box: Control = menu.get(&"_options_box")
+	await process_frame
+	_check(_is_centered(main_box), "la pausa sale centrada")
+	var extra: Button = menu.call(&"_button", "RENACER", Callable())
+	await process_frame
+	await process_frame
+	_check(_is_centered(main_box), "la pausa sigue centrada con un botón más")
+	extra.free()
+	await process_frame
+	await process_frame
+	_check(_is_centered(main_box), "la pausa sigue centrada con un botón menos")
+	menu.call(&"_show_options")
+	await process_frame
+	_check(_is_centered(options_box), "las opciones salen centradas")
+	menu.call(&"_show_main")
+	await process_frame
+	_check(_is_centered(main_box), "la pausa sigue centrada al volver de las opciones")
+
+
+func _is_centered(box: Control) -> bool:
+	var parent: Control = box.get_parent()
+	var off: Vector2 = box.position + box.size * 0.5 - parent.size * 0.5
+	var fits: bool = is_equal_approx(box.size.y, box.get_combined_minimum_size().y)
+	return fits and absf(off.x) <= 1.0 and absf(off.y) <= 1.0

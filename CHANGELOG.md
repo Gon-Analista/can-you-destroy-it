@@ -93,6 +93,17 @@ sol no se vuelva blanco", "su HUD más lejos del medio y que crezca más lento",
 
 **Cómo se probó:** capturas en el juego antes y después (el Ojo y la columna salen antes y no después), y las 40 de `tests/smoke`: 38
   bien. `grimoire_click` falla igual en `main`, y `progression` no llega a compilar ni aquí ni en `main` (aunque sale sin error).
+## 2026-12-25 · El menú de pausa, en el centro
+
+**Qué cambia** (pedido del equipo: "el menú de pausa no está centrado, como que se fue para abajo").
+
+- **La pausa y las opciones salen centradas** en la pantalla, tengan los botones que tengan. Antes empezaban siempre a la
+  misma altura y cada botón nuevo (RENACER, DEPURACIÓN) las alargaba hacia abajo.
+
+**Captura** (antes a la izquierda, ahora a la derecha): `docs/capturas/pausa_centrada_antes_ahora.jpg`.
+
+**Cómo se probó:** `boot_smoke.gd` comprueba ahora el centrado (con el código de antes falla), y capturas del juego con la
+  pausa de 5 y 6 botones y las opciones.
 
 ## 2026-12-25 · El juego se actualiza solo al abrirlo
 
