@@ -43,9 +43,9 @@ const BLAZE_FLY: float = 0.5
 const BLAZE_FADE: float = 0.55
 ## Desde este nivel (los de las bombas) hay una segunda oleada, que cae más lejos.
 const BLAZE_TWICE_LEVEL: int = 13
-const BLAZE_FAR: float = 1.5
+const BLAZE_FAR: float = 1.35
 ## Hasta dónde llegan, en radios del sol, y con cuánto se conforman si ahí ya no hay cristal.
-const BLAZE_REACH := Vector2(1.25, 2.1)
+const BLAZE_REACH := Vector2(1.7, 2.9)
 const BLAZE_FITS: Array[float] = [1.0, 0.75, 0.5, 0.3, 0.12]
 const BLAZE_SFX: AudioStream = preload("res://audio/sfx/sfx_sun_begin_01.ogg")
 ## Daño sin alimentar ni comprimir y lo que suma cada cosa (llena, 1).
@@ -368,6 +368,8 @@ func _process(delta: float) -> void:
 				arts.shake(0.5)
 		Phase.SINK:
 			_sink()
+			if phase == Phase.BLAZE:
+				return  # ya no hay sol que enseñar
 		Phase.BLAZE:
 			_blaze()
 			return
@@ -448,6 +450,8 @@ func _body() -> Array[MeshInstance3D]:
 func _blaze() -> void:
 	var eye: Vector3 = arts.camera.global_position
 	var r: float = full_radius()
+	var far: float = eye.distance_to(_target)
+	var rise: Vector3 = (_normal * 0.45 + Vector3.UP).normalized()
 	for mi: MeshInstance3D in _flares:
 		mi.visible = false
 	for i: int in _landings.size():
@@ -462,13 +466,14 @@ func _blaze() -> void:
 		var flare: MeshInstance3D = _flares[i % FLARES]
 		flare.visible = true
 		var to: Vector3 = _landings[i]["position"]
-		var high: float = maxf(_target.distance_to(to) * 0.75, r * 0.7)
+		# Sin acercarse demasiado al mago: el arco taparía la pantalla en vez de verse entero.
+		var high: float = minf(maxf(_target.distance_to(to) * 0.75, r * 0.9), far * 0.4)
 		var pts := PackedVector3Array()
 		for k: int in 19:
 			# El arco crece desde el cráter y, ya caído, se recoge detrás de su punta.
 			var u: float = lerpf(out, fly, float(k) / 18.0)
-			pts.append(_target.lerp(to, u) + _normal * high * sin(u * PI))
-		SpellArt.draw_ribbon(flare, pts, r * 0.32 * (1.0 - 0.5 * out), eye)
+			pts.append(_target.lerp(to, u) + rise * high * sin(u * PI))
+		SpellArt.draw_ribbon(flare, pts, r * 0.4 * (1.0 - 0.5 * out), eye)
 		var m: ShaderMaterial = SpellArt.mat(flare)
 		m.set_shader_parameter(&"clock", _clock)
 		m.set_shader_parameter(&"fade", 1.0 - out)
