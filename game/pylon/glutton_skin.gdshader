@@ -4,4 +4,5 @@ render_mode diffuse_lambert;
 
 #define FACE_BEND
 #define SKIN_HOLE
+#define FUR_ROOT
 #include "res://critters/critter_toon.gdshaderinc"
