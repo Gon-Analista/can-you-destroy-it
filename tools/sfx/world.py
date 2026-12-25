@@ -646,14 +646,8 @@ def _(r, i):
 
 
 @bed("amb_vortex_loop", 9)
-def _(r, d):
-    return norm(_twister(r, d) + arc_bed(r, d, -5) * 0.5 + grains(r, GLASS[:5] + SPARKLE, d, 7, (3, 14), (-20, 0), glen=0.35) * 0.3)
-
-
-@sfx("sfx_vortex_catch", 3, 3)
-def _(r, i):
-    m = Mix(1.1).add(bend(src(pick(r, AIR), 0, None, 0), -5, 8), 0, -3).add(play(r, "chime", 19 + (0, 2, 5)[i] + pick(r, (0, 0, 12)), 0.8), 0.06, -4)
-    return m.add(hit(pick(r, GLASS[:10]), r.uniform(0, 6)), 0.07, -7).done("plate", -14, 1, 0.3)
+def _(r, d):  # corriente grave que gira: suena mucho rato, así que nada de cristalitos encima
+    return norm(lp(fit(_twister(r, d, -5), d), 900) + lp(choir(r, -12, d, True), 600) * 0.45)
 
 
 @sfx("sfx_vortex_awaken", 1)
@@ -756,11 +750,12 @@ def _(r, i):
     return m.done("room", -17, 1.7, 0.2)
 
 
-@sfx("sfx_shard_pickup", 2, 4)
-def _(r, i):
-    n = (19, 24)[i]
-    m = Mix(1.15).add(bend(src(pick(r, AIR), 0, None, 3), -2, 5), 0, -9).add(play(r, "chime", n, 0.9), 0.02, -1).add(play(r, "chime", n + pick(r, (5, 7, 12)) - (2 if n == 19 else 0), 0.8), 0.07, -7)
-    return m.add(hit(pick(r, GLASS[:5]), 5), 0.02, -8).done("plate", -13, 1, 0.3)
+@sfx("sfx_shard_pickup", 2, 6)
+def _(r, i):  # se oye cientos de veces: un soplo grave y apagado, sin notas agudas ni eco largo
+    k = r.uniform(-1.5, 1.5)
+    m = Mix(0.6).add(fade(lp(bend(src(pick(r, AIR), 0, None, -7 + k), -3, 2), 1300), 0.03, 0.1), 0, -3)
+    m.add(sub(hz(-12) * 1.25, hz((-12, -17)[i]), 0.3, 0.05, 0.09), 0.07, -4)
+    return m.add(hit("kit/pop-small-in", -9 + k), 0.06, -11, hi=1200).done("room", -20, 1.1, 0.15)
 
 
 @sfx("sfx_arc_crackle", 3, 3, mono=True)
@@ -1210,8 +1205,8 @@ def _(r, i):
 
 @sfx("sfx_familiar_grab", 1, 4, mono=True)
 def _(r, i):
-    m = Mix(0.8).add(hit(pick(r, GLASS[:10]), 3), 0, -1).add(hit("kit/pop-small-in", 0), 0, -4).add(play(r, "chime", 24 + pick(r, PENTA), 0.6), 0.02, -9)
-    return m.done("plate", -15, 1, 0.3)
+    m = Mix(0.5).add(hit("kit/pop-small-in", r.uniform(-5, -2)), 0, -2, hi=2600).add(hit(pick(r, GLASS[:10]), -4), 0, -11, hi=2800)
+    return m.done("room", -19, 1, 0.12)
 
 
 @sfx("sfx_familiar_cast", 2, 3, mono=True)

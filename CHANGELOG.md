@@ -2,6 +2,22 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · Absorber cristales ya no molesta
+
+**Qué cambia** (pedido del equipo: "el sonido de absorber cristales sigue siendo demasiado molesto", "quita bastante la epicidad").
+
+- Cada fragmento hacía sonar a la vez dos campanitas agudas, una de ellas más fuerte que muchos hechizos y otra que subía de nota, y
+  luego una tercera escalera de notas en el Pilón.
+- **Recoger, Telequinesis, Vórtice y Gravedad comparten una sola voz** (`PickupVoice`): un soplo grave y apagado, sin campanitas y
+  mucho más bajo. Al absorber muchos seguidos suena cada vez menos a menudo y más flojo.
+- El viento del Vórtice es más grave y suave, sin cristalitos.
+- Las gotas de maná del Pilón, los mordiscos de Tragón y los búhos al coger fragmentos también se repiten menos o suenan más suave.
+- Se borran los `sfx_vortex_catch_*`.
+
+**Cómo se probó:** `sounds_smoke` comprueba que 200 fragmentos en 10 s dan 25 sonidos como mucho; pruebas del bucle de juego, hitos,
+  Pilón, familiares y menú de pruebas.
+**Pendiente:** escucharlo jugando; sólo está medido, no oído.
+
 ## 2026-12-25 · Sin plugins del editor, para que Parzel compile el .exe
 
 **Qué cambia** (compilación #62 fallida: "Tu proyecto activa plugins del editor").

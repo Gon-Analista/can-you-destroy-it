@@ -23,7 +23,7 @@ const HUM_SFX: AudioStream = preload("res://audio/sfx/amb_pylon_hum_loop.ogg")
 const MILESTONE_SFX: AudioStream = preload("res://audio/sfx/sfx_pylon_milestone_01.ogg")
 const MARKS: PackedFloat32Array = [0.1, 0.25, 0.5, 0.75, 1.0]
 ## Pentatónica de La en semitonos: cada gota seguida sube una nota (como la racha del cristal).
-const DROP_LADDER: PackedInt32Array = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
+const DROP_LADDER: PackedInt32Array = [0, 2, 4, 7, 9, 12]
 const GLASS_RADIUS: float = 1.0
 const GLASS_HEIGHT: float = 5.0
 const GLASS_BASE: float = 0.85
@@ -195,8 +195,8 @@ func receive_mana(type: ShardType) -> void:
 	_chain_timer = 0.6
 	# Con el Tragón a tope llegan muchas gotas: una nota cada poco, no un muro de sonido.
 	if _drop_gap <= 0.0:
-		_drop_gap = 0.09
-		_drop_player.pitch_scale = pow(2.0, float(step) / 12.0) * type.pickup_pitch / 1.0
+		_drop_gap = 0.3
+		_drop_player.pitch_scale = pow(2.0, float(step) / 12.0) * minf(1.0, type.pickup_pitch)
 		_drop_player.play()
 
 
@@ -384,7 +384,7 @@ func _build_audio() -> void:
 	_drop_player.stream = _drop_random
 	_drop_player.unit_size = 14.0
 	_drop_player.max_polyphony = 2
-	_drop_player.volume_db = -8.0
+	_drop_player.volume_db = -12.0
 	_drop_player.position.y = GLASS_BASE + GLASS_HEIGHT
 	add_child(_drop_player)
 	_accent = AudioStreamPlayer.new()

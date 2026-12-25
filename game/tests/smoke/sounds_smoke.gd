@@ -1,7 +1,8 @@
 extends SceneTree
 ## Los sonidos no se repiten: cada combinación carga con sus propios sonidos (ninguna comparte los
 ## círculos, el bucle ni el lanzamiento con otra), las tomas `_b`, `_c`... se descubren solas y no
-## sale la misma dos veces seguidas, y todos los bucles están importados como bucles.
+## sale la misma dos veces seguidas, todos los bucles están importados como bucles y absorber muchos
+## fragmentos seguidos no amontona sonidos.
 ## godot --headless --path game --script res://tests/smoke/sounds_smoke.gd
 
 const DIR: String = "res://audio/sfx/"
@@ -20,6 +21,7 @@ func _run() -> void:
 	_check_arts()
 	_check_takes()
 	_check_files()
+	_check_pickups()
 	print("SOUNDS ", "OK" if _ok else "FALLO")
 	quit(0 if _ok else 1)
 
@@ -107,6 +109,29 @@ func _check_files() -> void:
 		if s == null or s.loop != looped or s.get_length() < 0.05:
 			_check(false, "%s: bien importado (bucle: %s)" % [file, looped])
 	_check(loops >= 26, "hay un bucle por combinación (%d bucles)" % loops)
+
+
+## Diez segundos absorbiendo 20 fragmentos por segundo: un murmullo cada vez más bajo.
+func _check_pickups() -> void:
+	var voice: AudioStreamPlayer = (load("res://crystal/pickup_voice.gd") as GDScript).new()
+	root.add_child(voice)
+	voice.set_process(false)  # aquí el tiempo lo lleva la prueba
+	var type: ShardType = load("res://data/shards/splinter.tres")
+	voice.call(&"absorb", type)
+	var once: int = voice.get(&"played")
+	_check(once == 1, "el primer fragmento suena al momento")
+	var first_db: float = voice.volume_db
+	for i: int in 200:
+		voice.call(&"_process", 0.05)
+		voice.call(&"absorb", type)
+	var played: int = voice.get(&"played")
+	_check(played >= 10 and played <= 25, "200 fragmentos en 10 s: %d sonidos" % played)
+	_check(voice.volume_db < first_db - 6.0, "y la racha baja el volumen")
+	_check(voice.pitch_scale < 1.1, "ni una astilla suena aguda")
+	voice.call(&"_process", 5.0)
+	voice.call(&"absorb", type)
+	_check(is_equal_approx(voice.volume_db, first_db), "tras una pausa vuelve a empezar")
+	voice.free()
 
 
 func _check(cond: bool, what: String) -> void:

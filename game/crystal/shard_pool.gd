@@ -39,10 +39,6 @@ const CLINK_STREAMS: Array[AudioStream] = [
 	preload("res://audio/sfx/sfx_shard_clink_03.ogg"),
 	preload("res://audio/sfx/sfx_shard_clink_04.ogg"),
 ]
-const PICKUP_SFX: Array[AudioStream] = [
-	preload("res://audio/sfx/sfx_shard_pickup_01.ogg"),
-	preload("res://audio/sfx/sfx_shard_pickup_02.ogg"),
-]
 const SHARD_LAYER: int = 1 << 3
 const MESH_VARIANTS: int = 4
 const COLLECT_SEC: float = 0.22
@@ -77,7 +73,7 @@ var _clinks: Array[AudioStreamPlayer3D] = []
 var _clink_next: int = 0
 var _last_clink: float = -1.0
 var _clink_random: AudioStreamRandomizer
-var _pickup_player: AudioStreamPlayer
+var _pickup_voice: PickupVoice
 var _highlighted: int = -1
 var _collect_target: Node3D
 var _time: float = 0.0
@@ -183,12 +179,9 @@ func _setup_audio() -> void:
 		p.max_db = -2.0
 		add_child(p)
 		_clinks.append(p)
-	var pickup := SoundTakes.pool(PICKUP_SFX, 1.05)
-	_pickup_player = AudioStreamPlayer.new()
-	_pickup_player.bus = &"SFX"
-	_pickup_player.stream = pickup
-	_pickup_player.max_polyphony = 4
-	add_child(_pickup_player)
+	_pickup_voice = PickupVoice.new()
+	_pickup_voice.name = "PickupVoice"
+	add_child(_pickup_voice)
 
 
 ## Fragmentos que suelta un golpe que vale `worth` (su daño): el tipo es el mayor cuyo
@@ -448,8 +441,7 @@ func collect(index: int, target: Node3D) -> ShardType:
 		var t: ShardType = _types[index]
 		_deactivate(body)
 		_spawn_time[index] = -1.0
-		_pickup_player.pitch_scale = t.pickup_pitch * 1.2
-		_pickup_player.play()
+		_pickup_voice.absorb(t)
 		return t
 	body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	body.freeze = true
@@ -459,8 +451,7 @@ func collect(index: int, target: Node3D) -> ShardType:
 	_collect_target = target
 	_meshes[index].set_instance_shader_parameter("spawn_flash", 1.0)
 	var type: ShardType = _types[index]
-	_pickup_player.pitch_scale = type.pickup_pitch
-	_pickup_player.play()
+	_pickup_voice.absorb(type)
 	set_physics_process(true)
 	return type
 
