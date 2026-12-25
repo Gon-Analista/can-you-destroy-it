@@ -359,6 +359,7 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   con ratón y Tab (con ventana);
   `tests/smoke/hud_smoke.gd`, la barra de hechizos, la recarga por mano, la barra del Pilón y los iconos de las estaciones
   (para verlo: `tests/tools/hud_shots.gd`);
+  `tests/smoke/free_mouse_smoke.gd`, el ratón en cada pantalla, Alt y el HUD que se toca (con ventana; ~70 s);
   `tests/smoke/arts_smoke.gd`, las cuatro Artes de principio a fin (y que sin Reserva no salen);
   `tests/smoke/sounds_smoke.gd`, que cada combinación tiene sonidos propios y que las tomas no se repiten;
   `tests/smoke/movement_smoke.gd`, el doble salto y la levitación (no toca la partida guardada);

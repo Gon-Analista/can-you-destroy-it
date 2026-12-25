@@ -159,6 +159,23 @@ tantas palabras flotando, yo pondría iconos que sólo salgan cuando te alejas m
 **Cómo se probó:** en partida con `tests/tools/hud_shots.gd` (nuevo: captura el HUD al empezar, recargando, con todo
   aprendido, sin Reserva y a varias distancias), la prueba nueva `tests/smoke/hud_smoke.gd` y otras 25 de `tests/smoke`.
 **Pendiente:** probarlo en Windows y en Steam Deck.
+## 2026-12-25 · El ratón libre y un cursor propio
+
+**Qué cambia** (pedido del equipo: "déjame ocupar el mouse más libremente en HUDs, y que tenga un cursor propio el juego").
+
+- **Alt suelta el ratón mientras juegas**: un toque lo deja suelto; mantenida, sólo mientras se aprieta. Se sigue andando.
+  Con otro toque o un clic en el valle vuelve la mira. Si te vas con Alt+Tab, al volver también.
+- **Con el ratón suelto el HUD se toca**: botones de Mejoras, Hechizos y Menú arriba a la derecha; el retrato abre el
+  Espejo, el maná abre el cielo de mejoras y las etiquetas de las manos y la gema cambian de elemento.
+- **Arreglado: un clic quitaba el ratón** en la Mesa de Runas, el Libro de Hechizos, el Espejo y la pantalla final.
+- **El clic derecho vuelve atrás** en todas las pantallas del juego, y un clic fuera del libro o del Espejo los cierra.
+- Con la Mesa de Runas abierta, Esc la cierra (antes salía la pausa). La rueda ya no quita el ratón.
+- **Cursor propio** en pixel art: punta de cristal y, sobre lo que se pulsa, el guante del mago. Crece con la ventana.
+
+**Cómo se probó**: `tests/smoke/free_mouse_smoke.gd` (nuevo) y las pruebas de menús, Artes, tutorial, final y arranque;
+con teclado y ratón reales en Linux (Xvfb). Sin probar en Windows ni en Steam Deck.
+
+![Ratón suelto](docs/capturas/raton_suelto.png)
 
 ## 2026-12-25 · El juego se actualiza solo al abrirlo
 

@@ -150,6 +150,14 @@ Manos y orbe mágico: Sprite AI,Manos y orbe mágico: Sprite AI,Hands and magic 
 "Fuentes: Fusion Pixel (TakWolf, OFL) y Pixelify Sans (OFL)","Fuentes: Fusion Pixel (TakWolf, OFL) y Pixelify Sans (OFL)","Fonts: Fusion Pixel (TakWolf, OFL) and Pixelify Sans (OFL)"
 Hecho con Godot Engine (MIT),Hecho con Godot Engine (MIT),Made with Godot Engine (MIT)
 ¡Gracias por jugar!,¡Gracias por jugar!,Thanks for playing!
+ALT O CLIC EN EL VALLE: VOLVER A LA MIRA,ALT O CLIC EN EL VALLE: VOLVER A LA MIRA,ALT OR CLICK THE VALLEY: BACK TO AIMING
+MEJORAS  (TAB),MEJORAS  (TAB),UPGRADES  (TAB)
+HECHIZOS  (B),HECHIZOS  (B),SPELLS  (B)
+MENÚ  (ESC),MENÚ  (ESC),MENU  (ESC)
+VER TU ESPEJO DEL ARCHIMAGO,VER TU ESPEJO DEL ARCHIMAGO,SEE YOUR ARCHMAGE'S MIRROR
+GASTAR MANÁ EN EL CIELO DE MEJORAS,GASTAR MANÁ EN EL CIELO DE MEJORAS,SPEND MANA IN THE SKY OF UPGRADES
+CAMBIAR EL ELEMENTO DE ESTA MANO,CAMBIAR EL ELEMENTO DE ESTA MANO,CHANGE THIS HAND'S ELEMENT
+CAMBIAR LA GEMA DEL BÁCULO,CAMBIAR LA GEMA DEL BÁCULO,CHANGE THE STAFF'S GEM
 PAUSA,PAUSA,PAUSED
 REANUDAR,REANUDAR,RESUME
 MENÚ PRINCIPAL,MENÚ PRINCIPAL,MAIN MENU
@@ -228,6 +236,7 @@ Q / E: ELEMENTO DE CADA MANO,Q / E: ELEMENTO DE CADA MANO,Q / E: EACH HAND'S ELE
 R / RUEDA: ELEMENTO DEL BÁCULO,R / RUEDA: ELEMENTO DEL BÁCULO,R / WHEEL: STAFF ELEMENT
 B: LIBRO DE COMBINACIONES,B: LIBRO DE COMBINACIONES,B: BOOK OF COMBINATIONS
 "Z / X / C / V: ARTES, CUANDO LAS APRENDAS","Z / X / C / V: ARTES, CUANDO LAS APRENDAS","Z / X / C / V: ARTS, ONCE LEARNED"
+ALT: SOLTAR EL RATÓN,ALT: SOLTAR EL RATÓN,ALT: FREE THE MOUSE
 SÍ,SÍ,ON
 NO,NO,OFF
 LÍMITE DE FPS,LÍMITE DE FPS,FPS LIMIT
@@ -347,7 +356,7 @@ Late muy dentro del Cristal Madre: excava hasta el Corazón Cristalino.,Late muy
 CATACLISMO,CATACLISMO,CATACLYSM
 EXTINCIÓN,EXTINCIÓN,EXTINCTION
 FIN DEL MUNDO,FIN DEL MUNDO,WORLD'S END
-"Con las dos manos ya no es un hechizo: es una bomba, con su cúpula, su anillo y su pilar de luz.","Con las dos manos ya no es un hechizo: es una bomba, con su cúpula, su anillo y su hongo.","With both hands it's no longer a spell: it's a bomb, with its dome, its ring and its pillar of light."
+"Con las dos manos ya no es un hechizo: es una bomba, con su cúpula, su anillo y su pilar de luz.","Con las dos manos ya no es un hechizo: es una bomba, con su cúpula, su anillo y su pilar de luz.","With both hands it's no longer a spell: it's a bomb, with its dome, its ring and its pillar of light."
 Una bomba todavía más grande. El valle entero se entera.,Una bomba todavía más grande. El valle entero se entera.,An even bigger bomb. The whole valley hears about it.
 El último nivel. No hay nada más fuerte.,El último nivel. No hay nada más fuerte.,The last level. Nothing is stronger.
 MAGO,MAGO,WIZARD

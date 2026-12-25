@@ -99,11 +99,7 @@ func warm_up() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if (
-		event.is_action_pressed(&"interact")
-		and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
-		and player_in_range()
-	):
+	if event.is_action_pressed(&"interact") and FreeMouse.playing() and player_in_range():
 		get_viewport().set_input_as_handled()
 		GameState.progression.learn(&"grimoire")
 		Events.grimoire_requested.emit(true)

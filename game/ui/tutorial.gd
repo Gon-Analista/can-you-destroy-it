@@ -349,7 +349,7 @@ func _lesson_title(key: StringName) -> String:
 		Lessons.ELEMENT:
 			return (
 				tr("%s Y %s: ELEMENTO DE CADA MANO")
-				% [ArtSlots.key_of(&"cycle_element_left"), ArtSlots.key_of(&"cycle_element_right")]
+				% [SpellBar.key_of(&"cycle_element_left"), SpellBar.key_of(&"cycle_element_right")]
 			)
 		Lessons.MIX:
 			return tr("JUNTA DOS ELEMENTOS DISTINTOS")
@@ -357,7 +357,7 @@ func _lesson_title(key: StringName) -> String:
 	if i < 0:
 		return ""
 	var d: ArtDef = SpellArts.DEFS[i]
-	return tr("PULSA %s: %s") % [ArtSlots.key_of(d.action), tr(d.display_name).to_upper()]
+	return tr("PULSA %s: %s") % [SpellBar.key_of(d.action), tr(d.display_name).to_upper()]
 
 
 func _lesson_sub(key: StringName) -> String:
@@ -553,7 +553,7 @@ func _draw_lesson_icon(key: StringName, at: Vector2, blink: bool) -> void:
 			_icon(BOOK_ICON, at + Vector2(1, 4 - (1 if blink else 0)), C_GOLD)
 		Lessons.ELEMENT:
 			var side: StringName = &"cycle_element_left" if blink else &"cycle_element_right"
-			_key_cap(at + Vector2(0, 4 - (1 if blink else 0)), ArtSlots.key_of(side), C_GOLD)
+			_key_cap(at + Vector2(0, 4 - (1 if blink else 0)), SpellBar.key_of(side), C_GOLD)
 		Lessons.MIX:
 			_mouse(at, blink, blink)
 		_:
@@ -561,7 +561,7 @@ func _draw_lesson_icon(key: StringName, at: Vector2, blink: bool) -> void:
 			if i >= 0:
 				var d: ArtDef = SpellArts.DEFS[i]
 				var up := Vector2(0, 4 - (1 if blink else 0))
-				_key_cap(at + up, ArtSlots.key_of(d.action), d.color if blink else C_TEXT)
+				_key_cap(at + up, SpellBar.key_of(d.action), d.color if blink else C_TEXT)
 
 
 ## Tecla pixel art con su letra.

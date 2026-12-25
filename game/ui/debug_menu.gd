@@ -148,15 +148,7 @@ func _input(event: InputEvent) -> void:
 
 func _other_overlay_open() -> bool:
 	var hud: Hud = get_parent() as Hud
-	if hud == null:
-		return false
-	var book: Grimoire = hud.get_node_or_null(^"Grimoire") as Grimoire
-	var spells: SpellBook = hud.get_node_or_null(^"SpellBook") as SpellBook
-	return (
-		(hud.menu != null and hud.menu.is_open())
-		or (book != null and book.is_open)
-		or (spells != null and spells.is_open)
-	)
+	return hud != null and hud.mouse_screen_open()
 
 
 func _process(delta: float) -> void:

@@ -418,10 +418,7 @@ func _slash_of(c: Cut, crystal: MotherCrystal) -> CrystalCleaver.Slash:
 	s.allowed = CrystalHardness.mask(true, level)
 	# Lo que no quepa en la pieza va contra la capa más dura que ceda: si no, un tajo enorme en la
 	# Corteza se llevaría el Corazón como si fuera Corteza.
-	s.rest = 1.0
-	for i: int in GameState.LAYERS.size():
-		if (s.allowed >> i) & 1 == 1:
-			s.rest = minf(s.rest, GameState.LAYERS[i].bite(level) / bite)
+	s.rest = CrystalHardness.overflow(layer, level, s.allowed)
 	return s
 
 

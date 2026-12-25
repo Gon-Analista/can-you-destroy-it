@@ -39,6 +39,8 @@ var rank_ceremony: RankCeremony
 var mirror_screen: MirrorScreen
 ## La pantalla de la Mesa de Runas (F junto a la mesa).
 var rune_screen: RuneScreen
+## Ratón suelto mientras se juega (Alt) y lo que se puede tocar entonces.
+var free_mouse: FreeMouse
 ## Muestra el HUD de juego aunque el ratón no esté capturado (modo demo).
 var force_captured_look: bool = false
 ## Ayuda "ESC: MENÚ" la primera vez (el modo demo la quita salvo con `--menu-hint`).
@@ -184,6 +186,9 @@ func _ready() -> void:
 	if GameState.core_exposed:
 		_show_core_title()
 	Events.locale_changed.connect(_relocalize)
+	free_mouse = FreeMouse.new()
+	free_mouse.name = "FreeMouse"
+	add_child(free_mouse)
 	# El Grimorio, por encima de todo el HUD, y el menú (título y pausa) encima de todo.
 	_grimoire = Grimoire.new()
 	_grimoire.name = "Grimoire"
@@ -229,7 +234,28 @@ func bind(camera: Camera3D, caster: SpellCaster) -> void:
 	_crosshair.caster = caster
 	_spell_bar.caster = caster
 	_art_slots.arts = caster.arts if caster else null
+	free_mouse.bind(caster)
 	_rune_halo.hands = caster.hands if caster else null
+
+
+## Hay una pantalla abierta que se maneja con el ratón: un clic es para ella, no para la mira.
+func mouse_screen_open() -> bool:
+	var ending: EndingScreen = get_node_or_null(^"EndingScreen") as EndingScreen
+	return can_go_back() or (ending != null and ending.visible)
+
+
+## Lo mismo, menos la pantalla final: ahí Esc no vuelve atrás, abre la pausa.
+func can_go_back() -> bool:
+	var altar: RebirthAltar = get_tree().get_first_node_in_group(&"rebirth_altar") as RebirthAltar
+	return (
+		_grimoire.is_open
+		or _book.is_open
+		or mirror_screen.is_open
+		or rune_screen.is_open
+		or menu.is_open()
+		or debug_menu.is_open()
+		or (altar != null and altar.is_open())
+	)
 
 
 ## Las estaciones del valle que tienen icono cuando se está lejos (ver StationIcons).
@@ -525,13 +551,7 @@ func _show_banner(text: String, color: Color) -> void:
 
 func _process(delta: float) -> void:
 	var captured: bool = force_captured_look or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
-	_prompt.visible = (
-		not captured
-		and not _grimoire.is_open
-		and not menu.is_open()
-		and not debug_menu.is_open()
-		and not rune_screen.is_open
-	)
+	_prompt.visible = not captured and not FreeMouse.active and not mouse_screen_open()
 	# Con un libro abierto, el HUD del bucle (Pilón, bolsa, manos) asomaba por los bordes.
 	_loop.visible = (
 		not _grimoire.is_open

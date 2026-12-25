@@ -145,6 +145,16 @@ func bind(camera: Camera3D) -> void:
 	_tears.bind(camera)
 
 
+## Dónde está ahora cada cosa que se puede tocar con el ratón suelto (vacío: no se ve).
+func wizard_rect() -> Rect2:
+	return Rect2(wizard.position, wizard.size) if wizard.visible else Rect2()
+
+
+func mana_rect() -> Rect2:
+	var w: float = _mana_text_width() + 28.0
+	return Rect2(632.0 - w, MANA_Y - 2.0, w, UiFonts.HEAD_LINE + 4.0)
+
+
 func _on_delivered(value: int) -> void:
 	_mana_punch = 1.0
 	_gain = _gain + value if _gain_t > 0.0 else value

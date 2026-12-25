@@ -101,11 +101,7 @@ func _player_distance() -> float:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if (
-		event.is_action_pressed(&"interact")
-		and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
-		and player_in_range()
-	):
+	if event.is_action_pressed(&"interact") and FreeMouse.playing() and player_in_range():
 		get_viewport().set_input_as_handled()
 		if not _unlocked:
 			AudioDirector.play_sfx(SEALED_SFX, -6.0, 0.7)
