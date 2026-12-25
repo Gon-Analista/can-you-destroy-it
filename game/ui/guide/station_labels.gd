@@ -150,28 +150,41 @@ func _needs_help(s: Station) -> bool:
 func _place(s: Station, help: bool, placed: Array[Rect2]) -> void:
 	var line: float = float(UiFonts.LINE)
 	var w: float = _text_w(UiFonts.BOLD, s.name_label.text)
+	# El nombre y su línea ocupan cada uno lo suyo: una ayuda larga no empuja a quien no pisa.
+	var box := _box(s.screen, w, line)
+	var help_box := Rect2()
 	if help:
-		w = maxf(w, _text_w(UiFonts.BODY, s.desc_label.text))
-	var h: float = line * (2.0 if help else 1.0)
-	var box := Rect2(s.screen.x - w * 0.5 - 2.0, s.screen.y - line, w + 4.0, h)
-	box.position.x = clampf(box.position.x, SIDE, size.x - SIDE - box.size.x)
+		w = _text_w(UiFonts.BODY, s.desc_label.text)
+		help_box = _box(s.screen + Vector2(0.0, line), w, line)
 	for _try: int in 6:
 		var hit: bool = false
 		for r: Rect2 in placed:
-			if r.intersects(box):
-				box.position.y = r.position.y - box.size.y - 1.0
+			var low: Rect2 = help_box if help and r.intersects(help_box) else box
+			if r.intersects(low):
+				var up: float = low.end.y - r.position.y + 1.0
+				box.position.y -= up
+				help_box.position.y -= up
 				hit = true
 		if not hit:
 			break
 	placed.append(box)
+	if help:
+		placed.append(help_box)
 	var x: float = box.get_center().x - LABEL_W * 0.5
 	s.name_label.position = Vector2(x, box.position.y).round()
 	s.name_label.modulate.a = s.alpha
 	s.name_label.visible = true
 	s.desc_label.visible = help
 	if help:
-		s.desc_label.position = Vector2(x, box.position.y + line).round()
+		x = help_box.get_center().x - LABEL_W * 0.5
+		s.desc_label.position = Vector2(x, help_box.position.y).round()
 		s.desc_label.modulate.a = s.alpha * 0.9
+
+
+## Caja de un renglón de `w` px centrado en `at` (su base), sin salirse de la pantalla.
+func _box(at: Vector2, w: float, line: float) -> Rect2:
+	var x: float = clampf(at.x - w * 0.5 - 2.0, SIDE, maxf(SIDE, size.x - SIDE - w - 4.0))
+	return Rect2(x, at.y - line, w + 4.0, line)
 
 
 static func _text_w(font: Font, text: String) -> float:

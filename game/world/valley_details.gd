@@ -108,6 +108,11 @@ func _free(x: float, z: float, margin: float) -> bool:
 	var glutton: Vector3 = WorldLayout.pylon_point(WorldLayout.GLUTTON_LOCAL)
 	if Vector2(x - glutton.x, z - glutton.z).length() < 2.8 + margin:
 		return false
+	var yard: Vector3 = WorldLayout.pylon_point(WorldLayout.GLUTTON_YARD_LOCAL)
+	if Vector2(x - yard.x, z - yard.z).length() < 3.8 + margin:
+		return false
+	if WorldLayout.hose_distance(x, z) < 0.6 + margin:
+		return false
 	var front: Vector3 = WorldLayout.pylon_point(WorldLayout.PYLON_FRONT_LOCAL)
 	if Vector2(x - front.x, z - front.z).length() < 2.0 + margin:
 		return false
@@ -115,7 +120,7 @@ func _free(x: float, z: float, margin: float) -> bool:
 		return false
 	if Vector2(x - WorldLayout.HUT.x, z - WorldLayout.HUT.z).length() < 4.6 + margin:
 		return false
-	# La Jaula de Familiares, detrás del Pilón, y el Espejo del Archimago, junto al Santuario.
+	# La Jaula de Familiares y el Espejo del Archimago, junto al Santuario.
 	var p := Vector2(x, z)
 	var nest := Vector2(WorldLayout.FAMILIAR_NEST.x, WorldLayout.FAMILIAR_NEST.z)
 	var mirror := Vector2(WorldLayout.ARCHMAGE_MIRROR.x, WorldLayout.ARCHMAGE_MIRROR.z)
@@ -146,7 +151,8 @@ func _build_paths() -> void:
 		_add_path(dirt, stones, hub, e)
 	# Explanada de tierra donde se cruzan.
 	_add_patch(dirt, hub, 3.2)
-	_add_patch(dirt, WorldLayout.pylon_point(Vector3(4.0, 0.0, -1.2)), 4.6)
+	_add_patch(dirt, WorldLayout.pylon_point(WorldLayout.GLUTTON_YARD_LOCAL), 4.4)
+	_add_patch(dirt, WorldLayout.PYLON, 3.0)
 	var d := MeshInstance3D.new()
 	d.name = "Paths"
 	d.mesh = MeshKit.commit(dirt)

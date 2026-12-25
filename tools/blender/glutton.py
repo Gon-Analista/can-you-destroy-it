@@ -52,7 +52,7 @@ HEAD_C, HEAD_R = np.array([0.0, 2.95, -0.1]), np.array([1.78, 1.5, 1.66])
 BASE_C, BASE_R = np.array([0.0, 1.45, 0.1]), np.array([2.05, 1.5, 1.92])
 CUP = np.array([0.0, 1.02, 2.12])
 # WorldLayout.GLUTTON_LOCAL y GLUTTON_YAW_DEG.
-AT = np.array([4.7, 0.0, 0.3])
+AT = np.array([8.6, 0.0, 0.3])
 YAW = -52.0
 
 
@@ -154,14 +154,16 @@ def build(args):
     turn = np.array([[math.cos(y), 0, math.sin(y)], [0, 1, 0], [-math.sin(y), 0, math.cos(y)]])
     start = turn @ (CUP + (0, 0, 0.3)) + AT
     back = turn @ np.array([0, 0, 1.0])
-    path = [start, start + back * 0.35 + UP * -0.1, (1.95, 0.42, 1.5), (2.0, 0.62, 0.35), (2.05, 1.7, -0.25), (1.75, 3.0, -0.42), (1.0, 3.3, -0.24)]
+    path = [start, start + back * 0.35 + UP * -0.1, (5.1, 0.24, 2.3), (3.9, 0.24, 1.2), (2.75, 0.3, 0.75), (2.1, 0.75, 0.2), (2.05, 1.8, -0.25), (1.75, 3.0, -0.42), (1.0, 3.3, -0.24)]
     hose = tube(path, [0.2] * len(path), 72, 14)
+    # Para `hose_length` de mana_hose.gdshader.
+    print("Largo del tubo:", round(float(np.linalg.norm(np.diff(spline(np.array(path, float), 200), axis=0), axis=1).sum()), 2))
     hose.paint((1, 1, 1), 1.0, hose.along)
     bake_object("Hose", hose, root)
     # Aros del tubo y brida por donde entra en el vidrio.
     ctr = spline(np.array(path, float), 200)
     rings = []
-    for k in (14, 52, 90, 128, 164):
+    for k in (10, 40, 70, 100, 130, 164):
         d = ctr[k + 1] - ctr[k - 1]
         rings.append(hoop(0.235, 0.035, BRONZE, ctr[k], d, 16, 7, GOLD_GLOSS))
     d = np.array([1.0, 0, -0.24])
