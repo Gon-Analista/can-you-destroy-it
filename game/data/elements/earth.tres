@@ -83,7 +83,7 @@ trail_ramp = SubResource("ramp")
 [resource]
 script = ExtResource("main")
 id = &"earth"
-mana_cost = 7.0
+mana_cost = 9.0
 display_name = "Tierra"
 color = Color(0.85, 0.62, 0.36, 1)
 tiers = Array[ExtResource("tier")]([SubResource("tier_1"), SubResource("tier_2"), SubResource("tier_3")])

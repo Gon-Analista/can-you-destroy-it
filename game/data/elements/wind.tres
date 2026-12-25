@@ -80,7 +80,7 @@ trail_ramp = SubResource("ramp")
 [resource]
 script = ExtResource("main")
 id = &"wind"
-mana_cost = 3.0
+mana_cost = 4.0
 display_name = "Viento"
 color = Color(0.62, 0.95, 0.82, 1)
 tiers = Array[ExtResource("tier")]([SubResource("tier_1"), SubResource("tier_2"), SubResource("tier_3")])

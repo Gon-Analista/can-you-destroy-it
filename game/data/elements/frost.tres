@@ -83,7 +83,7 @@ trail_length = 0.26
 [resource]
 script = ExtResource("1")
 id = &"frost"
-mana_cost = 4.0
+mana_cost = 5.0
 display_name = "Escarcha"
 color = Color(0.65, 0.88, 1, 1)
 unlock_pylon_ratio = 0.1

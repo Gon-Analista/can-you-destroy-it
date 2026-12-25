@@ -232,7 +232,7 @@ func is_bag_full() -> bool:
 
 ## Recoge un fragmento si cabe. Devuelve false (y avisa) si la bolsa está llena.
 func collect_shard(type: ShardType, at: Vector3) -> bool:
-	var count: int = progression.collect_shard(type.id, bag_capacity())
+	var count: int = progression.collect_shard(type.bag_key(), bag_capacity())
 	if count == 0:
 		Events.bag_full.emit()
 		return false
@@ -263,22 +263,25 @@ func has_direct_send() -> bool:
 ## Saca de la bolsa el fragmento de más valor para entregarlo (el Pilón lo suma al llegar).
 ## Devuelve su tipo, o null si la bolsa está vacía.
 func take_for_delivery() -> ShardType:
-	for i: int in range(ShardPool.ALL_TYPES.size() - 1, -1, -1):
-		var type: ShardType = ShardPool.ALL_TYPES[i]
-		if progression.take_from_bag(type.id):
+	var types: Array[ShardType] = ShardPool.bag_types()
+	for i: int in range(types.size() - 1, -1, -1):
+		var type: ShardType = types[i]
+		if progression.take_from_bag(type.bag_key()):
 			Events.bag_changed.emit(progression.bag_count(), bag_capacity())
 			return type
 	return null
 
 
-## Maná que da un fragmento al entregarlo: su valor por la Pureza (GDD 7). Es el único sitio
+## Maná que da un fragmento al entregarlo: su valor por la Pureza (GDD 7) y por la capa de la que
+## salió (`CrystalLayerDef.mana_mult`: cuanto más dura, más). Es el único sitio
 ## donde se aplica el multiplicador. El Pilón suma su valor sin Pureza (lo que perdió el cristal),
 ## para que el Pilón y el cristal sigan yendo juntos.
 ## La Cosecha inscrita (RuneBook) y el rendimiento del cristal según el Pilón
 ## (`BalanceConfig.mana_yield`) también multiplican sólo el maná.
 func shard_value(type: ShardType) -> int:
 	var mult: float = (
-		stat(&"purity_mult", 1.0)
+		type.mana_mult
+		* stat(&"purity_mult", 1.0)
 		* RuneBook.harvest_value(progression)
 		* BALANCE.mana_yield(progression.pylon_ratio())
 	)

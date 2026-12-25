@@ -85,7 +85,7 @@ trail_ramp = SubResource("ramp")
 [resource]
 script = ExtResource("main")
 id = &"arcane"
-mana_cost = 7.0
+mana_cost = 9.0
 display_name = "Arcano"
 color = Color(0.8, 0.6, 1, 1)
 tiers = Array[ExtResource("tier")]([SubResource("tier_1"), SubResource("tier_2"), SubResource("tier_3")])

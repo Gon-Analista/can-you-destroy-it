@@ -2,6 +2,25 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · Los hechizos gastan más maná y el cristal duro da más
+
+**Qué cambia** (pedido del equipo: "hay que hacer que los hechizos gasten más maná" y "los cristales más duros deben dar
+más maná, obviamente").
+
+- **Los hechizos sueltos gastan alrededor del 70 % más** de Reserva a nivel bajo, y más del doble al nivel 15: la primera
+  barra da para unas 19 Chispas (antes 33).
+- **Los combinados y las Artes, de un 30 % más** a nivel bajo a un 67 % más a nivel 15 (`mana_cost_by_level`).
+- **Un combinado cuesta como mucho la barra entera.** Antes, una triple de nivel alto sin mejorar la Reserva no se podía
+  lanzar nunca.
+- **Cada fragmento da más maná cuanto más dura es su capa** (`CrystalLayerDef.mana_mult`): Corteza x1, Manto x1,3, Venas
+  x1,8 y Corazón x2,5. El Pilón se llena igual. La bolsa recuerda de qué capa es cada uno (`ShardPool.in_layer`).
+- **Los niveles 11 a 15 se abren antes:** con el 18, 30, 42, 55 y 70 % del cristal roto (antes 22, 40, 55, 70 y 82 %). Con
+  el gasto nuevo, el simulador pasaba más de 10 minutos sin nada que comprar.
+- **Simulador:** el jugador normal sigue en unos 175 min.
+
+**Cómo se probó:** `tests/smoke`; `hardness_reserve_smoke` mide el gasto, el maná por capa y la bolsa.
+**Pendiente:** jugar una partida entera a mano.
+
 ## 2026-12-25 · Los hechizos que eran el mismo rayo ahora son cinco distintos
 
 **Qué cambia** (pedido del equipo: "hay varios hechizos que son como un rayo de algo al soltarlo y es aburrido, no crece mucho con

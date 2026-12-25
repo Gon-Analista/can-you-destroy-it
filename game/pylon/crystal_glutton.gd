@@ -592,6 +592,7 @@ static func _size_of(shape: ShardShape) -> float:
 
 
 static func _shape_of(type: ShardType) -> ShardShape:
+	type = type.size_type()
 	if not _shapes.has(type):
 		var s := ShardShape.new()
 		s.mesh = CrystalClusterBuilder.build_shard_mesh(type, 1)

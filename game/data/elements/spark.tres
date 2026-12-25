@@ -138,7 +138,7 @@ trail_length = 0.32
 [resource]
 script = ExtResource("1_yc431")
 id = &"spark"
-mana_cost = 3.0
+mana_cost = 4.0
 display_name = "Chispa"
 color = Color(1, 0.64705884, 0.22745098, 1)
 tiers = Array[ExtResource("2_qc2j2")]([SubResource("tier_1"), SubResource("tier_2"), SubResource("tier_3"), SubResource("tier_4"), SubResource("tier_5")])

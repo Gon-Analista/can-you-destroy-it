@@ -671,7 +671,7 @@ MANA_COSTS = {
     "blizzard": 41.0, "tempest": 34.0, "sandstorm": 41.0, "echo_wind": 44.0, "elemental_storm": 69.0,
     "eruption": 57.0, "star_rain": 57.0, "supernova": 69.0, "thunder_glacier": 57.0,
 }
-ELEMENT_MANA_COSTS = {"bolt": 4.0, "wind": 3.0, "earth": 7.0, "arcane": 7.0}
+ELEMENT_MANA_COSTS = {"bolt": 5.0, "wind": 4.0, "earth": 9.0, "arcane": 9.0}
 
 
 def write_recipe(r):

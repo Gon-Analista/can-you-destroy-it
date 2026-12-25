@@ -65,7 +65,7 @@ extends Resource
 @export_range(0.0, 1.0) var reserve_resonant_refund: float = 0.5
 ## Coste de cada hechizo (`mana_cost` de ElementDef y SpellRecipe) según su nivel, del 1 al 15.
 @export var mana_cost_by_level: PackedFloat32Array = PackedFloat32Array(
-	[1.0, 1.0, 1.0, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 2.0, 2.3, 2.6, 3.0]
+	[1.3, 1.3, 1.3, 1.4, 1.55, 1.7, 1.9, 2.1, 2.3, 2.6, 3.0, 3.4, 3.9, 4.4, 5.0]
 )
 
 @export_group("Rendimiento del cristal")
