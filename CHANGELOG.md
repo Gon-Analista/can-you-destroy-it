@@ -17,7 +17,9 @@ Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev
 **Cómo se probó:** un juego exportado de Linux contra un servidor local: bajó 43 de 3.406 archivos, se reinició y arrancó con
   una clase, una tecla y un parámetro de shader nuevos; también sin servidor, con archivos corruptos y con un paquete que
   no arranca. Nueva prueba `tests/smoke/updates_smoke.gd`.
-**Pendiente:** falta la cuenta de Cloudflare (hasta entonces `updates/url` está vacía y no se busca nada), y probarlo en Windows.
+**Encendido** el mismo día en `https://can-you-destroy-it.pages.dev`. Cada publicación se comprueba sola con el código del juego
+  (`tests/tools/updates_live.gd`): la encuentra, baja una muestra y la monta.
+**Pendiente:** repartir el juego una vez más (las copias de antes no saben actualizarse) y probarlo en Windows.
 
 ## 2026-12-24 · El menú de trucos (Alt+F1), para todos
 
