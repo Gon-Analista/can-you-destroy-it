@@ -2,6 +2,23 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · El juego se actualiza solo al abrirlo
+
+**Qué cambia** (pedido del equipo: "actualizaciones automáticas con Cloudflare, que se actualice al entrar").
+
+- **Al abrir el juego se busca si hay algo nuevo**; si lo hay, la pantalla de carga lo baja ("TRAYENDO LAS NOVEDADES"), el
+  juego se reinicia solo y el título dice "¡EL VALLE TIENE NOVEDADES!". Sólo se bajan los archivos que cambian.
+- **Cada push a `main` se publica solo** en Cloudflare Pages desde GitHub Actions, si pasa las pruebas rápidas.
+- Sin internet, con un archivo corrupto o con una actualización que no arranca, se juega con lo que ya había.
+- Cómo funciona y cómo se instala: `docs/actualizaciones.md`.
+
+**Captura**: `docs/capturas/actualizacion.jpg`.
+
+**Cómo se probó:** un juego exportado de Linux contra un servidor local: bajó 43 de 3.406 archivos, se reinició y arrancó con
+  una clase, una tecla y un parámetro de shader nuevos; también sin servidor, con archivos corruptos y con un paquete que
+  no arranca. Nueva prueba `tests/smoke/updates_smoke.gd`.
+**Pendiente:** falta la cuenta de Cloudflare (hasta entonces `updates/url` está vacía y no se busca nada), y probarlo en Windows.
+
 ## 2026-12-24 · El menú de trucos (Alt+F1), para todos
 
 **Qué cambia** (pedido del equipo: "quiero que siempre esté habilitado, actívalo para todos").

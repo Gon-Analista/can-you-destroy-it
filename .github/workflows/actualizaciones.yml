@@ -1,0 +1,70 @@
+# Publica cada cambio de main en Cloudflare Pages para que el juego se actualice solo al abrirlo.
+# Ver docs/actualizaciones.md.
+name: Publicar actualización
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "game/**"
+      - "tools/publish_update.py"
+      - ".github/workflows/actualizaciones.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: actualizaciones
+  cancel-in-progress: true
+
+env:
+  GODOT_URL: https://github.com/godotengine/godot/releases/download/4.7-stable/Godot_v4.7-stable_linux.x86_64.zip
+  GODOT_SHA256: 0b1a6c54c2c619c12e169fe9241edda4b81080b519451cec2984bf0d2c6cb73c
+  PROJECT: can-you-destroy-it
+  WRANGLER: wrangler@4.177.0
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Instalar Godot
+        run: |
+          curl -fsSL -o /tmp/godot.zip "$GODOT_URL"
+          echo "$GODOT_SHA256  /tmp/godot.zip" | sha256sum -c
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo mv /tmp/godot/Godot_* /usr/local/bin/godot
+
+      - name: Importar el proyecto
+        run: godot --headless --path game --import
+
+      # Lo que falle aquí no llega a los jugadores.
+      - name: Pruebas
+        run: |
+          for t in updates boot progression localization settings loop; do
+            echo "::group::$t"
+            timeout 300 godot --headless --path game --script "res://tests/smoke/${t}_smoke.gd"
+            echo "::endgroup::"
+          done
+
+      - name: Preparar la actualización
+        run: |
+          mkdir -p build
+          godot --headless --path game --export-pack Linux "$PWD/build/juego.zip"
+          python3 tools/publish_update.py build/juego.zip build/updates
+
+      - name: Subir a Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::Faltan los secretos de Cloudflare: no se ha publicado nada (ver docs/actualizaciones.md)"
+            exit 0
+          fi
+          # La primera vez crea el proyecto; después ya existe y sólo avisa.
+          npx --yes "$WRANGLER" pages project create "$PROJECT" --production-branch main || true
+          npx --yes "$WRANGLER" pages deploy build/updates --project-name "$PROJECT" --branch main

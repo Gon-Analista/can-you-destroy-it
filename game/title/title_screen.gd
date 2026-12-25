@@ -61,11 +61,32 @@ func _ready() -> void:
 	AudioDirector.stop_world()
 	AudioDirector.play_theme(GameMenu.TITLE_MUSIC)
 	_rebuild()
-	# El juego empieza a cargarse en otro hilo en cuanto el título ya se ve.
-	get_tree().process_frame.connect(SceneFlow.preload_game, CONNECT_ONE_SHOT)
+	_start_loading()
 	# --title-play (sólo debug): pulsa JUGAR solo a los 1,5 s (capturas de la pantalla de carga).
 	if OS.is_debug_build() and OS.get_cmdline_user_args().has("--title-play"):
 		get_tree().create_timer(1.5).timeout.connect(_play)
+
+
+## Con el título ya a la vista: busca novedades (`Updates`) y, si no hay, empieza a cargar el
+## juego en otro hilo. Si se pulsa JUGAR antes de saberlo, se juega y ya se verá al volver a entrar.
+func _start_loading() -> void:
+	await get_tree().process_frame
+	Updates.confirm_boot()
+	var news: Dictionary = await Updates.find()
+	if not is_inside_tree() or _leaving:
+		return
+	if not news.is_empty():
+		_leaving = true
+		var cover: LoadingCover = LoadingCover.open(get_tree(), true)
+		cover.set_progress(0.02, "TRAYENDO LAS NOVEDADES")
+		Updates.progressed.connect(cover.set_progress)
+		if await Updates.install(news):
+			Updates.restart()
+			return
+		Updates.progressed.disconnect(cover.set_progress)
+		cover.finish()
+		_leaving = false
+	SceneFlow.preload_game()
 
 
 ## Hay partida que continuar.
@@ -84,6 +105,10 @@ func _rebuild() -> void:
 		_main_box.remove_child(c)
 		c.queue_free()
 	_logo.visible = true
+	if Updates.just_updated and not _confirm_new:
+		var news: Label = _label("¡EL VALLE TIENE NOVEDADES!")
+		news.custom_minimum_size = Vector2(160, 20)
+		_main_box.add_child(news)
 	if _confirm_new:
 		var q: Label = _label("¿EMPEZAR DE CERO?")
 		q.custom_minimum_size = Vector2(160, 20)

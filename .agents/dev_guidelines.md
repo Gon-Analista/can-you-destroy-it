@@ -135,8 +135,9 @@ Cada funcionalidad agrupa su `.tscn`, `.gd`, shaders y assets propios. Lo compar
 | `SaveSystem` | Guardar y cargar. |
 | `AudioDirector` | Música por capas, pools de SFX, buses. |
 | `Settings` | Opciones del jugador (vídeo, audio, accesibilidad, controles). |
+| `Updates` | Actualizaciones automáticas; siempre el primero (`docs/actualizaciones.md`). |
 
-No añadir más autoloads sin anotarlo en el registro de decisiones.
+No añadir más autoloads sin anotarlo en el registro de decisiones: quien ya tenga el juego tendría que descargarlo entero.
 
 ### 4.4 Guardado
 
@@ -428,7 +429,7 @@ gdlint game && gdformat --check game
 
 | Addon | Versión | Licencia | Para qué |
 |---|---|---|---|
-| *(ninguno todavía)* | | | |
+| `build_stamp` | 1.0 | propio | Sella cada exportación con su fecha para las actualizaciones automáticas. |
 
 Recursos de terceros (fuentes) en `CREDITS.md`.
 
