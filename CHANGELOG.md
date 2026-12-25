@@ -16,9 +16,10 @@ más maná, obviamente").
   x1,8 y Corazón x2,5. El Pilón se llena igual. La bolsa recuerda de qué capa es cada uno (`ShardPool.in_layer`).
 - **Los niveles 11 a 15 se abren antes:** con el 18, 30, 42, 55 y 70 % del cristal roto (antes 22, 40, 55, 70 y 82 %). Con
   el gasto nuevo, el simulador pasaba más de 10 minutos sin nada que comprar.
-- **Simulador:** el jugador normal sigue en unos 175 min.
+- **Simulador:** el jugador normal pasa de 198 a 180 min y el eficiente de 147 a 142, porque el maná de más en las capas
+  duras y los niveles que se abren antes pesan más que el gasto nuevo.
 
-**Cómo se probó:** 42 de las 45 de `tests/smoke`. `free_mouse_smoke`, `grimoire_click_smoke` y `ray_spells_smoke` ya fallaban
+**Cómo se probó:** 44 de las 47 de `tests/smoke`. `free_mouse_smoke`, `grimoire_click_smoke` y `ray_spells_smoke` ya fallaban
   aquí sin este cambio. `hardness_reserve_smoke` mide el gasto, el maná por capa y la bolsa.
 **Pendiente:** jugar una partida entera a mano.
 
