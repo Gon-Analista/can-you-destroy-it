@@ -28,6 +28,12 @@ En los niveles 13 y 14 la Constelación se queda en unos tres cuartos del Corte;
 
 **Cómo se probó:** todas las pruebas de humo; `arts_smoke` comprueba ahora el cañón, la figura a medias y las llamaradas. Vistas en
 el juego completo a nivel 8. `arts_measure` acepta `--trim` y `--yaw` para medir siempre en el mismo sitio.
+## 2026-12-25 · El Tragón, con las patas cortitas
+
+**Qué cambia** (pedido del equipo: "las patas del hámster son como muy largas, se ve raro"): las de delante son redondas y quedan
+  recogidas bajo la panza; antes salían casi medio metro más.
+
+**Cómo se probó:** capturas de frente, de lado y en el valle; pruebas rápidas de entrega y estaciones.
 
 ## 2026-12-25 · Los muebles de la casa chocan y el caldero sale de la cama
 

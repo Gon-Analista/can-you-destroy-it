@@ -128,13 +128,13 @@ func _constellation(i: int) -> void:
 	_check(is_equal_approx(Engine.time_scale, 1.0) or _frozen(), "el tiempo vuelve")
 	var cannon: Node = stars.get(&"_cannon")
 	var firing: Callable = func() -> bool: return VariantCast.to_bool(cannon.call(&"is_busy"))
-	_check(firing.call(), "la figura cerrada sube al cielo y arma el cañón")
+	_check(VariantCast.to_bool(firing.call()), "la figura cerrada sube al cielo y arma el cañón")
 	_check(_progression.essence == before, "mientras se construye no golpea")
 	_check(not _begin(i), "con el cañón en marcha no se dibuja otra")
 	await _until(func() -> bool: return _progression.essence < before, 8.0)
 	_check(_progression.essence < before, "el cañón estelar graba la figura en el cristal")
 	await _until(func() -> bool: return not firing.call(), 8.0)
-	_check(not firing.call(), "y al acabar se apaga solo")
+	_check(not VariantCast.to_bool(firing.call()), "y al acabar se apaga solo")
 	await _open_figure(i, stars, cannon)
 
 
