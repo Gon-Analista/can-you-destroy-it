@@ -21,6 +21,12 @@ Se instala una vez (hecho el 2026-12-25 en `https://can-you-destroy-it.pages.dev
    proyecto de Pages mientras haya juegos instalados.
 4. Exportar y repartir el juego una vez más: los de antes no saben actualizarse.
 
+## El .exe de itch.io
+
+Lo compila otro servicio (Parzel) con cada push a `main`, y es lo que descarga quien no tiene el juego. Rechaza el commit
+si el código nombra un `res://archivo` que no está en él: `python3 tools/check_refs.py` lo comprueba y hay que pasarlo antes
+de cada push. Usa Godot 4.7.2; el workflow, la misma versión. Si un push no compila, el aviso sale en su pestaña *Resumen*.
+
 ## Cómo funciona
 
 | Pieza | Qué hace |
