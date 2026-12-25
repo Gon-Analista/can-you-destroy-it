@@ -2,7 +2,8 @@
 
 Casa de entramado con tejado de sombrero de mago, y dentro la cama, la mesa del aprendiz, la
 chimenea, el caldero... Las medidas son las de `world/apprentice_hut.gd` (W, D, H, DOOR_*): si
-cambian allí, cambiarlas aquí. Colisiones, luces, puerta y llamas siguen en el código del juego.
+cambian allí, cambiarlas aquí; si se mueve un mueble, mover también su collider
+(`_build_furniture_collision`; lo comprueba `tests/smoke/hut_smoke.gd`). Colisiones, luces, puerta y llamas siguen en el código del juego.
 """
 
 import math
@@ -745,7 +746,8 @@ WHITE = np.ones(3)
 
 def cauldron(root):
     rng = np.random.default_rng(50)
-    c = np.array([-HW + 0.8, 0.15, -0.2])
+    # Entre los pies de la cama y la capa del perchero (CAULDRON en apprentice_hut.gd).
+    c = np.array([-HW + 0.8, 0.15, -0.64])
     p = [lathe([(0.12, 0.1), (0.3, 0.13), (0.42, 0.25), (0.455, 0.36), (0.42, 0.47), (0.385, 0.51), (0.45, 0.54), (0.465, 0.575), (0.43, 0.59), (0.37, 0.56),
                 (0.36, 0.5), (0.0, 0.5)], 22, IRON, c, angle=45, gloss=IRON_GLOSS)]
     for k in range(3):

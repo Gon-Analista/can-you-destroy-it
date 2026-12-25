@@ -9,6 +9,22 @@ Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev
 
 **Cómo se probó:** capturas de frente, de lado y en el valle; pruebas rápidas de entrega y estaciones.
 
+## 2026-12-25 · Los muebles de la casa chocan y el caldero sale de la cama
+
+**Qué cambia** (pedido del equipo: "en la casa los muebles y cosas no tienen hitbox" y el caldero estaba metido en la cama).
+
+- **Dentro**: cama, caldero, mesa, taburete, baldas, chimenea, libros, escoba y perchero ya no se atraviesan ni se meten en la cámara.
+- **Fuera**: también chocan el barril, la leña, la calabaza, el farol y las jardineras.
+- **Techo y tejado**: saltando dentro ya no se atraviesa el techo.
+- **El caldero** está ahora entre la cama y el perchero, con hueco a los dos lados.
+
+![Antes y ahora](docs/capturas/casa_caldero.jpg)
+
+**Cómo se probó:** la nueva `hut_smoke` comprueba que los colliders cubren el modelo entero de muebles, caldero y chimenea, que el mago
+se para al andar contra ellos y que se sale por la puerta sin engancharse; también las pruebas que pasa la publicación, el tutorial,
+las estaciones, el movimiento y los bichos.
+**Pendiente:** nada.
+
 ## 2026-12-25 · El Envío directo pasa a ser la última mejora de recoger
 
 **Qué cambia** (pedido del equipo: "el envío directo del juego está demasiado roto, debería ser la mejora final o algo así"). Se
