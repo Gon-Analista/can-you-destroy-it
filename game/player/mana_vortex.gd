@@ -8,8 +8,9 @@ extends Node3D
 ## (`Player.gravity_collect`). Las Lágrimas del Núcleo no son fragmentos del pool: el Vórtice no
 ## las toca (se recogen a mano, como pide el GDD 6.1).
 ##
-## Se ve en los fragmentos, que brillan en su espiral, y se oye: un viento que gira y, por cada
-## uno que entra, un "fwip" con campanita que sube por la pentatónica. Alrededor del mago no se
+## Se ve en los fragmentos, que brillan en su espiral, y se oye: un viento grave que
+## gira. Lo que entra suena con la voz común de lo absorbido (`PickupVoice`), sin una nota por
+## pieza. Alrededor del mago no se
 ## dibuja nada (el equipo, 2026-12-25: "esa aura alrededor tuyo es demasiado, sacala").
 ## Lo crea el mago (Player) y va con él (top_level, sigue su posición).
 
@@ -17,15 +18,7 @@ const UPGRADE: StringName = &"vortex"
 const STAT: StringName = &"vortex_radius"
 const LOOP_SFX: AudioStream = preload("res://audio/sfx/amb_vortex_loop.ogg")
 const AWAKEN_SFX: AudioStream = preload("res://audio/sfx/sfx_vortex_awaken_01.ogg")
-const CATCH_SFX: Array[AudioStream] = [
-	preload("res://audio/sfx/sfx_vortex_catch_01.ogg"),
-	preload("res://audio/sfx/sfx_vortex_catch_02.ogg"),
-	preload("res://audio/sfx/sfx_vortex_catch_03.ogg"),
-]
-## Pentatónica de La (semitonos) por la que suben los "fwip" seguidos.
-const CATCH_LADDER: PackedInt32Array = [0, 2, 4, 7, 9, 12, 14, 16]
-const CATCH_GAP_SEC: float = 0.07
-const LOOP_DB := Vector2(-40.0, -9.0)
+const LOOP_DB := Vector2(-46.0, -13.0)
 const C_CYAN := Color(0.45, 0.85, 1.0)
 
 ## Fragmentos que ha llevado el Vórtice (pruebas y demo).
@@ -41,12 +34,7 @@ var _in_flight: int = 0
 ## 0..1: cuánto aspira ahora (suaviza el viento).
 var _activity: float = 0.0
 var _awake_seen: bool = false
-var _catch_at: float = -1.0
-var _catch_step: int = 0
-var _now: float = 0.0
 var _loop: AudioStreamPlayer
-var _catch_random: AudioStreamRandomizer
-var _catch_player: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -58,14 +46,6 @@ func _ready() -> void:
 	_loop.stream = LOOP_SFX  # bucle activado en la importación
 	_loop.volume_db = LOOP_DB.x
 	add_child(_loop)
-	_catch_random = SoundTakes.pool(CATCH_SFX, 1.03)
-	_catch_player = AudioStreamPlayer.new()
-	_catch_player.name = "Catch"
-	_catch_player.bus = &"SFX"
-	_catch_player.stream = _catch_random
-	_catch_player.max_polyphony = 4
-	_catch_player.volume_db = -9.0
-	add_child(_catch_player)
 	# Ya inscrito al cargar la partida: despierto sin ceremonia.
 	_awake_seen = GameState.has_upgrade(UPGRADE)
 	Events.upgrade_bought.connect(_on_upgrade_bought)
@@ -77,7 +57,6 @@ func is_active() -> bool:
 
 
 func _process(delta: float) -> void:
-	_now += delta
 	var radius: float = GameState.stat(STAT, 0.0)
 	if radius <= 0.0 or _player == null:
 		_loop.stop()
@@ -89,7 +68,7 @@ func _process(delta: float) -> void:
 		_catch_shards(radius, delta)
 	_activity = move_toward(_activity, 1.0 if _in_flight > 0 else 0.0, delta * 2.2)
 	_loop.volume_db = lerpf(LOOP_DB.x, LOOP_DB.y, sqrt(_activity))
-	_loop.pitch_scale = lerpf(0.9, 1.12, _activity)
+	_loop.pitch_scale = lerpf(0.92, 1.0, _activity)
 	if _activity > 0.01 and not _loop.playing:
 		_loop.play()
 	elif _activity <= 0.01 and _loop.playing:
@@ -135,13 +114,6 @@ func _on_vortexed(index: int) -> void:
 	caught_total += 1
 	if _player and _player.has_method(&"gravity_collect"):
 		_player.call(&"gravity_collect", index)
-	if _now - _catch_at < CATCH_GAP_SEC:
-		return
-	_catch_step = _catch_step + 1 if _now - _catch_at < 0.6 else 0
-	_catch_at = _now
-	var semis: int = CATCH_LADDER[_catch_step % CATCH_LADDER.size()]
-	_catch_player.pitch_scale = pow(2.0, float(semis) / 12.0)
-	_catch_player.play()
 
 
 ## Al inscribirlo: el remolino despierta con su ráfaga, el acorde y un aviso.

@@ -406,7 +406,7 @@ func _big_one_coming() -> bool:
 func _play_eat(type: ShardType, size: float) -> void:
 	if _eat_gap > 0.0 and size <= _eat_size + 0.05:
 		return
-	_eat_gap = lerpf(0.09, 0.4, size)
+	_eat_gap = lerpf(0.22, 0.45, size)
 	_eat_size = size
 	_mouth_player.stream = SoundTakes.of(EAT_SFX[type.id])
 	_mouth_player.pitch_scale = _rng.randf_range(0.94, 1.07)

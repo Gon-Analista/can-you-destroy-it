@@ -4,7 +4,6 @@ extends CharacterBody3D
 ## lanzador de hechizos y el post-proceso de contorno.
 
 const OUTLINE_SHADER: Shader = preload("res://fx/outline.gdshader")
-const TELEKINESIS_SFX: AudioStream = preload("res://audio/sfx/sfx_telekinesis_01.ogg")
 const STEP_SFX: Array[AudioStream] = [
 	preload("res://audio/sfx/sfx_step_grass_01.ogg"),
 	preload("res://audio/sfx/sfx_step_grass_02.ogg"),
@@ -465,7 +464,6 @@ func _update_telekinesis(delta: float) -> void:
 	var i: int = _shards.nearest(global_position, radius)
 	if i >= 0:
 		_telekinesis_timer = telekinesis_interval_sec
-		AudioDirector.play_sfx(TELEKINESIS_SFX, -8.0)
 		_collect(i)
 
 
