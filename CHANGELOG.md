@@ -2,6 +2,24 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · Las manos se ven claras y sin aura alrededor
+
+**Qué cambia** (pedido del equipo: "ahí tus manos se deben ver claramente, la luz esa arcoíris tiene demasiada presencia" y
+"esa aura alrededor tuyo es demasiado, sacala").
+
+- **Los rayos arcoíris de la Apoteosis** brillan un 60 % menos y llevan la mitad de color, al cargar y al golpear.
+- **Ningún rayo pasa por encima de las manos** y el oscurecido de la carga casi no las toca (`spell_cinema.gdshader`, con la
+  silueta `hands_mask`).
+- **Las manos ya no se queman en blanco** con la llama pegada a la palma: la luz de los hechizos tiene un tope
+  (`LAMP_MAX` en `wizard_hand.gdshader`).
+- **Fuera el aura del Vórtice**: el disco de cintas, las motas y la luz alrededor del mago. La mejora aspira igual, los
+  fragmentos siguen brillando en su espiral y se sigue oyendo.
+
+**Captura**: `docs/capturas/manos_claras_antes_ahora.jpg`.
+
+**Cómo se probó:** la misma escena grabada antes y ahora (nivel 12, Vórtice aspirando, lanzar y cargar), de noche, y la nueva también
+  de día; pasan `spell_cinema_smoke`, `hand_animator_smoke` y `milestones_smoke`.
+
 ## 2026-12-25 · El juego se actualiza solo al abrirlo
 
 **Qué cambia** (pedido del equipo: "actualizaciones automáticas con Cloudflare, que se actualice al entrar").
