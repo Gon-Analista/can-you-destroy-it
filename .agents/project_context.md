@@ -388,6 +388,7 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-25 | **Las Artes se explican en pantalla** (`SpellArt.guide`, `pointer`) y se lanzan aunque no haya cristal delante (`SpellArts.landing`). | Pedido del equipo: la Constelación no se entendía y el Corte parecía no funcionar. |
 | 2026-12-25 | **Fuera el Ojo del Cristal y la columna de luz de la Estrella fugaz**: el Don del Ojo pasa a `data/legacy/retired/` y devuelve sus Ecos al cargar; la estrella sigue cayendo, sin haz que la marque. | Pedido del equipo: "esas cosas azules sacalas" y "no sé qué es ese pilar de luz, pero sacalo". Un punto débil invisible no tendría sentido, así que se retira entero. |
 | 2026-12-25 | Las manos mandan sobre los efectos: los rayos de `SpellCinema` les pasan por detrás y la luz de los hechizos sobre ellas tiene tope. El Vórtice no dibuja nada alrededor del mago. | Pedido del equipo: "tus manos se deben ver claramente", "esa aura alrededor tuyo es demasiado". |
+| 2026-12-25 | Lecciones sueltas (`Lessons`, guardadas en `Progression.learned`) en el panel del tutorial: capa dura, elementos, mezclar y cada Arte, una vez y cuando pasa. `Tutorial.wanted_upgrade()` decide por qué estrella se abre el cielo. | Pedido del equipo: tutorial al día; lo tardío no cabe al principio y tantas palabras molestan. |
 
 ## 10. Preguntas abiertas
 

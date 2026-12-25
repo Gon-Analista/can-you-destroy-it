@@ -198,7 +198,7 @@ func _process(delta: float) -> void:
 		return
 	var at: Vector3 = _player.global_position
 	_fill_situation(at, delta)
-	_top = TOP if _sit.phase == Guidance.Phase.DONE else TOP_TUTORIAL
+	_top = TOP_TUTORIAL if _tutorial and _tutorial.is_showing() else TOP
 	wanted = Guidance.Kind.NONE if suppressed else Guidance.pick(_sit)
 	# Cambio de objetivo: el viejo se apaga deprisa y el nuevo entra con un salto.
 	if wanted != kind:

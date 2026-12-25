@@ -163,10 +163,11 @@ func _ready() -> void:
 	Events.shard_collected.connect(_on_shard_collected)
 	Events.shard_targeted.connect(_on_shard_targeted)
 	Events.recipe_discovered.connect(_on_recipe_discovered)
-	# Un elemento nuevo invita a probar combinaciones.
+	# Un elemento nuevo invita a probar combinaciones (el primero lo enseña el tutorial).
 	Events.upgrade_bought.connect(
 		func(id: StringName, _l: int) -> void:
-			if String(id).begins_with("awaken_"):
+			var taught: bool = Lessons.is_done(GameState.progression, Lessons.MIX)
+			if taught and String(id).begins_with("awaken_"):
 				Events.hint.emit(tr("¡ELEMENTO NUEVO! JÚNTALO CON LOS OTROS  ·  B LIBRO"), C_GOLD)
 	)
 	Events.shard_delivered.connect(_on_shard_delivered)

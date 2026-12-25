@@ -177,6 +177,7 @@ func start_run(prog: Progression, upgrades: Array[UpgradeNode]) -> void:
 		return
 	# Ya sabe jugar: sin tutorial (la casucha y su puerta siguen, es el momento de volver a verlo).
 	prog.tutorial_step = TUTORIAL_DONE
+	Lessons.mark_all(prog)
 	prog.mana += roundi(value(&"legacy_mana", 0.0))
 	if value(&"legacy_memory", 0.0) >= 1.0:
 		for r: StringName in remembered_recipes:

@@ -18,6 +18,9 @@ signal crystal_destroyed
 ## Se ha abierto una capa nueva del cristal (Corteza -> Manto Geódico -> ...).
 @warning_ignore("unused_signal")
 signal crystal_layer_changed(layer: CrystalLayerDef, index: int)
+## Un golpe del mago ha rebotado en `layer` por no tener nivel para ella.
+@warning_ignore("unused_signal")
+signal hit_too_weak(layer: CrystalLayerDef)
 @warning_ignore("unused_signal")
 signal geode_broken(position: Vector3)
 ## Un golpe dio en una Vena Resonante con su elemento débil (`element`: el de la vena).

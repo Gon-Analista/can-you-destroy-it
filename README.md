@@ -16,7 +16,12 @@ Abre `game/project.godot` con Godot 4.7 y pulsa F5.
 | Empezar / capturar ratón | Clic |
 | Mirar / moverse | Ratón / WASD |
 | Lanzar chispa (mano izq. / der.) | Clic izquierdo / derecho |
-| Recoger fragmento (mantener: en cadena) | F |
+| Juntar los hechizos de las dos manos (mantener: cargar) | Los dos clics a la vez |
+| Recoger fragmento (mantener: en cadena) / dar de comer al Tragón | F |
+| Mejoras (el cielo de constelaciones) | Tab |
+| Cambiar el elemento de la mano izq. / der. | Q / E |
+| Artes, según se aprenden | Z, X, C, V |
+| Libro de Combinaciones | B |
 | Soltar el ratón | Esc |
 | Nivel de chispa (sólo debug) | 1 a 5 |
 

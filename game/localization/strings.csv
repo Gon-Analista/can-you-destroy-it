@@ -207,6 +207,9 @@ VOLVIENDO AL TÍTULO,VOLVIENDO AL TÍTULO,BACK TO THE TITLE
 JUNTA LAS DOS MANOS PARA COMBINAR SUS ELEMENTOS,JUNTA LAS DOS MANOS PARA COMBINAR SUS ELEMENTOS,BRING BOTH HANDS TOGETHER TO COMBINE THEIR ELEMENTS
 EL TRAGÓN SE COME LOS FRAGMENTOS Y SUELTA MANÁ,EL TRAGÓN SE COME LOS FRAGMENTOS Y SUELTA MANÁ,THE GULPER EATS SHARDS AND SQUIRTS OUT MANA
 "TAB: MIRA AL CIELO, TUS MEJORAS SON ESTRELLAS","TAB: MIRA AL CIELO, TUS MEJORAS SON ESTRELLAS","TAB: LOOK UP, YOUR UPGRADES ARE STARS"
+"LANZAR GASTA RESERVA: SI SE ACABA, ESPERA Y VUELVE SOLA","LANZAR GASTA RESERVA: SI SE ACABA, ESPERA Y VUELVE SOLA","CASTING USES RESERVE: IF IT RUNS OUT, WAIT AND IT COMES BACK"
+"CUANTO MÁS ADENTRO DEL CRISTAL, MÁS NIVEL PIDEN SUS CAPAS","CUANTO MÁS ADENTRO DEL CRISTAL, MÁS NIVEL PIDEN SUS CAPAS","THE DEEPER THE CRYSTAL LAYER, THE HIGHER THE SPELL LEVEL IT NEEDS"
+"Z, X, C Y V: LAS ARTES, LOS HECHIZOS MÁS GRANDES","Z, X, C Y V: LAS ARTES, LOS HECHIZOS MÁS GRANDES","Z, X, C AND V: THE ARTS, THE BIGGEST SPELLS"
 CADA VENA DEL CRISTAL TIENE UN ELEMENTO DÉBIL,CADA VENA DEL CRISTAL TIENE UN ELEMENTO DÉBIL,EVERY CRYSTAL VEIN HAS A WEAK ELEMENT
 LOS GOLPES SEGUIDOS SUMAN RACHA Y A VECES RESUENAN,LOS GOLPES SEGUIDOS SUMAN RACHA Y A VECES RESUENAN,HITS IN A ROW BUILD A STREAK AND SOMETIMES RESONATE
 "CUANDO EL PILÓN SE LLENE, EL VALLE ESTARÁ SALVADO","CUANDO EL PILÓN SE LLENE, EL VALLE ESTARÁ SALVADO","WHEN THE PYLON IS FULL, THE VALLEY IS SAVED"
@@ -424,6 +427,14 @@ LA PREGUNTA ES RETÓRICA. CREEMOS.,LA PREGUNTA ES RETÓRICA. CREEMOS.,THE QUESTI
 ¡ESTÁ BIEN! ¡SÍ PUEDES!,¡ESTÁ BIEN! ¡SÍ PUEDES!,"FINE! YES, YOU CAN!"
 SIGUIENTE MEJORA RECOMENDADA: BOLSA DE APRENDIZ,SIGUIENTE MEJORA RECOMENDADA: BOLSA DE APRENDIZ,RECOMMENDED NEXT UPGRADE: APPRENTICE'S BAG
 ¡AHORA SÍ ERES UN MAGO! (CASI),¡AHORA SÍ ERES UN MAGO! (CASI),NOW YOU'RE A WIZARD! (ALMOST)
+SUBE LA POTENCIA DE TUS HECHIZOS,SUBE LA POTENCIA DE TUS HECHIZOS,RAISE THE POWER OF YOUR SPELLS
+%s Y %s: ELEMENTO DE CADA MANO,%s Y %s: ELEMENTO DE CADA MANO,%s AND %s: EACH HAND'S ELEMENT
+JUNTA DOS ELEMENTOS DISTINTOS,JUNTA DOS ELEMENTOS DISTINTOS,JOIN TWO DIFFERENT ELEMENTS
+PULSA %s: %s,PULSA %s: %s,PRESS %s: %s
+"Cada estrella es un nivel, y esta capa pide el %d.","Cada estrella es un nivel, y esta capa pide el %d.","Each star is one level, and this layer needs %d."
+Una mano para cada uno. O los dos iguales.,Una mano para cada uno. O los dos iguales.,One in each hand. Or the same in both.
+Los dos clics a la vez. Se apunta en el Libro (B).,Los dos clics a la vez. Se apunta en el Libro (B).,Both clicks at once. It goes in the Book (B).
+Gasta mucha Reserva y tarda en volver. Merece la pena.,Gasta mucha Reserva y tarda en volver. Merece la pena.,Uses a lot of Reserve and takes a while to return. Worth it.
 ...NI UN RASGUÑO.,...NI UN RASGUÑO.,...NOT EVEN A SCRATCH.
 ...TAMPOCO. QUÉ VERGÜENZA.,...TAMPOCO. QUÉ VERGÜENZA.,...NOPE. HOW EMBARRASSING.
 ¡1 DE DAÑO! ¡CAYÓ UN PEDACITO!,¡1 DE DAÑO! ¡CAYÓ UN PEDACITO!,1 DAMAGE! A TINY PIECE FELL!
@@ -432,20 +443,20 @@ ACÉRCATE AL CRISTAL,ACÉRCATE AL CRISTAL,WALK UP TO THE CRYSTAL
 CLIC IZQUIERDO: LANZA TU MAGIA,CLIC IZQUIERDO: LANZA TU MAGIA,LEFT CLICK: CAST YOUR MAGIC
 CLIC DERECHO: TU OTRA MANO,CLIC DERECHO: TU OTRA MANO,RIGHT CLICK: YOUR OTHER HAND
 CLIC IZQUIERDO: TU OTRA MANO,CLIC IZQUIERDO: TU OTRA MANO,LEFT CLICK: YOUR OTHER HAND
-LOS DOS CLICS A LA VEZ: JUNTA TUS HECHIZOS,LOS DOS CLICS A LA VEZ: JUNTA TUS HECHIZOS,BOTH CLICKS AT ONCE: JOIN YOUR SPELLS
+LOS DOS CLICS A LA VEZ,LOS DOS CLICS A LA VEZ,BOTH CLICKS AT ONCE
 RECOGE EL PEDACITO,RECOGE EL PEDACITO,PICK UP THE TINY PIECE
 DÁSELO AL TRAGÓN,DÁSELO AL TRAGÓN,FEED IT TO THE GULPER
 PULSA TAB Y MIRA AL CIELO,PULSA TAB Y MIRA AL CIELO,PRESS TAB AND LOOK UP AT THE SKY
 Sigue el camino. De cerca es aún más grande.,Sigue el camino. De cerca es aún más grande.,Follow the path. Up close it's even bigger.
 Tu mano izquierda guarda una chispa. Más o menos.,Tu mano izquierda guarda una chispa. Más o menos.,Your left hand holds a spark. Sort of.
 A lo mejor ésta tiene más ganas.,A lo mejor ésta tiene más ganas.,Maybe this one is keener.
-Mantén para cargar y suelta. Juntas son menos tímidas.,Mantén para cargar y suelta. Juntas son menos tímidas.,"Hold to charge, then release. Together they're less shy."
+Junta tus hechizos: mantén para cargar y suelta.,Junta tus hechizos: mantén para cargar y suelta.,"Join your spells: hold to charge, then release."
 Todo cristal cuenta. Hasta ése.,Todo cristal cuenta. Hasta ése.,Every crystal counts. Even that one.
-Sigue el rombo: está junto al Pilón.,Sigue el rombo: está junto al Pilón.,Follow the diamond: it's next to the Pylon.
-"Junta hechizos, recoge y dale de comer.","Junta hechizos, recoge y dale de comer.","Join spells, pick up and feed it."
-Inscribe «Potencia»: tu magia hará 2 de daño.,Inscribe «Potencia»: tu magia hará 2 de daño.,"Inscribe ""Power"": your magic will deal 2 damage."
-Consigue maná para mejorar la Bola de Fuego.,Consigue maná para mejorar la Bola de Fuego.,Earn mana to upgrade Fireball.
-Inscribe la primera mejora de Bola de Fuego.,Inscribe la primera mejora de Bola de Fuego.,Inscribe the first Fireball upgrade.
+"Es ese hámster enorme. Cristal entra, maná sale.","Es ese hámster enorme. Cristal entra, maná sale.","It's that huge hamster. Crystal goes in, mana comes out."
+"Junta las manos, recoge y dale de comer. Otra vez.","Junta las manos, recoge y dale de comer. Otra vez.","Join your hands, pick up and feed it. Again."
+Tus mejoras son estrellas. Compra «Chispa»: 2 de daño.,Tus mejoras son estrellas. Compra «Chispa»: 2 de daño.,"Your upgrades are stars. Buy ""Spark"": 2 damage."
+"Lanzar gasta Reserva. Si se acaba, espera: vuelve sola.","Lanzar gasta Reserva. Si se acaba, espera: vuelve sola.","Casting uses Reserve. If it runs out, wait: it comes back."
+Compra la estrella «Bola de Fuego»: tus manos juntas.,Compra la estrella «Bola de Fuego»: tus manos juntas.,"Buy the ""Fireball"" star: your joined hands."
 [F] ABRIR LA PUERTA,[F] ABRIR LA PUERTA,[F] OPEN THE DOOR
 EL CRISTAL MADRE,EL CRISTAL MADRE,THE MOTHER CRYSTAL
 EL VALLE DESPIERTA: AURORAS DE MANÁ,EL VALLE DESPIERTA: AURORAS DE MANÁ,THE VALLEY AWAKENS: MANA AURORAS

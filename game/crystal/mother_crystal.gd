@@ -753,6 +753,8 @@ func _too_hard(hit: SpellHit) -> void:
 	if hit.by_player and not core_answered and _now - _hard_hint_at > 5.0:
 		_hard_hint_at = _now
 		Events.hint.emit(CrystalHardness.why(layer, hit.level), layer.col_light.lightened(0.3))
+		if hit.level < layer.min_level and not layer.immune:
+			Events.hit_too_weak.emit(layer)
 	set_process(true)
 
 
