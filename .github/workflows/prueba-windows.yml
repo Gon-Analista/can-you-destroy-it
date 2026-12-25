@@ -47,7 +47,7 @@ jobs:
             python -m http.server 8127 -d out/updates >/dev/null 2>&1 &
             sleep 3; ARG=(-- --updates-url=http://127.0.0.1:8127); fi
           curl -fsSL -o g.zip https://github.com/godotengine/godot/releases/download/4.7-stable/Godot_v4.7-stable_win64.exe.zip
-          unzip -q g.zip -d g; ls g
+          python -m zipfile -e g.zip g; ls g
           timeout 60 g/Godot_v4.7-stable_win64_console.exe --headless --script "$(cygpath -w $PWD/out/tls.gd)" -- "$(cygpath -m $PWD/out/ca_bundle.crt)" 2>&1 | grep -v "BUG\|string_name" || true
           U="$APPDATA/Godot/app_userdata/Can you destroy it-"
           cd out/juego; ls -la
@@ -55,7 +55,7 @@ jobs:
           timeout 120 ./juego.exe --headless --log-file r1.log "${ARG[@]}" || echo "salida $?"; grep -v "BUG\|string_name" r1.log
           sleep 8; echo "== reiniciado solo:"; tasklist | grep -i juego || echo no
           taskkill //F //IM juego.exe //T || true
-          ls -la "$U/updates"; head -c 200 "$U/updates/state.json"; echo; grep -o '"boots.*\|"seen.*' "$U/updates/state.json" | head
+          ls -la "$U/updates" || true
           echo "== segunda vez"
           timeout 25 ./juego.exe --headless --log-file r2.log "${ARG[@]}" || echo "salida $?"; grep -v "BUG\|string_name" r2.log
           taskkill //F //IM juego.exe //T || true
