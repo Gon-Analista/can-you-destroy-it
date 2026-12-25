@@ -6,7 +6,7 @@ Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev
 
 **Qué cambia** (pedido del equipo: "el hámster te pedí alejarlo un poco del camino, y a su pylon también").
 
-- **El Tragón queda a unos 18 m del camino de la casucha** (antes a 11, y a 5 al principio) y el Pilón a 26 (antes a 19).
+- **El Tragón queda a unos 14 m del camino de la casucha** (antes a 11, y a 5 al principio) y el Pilón a 22 (antes a 19).
 - El sendero que sale de delante del cristal llega hasta su boca, con sus faroles.
 - Ninguna roca lo tapa a quien sale de la casucha o viene por el camino.
 
