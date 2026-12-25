@@ -58,6 +58,11 @@ MESA DE RUNAS: SELLADA HASTA EL PILÓN AL %d %%,MESA DE RUNAS: SELLADA HASTA EL 
 [F] MESA DE RUNAS,[F] MESA DE RUNAS,[F] RUNE TABLE
 ¡LA MESA DE RUNAS DESPIERTA! (JUNTO AL SANTUARIO),¡LA MESA DE RUNAS DESPIERTA! (JUNTO AL SANTUARIO),THE RUNE TABLE AWAKENS! (BY THE SANCTUM)
 [F] VITRINA DEL BÁCULO,[F] VITRINA DEL BÁCULO,[F] STAFF DISPLAY CASE
+APUNTA Y HAZ CLIC: PONES UNA ESTRELLA,APUNTA Y HAZ CLIC: PONES UNA ESTRELLA,AIM AND CLICK: YOU PLACE A STAR
+MIRA A OTRO LADO Y HAZ CLIC: PONES OTRA,MIRA A OTRO LADO Y HAZ CLIC: PONES OTRA,LOOK SOMEWHERE ELSE AND CLICK: PLACE ANOTHER
+UNA MÁS Y YA PUEDES CERRAR LA FIGURA,UNA MÁS Y YA PUEDES CERRAR LA FIGURA,ONE MORE AND YOU CAN CLOSE THE SHAPE
+PINCHA LA PRIMERA: SE CIERRA Y CAE EL CIELO,PINCHA LA PRIMERA: SE CIERRA Y CAE EL CIELO,CLICK THE FIRST ONE: IT CLOSES AND THE SKY FALLS
+¡CLIC! AQUÍ SE CIERRA,¡CLIC! AQUÍ SE CIERRA,CLICK! IT CLOSES HERE
 NO HAY FRAGMENTOS SUELTOS EN EL VALLE,NO HAY FRAGMENTOS SUELTOS EN EL VALLE,NO LOOSE SHARDS IN THE VALLEY
 GRAVEDAD: %d FRAGMENTOS,GRAVEDAD: %d FRAGMENTOS,GRAVITY: %d SHARDS
 +%d FRAGMENTOS DEL POZO,+%d FRAGMENTOS DEL POZO,+%d SHARDS FROM THE WELL
@@ -71,6 +76,7 @@ OPCIONES,OPCIONES,OPTIONS
 SALIR,SALIR,QUIT
 CLIC IZQ,CLIC IZQ,L CLICK
 CLIC DER,CLIC DER,R CLICK
+CIERRA AQUÍ,CIERRA AQUÍ,CLOSE HERE
 REINICIAR,REINICIAR,RESTART
 DEPURACIÓN,DEPURACIÓN,DEBUG
 ALT+F1 · ESC,ALT+F1 · ESC,ALT+F1 · ESC
@@ -349,7 +355,7 @@ Late muy dentro del Cristal Madre: excava hasta el Corazón Cristalino.,Late muy
 CATACLISMO,CATACLISMO,CATACLYSM
 EXTINCIÓN,EXTINCIÓN,EXTINCTION
 FIN DEL MUNDO,FIN DEL MUNDO,WORLD'S END
-"Con las dos manos ya no es un hechizo: es una bomba, con su cúpula, su anillo y su hongo.","Con las dos manos ya no es un hechizo: es una bomba, con su cúpula, su anillo y su hongo.","With both hands it's no longer a spell: it's a bomb, with its dome, its ring and its mushroom cloud."
+"Con las dos manos ya no es un hechizo: es una bomba, con su cúpula, su anillo y su pilar de luz.","Con las dos manos ya no es un hechizo: es una bomba, con su cúpula, su anillo y su hongo.","With both hands it's no longer a spell: it's a bomb, with its dome, its ring and its pillar of light."
 Una bomba todavía más grande. El valle entero se entera.,Una bomba todavía más grande. El valle entero se entera.,An even bigger bomb. The whole valley hears about it.
 El último nivel. No hay nada más fuerte.,El último nivel. No hay nada más fuerte.,The last level. Nothing is stronger.
 MAGO,MAGO,WIZARD
@@ -449,13 +455,13 @@ NUEVAS BANDERAS EN EL CASTILLO,NUEVAS BANDERAS EN EL CASTILLO,NEW BANNERS ON THE
 LOS CAMPANARIOS BRILLAN CON TU MANÁ,LOS CAMPANARIOS BRILLAN CON TU MANÁ,THE BELL TOWERS GLOW WITH YOUR MANA
 TODO EL VALLE CELEBRA TU MANÁ,TODO EL VALLE CELEBRA TU MANÁ,THE WHOLE VALLEY CELEBRATES YOUR MANA
 Constelación,Constelación,Constellation
-CLIC CLAVA ESTRELLAS · CIERRA LA FIGURA EN LA PRIMERA,CLIC CLAVA ESTRELLAS · CIERRA LA FIGURA EN LA PRIMERA,CLICK TO PIN STARS · CLOSE THE SHAPE ON THE FIRST ONE
+CADA CLIC PONE UNA ESTRELLA DONDE MIRAS,CADA CLIC PONE UNA ESTRELLA DONDE MIRAS,EACH CLICK PLACES A STAR WHERE YOU LOOK
 Corte Dimensional,Corte Dimensional,Dimensional Cut
 ARRASTRA CON EL CLIC PARA CORTAR EL AIRE,ARRASTRA CON EL CLIC PARA CORTAR EL AIRE,HOLD CLICK AND DRAG TO CUT THE AIR
 Dragón de Escarcha,Dragón de Escarcha,Frost Dragon
 SIGUE TU MIRADA · TUS MANOS SIGUEN LIBRES,SIGUE TU MIRADA · TUS MANOS SIGUEN LIBRES,IT FOLLOWS YOUR GAZE · YOUR HANDS STAY FREE
 Forja Solar,Forja Solar,Solar Forge
-CLIC IZQ LO ALIMENTA · CLIC DER LO COMPRIME · Z LO SUELTA,CLIC IZQ LO ALIMENTA · CLIC DER LO COMPRIME · Z LO SUELTA,L CLICK FEEDS IT · R CLICK COMPRESSES IT · Z LETS IT GO
+MANTÉN LOS DOS CLICS PARA QUE CREZCA · Z LO SUELTA,MANTÉN LOS DOS CLICS PARA QUE CREZCA · Z LO SUELTA,HOLD BOTH CLICKS TO GROW IT · Z LETS IT GO
 Babosín,Babosín,Sluggo
 Cíclope saltarín,Cíclope saltarín,Hoppy Cyclops
 Dientón,Dientón,Bucktooth
@@ -691,7 +697,7 @@ Fin del Mundo: Arcano,Fin del Mundo: Arcano,World's End: Arcane
 "Arte (tecla C). El tiempo se frena: clava estrellas en el cristal y únelas. Si cierras la figura, el cielo entero descarga dentro. Sube con la Potencia del Rayo.","Arte (tecla C). El tiempo se frena: clava estrellas en el cristal y únelas. Si cierras la figura, el cielo entero descarga dentro. Sube con la Potencia del Rayo.",Art (C key). Time slows down: pin stars on the crystal and link them. Close the shape and the whole sky strikes inside it. Grows with Lightning Power.
 Sin aprender,Sin aprender,Not learned
 Aprendida,Aprendida,Learned
-"Arte (tecla X). El tiempo se para: dibuja cortes en el aire con el ratón. Cuando vuelve a correr, salen uno tras otro y parten el cristal. Sube con la Potencia del Arcano.","Arte (tecla X). El tiempo se para: dibuja cortes en el aire con el ratón. Cuando vuelve a correr, salen uno tras otro y parten el cristal. Sube con la Potencia del Arcano.",Art (X key). Time stops: draw cuts in the air with the mouse. When it flows again they fly out one after another and split the crystal. Grows with Arcane Power.
+"Arte (tecla X). El tiempo se para: tira tajos en el aire con el ratón. Cuando vuelve a correr, cada uno corta el cristal por su línea y el trozo resbala y se cae. Sube con la Potencia del Arcano.","Arte (tecla X). El tiempo se para: tira tajos en el aire con el ratón. Cuando vuelve a correr, cada uno corta el cristal por su línea y el trozo resbala y se cae. Sube con la Potencia del Arcano.","Art (X key). Time stops: slash the air with the mouse. When it starts again, each slash cuts the crystal along its line and the piece slides off and falls. Grows with Arcane Power."
 "Arte (tecla V). Un dragón de hielo persigue tu mirada unos segundos, perfora el cristal a dentelladas y lo congela. Tus manos siguen libres. Sube con la Potencia de la Escarcha.","Arte (tecla V). Un dragón de hielo persigue tu mirada unos segundos, perfora el cristal a dentelladas y lo congela. Tus manos siguen libres. Sube con la Potencia de la Escarcha.","Art (V key). An ice dragon chases your gaze for a few seconds, biting through the crystal and freezing it. Your hands stay free. Grows with Frost Power."
 "Arte (tecla Z). Forja un sol en lo alto: clic izquierdo lo alimenta, clic derecho lo comprime. Luego baja solo y se hunde en el cristal mientras sigues lanzando. Sube con la Potencia de la Chispa.","Arte (tecla Z). Forja un sol en lo alto: clic izquierdo lo alimenta, clic derecho lo comprime. Luego baja solo y se hunde en el cristal mientras sigues lanzando. Sube con la Potencia de la Chispa.","Art (Z key). Forge a sun up high: left click feeds it, right click compresses it. Then it comes down by itself and sinks into the crystal while you keep casting. Grows with Spark Power."
 Lanzamiento continuo,Lanzamiento continuo,Continuous Casting

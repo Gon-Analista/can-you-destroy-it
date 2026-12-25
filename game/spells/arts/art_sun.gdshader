@@ -1,6 +1,7 @@
 shader_type spatial;
 // El sol de la Forja Solar: esfera que hierve (células de plasma que suben y se hunden, manchas y
-// filamentos), con el limbo encendido. `density` 0..1: comprimido, pasa de naranja a blanco azulado.
+// filamentos), con el limbo encendido. `density` 0..1: comprimido, hierve más
+// deprisa y se le abren más vetas de fuego; nunca pierde su naranja y su oro.
 // Tapa con su color (no se lava sobre el cristal claro) y sólo las vetas calientes florecen.
 render_mode unshaded, blend_premul_alpha, depth_draw_always, cull_back, fog_disabled, shadows_disabled;
 
@@ -32,13 +33,13 @@ void fragment() {
 	veins = pow(clamp(veins, 0.0, 1.0), 6.0);
 	float heat = smoothstep(0.25, 0.75, cells);
 	vec3 dark = color.rgb * vec3(0.55, 0.22, 0.12);
-	vec3 white = mix(hot.rgb, vec3(0.75, 0.9, 1.0), density);
-	vec3 base = mix(color.rgb, mix(hot.rgb, vec3(0.45, 0.68, 1.0), density), 0.25 + 0.75 * density);
-	vec3 c = mix(mix(dark, base, density * 0.7), base, heat);
-	c = mix(c, white, smoothstep(0.62, 0.82, cells));
-	c += white * veins * (0.35 + 0.25 * density) * energy;
+	vec3 gold = mix(hot.rgb, vec3(1.0, 0.74, 0.2), density * 0.6);
+	vec3 base = mix(color.rgb, gold, 0.25 + 0.15 * density);
+	vec3 c = mix(dark, base, heat);
+	c = mix(c, gold, smoothstep(0.62, 0.82, cells));
+	c += gold * veins * (0.35 + 0.3 * density) * energy;
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.2);
-	c += mix(color.rgb, white, density) * rim * (0.8 + 0.6 * pulse) * energy;
+	c += mix(color.rgb, gold, 0.4 * density) * rim * (0.8 + 0.6 * pulse) * energy;
 	float world_fade = world_soft_fade(SCREEN_UV, VERTEX, INV_PROJECTION_MATRIX, 2.5);
 	ALBEDO = c * world_fade;
 	ALPHA = world_fade;

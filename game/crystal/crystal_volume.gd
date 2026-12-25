@@ -141,10 +141,10 @@ func sample(arr: PackedFloat32Array, p: Vector3, outside: float) -> float:
 
 ## Capa de un punto: por profundidad bajo la superficie original, salvo el Núcleo (esfera).
 func layer_at(p: Vector3) -> int:
-	return _layer_of(sample(depth, p, 0.0), p)
+	return layer_of(sample(depth, p, 0.0), p)
 
 
-func _layer_of(d: float, p: Vector3) -> int:
+func layer_of(d: float, p: Vector3) -> int:
 	if p.distance_squared_to(core_center) < core_radius * core_radius:
 		return layer_density.size() - 1
 	var idx: int = 0
@@ -192,7 +192,7 @@ func nearest_solid(from: Vector3, allowed: int) -> Vector3:
 					continue
 				var p: Vector3 = origin + Vector3(x, y, z) * cell
 				var d: float = p.distance_squared_to(from)
-				if d < best_d and (allowed >> _layer_of(depth[row + x], p)) & 1 == 1:
+				if d < best_d and (allowed >> layer_of(depth[row + x], p)) & 1 == 1:
 					best_d = d
 					best = p
 	return best
@@ -212,7 +212,7 @@ func highest_solid(from_y: float, allowed: int) -> Vector3:
 				if sdf[row + x] >= 0.0:
 					continue
 				var p: Vector3 = origin + Vector3(x, y, z) * cell
-				if (allowed >> _layer_of(depth[row + x], p)) & 1 == 1:
+				if (allowed >> layer_of(depth[row + x], p)) & 1 == 1:
 					found.append(p)
 					sum += p
 		if found.is_empty():
@@ -269,7 +269,7 @@ func carve(
 	var total: float = 0.0
 	# Es el bucle más caliente del juego (un cráter grande pasa por decenas de miles de celdas en
 	# el hilo principal): sólo recorre las celdas dentro de la esfera (cuerda de cada fila), sin
-	# raíces (k^2 = d^2 / r^2) y con `_layer_of`, `_fill` y `_touch` metidos a mano.
+	# raíces (k^2 = d^2 / r^2) y con `layer_of`, `fill` y `touch` metidos a mano.
 	var r2: float = r_cells * r_cells
 	var inv_r2: float = 1.0 / r2
 	var inv_cell: float = 1.0 / cell
@@ -360,15 +360,15 @@ func carve_sphere(center: Vector3, radius: float, allowed: int) -> Dictionary:
 				var old: float = sdf[i]
 				if nv <= old:
 					continue
-				var layer: int = _layer_of(depth[i], wp)
+				var layer: int = layer_of(depth[i], wp)
 				if (allowed >> layer) & 1 == 0:
 					continue
 				sdf[i] = nv
-				var lost: float = _fill(old) - _fill(nv)
+				var lost: float = fill(old) - fill(nv)
 				if lost > 0.0:
 					by_layer[layer] += lost * vol * layer_density[layer]
 					total += lost * vol * layer_density[layer]
-				_touch(touched, x, y, z)
+				touch(touched, x, y, z)
 	return {"essence": total, "by_layer": by_layer, "chunks": touched.keys()}
 
 
@@ -440,13 +440,13 @@ func carve_facet(
 				var nv: float = -maxf(side, inward - floor_at)
 				if nv <= old:
 					continue
-				var layer: int = _layer_of(depth[i], wp)
+				var layer: int = layer_of(depth[i], wp)
 				if (allowed >> layer) & 1 == 0:
 					continue
 				if apply:
 					sdf[i] = nv
-					_touch(touched, x, y, z)
-				var lost: float = _fill(old) - _fill(nv)
+					touch(touched, x, y, z)
+				var lost: float = fill(old) - fill(nv)
 				if lost > 0.0:
 					var e: float = lost * vol * layer_density[layer]
 					by_layer[layer] += e
@@ -466,12 +466,12 @@ func normal_at(p: Vector3) -> Vector3:
 
 
 ## Fracción llena de la celda de un punto con distancia `d` (igual que en el horneado).
-func _fill(d: float) -> float:
+func fill(d: float) -> float:
 	return clampf(0.5 - d / cell, 0.0, 1.0)
 
 
 ## Un punto pertenece a su trozo y, si está en el borde, también a los vecinos de abajo.
-func _touch(touched: Dictionary[int, bool], x: int, y: int, z: int) -> void:
+func touch(touched: Dictionary[int, bool], x: int, y: int, z: int) -> void:
 	# La división entera es a propósito: el índice del trozo de una celda.
 	@warning_ignore_start("integer_division")
 	var cx0: int = clampi((x - 1) / chunk, 0, chunks.x - 1)
@@ -487,7 +487,7 @@ func _touch(touched: Dictionary[int, bool], x: int, y: int, z: int) -> void:
 				touched[cx + chunks.x * (cy + chunks.y * cz)] = true
 
 
-## `_touch` para un tramo de fila (x de `x0` a `x1`, en `y`, `z`): los mismos trozos que marcar
+## `touch` para un tramo de fila (x de `x0` a `x1`, en `y`, `z`): los mismos trozos que marcar
 ## cada celda, con una sola pasada por fila.
 func _touch_row(touched: Dictionary[int, bool], x0: int, x1: int, y: int, z: int) -> void:
 	# La división entera es a propósito: el índice del trozo de una celda.

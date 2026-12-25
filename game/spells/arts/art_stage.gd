@@ -23,6 +23,7 @@ const PILLARS: int = 9
 const RINGS: int = 3
 const CHUNKS: int = 26
 const STREAKS: int = 26
+const DUSTS: int = 4
 ## Remate: lo que dura, y la cámara lenta con la que empieza (segundos reales y velocidad).
 const FINALE_SEC: float = 2.6
 const SLOW_SEC: float = 0.55
@@ -74,6 +75,9 @@ var _rain_next: float = 0.0
 var _rain_at: Vector3
 var _rain_radius: float = 10.0
 var _next_streak: int = 0
+var _next_chunk: int = 0
+var _dust: Array[GPUParticles3D] = []
+var _next_dust: int = 0
 
 
 func _ready() -> void:
@@ -133,6 +137,12 @@ func _ready() -> void:
 		SpellArt.mat(s.mesh).set_shader_parameter(&"seed", float(i))
 		add_child(s.mesh)
 		_streaks.append(s)
+	for i: int in DUSTS:
+		var dust: GPUParticles3D = HdFx.smoke(22, 6.0, Color(0.72, 0.8, 0.92))
+		dust.lifetime = 2.2
+		dust.top_level = true
+		add_child(dust)
+		_dust.append(dust)
 	set_process(false)
 
 
@@ -321,6 +331,35 @@ func _throw_chunks(at: Vector3, normal: Vector3, level: int) -> void:
 		c.mesh.visible = true
 
 
+## Una pieza de cristal de `radius` m se rompe contra el suelo en `at`: polvo a ras de tierra y
+## cascotes pesados que apenas saltan. Ni luces ni cúpula: es piedra que cae, no una explosión.
+func crumble(at: Vector3, radius: float, layer: int) -> void:
+	var shards := get_tree().get_first_node_in_group(&"shard_pool") as ShardPool
+	if shards:
+		for i: int in clampi(roundi(radius * 0.7), 4, 11):
+			var c: Chunk = _chunks[_next_chunk]
+			c.mesh.mesh = shards.debris_mesh(_next_chunk)
+			c.mesh.material_override = shards.debris_material(layer)
+			_next_chunk = (_next_chunk + 1) % CHUNKS
+			var out := Vector3(randf_range(-1, 1), 0.0, randf_range(-1, 1))
+			c.at = at + out * radius * 0.6 + Vector3.UP * randf_range(0.2, 0.9) * radius
+			c.vel = out * radius * 0.7 + Vector3.UP * randf_range(1.0, 5.0)
+			c.spin = Vector3(randf(), randf(), randf()).normalized()
+			c.size = clampf(radius * randf_range(0.08, 0.22), 0.3, 4.0)
+			c.age = 0.0
+			c.mesh.visible = true
+	var dust: GPUParticles3D = _dust[_next_dust]
+	_next_dust = (_next_dust + 1) % DUSTS
+	dust.global_position = at + Vector3.UP * radius * 0.2
+	HdFx.set_smoke_size(dust, clampf(radius * 1.1, 2.5, 16.0))
+	var pm: ParticleProcessMaterial = dust.process_material
+	pm.emission_sphere_radius = radius * 0.8
+	pm.initial_velocity_max = 2.0 + radius * 0.4
+	dust.restart()
+	dust.emitting = true
+	set_process(true)
+
+
 ## Lluvia de luz sobre un círculo de `radius` m alrededor de `at` durante `sec` s: estrellas
 ## fugaces, brasas o hielo, según los colores del Arte.
 func rain(art: SpellArt, at: Vector3, radius: float, sec: float) -> void:
@@ -458,6 +497,9 @@ func warm_up(at: Vector3) -> void:
 		_streaks[0].mesh, PackedVector3Array([at, at + Vector3.UP]), 0.1, at + Vector3.BACK * 5.0
 	)
 	_streaks[0].mesh.visible = true
+	_dust[0].global_position = at
+	_dust[0].restart()
+	_dust[0].emitting = true
 	_sky.global_position = arts.camera.global_position
 	SpellArt.mat(_sky).set_shader_parameter(&"amount", 0.01)
 	_mood_mat.set_shader_parameter(&"amount", 0.0)

@@ -51,6 +51,34 @@ segundos" y "que una vez lo actives se quede activada").
 **Cómo se probó:** nueva prueba `tests/smoke/crystal_regrow_smoke.gd` (regenera varias veces, también desde el Núcleo, y las mallas
   quedan como al empezar); siguen pasando las del cristal, el final, las Lágrimas, el menú, las opciones y el arranque.
 **Pendiente:** medir en un PC con tarjeta gráfica si se nota un tirón al regenerar un cristal muy roto.
+## 2026-12-25 · El Corte corta de verdad, el sol no se vuelve blanco y la Constelación se explica sola
+
+**Qué cambia** (pedidos del equipo: "un corte fino como si fueras Zoro, cortar un cristal por la mitad y que caiga", "que el
+sol no se vuelva blanco", "su HUD más lejos del medio y que crezca más lento", "no entiendo cómo usar el de las estrellas",
+"el corte no se puede usar si no hay cristal").
+
+- **Corte Dimensional**: ya no estalla. Cada trazo es un tajo recto y fino que deja sólo una línea; un instante después, el
+  trozo de cristal que ha separado resbala por ella, cae rodando y se rompe contra el suelo. Una punta que quepa en el daño
+  cae entera; del resto de la montaña sale una losa. El daño es el de antes.
+- **Forja Solar**: siempre naranja y dorado. Crece más despacio (5 s con los dos clics a la vez), con un latido y un anillo en
+  cada cuarto, y sus barras están a los lados y abajo.
+- **Constelación**: el juego dice el paso siguiente, una flecha señala la estrella que cierra la figura, poner la última la
+  cierra sola y hay 10 s en vez de 7.
+- **Las cuatro Artes funcionan sin cristal delante**: antes, la Constelación no dejaba poner estrellas y los cortes se iban sin
+  hacer nada.
+
+**Capturas**: `docs/capturas/arte_corte.jpg`, `arte_sol.jpg`, `arte_constelacion.jpg`.
+
+**Cómo se probó:** `arts_smoke` (las piezas se separan, descuentan y se rompen), nueva `arts_sky_smoke` (las cuatro mirando al
+  cielo) y `arts_measure`.
+
+## 2026-12-25 · Sin hongo nuclear en los hechizos de nivel 13 a 15
+
+**Qué cambia** (pedido del equipo: "ese hongo nuclear no tiene sentido, sácalo, además es feo").
+
+- Al impactar, `NukeBlast` ya no levanta el hongo. Quedan la cúpula, el anillo, la columna de luz, la sacudida y el sonido;
+  el daño es el mismo. La ficha del nivel 13 en el Grimorio ya no lo nombra.
+- **Cómo se probó:** `arts_smoke`, `localization_smoke` y `spell_levels_smoke`; captura nueva en `docs/capturas/nuke_15.jpg`.
 
 ## 2026-12-25 · El juego se actualiza solo al abrirlo
 
