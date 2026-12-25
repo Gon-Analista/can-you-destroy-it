@@ -250,6 +250,16 @@ func aim() -> Dictionary:
 	return caster.aim_point()
 
 
+## Lo que hay debajo de un punto del aire (el cristal o el suelo), como el resultado de `aim`: ahí
+## cae un Arte lanzado mirando al cielo.
+func landing(from: Vector3) -> Dictionary:
+	var r: Dictionary = cast_ray(from, from + Vector3.DOWN * 400.0)
+	if not r.is_empty():
+		return r
+	var at := Vector3(from.x, Valley.ground_height(from.x, from.z), from.z)
+	return {"position": at, "normal": Vector3.UP, "collider": null}
+
+
 func circles() -> MagicCircles:
 	return caster.circles()
 

@@ -53,6 +53,16 @@ func gauges() -> Vector2:
 	return Vector2(-1.0, -1.0)
 
 
+## Qué hacer ahora mismo, sin traducir, para el HUD (por defecto, cómo se maneja).
+func guide() -> String:
+	return def.how
+
+
+## Punto (global) que el HUD señala con una flecha y su rótulo, o `Vector3.INF`.
+func pointer() -> Vector3:
+	return Vector3.INF
+
+
 ## Pantalla de carga: enseña sus efectos en `at` para compilar los shaders.
 func warm_up(_at: Vector3) -> void:
 	pass

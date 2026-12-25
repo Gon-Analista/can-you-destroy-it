@@ -4,8 +4,10 @@ extends SceneTree
 ##   res://tests/tools/arts_shots.gd -- --autoplay --no-cast --out=/tmp/artes
 ##   --arts=solar_forge,frost_dragon,constellation,dimensional_cut [--level=8] [--every=3]
 ##   [--after=110] [--hud] [--pitch=5] [--calm] [--warm=4]
+##   [--cuts=10]
 ## `--calm`: el cristal no se resquebraja (en una partida nueva, su destello tapa el hechizo).
 ## `--warm`: fotogramas que se dibujan con el calentamiento en marcha.
+## `--cuts`: cuántos tajos del Corte Dimensional (el primero, casi llano).
 ## `nuke` en --arts: sólo la bomba (NukeBlast) sobre lo que se mira, sin hechizo.
 
 var _arts: Node
@@ -90,10 +92,8 @@ func _shoot(frames: int) -> void:
 
 func _play_solar_forge(sun: Node, _head: Node3D) -> void:
 	sun.call(&"feed", true)
-	await _shoot(56)
-	sun.call(&"feed", false)
 	sun.call(&"press", true)
-	await _shoot(46)
+	await _shoot(165)
 	_arts.call(&"finish")
 
 
@@ -130,10 +130,10 @@ func _play_constellation(stars: Node, head: Node3D) -> void:
 
 func _play_dimensional_cut(cut: Node, _head: Node3D) -> void:
 	var pips: Vector2i = cut.call(&"pips")
-	var total: int = pips.y
+	var total: int = mini(pips.y, int(_arg("cuts", "10")))
 	await _shoot(8)
 	for k: int in total:
-		var a: float = 0.5 + float(k) * 2.2
+		var a: float = 0.25 + float(k) * 2.2
 		var c := Vector2(0.5 + 0.05 * sin(k * 2.0), 0.4)
 		var half := Vector2(cos(a) * 0.23, sin(a) * 0.28)
 		cut.call(&"point", c - half)

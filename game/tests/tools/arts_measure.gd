@@ -68,10 +68,8 @@ func _play(id: StringName, head: Node3D) -> float:
 	match id:
 		&"solar_forge":
 			art.call(&"feed", true)
-			await _wait(60)
-			art.call(&"feed", false)
 			art.call(&"press", true)
-			await _wait(50)
+			await _wait(156)
 			_arts.call(&"finish")
 		&"constellation":
 			var home: Vector3 = head.rotation
@@ -92,6 +90,12 @@ func _play(id: StringName, head: Node3D) -> float:
 					await _wait(1)
 				art.call(&"end_cut")
 			_arts.call(&"finish")
+			await _wait(60)
+			# Las piezas se calculan en otro hilo y aquí los fotogramas vuelan.
+			var falling: Node = art.get_node(^"FallingCrystal")
+			var end: int = Time.get_ticks_msec() + 40000
+			while Time.get_ticks_msec() < end and VariantCast.to_bool(falling.call(&"is_busy")):
+				await process_frame
 	return await _wait(330)
 
 

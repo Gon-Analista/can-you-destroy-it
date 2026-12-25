@@ -74,12 +74,15 @@ func _solar(i: int) -> void:
 	var before: int = _progression.essence
 	var sun: Node = _art(&"solar_forge")
 	_check(_begin(i), "Forja Solar: empieza")
+	var small: float = sun.call(&"show_radius")
 	sun.call(&"feed", true)
-	await _wait(1.0)
 	sun.call(&"press", true)
-	await _wait(0.6)
-	_check(VariantCast.to_float(sun.get(&"mass")) > 0.3, "el sol crece con el clic izquierdo")
+	await _wait(1.8)
+	_check(VariantCast.to_float(sun.get(&"mass")) > 0.25, "el sol crece con el clic izquierdo")
 	_check(VariantCast.to_float(sun.get(&"density")) > 0.2, "y se comprime con el derecho")
+	_check(
+		VariantCast.to_float(sun.call(&"show_radius")) > small * 1.5, "con los dos, se le ve crecer"
+	)
 	_arts.call(&"finish")
 	_check(not _busy(), "al soltarlo, las manos quedan libres")
 	_check(not _begin(i), "con un sol bajando no nace otro")
@@ -161,8 +164,12 @@ func _cut(i: int) -> void:
 	_check(pips.x == 2, "dos cortes dibujados (%d)" % pips.x)
 	_check(_progression.essence == before, "con el tiempo parado no golpean")
 	_arts.call(&"finish")
-	await _wait(2.5)
-	_check(_progression.essence < before, "los cortes salen y parten el cristal")
+	var falling: Node = cut.get_node(^"FallingCrystal")
+	_check(VariantCast.to_bool(falling.call(&"is_busy")), "las piezas se cortan mientras vuelan")
+	await _until(func() -> bool: return _progression.essence < before, 6.0)
+	_check(_progression.essence < before, "los cortes separan piezas del cristal")
+	await _until(func() -> bool: return not VariantCast.to_bool(falling.call(&"is_busy")), 14.0)
+	_check(not VariantCast.to_bool(falling.call(&"is_busy")), "y las piezas caen y se rompen")
 	_check(is_equal_approx(Engine.time_scale, 1.0) or _frozen(), "el tiempo vuelve a correr")
 
 

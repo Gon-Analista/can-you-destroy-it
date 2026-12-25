@@ -1,9 +1,10 @@
 class_name SolarForge
 extends SpellArt
 ## Forja Solar (Chispa): un sol nace en lo alto, sobre el sitio al que miras, y le das forma. Clic
-## izquierdo mantenido: lo alimenta y crece. Clic derecho mantenido: lo comprime, se vuelve blanco
-## y pega más. Al soltarlo (tecla, tiempo o ya perfecto) baja él solo, despacio y cada vez más
-## deprisa, mientras tú sigues lanzando; se hunde en el cristal fundiéndolo y estalla.
+## izquierdo mantenido: lo alimenta y crece. Clic derecho mantenido: lo comprime, hierve con más
+## vetas de fuego y pega más; siempre con su color de sol. Los dos a la vez: crece sin parar, con
+## un latido en cada cuarto. Al soltarlo (tecla, tiempo o ya perfecto) baja él solo, despacio y
+## cada vez más deprisa, mientras tú sigues lanzando; se hunde en el cristal fundiéndolo y estalla.
 
 enum Phase { NONE, FORGE, FALL, SINK }
 
@@ -13,10 +14,19 @@ const FORGE_LOOP: AudioStream = preload("res://audio/sfx/amb_sun_forge_loop.ogg"
 const BIRTH_SFX: AudioStream = preload("res://audio/sfx/sfx_sun_birth_01.ogg")
 const FALL_SFX: AudioStream = preload("res://audio/sfx/sfx_sun_fall_01.ogg")
 const BOOM_SFX: AudioStream = preload("res://audio/sfx/sfx_sun_burst_01.ogg")
+## Un anillo por cada cuarto de sol, cada vez más hondo.
+const RING_SFX: Array[AudioStream] = [
+	preload("res://audio/sfx/sfx_charge_supernova_ring_01.ogg"),
+	preload("res://audio/sfx/sfx_charge_supernova_ring_02.ogg"),
+	preload("res://audio/sfx/sfx_charge_supernova_ring_03.ogg"),
+	preload("res://audio/sfx/sfx_charge_supernova_ring_05.ogg"),
+]
 const ORB: SpellVisualDef = preload("res://data/spells/vfx_supernova.tres")
 ## Segundos de clic para llenarlo y para comprimirlo del todo.
-const GROW_SEC: float = 2.0
-const PRESS_SEC: float = 1.6
+const GROW_SEC: float = 5.0
+const PRESS_SEC: float = 5.0
+## Segundos que se queda arriba, ya perfecto, antes de caer solo.
+const ADMIRE_SEC: float = 0.7
 ## Bajada: segundos según la altura y profundidad (radios) a la que se hunde, fundiendo.
 const FALL_SEC: float = 2.1
 const SINK_SEC: float = 0.75
@@ -27,10 +37,10 @@ const MELT_SHARE: float = 0.25
 const RAW: float = 0.2
 ## Lo que se ve de más respecto al radio con el que golpea; discos de plasma y llamaradas.
 const SHOW: float = 1.65
-## Tamaño que se ve al nacer y con toda la masa (veces `SHOW`), lo que pierde comprimido del todo y
-## lo que se hincha al caer. El golpe no depende de esto.
-const GROWTH := Vector2(0.2, 1.75)
-const SQUEEZE: float = 0.8
+## Tamaño que se ve al nacer y ya perfecto (veces `SHOW`), qué parte de lo que crece es de
+## alimentarlo (el resto, de comprimirlo) y lo que se hincha al caer. El golpe no depende de esto.
+const GROWTH := Vector2(0.16, 1.75)
+const GROWTH_FED: float = 0.72
 const SWELL: float = 1.4
 ## Tope: radio máximo respecto a la distancia al mago (que no se lo trague).
 const LOOM: float = 0.45
@@ -57,6 +67,9 @@ var _inflow: GPUParticles3D
 var _loop: AudioStreamPlayer
 var _clock: float = 0.0
 var _pulse: float = 0.0
+## Cuartos de sol ya hechos y segundos que lleva perfecto.
+var _quarters: int = 0
+var _perfect: float = 0.0
 var _age: float = 0.0
 var _ticks: int = 0
 var _shown_radius: float = 0.1
@@ -153,8 +166,8 @@ func radius() -> float:
 
 ## Radio con el que se ve: nace como una brasa y acaba tapando el cielo.
 func show_radius() -> float:
-	var r: float = full_radius() * SHOW * lerpf(GROWTH.x, GROWTH.y, mass)
-	r *= lerpf(1.0, SQUEEZE, density)
+	var grown: float = lerpf(density, mass, GROWTH_FED)
+	var r: float = full_radius() * SHOW * lerpf(GROWTH.x, GROWTH.y, grown)
 	if phase == Phase.FALL:
 		r *= lerpf(1.0, SWELL, clampf(_age / FALL_SEC, 0.0, 1.0))
 	elif phase == Phase.SINK:
@@ -182,6 +195,8 @@ func begin() -> bool:
 	_pressing = false
 	_shown_radius = 0.05
 	_pulse = 1.0
+	_quarters = 0
+	_perfect = 0.0
 	_pos = _high_point()
 	phase = Phase.FORGE
 	_age = 0.0
@@ -201,6 +216,9 @@ func begin() -> bool:
 
 ## El sol sigue a la mirada mientras se forja: siempre sobre lo que se apunta.
 func _track(a: Dictionary) -> void:
+	if a["collider"] == null:
+		var sky: Vector3 = a["position"]
+		a = arts.landing(sky)  # mirando al cielo: caerá en lo que haya debajo
 	_target = a["position"]
 	_normal = a["normal"]
 	_collider = a["collider"]
@@ -210,7 +228,7 @@ func _track(a: Dictionary) -> void:
 func _high_point() -> Vector3:
 	var eye: Vector3 = arts.camera.global_position
 	var far: float = eye.distance_to(_target)
-	var up: float = clampf(far * 0.3, 15.0, 42.0) + full_radius() * 0.5
+	var up: float = clampf(far * 0.17, 9.0, 26.0) + full_radius() * 0.35
 	# Cuanto más grande, más lejos del cristal: si no, medio sol quedaría metido en la pared.
 	var ahead: float = minf(far * 0.42, 12.0 + _shown_radius)
 	var back: Vector3 = (eye - _target).normalized() * ahead
@@ -245,7 +263,16 @@ func channel(dt: float) -> bool:
 		# Sólo se comprime lo que ya hay.
 		density = minf(mass, density + dt / PRESS_SEC)
 	var grew: bool = mass + density > was
-	_pulse = move_toward(_pulse, 0.8 if _pressing and grew else 0.0, dt * 4.0)
+	_pulse = move_toward(_pulse, 0.35 if grew else 0.0, dt * 1.6)
+	var quarter: int = floori((mass + density) * 0.5 * float(RING_SFX.size()) + 0.001)
+	if quarter > _quarters:
+		_quarters = quarter
+		_pulse = 1.5
+		AudioDirector.play_sfx(RING_SFX[mini(quarter, RING_SFX.size()) - 1], -4.0)
+		ScreenDistortion.shock(_pos, _shown_radius * 3.0, 0.35, 0.5)
+		arts.shake(0.16 + 0.05 * float(quarter))
+	if mass >= 1.0 and density >= 1.0:
+		_perfect += dt
 	var pm: ParticleProcessMaterial = _inflow.process_material
 	_inflow.amount_ratio = 1.0 if grew else 0.15
 	pm.emission_sphere_radius = _shown_radius * 1.8
@@ -256,7 +283,7 @@ func channel(dt: float) -> bool:
 	if arts.hands:
 		arts.hands.combine_charge = quality()
 	arts.shake(dt * (0.3 + 0.6 * density))
-	return not (mass >= 1.0 and density >= 1.0)
+	return _perfect < ADMIRE_SEC
 
 
 func release() -> void:
@@ -363,7 +390,7 @@ func _show() -> void:
 	_mat.set_shader_parameter(&"density", density)
 	_mat.set_shader_parameter(&"pulse", _pulse)
 	var flash: float = HdFx.flash_scale
-	var tint: Color = def.color.lerp(Color(0.55, 0.72, 1.0), density * 0.55)
+	var tint: Color = def.color.lerp(def.hot, density * 0.2)
 	for q: MeshInstance3D in [_corona, _rays]:
 		q.global_position = _pos
 		(q.material_override as ShaderMaterial).set_shader_parameter(&"color", tint)

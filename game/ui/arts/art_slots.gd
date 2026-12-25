@@ -2,9 +2,10 @@ class_name ArtSlots
 extends Control
 ## HUD de las Artes (`SpellArts`). Abajo a la izquierda, un hueco por Arte aprendida: su
 ## icono, su tecla y la recarga que lo va destapando. Mientras se canaliza una, junto a la
-## mira: el tiempo que queda, cómo se maneja, lo hecho (cortes, estrellas) y, en la Forja
-## Solar, cuánto se ha alimentado (izquierda) y comprimido (derecha) el sol; el Corte
-## Dimensional tiene además su propio cursor. Todo a píxel entero.
+## mira: el tiempo que queda, qué hacer ahora (`SpellArt.guide`) y lo hecho (cortes, estrellas).
+## En la Forja Solar todo se aparta a los lados y abajo, para ver crecer el sol: cuánto se ha
+## alimentado (izquierda) y comprimido (derecha). La Constelación señala con una flecha la estrella
+## que cierra la figura y el Corte Dimensional tiene su propio cursor. Todo a píxel entero.
 
 const C_FRAME := Color("#2a43a7")
 const C_BACK := Color("#14183a")
@@ -16,7 +17,11 @@ const GAP: float = 5.0
 const ORIGIN := Vector2(8.0, 312.0)
 const ICON_PX: float = 2.0
 const TIME_W: float = 72.0
-const GAUGE_H: float = 44.0
+const GAUGE_H: float = 96.0
+const GAUGE_W: float = 6.0
+## Lo que se apartan del centro las barras de la Forja y lo que baja el resto con ellas.
+const GAUGE_X: float = 196.0
+const GAUGE_LOW: float = 64.0
 
 var arts: SpellArts
 var _flash: PackedFloat32Array = PackedFloat32Array()
@@ -132,14 +137,16 @@ func _draw_channel(a: SpellArt) -> void:
 	var c: Vector2 = (size * 0.5).floor()
 	var d: ArtDef = a.def
 	# Tiempo que queda.
-	var bar := Rect2(c + Vector2(-TIME_W * 0.5, 30.0), Vector2(TIME_W, 3.0))
+	var g: Vector2 = a.gauges()
+	var low_y: float = GAUGE_LOW if g.x >= 0.0 else 0.0
+	var bar := Rect2(c + Vector2(-TIME_W * 0.5, 30.0 + low_y), Vector2(TIME_W, 3.0))
 	draw_rect(bar.grow(1.0), C_BACK)
 	var left: float = arts.time_left_ratio()
 	var low: bool = left < 0.25 and fmod(a.elapsed * 6.0, 1.0) < 0.5
 	draw_rect(
 		Rect2(bar.position, Vector2(roundf(TIME_W * left), 3.0)), Color.WHITE if low else d.color
 	)
-	_text(tr(d.how), c + Vector2(0.0, 62.0), d.hot)
+	_text(tr(a.guide()), c + Vector2(0.0, 48.0 + low_y if low_y > 0.0 else 62.0), d.hot)
 	# Cortes o estrellas: una muesca por cada uno.
 	var pips: Vector2i = a.pips()
 	for i: int in pips.y:
@@ -154,11 +161,12 @@ func _draw_channel(a: SpellArt) -> void:
 				Rect2(p - Vector2(w, 0), Vector2(w * 2 + 1, 1)), d.hot if i < pips.x else C_DIM
 			)
 			p.y += 1.0
-	var g: Vector2 = a.gauges()
 	if g.x >= 0.0:
-		_draw_gauge(c + Vector2(-34.0, -GAUGE_H * 0.5), g.x, d.color, tr("CLIC IZQ"))
+		_draw_gauge(c + Vector2(-GAUGE_X, -GAUGE_H * 0.5), g.x, d.color, tr("CLIC IZQ"))
 	if g.y >= 0.0:
-		_draw_gauge(c + Vector2(30.0, -GAUGE_H * 0.5), g.y, Color("#a5dcff"), tr("CLIC DER"))
+		var right := c + Vector2(GAUGE_X - GAUGE_W, -GAUGE_H * 0.5)
+		_draw_gauge(right, g.y, Color("#ffb52e"), tr("CLIC DER"))
+	_draw_pointer(a, d)
 	var uv: Vector2 = a.cursor_uv()
 	if uv != Vector2.INF:
 		var p: Vector2 = (uv * size).floor()
@@ -169,12 +177,29 @@ func _draw_channel(a: SpellArt) -> void:
 		draw_rect(Rect2(p, Vector2.ONE), Color.WHITE)
 
 
+## Flecha que bota encima del punto que señala el Arte (la estrella que cierra la figura).
+func _draw_pointer(a: SpellArt, d: ArtDef) -> void:
+	var world: Vector3 = a.pointer()
+	var cam: Camera3D = arts.camera
+	if world == Vector3.INF or cam.is_position_behind(world):
+		return
+	var view: Vector2 = cam.get_viewport().get_visible_rect().size
+	var at: Vector2 = (cam.unproject_position(world) / view * size).floor()
+	at = at.clamp(Vector2(40.0, 34.0), size - Vector2(40.0, 60.0))
+	at.y -= 13.0 + roundf(2.0 * sin(a.elapsed * 9.0))
+	for i: int in 5:
+		draw_rect(Rect2(at - Vector2(i + 1, i + 1), Vector2(i * 2 + 3, 3)), C_BACK)
+	for i: int in 5:
+		draw_rect(Rect2(at - Vector2(i, i), Vector2(i * 2 + 1, 1)), Color.WHITE)
+	_text(tr("CIERRA AQUÍ"), at + Vector2(0.0, -9.0), d.hot)
+
+
 func _draw_gauge(at: Vector2, k: float, color: Color, text: String) -> void:
-	var box := Rect2(at, Vector2(4.0, GAUGE_H))
+	var box := Rect2(at, Vector2(GAUGE_W, GAUGE_H))
 	draw_rect(box.grow(1.0), C_BACK)
 	var h: float = roundf(GAUGE_H * clampf(k, 0.0, 1.0))
 	var full: bool = k >= 1.0
 	draw_rect(
-		Rect2(at + Vector2(0.0, GAUGE_H - h), Vector2(4.0, h)), Color.WHITE if full else color
+		Rect2(at + Vector2(0.0, GAUGE_H - h), Vector2(GAUGE_W, h)), Color.WHITE if full else color
 	)
-	_text(text, at + Vector2(2.0, -4.0), color)
+	_text(text, at + Vector2(GAUGE_W * 0.5, -4.0), color)

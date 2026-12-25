@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"art_dimensional_cut"
 display_name = "Corte Dimensional"
-description = "Arte (tecla X). El tiempo se para: dibuja cortes en el aire con el ratón. Cuando vuelve a correr, salen uno tras otro y parten el cristal. Sube con la Potencia del Arcano."
+description = "Arte (tecla X). El tiempo se para: tira tajos en el aire con el ratón. Cuando vuelve a correr, cada uno corta el cristal por su línea y el trozo resbala y se cae. Sube con la Potencia del Arcano."
 branch = 0
 element = &"arcane"
 star_pos = Vector2i(340, 280)
