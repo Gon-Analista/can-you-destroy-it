@@ -94,6 +94,9 @@ var reserve := ManaReserve.new(
 	BALANCE.reserve_rest_delay_sec,
 	BALANCE.reserve_rest_mult
 )
+## Maná devuelto al cargar por el Envío directo de antes (ver `return_early_direct_send`); el HUD
+## lo avisa y lo pone a 0.
+var direct_send_returned: int = 0
 ## Esencia que guarda el Núcleo (el último 1 %): ningún golpe baja de aquí; sólo la Gran
 ## Convergencia la rompe (ver EndingDirector).
 var core_floor: int:
@@ -258,6 +261,21 @@ func send_direct(type: ShardType, at: Vector3) -> bool:
 
 func has_direct_send() -> bool:
 	return stat(&"direct_send", 0.0) > 0.5
+
+
+## Partidas de cuando el Envío directo se compraba al principio: si aún no han llegado a la marca
+## del Pilón que pide ahora, se les quita y se les devuelve lo que costó. El HUD lo avisa una vez.
+func return_early_direct_send() -> void:
+	const NODE: UpgradeNode = preload("res://data/upgrades/direct_send.tres")
+	const PAID: int = 1200
+	if not has_upgrade(NODE.id):
+		return
+	for req: StringName in NODE.prerequisites:
+		if String(req).begins_with("pylon:") and not progression.has_requirement(req):
+			progression.upgrade_levels.erase(NODE.id)
+			progression.mana += PAID
+			direct_send_returned = PAID
+			return
 
 
 ## Saca de la bolsa el fragmento de más valor para entregarlo (el Pilón lo suma al llegar).

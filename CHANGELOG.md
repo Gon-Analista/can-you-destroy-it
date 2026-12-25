@@ -2,6 +2,82 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · Los muebles de la casa chocan y el caldero sale de la cama
+
+**Qué cambia** (pedido del equipo: "en la casa los muebles y cosas no tienen hitbox" y el caldero estaba metido en la cama).
+
+- **Dentro**: cama, caldero, mesa, taburete, baldas, chimenea, libros, escoba y perchero ya no se atraviesan ni se meten en la cámara.
+- **Fuera**: también chocan el barril, la leña, la calabaza, el farol y las jardineras.
+- **Techo y tejado**: saltando dentro ya no se atraviesa el techo.
+- **El caldero** está ahora entre la cama y el perchero, con hueco a los dos lados.
+
+![Antes y ahora](docs/capturas/casa_caldero.jpg)
+
+**Cómo se probó:** la nueva `hut_smoke` comprueba que los colliders cubren el modelo entero de muebles, caldero y chimenea, que el mago
+se para al andar contra ellos y que se sale por la puerta sin engancharse; también las pruebas que pasa la publicación, el tutorial,
+las estaciones, el movimiento y los bichos.
+**Pendiente:** nada.
+
+## 2026-12-25 · El Envío directo pasa a ser la última mejora de recoger
+
+**Qué cambia** (pedido del equipo: "el envío directo del juego está demasiado roto, debería ser la mejora final o algo así"). Se
+compraba por 1.200 de maná hacia el minuto 12 y quitaba los viajes al Tragón el resto de la partida.
+
+- **Orden nuevo en El Búho**: Telequinesis, Vórtice, Envío directo. Las dos estrellas cambian de sitio en el cielo.
+- **Envío directo**: 500.000 de maná (antes 1.200), pide el Vórtice y el Pilón al 75 %.
+- **Vórtice**: 120.000 (antes 170.000), se abre con el Pilón al 40 % (antes 75 %). Sin Envío directo llena la bolsa y, cuando no
+  cabe más, para.
+- **Partidas empezadas**: quien lo tenía con el Pilón por debajo del 75 % lo pierde y recupera sus 1.200 de maná; un aviso lo dice
+  al entrar. Por encima del 75 % se conserva. El guardado pasa a la versión 2.
+
+![El Búho](docs/capturas/envio_directo_final.jpg)
+
+**Cómo se probó:** `milestones_smoke` cubre los requisitos, la devolución y que el Vórtice para con la bolsa llena; 12 pruebas de humo;
+cargadas partidas viejas con el Pilón al 20 % y al 80 %. Simulador, jugador normal: el Vórtice llega en el minuto 168 y el Envío
+directo en el 191, de una partida de 198 (antes 176). Jugador eficiente: de 142 a 147 minutos.
+**Pendiente:** jugarlo; la partida normal queda por encima de las 3 h del objetivo.
+
+## 2026-12-25 · Los hechizos de las manos conservan su color y crecen con cada mejora
+
+**Qué cambia** (pedido del equipo: "que el fuego no cambie de color a morado, que se quede rojo al mejorarlo pero más
+espectacular, lo mismo para los demás hechizos, en las manos me refiero").
+
+- **El fuego es rojo del nivel 1 al 15**: antes pasaba a rosa en el 4 y a blanco y azul desde el 5. Como lo que vuela es la misma
+  llama de la mano, su proyectil también se queda rojo.
+- Ningún elemento tira ya hacia el violeta, el dorado o el blanco al subir de nivel (se notaba en destellos e impactos).
+- **Cada nivel se nota en la mano**, con los colores de su elemento: desde el 2, versiones pequeñas que lo orbitan (hasta 7); en
+  el 4, el 8 y el 12, un aro que lo rodea (llamas, púas de hielo, relámpagos, ráfagas, piedras o runas); del 6 al 9 aparece su
+  dibujo detrás (corona de fuego, copo, rayos, torbellino, losas, sello); desde el 11, ondas que laten.
+- Los combinados llevan lo mismo según su nivel mientras se cargan.
+- Rayo, Viento, Tierra y Arcano se veían igual a todos los niveles; ahora la mano también lo celebra al mejorarlos.
+
+![Antes y ahora](docs/capturas/manos_por_nivel.jpg)
+![En el juego](docs/capturas/manos_nivel15.jpg)
+
+**Cómo se probó:** nueva `hand_levels_smoke` (color constante y aura que crece) y las pruebas de niveles, combinaciones, bucle,
+arranque, báculo, Artes y final; capturas en el juego a nivel 7 y 15 de los seis elementos.
+**Pendiente:** jugarlo en un equipo con gráfica; aquí se ve por software y no mide FPS.
+
+## 2026-12-25 · El Tragón, con pelaje de verdad y un eructo a la altura de la comilona
+
+**Qué cambia** (pedido del equipo: "hacer el hámster de mejor calidad y que sea más satisfactorio darle comida", "que se tire un
+  eructo igual de fuerte que la cantidad de cristales que le des").
+
+- **Modelo nuevo**: pelo por capas, ojos con iris, pupila y párpados, cejas, bigotes, orejas con pelusilla y patitas con dedos y
+  almohadillas. Los mofletes son ya de la misma piel que la cara.
+- **Comer**: cada bocado va a un moflete y se le van llenando; con la boca llena suena más gordo. Al acabarse la bolsa se lo traga
+  todo de un "GLUP" que se ve bajar, salta, cae de culo y baila entre corazones.
+- **El eructo crece con lo que ha comido** (`CrystalGlutton.burp_power`): cinco tamaños de sonido, y volumen, duración y boca sin
+  escalones. Desde una bolsa buena tiembla la cámara, se ondula el aire y se tumba la hierba.
+- El maná llega al Pilón igual de rápido que antes: la fiesta no retrasa nada.
+- El pelo no se dibuja a más de 25 m y lleva menos capas con menos detalle del valle.
+
+**Captura**: `docs/capturas/tragon.gif`.
+
+**Cómo se probó:** grabado en el valle con 50 cristales; pruebas rápidas de entrega, estaciones, sonidos, familiares, bichos, hitos,
+  tutorial, final y reacciones del valle.
+**Pendiente:** oírlo jugando y medir los FPS con el pelo de cerca en un PC de verdad (aquí no hay tarjeta gráfica).
+
 ## 2026-12-25 · Saltar ya no frena al mago
 
 **Qué cambia** (pedido del equipo: "el salto que ya no relentice al personaje"). Correr sólo contaba con los pies en el suelo: al

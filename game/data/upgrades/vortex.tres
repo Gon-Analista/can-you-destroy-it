@@ -6,12 +6,12 @@
 script = ExtResource("1")
 id = &"vortex"
 display_name = "Vórtice"
-description = "Un remolino de maná gira a tu alrededor: aspira en espiral los fragmentos sueltos del claro y los manda solos al Tragón. Las Lágrimas no: ésas las recoges tú."
+description = "Un remolino de maná gira a tu alrededor: aspira en espiral los fragmentos sueltos del claro mientras te quepan en la bolsa. Las Lágrimas no: ésas las recoges tú."
 branch = 3
 element = &"owl"
-star_pos = Vector2i(384, 96)
-costs = PackedInt32Array(170000)
-prerequisites = Array[StringName]([&"direct_send", &"pylon:0.75"])
+star_pos = Vector2i(306, 150)
+costs = PackedInt32Array(120000)
+prerequisites = Array[StringName]([&"telekinesis", &"pylon:0.4"])
 stat = &"vortex_radius"
 values = PackedFloat32Array(0, 45)
 value_format = "aspira a %d m"

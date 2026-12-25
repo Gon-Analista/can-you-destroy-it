@@ -78,6 +78,13 @@ func _run() -> void:
 		"el primer maná llega enseguida (%.1f s)" % first_mana_at
 	)
 	_check(VariantCast.to_int(glutton.call(&"queued_count")) == 0, "el Tragón lo digiere todo")
+	# El eructo, tan fuerte como lo que ha comido.
+	var before: float = -1.0
+	for weight: float in [5.0, 15.0, 50.0, 260.0]:
+		var burp: float = brain.call(&"burp_power", weight)
+		_check(burp > before + 0.1, "con %d eructa más fuerte (%.2f)" % [weight, burp])
+		before = burp
+	_check(before >= 0.99, "con la bolsa grande llena, a tope")
 	_check(
 		prog.mana == cap and prog.pylon_progress == cap,
 		"cada astilla comida da 1 de maná y de Pilón (%d)" % prog.mana
