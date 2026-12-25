@@ -119,6 +119,11 @@ var mana_yield_at: PackedFloat32Array = PackedFloat32Array([0.0, 0.001, 0.004, 0
 ## Segundos de fiesta en el valle tras romper el Núcleo antes de la pantalla final.
 @export var ending_screen_delay_sec: float = 13.0
 
+@export_group("Depuración")
+## Segundos desde que el cristal empieza a romperse hasta que se regenera (CrystalRegrowth, menú
+## de depuración).
+@export var crystal_regrow_sec: float = 5.0
+
 @export_group("Nodos hito")
 ## Lanzamiento continuo (`autocast`): lo que hay que mantener un botón para que esa mano entre en
 ## ráfaga (antes, el clic de siempre). Corto para que se note, largo para no robar combinaciones.

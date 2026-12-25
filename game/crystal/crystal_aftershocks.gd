@@ -93,6 +93,17 @@ func clear() -> void:
 	_debt = 0.0
 
 
+## El cristal vuelve a estar entero (CrystalRegrowth).
+func reset() -> void:
+	clear()
+	_top = INF
+
+
+## Un hilo mide todavía el cristal de la partida cargada.
+func is_measuring() -> bool:
+	return _load_task >= 0
+
+
 func _process(delta: float) -> void:
 	if _load_task >= 0:
 		_poll_measure()

@@ -143,6 +143,33 @@ func is_exposed() -> bool:
 	return state == State.EXPOSED
 
 
+## El momento está en marcha (o a punto: espera a los derrumbes del último golpe).
+func is_opening() -> bool:
+	return state == State.CRACKING or _crumble_t >= 0.0
+
+
+## Un hilo trabaja con una copia del cristal.
+func is_measuring() -> bool:
+	return _task >= 0 or _scan_task >= 0
+
+
+## El cristal ha vuelto a crecer (CrystalRegrowth): el Núcleo queda dentro otra vez y el momento
+## se podrá repetir.
+func close() -> void:
+	if state != State.EXPOSED:
+		return
+	state = State.HIDDEN
+	charge = 0.0
+	_appear = 0.0
+	_flash = 0.0
+	_seals.deactivate()
+	_hum.stop()
+	_apply_visibility()
+	var glints: GPUParticles3D = _crystal.get_node_or_null(^"Arcs/AmbientGlints") as GPUParticles3D
+	if glints:
+		glints.emitting = true
+
+
 ## Si un golpe en `at` (global) da en la esfera del Núcleo que se ve.
 func covers(at: Vector3) -> bool:
 	if state != State.CRACKING and state != State.EXPOSED:

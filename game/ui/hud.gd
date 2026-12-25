@@ -175,6 +175,7 @@ func _ready() -> void:
 	# El final: con el Núcleo a la vista el título lo nombra; roto, el cristal ya no está.
 	Events.core_revealed.connect(_show_core_title)
 	Events.game_completed.connect(_relocalize)
+	Events.crystal_regrown.connect(_show_crust_title)
 	if GameState.core_exposed:
 		_show_core_title()
 	Events.locale_changed.connect(_relocalize)
@@ -249,6 +250,11 @@ func _relocalize() -> void:
 
 func _show_core_title() -> void:
 	_shown_layer = GameState.LAYERS.size() - 1
+	_set_layer_title(GameState.LAYERS[_shown_layer])
+
+
+func _show_crust_title() -> void:
+	_shown_layer = 0
 	_set_layer_title(GameState.LAYERS[_shown_layer])
 
 

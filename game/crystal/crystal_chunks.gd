@@ -26,6 +26,8 @@ var _order: Array[int] = []
 ## Tarea del WorkerThreadPool de cada trozo en marcha: hay que esperarlas todas (al terminar cada
 ## una y al salir del árbol), o un hilo puede seguir con el nodo ya borrado.
 var _tasks: Dictionary[int, int] = {}
+## Trozos que ya no son los del cristal entero (ver `restore_changed`).
+var _changed: Dictionary[int, bool] = {}
 
 
 func setup(p_volume: CrystalVolume, p_material: Material, p_body: StaticBody3D) -> void:
@@ -39,18 +41,38 @@ func setup(p_volume: CrystalVolume, p_material: Material, p_body: StaticBody3D) 
 
 
 ## Malla inicial: aplica las mallas que dejó hechas `CrystalPrebuild` (índice de trozo ->
-## arrays de la malla).
-func apply_all(meshes: Dictionary[int, Array]) -> void:
+## arrays de la malla). `resumed`: vienen de una partida guardada, ya excavada.
+func apply_all(meshes: Dictionary[int, Array], resumed: bool = false) -> void:
 	for ci: int in meshes:
 		_apply(ci, meshes[ci])
+	if resumed:
+		for ci: int in _meshes:
+			_changed[ci] = true
+		for ci: int in volume.surface_chunks:
+			_changed[ci] = true
 
 
 func mark_dirty(chunk_ids: Array) -> void:
 	for ci: int in chunk_ids:
+		_changed[ci] = true
 		if _running.has(ci):
 			_again[ci] = true
 		else:
 			_start(ci)
+
+
+func has_changes() -> bool:
+	return not _changed.is_empty()
+
+
+## La rejilla vuelve a ser la del cristal entero: rehace los trozos cambiados, de abajo arriba.
+func restore_changed() -> void:
+	var ids: Array[int] = _changed.keys()
+	ids.sort_custom(
+		func(a: int, b: int) -> bool: return volume.chunk_coords(a).y < volume.chunk_coords(b).y
+	)
+	mark_dirty(ids)
+	_changed.clear()
 
 
 func is_busy() -> bool:

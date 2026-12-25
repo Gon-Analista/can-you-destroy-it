@@ -439,6 +439,16 @@ func collect(i: int, hand: Node3D) -> void:
 	_sync_loose()
 
 
+## El cristal ha vuelto a crecer (CrystalRegrowth): las que quedan dentro vuelan al mago.
+func collect_buried() -> void:
+	var player: Player = get_tree().get_first_node_in_group(&"player") as Player
+	if player == null:
+		return
+	for i: int in MAX_TEARS:
+		if _crystal.volume.is_solid(_crystal.to_local(_to[i])):
+			collect(i, player.grab_point())
+
+
 ## Suma la Lágrima `i`. `in_hand`: llega a la mano (la celebran la mano, el HUD y el sonido; un
 ## estallido 3D a medio metro de la cámara la llenaba de manchas); si no, estalla donde estaba.
 func _credit(i: int, in_hand: bool = false) -> void:

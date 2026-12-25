@@ -54,6 +54,9 @@ signal grand_convergence_unlocked
 ## El cristal ya se ha resquebrajado y desprendido: el Núcleo flota a la vista (ver CoreReveal).
 @warning_ignore("unused_signal")
 signal core_revealed
+## El cristal vuelve a estar entero (truco de depuración, ver CrystalRegrowth).
+@warning_ignore("unused_signal")
+signal crystal_regrown
 ## Las manos empiezan a cargar la Gran Convergencia (`charging` true) o dejan de hacerlo.
 @warning_ignore("unused_signal")
 signal convergence_charging(charging: bool)
