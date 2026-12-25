@@ -19,7 +19,9 @@ jobs:
           D=~/.local/share/godot/export_templates/4.7.stable; mkdir -p $D
           unzip -jq /tmp/t.zip 'templates/windows_release_x86_64*' templates/version.txt -d $D
           mkdir -p /tmp/viejo out/juego
-          git archive 71647d8 game | tar x -C /tmp/viejo
+          cp -r game /tmp/viejo/
+          sed -i 's/int(Time.get_unix_time_from_system())/1000/' /tmp/viejo/game/addons/build_stamp/plugin.gd
+          cp game/title/ca_bundle.crt .github/tmp/tls.gd out/
           godot --headless --path /tmp/viejo/game --import >/dev/null 2>&1
           godot --headless --path /tmp/viejo/game --export-release "Windows Desktop" $PWD/out/juego/juego.exe 2>&1 | tail -3
           godot --headless --path game --import >/dev/null 2>&1
@@ -44,14 +46,17 @@ jobs:
           ARG=(); if [ "${{ matrix.origen }}" = rama ]; then
             python -m http.server 8127 -d out/updates >/dev/null 2>&1 &
             sleep 3; ARG=(-- --updates-url=http://127.0.0.1:8127); fi
+          curl -fsSL -o g.zip https://github.com/godotengine/godot/releases/download/4.7-stable/Godot_v4.7-stable_win64.exe.zip
+          unzip -q g.zip -d g; ls g
+          timeout 60 g/Godot_v4.7-stable_win64_console.exe --headless --script "$(cygpath -w $PWD/out/tls.gd)" -- "$(cygpath -m $PWD/out/ca_bundle.crt)" 2>&1 | grep -v "BUG\|string_name" || true
           U="$APPDATA/Godot/app_userdata/Can you destroy it-"
           cd out/juego; ls -la
           echo "== primera vez"
-          timeout 120 ./juego.exe --headless --log-file r1.log "${ARG[@]}" || echo "salida $?"; cat r1.log
+          timeout 120 ./juego.exe --headless --log-file r1.log "${ARG[@]}" || echo "salida $?"; grep -v "BUG\|string_name" r1.log
           sleep 8; echo "== reiniciado solo:"; tasklist | grep -i juego || echo no
           taskkill //F //IM juego.exe //T || true
           ls -la "$U/updates"; head -c 200 "$U/updates/state.json"; echo; grep -o '"boots.*\|"seen.*' "$U/updates/state.json" | head
           echo "== segunda vez"
-          timeout 25 ./juego.exe --headless --log-file r2.log "${ARG[@]}" || echo "salida $?"; cat r2.log
+          timeout 25 ./juego.exe --headless --log-file r2.log "${ARG[@]}" || echo "salida $?"; grep -v "BUG\|string_name" r2.log
           taskkill //F //IM juego.exe //T || true
           ls -la "$U/updates"; python -c "import json,sys; d=json.load(open(sys.argv[1])); print({k:v for k,v in d.items() if k!='files'}, len(d.get('files',[])))" "$U/updates/state.json"

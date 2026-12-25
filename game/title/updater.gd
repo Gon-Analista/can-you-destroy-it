@@ -9,7 +9,7 @@ signal status_changed
 ## Avance de la descarga, de 0 a 1.
 signal progressed(ratio: float)
 
-enum Status { CHECKING, CURRENT, OFFLINE, FAILED, REJECTED, REINSTALL, EDITOR }
+enum Status { CHECKING, CURRENT, OFFLINE, FAILED, REJECTED, REINSTALL, EDITOR, UNSTAMPED }
 
 ## Lo que cuenta el título de cada `Status`.
 # i18n
@@ -21,16 +21,21 @@ const STATUS_TEXTS: PackedStringArray = [
 	"LA ÚLTIMA ACTUALIZACIÓN NO ARRANCABA",
 	"HAY UNA VERSIÓN NUEVA: DESCARGA EL JUEGO OTRA VEZ",
 	"DESDE EL EDITOR NO SE ACTUALIZA SOLO",
+	"ESTA COPIA NO SE ACTUALIZA SOLA",
 ]
 ## Segundos que se espera a saber si hay algo nuevo, y a cada archivo.
 const FIND_TIMEOUT: float = 8.0
 const FILE_TIMEOUT: float = 60.0
+## Certificados raíz de Mozilla (paquete certifi). Windows sólo instala los suyos cuando los usa un
+## programa propio, así que en muchos PC falta el de Cloudflare y Godot no podía conectar.
+const CA_BUNDLE: String = "res://title/ca_bundle.crt"
 const PARALLEL: int = 6
 const TRIES: int = 3
 
 var status: Status = Status.CHECKING:
 	set(value):
 		status = value
+		print("Actualizaciones: ", describe())
 		status_changed.emit()
 
 
@@ -50,7 +55,7 @@ func describe() -> String:
 func find() -> Dictionary:
 	status = Status.CHECKING
 	if Updates.url == "" or Updates.built == 0:
-		status = Status.EDITOR
+		status = Status.EDITOR if OS.has_feature("editor") else Status.UNSTAMPED
 		return {}
 	var body: PackedByteArray = await _fetch(Updates.url.path_join("manifest.json"), FIND_TIMEOUT)
 	var json := JSON.new()
@@ -172,11 +177,14 @@ func _fetch(address: String, timeout: float) -> PackedByteArray:
 	var http := HTTPRequest.new()
 	http.timeout = timeout
 	http.use_threads = true
+	http.set_tls_options(TLSOptions.client(load(CA_BUNDLE) as X509Certificate))
 	add_child(http)
 	var body: PackedByteArray = []
 	if http.request(address) == OK:
 		var answer: Array = await http.request_completed
-		if answer[0] == HTTPRequest.RESULT_SUCCESS and answer[1] == HTTPClient.RESPONSE_OK:
+		if answer[0] != HTTPRequest.RESULT_SUCCESS:
+			print("Actualizaciones: sin respuesta de ", address, " (error ", answer[0], ")")
+		elif answer[1] == HTTPClient.RESPONSE_OK:
 			body = answer[3]
 	http.queue_free()
 	return body
