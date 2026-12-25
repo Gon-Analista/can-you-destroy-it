@@ -2,6 +2,20 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · Más sitio para el Tragón, el Pilón y la Jaula
+
+**Qué cambia** (pedido del equipo: "está muy saturado ahí, lo alejaría un poco, y que el contenedor esté algo más separado").
+
+- **El Pilón queda casi al doble de distancia del Tragón** (de 4,7 a 8,6 m) y el tubo va por el suelo hasta él: se ve pasar el maná.
+- **La Jaula de Familiares se aparta**: de 6 a más de 10 m del Tragón. El camino hasta su boca mide casi lo mismo.
+- **Los rótulos se amontonan menos**: la línea de ayuda larga ya no empuja los nombres que no pisa.
+- La hierba y los bichos dejan libre el tubo y la explanada.
+
+**Captura**: `docs/capturas/estaciones_separadas.jpg`.
+
+**Cómo se probó:** capturas desde la casucha, el camino y el cristal, y las pruebas rápidas de estaciones, entrega, familiares,
+  hitos, bichos, tutorial, movimiento y final.
+
 ## 2026-12-25 · El juego se actualiza solo al abrirlo
 
 **Qué cambia** (pedido del equipo: "actualizaciones automáticas con Cloudflare, que se actualice al entrar").

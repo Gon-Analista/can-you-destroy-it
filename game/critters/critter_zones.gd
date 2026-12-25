@@ -25,8 +25,10 @@ static func is_free(x: float, z: float, margin: float) -> bool:
 	var glutton: Vector3 = WorldLayout.pylon_point(WorldLayout.GLUTTON_LOCAL)
 	if p.distance_to(Vector2(glutton.x, glutton.z)) < 2.8 + margin:
 		return false
-	var yard: Vector3 = WorldLayout.pylon_point(Vector3(2.4, 0.0, -1.4))
-	if p.distance_to(Vector2(yard.x, yard.z)) < 3.6 + margin:
+	if WorldLayout.hose_distance(x, z) < 0.6 + margin:
+		return false
+	var yard: Vector3 = WorldLayout.pylon_point(WorldLayout.GLUTTON_YARD_LOCAL)
+	if p.distance_to(Vector2(yard.x, yard.z)) < 4.4 + margin:
 		return false
 	if p.distance_to(Vector2(WorldLayout.SANCTUM.x, WorldLayout.SANCTUM.z)) < 4.6 + margin:
 		return false

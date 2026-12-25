@@ -8,7 +8,7 @@ const int BLOBS = 12;
 // x = por dónde va (0..1), y = cuánto abulta (m; 0 = libre).
 uniform vec2 blobs[BLOBS];
 // Largo del tubo (m), para que los bultos midan lo mismo en cualquier tramo.
-uniform float hose_length = 5.5;
+uniform float hose_length = 9.05;
 uniform vec4 c_surface : source_color = vec4(0.79, 0.96, 1.0, 1.0);
 uniform vec4 c_top : source_color = vec4(1.0, 0.48, 0.85, 1.0);
 uniform vec4 c_deep : source_color = vec4(0.36, 0.22, 0.62, 1.0);
