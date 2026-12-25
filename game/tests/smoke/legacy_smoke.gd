@@ -114,6 +114,13 @@ func _initialize() -> void:
 		"Ecos devueltos por las mejoras retiradas (%d)" % old.echoes
 	)
 	_check(old.get_level(&"legacy_mana") == 1, "las que siguen se quedan")
+	# El Ojo del Cristal también se retiró: quien lo tenía recupera lo que pagó (4 + 8 + 14).
+	var eyed := Legacy.new()
+	eyed.load_dict({"echoes": 1, "levels": {"legacy_eye": 3}})
+	_check(
+		eyed.echoes == 27 and eyed.refunded == 26 and eyed.get_level(&"legacy_eye") == 0,
+		"Ecos devueltos por el Ojo del Cristal (%d)" % eyed.echoes
+	)
 	# Guardado de ida y vuelta, y reset() no lo toca.
 	var back := Legacy.new()
 	back.load_dict(JSON.parse_string(JSON.stringify(legacy.to_dict())))

@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"legacy_star"
 display_name = "Estrella fugaz"
-description = "De vez en cuando cae una estrella junto al cristal y deja un montón de fragmentos que valen medio minuto de golpes. Una columna de luz marca dónde: corre a por ellos."
+description = "De vez en cuando cae una estrella junto al cristal y deja un montón de fragmentos que valen medio minuto de golpes. ¡Corre a por ellos!"
 stat = &"legacy_star"
 grants = &""
 costs = PackedInt32Array(4, 7, 12)

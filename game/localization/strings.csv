@@ -12,7 +12,6 @@ NI COSQUILLAS LE HACES,NI COSQUILLAS LE HACES,YOU DON'T EVEN TICKLE IT
 ¡PLOF!,¡PLOF!,PLOP!
 ¡UNA GEODA! REVIÉNTALA,¡UNA GEODA! REVIÉNTALA,A GEODE! BURST IT
 ¡GEODA! +%d FRAGMENTOS GRANDES,¡GEODA! +%d FRAGMENTOS GRANDES,GEODE! +%d BIG SHARDS
-¡EN EL OJO! x%d,¡EN EL OJO! x%d,RIGHT IN THE EYE! x%d
 ¡UNA ESTRELLA FUGAZ CAYÓ AL PIE DEL CRISTAL!,¡UNA ESTRELLA FUGAZ CAYÓ AL PIE DEL CRISTAL!,A SHOOTING STAR FELL AT THE FOOT OF THE CRYSTAL!
 %s: DEMASIADO DURO. HACE FALTA UN HECHIZO DE NIVEL %d,%s: DEMASIADO DURO. HACE FALTA UN HECHIZO DE NIVEL %d,%s: TOO HARD. YOU NEED A LEVEL %d SPELL
 ¡DEMASIADO DURO!,¡DEMASIADO DURO!,TOO HARD!
@@ -473,13 +472,6 @@ Arcano,Arcano,Arcane
 Viento,Viento,Wind
 Familiar hechicero,Familiar hechicero,Sorcerer familiar
 Familiar recolector,Familiar recolector,Gatherer familiar
-Ojo del Cristal,Ojo del Cristal,Crystal Eye
-"Un punto débil brilla en la cara del cristal que tienes delante. Si le das, el golpe hace mucho más daño y siempre resuena; luego el ojo se abre en otro sitio.","Un punto débil brilla en la cara del cristal que tienes delante. Si le das, el golpe hace mucho más daño y siempre resuena; luego el ojo se abre en otro sitio.",A weak spot glows on the crystal face in front of you. Hit it and the blow deals far more damage and always resonates; then the eye opens somewhere else.
-x%d daño,x%d daño,x%d damage
-Cerrado,Cerrado,Closed
-x3 daño en el ojo,x3 daño en el ojo,x3 damage on the eye
-x4 daño en el ojo,x4 daño en el ojo,x4 damage on the eye
-x6 daño en el ojo,x6 daño en el ojo,x6 damage on the eye
 Racha ardiente,Racha ardiente,Blazing Streak
 "Tu racha prende: cuantos más golpes seguidos, más daño. Si la dejas caer, se apaga y vuelta a empezar.","Tu racha prende: cuantos más golpes seguidos, más daño. Si la dejas caer, se apaga y vuelta a empezar.","Your streak catches fire: the more hits in a row, the more damage. Let it drop and it goes out, back to square one."
 Apagada,Apagada,Unlit
@@ -511,6 +503,13 @@ Empiezas con la bolsa ya ampliada.,Empiezas con la bolsa ya ampliada.,You start 
 Fuerza ancestral,Fuerza ancestral,Ancestral Might
 Tus hechizos recuerdan cuánto rompieron: más daño en todos.,Tus hechizos recuerdan cuánto rompieron: más daño en todos.,Your spells remember all they broke: more damage on every one.
 x%.2f daño,x%.2f daño,x%.2f damage
+Ojo del Cristal,Ojo del Cristal,Crystal Eye
+"Un punto débil brilla en la cara del cristal que tienes delante. Si le das, el golpe hace mucho más daño y siempre resuena; luego el ojo se abre en otro sitio.","Un punto débil brilla en la cara del cristal que tienes delante. Si le das, el golpe hace mucho más daño y siempre resuena; luego el ojo se abre en otro sitio.",A weak spot glows on the crystal face in front of you. Hit it and the blow deals far more damage and always resonates; then the eye opens somewhere else.
+x%d daño,x%d daño,x%d damage
+Cerrado,Cerrado,Closed
+x3 daño en el ojo,x3 daño en el ojo,x3 damage on the eye
+x4 daño en el ojo,x4 daño en el ojo,x4 damage on the eye
+x6 daño en el ojo,x6 daño en el ojo,x6 damage on the eye
 Eco de Pureza,Eco de Pureza,Echo of Purity
 Cada fragmento triturado da más maná.,Cada fragmento triturado da más maná.,Every crushed shard gives more mana.
 x%.2f maná,x%.2f maná,x%.2f mana
@@ -524,7 +523,7 @@ Lágrima guardada,Lágrima guardada,Saved Tear
 Empiezas con Lágrimas del Núcleo en el bolsillo.,Empiezas con Lágrimas del Núcleo en el bolsillo.,You start with Core Tears in your pocket.
 %d Lágrimas,%d Lágrimas,%d Tears
 Estrella fugaz,Estrella fugaz,Shooting Star
-De vez en cuando cae una estrella junto al cristal y deja un montón de fragmentos que valen medio minuto de golpes. Una columna de luz marca dónde: corre a por ellos.,De vez en cuando cae una estrella junto al cristal y deja un montón de fragmentos que valen medio minuto de golpes. Una columna de luz marca dónde: corre a por ellos.,Every so often a star falls by the crystal and leaves a pile of shards worth half a minute of hits. A pillar of light marks the spot: run for them.
+De vez en cuando cae una estrella junto al cristal y deja un montón de fragmentos que valen medio minuto de golpes. ¡Corre a por ellos!,De vez en cuando cae una estrella junto al cristal y deja un montón de fragmentos que valen medio minuto de golpes. ¡Corre a por ellos!,Every so often a star falls by the crystal and leaves a pile of shards worth half a minute of hits. Run for them!
 Ninguna,Ninguna,None
 una cada 2:30,una cada 2:30,one every 2:30
 una cada 1:50,una cada 1:50,one every 1:50

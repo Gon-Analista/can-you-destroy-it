@@ -211,8 +211,8 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
   pantalla "Yes, you could.").
 
 - **Renacer** (`core/legacy.gd`, `ui/rebirth_altar.gd`, `data/legacy/`): Ecos del Cristal por partida y mejoras
-  permanentes en el Altar del Renacer: Dones que cambian cómo se juega (`crystal/crystal_gifts.gd`: Ojo del
-  Cristal, Racha ardiente, Estrella fugaz; Hucha encantada en `GameState`; Buhito leal) y Herencia. **Sellos del Núcleo** (`ending/core_seals.gd`) alrededor del Núcleo expuesto.
+  permanentes en el Altar del Renacer: Dones que cambian cómo se juega (`crystal/crystal_gifts.gd`:
+  Racha ardiente, Estrella fugaz; Hucha encantada en `GameState`; Buhito leal) y Herencia. **Sellos del Núcleo** (`ending/core_seals.gd`) alrededor del Núcleo expuesto.
 
 **Aún no hay**: trozos de cristal que caen al quedarse sueltos, logros de Steam ni créditos definitivos.
 
@@ -382,6 +382,7 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-24 | **El Tragón sustituye a la trituradora y su palanca** (`CrystalGlutton`, `GluttonBody`, `ManaHose`; modelo de `tools/blender/glutton.py`): un toque de F cerca, sin mirarlo, vacía la bolsa; los cristales no cambian de tamaño, cada tamaño tiene su ruido y el maná se cobra al salir del tubo. Tierno, tipo hámster: sin dientes, voz de hámster y una boca que deforma toda la cara al abrirse (ni la cabeza abatible ni un simple hueco gustaron). Reemplaza las decisiones anteriores sobre tolva y palanca. | Pedido del equipo: entrega mucho más rápida, sin palanca y con gracia. |
 | 2026-12-24 | **El menú de depuración (Alt+F1 y botón DEPURACIÓN de la pausa) está en todas las builds**, también en la final; se quitan `DebugMenu.available()`, `--debug-menu` y la etiqueta `debug_menu`. Las teclas sueltas de debug siguen sólo en desarrollo. | Pedido del equipo: que lo tenga todo el mundo. |
 | 2026-12-25 | **Actualizaciones automáticas** por Cloudflare Pages (`Updates`, primer autoload; `docs/actualizaciones.md`): al abrir se bajan sólo los archivos que cambian y se montan como paquete de recursos. | Comparar archivo a archivo vale para cualquier juego instalado; los parches de Godot (`--export-patch`) piden saber de qué versión exacta se parte. |
+| 2026-12-25 | **Fuera el Ojo del Cristal y la columna de luz de la Estrella fugaz**: el Don del Ojo pasa a `data/legacy/retired/` y devuelve sus Ecos al cargar; la estrella sigue cayendo, sin haz que la marque. | Pedido del equipo: "esas cosas azules sacalas" y "no sé qué es ese pilar de luz, pero sacalo". Un punto débil invisible no tendría sentido, así que se retira entero. |
 
 ## 10. Preguntas abiertas
 
