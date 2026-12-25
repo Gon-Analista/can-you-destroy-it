@@ -29,8 +29,8 @@ const POINT_CLOSE: String = "CIERRA AQUÍ"
 ## La figura mientras se dibuja: a cuántos metros flota, su radio y lo que sube del centro (partes
 ## de esa distancia) y a cuántos radianes de una estrella basta con pasar.
 const NEAR: float = 9.0
-const SPAN: float = 0.4
-const RAISE: float = 0.06
+const SPAN: float = 0.37
+const RAISE: float = 0.02
 const CATCH: float = 0.075
 ## Segundos que tarda en volar hasta el cristal al soltarla.
 const THROW_SEC: float = 0.32
