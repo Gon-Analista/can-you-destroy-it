@@ -70,10 +70,10 @@ def lump():
         # Mofletes y almohadillas de los bigotes, de una pieza con la cara.
         parts.append(ball(CHEEK * (s, 1, 1), (0.62, 0.54, 0.52), 14, 20))
         parts.append(ball((0.23 * s, 2.76, -1.56), (0.3, 0.2, 0.26), 10, 16))
-        parts.append(ball((1.2 * s, 0.24, -1.42), (0.56, 0.3, 0.7), 10, 16))
+        parts.append(ball((1.12 * s, 0.24, -1.22), (0.5, 0.31, 0.5), 10, 16))
         for k in (-1, 0, 1):
-            toe = (1.2 * s + 0.31 * k, 0.17, -2.06 + 0.07 * abs(k))
-            parts.append(ball(toe, (0.17, 0.17, 0.24), 8, 12))
+            toe = (1.12 * s + 0.27 * k, 0.17, -1.64 + 0.07 * abs(k))
+            parts.append(ball(toe, (0.16, 0.17, 0.18), 8, 12))
         parts.append(ball((1.45 * s, 0.3, 0.95), (0.6, 0.36, 0.68), 10, 16))
     return sculpt(parts, 0.045, 17000, 7, cut_floor=0.0)
 
@@ -101,7 +101,7 @@ def coat(g):
     d = np.linalg.norm((np.stack([ax, y, z], 1) - (1.12, 2.5, -1.56)) / (0.36, 0.27, 0.5), axis=1)
     c = mix(c, BLUSH, (1 - sstep(0.35, 1.0, d)) * 0.85)
     # Calcetines crema.
-    foot = (1 - sstep(0.3, 0.52, y)) * sstep(-1.35, -1.7, z) * sstep(0.45, 0.7, np.abs(x))
+    foot = (1 - sstep(0.3, 0.52, y)) * sstep(-1.15, -1.45, z) * sstep(0.45, 0.7, np.abs(x))
     return g.paint(mix(c, CREAM, foot))
 
 
