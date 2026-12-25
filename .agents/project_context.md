@@ -145,7 +145,8 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
   velocidad, tamaño, color, fragmentos, partículas, luz, grietas y sacudida.
 - **Efectos** (`fx/`): shader toon, contorno de post-proceso (profundidad + normales), `ImpactFx` (estrellas,
   esquirlas, anillo y luz en pool), `HitStop`.
-- **HUD** (`ui/`): Esencia con número rodante, mira con anillo de carga y marcador de impacto, racha, avisos,
+- **HUD** (`ui/`): Esencia con número rodante, mira con un arco de recarga por mano, anillo de carga del combinado y
+  marcador de impacto, barra de hechizos (`SpellBar`: manos, gema y Artes con su recarga), racha, avisos,
   números flotantes, Pilón, FPS, guía de objetivos (`ObjectiveGuide`), menú de depuración (Alt+F1, `DebugMenu`) y
   opciones por pestañas (`OptionsMenu`, con FOV). Fuente Fusion Pixel 10/12 px (`UiFonts`).
 - **Música** (`audio/music/`): tema del valle en La mayor, 96 BPM, 56 compases (2 min 20 s) con forma de canción
@@ -183,7 +184,7 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
   fija a la derecha (`StarCard`) con antes/después, requisitos y precio. Se inscribe allí mismo.
 - **5 mejoras** (`data/upgrades/`): Bolsa de aprendiz (15/30/60/150), Potencia (nivel de la Chispa), Canalización
   (recarga), Resonancia (% de golpes resonantes) y Telequinesis (atrae fragmentos). Costes y valores por nivel en el `.tres`.
-- **HUD del bucle** (`ui/hud_loop.gd`): barra del Pilón con marcas, maná rodante, bolsa en casillas, avisos encadenados
+- **HUD del bucle** (`ui/hud_loop.gd`): barra del Pilón con marcas (`PylonBar`, sólo al entregar o a su lado), maná rodante, bolsa en casillas, avisos encadenados
   en la primera partida y marcadores hacia los objetivos. El Santuario sólo se marca mientras el tutorial pide comprar.
 - Debug: G da 100 de maná; demo con `--no-cast`, `--mana=N`, `--bag=N`, `--warp=x,z`, `--grimoire [--buy --select=N]`.
   En modo demo no se carga ni se guarda la partida.
@@ -389,6 +390,7 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-25 | **Fuera el Ojo del Cristal y la columna de luz de la Estrella fugaz**: el Don del Ojo pasa a `data/legacy/retired/` y devuelve sus Ecos al cargar; la estrella sigue cayendo, sin haz que la marque. | Pedido del equipo: "esas cosas azules sacalas" y "no sé qué es ese pilar de luz, pero sacalo". Un punto débil invisible no tendría sentido, así que se retira entero. |
 | 2026-12-25 | Las manos mandan sobre los efectos: los rayos de `SpellCinema` les pasan por detrás y la luz de los hechizos sobre ellas tiene tope. El Vórtice no dibuja nada alrededor del mago. | Pedido del equipo: "tus manos se deben ver claramente", "esa aura alrededor tuyo es demasiado". |
 | 2026-12-25 | Lecciones sueltas (`Lessons`, guardadas en `Progression.learned`) en el panel del tutorial: capa dura, elementos, mezclar y cada Arte, una vez y cuando pasa. `Tutorial.wanted_upgrade()` decide por qué estrella se abre el cielo. | Pedido del equipo: tutorial al día; lo tardío no cabe al principio y tantas palabras molestan. |
+| 2026-12-25 | **HUD aligerado y recarga a la vista.** Todo lo que se lanza está en una sola barra abajo en el centro (`SpellBar`) y cada mano tiene su arco en la mira; pulsar antes de tiempo (`Events.cast_denied`) lo pone en rojo. El panel del mago pierde placa y rótulos, la barra del Pilón sólo sale al entregar o a menos de 13 m, y el valor de la bolsa sólo al recoger o llena. Los nombres flotantes de las estaciones (`StationLabels`) pasan a iconos que sólo salen a más de 32 m (`StationIcons`). | Pedido del equipo: "mucho HUD ahí, y no queda claro cuándo tu hechizo está en cooldown"; "molesto tantas palabras flotando, pondría iconos que sólo salgan cuando te alejas mucho". |
 
 ## 10. Preguntas abiertas
 

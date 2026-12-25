@@ -75,6 +75,9 @@ signal spell_ready
 ## Se quiso lanzar algo que cuesta `cost` y la Reserva no llega.
 @warning_ignore("unused_signal")
 signal reserve_empty(cost: float)
+## Se ha pulsado `action` (una mano o un Arte) con ese hechizo aún recargando.
+@warning_ignore("unused_signal")
+signal cast_denied(action: StringName)
 @warning_ignore("unused_signal")
 signal spell_combine_started(recipe: SpellRecipe)
 ## Carga por etapas de un combinado (ver ChargeStages): `stage` 0 al empezar (con `total`

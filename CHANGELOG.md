@@ -137,6 +137,28 @@ sol no se vuelva blanco", "su HUD más lejos del medio y que crezca más lento",
 **Captura**: `docs/capturas/tutorial_nuevo.jpg` (se hace con `tests/tools/tutorial_shots.gd`).
 
 **Cómo se probó:** `tutorial_smoke` recorre el tutorial entero y todas las lecciones; el resto de `tests/smoke`, bien.
+## 2026-12-25 · Menos HUD y el cooldown a la vista
+
+**Qué cambia** (pedido del equipo: "mucho HUD ahí, y no queda claro cuándo tu hechizo está en cooldown" y "encuentro molesto
+tantas palabras flotando, yo pondría iconos que sólo salgan cuando te alejas mucho").
+
+- **Una sola barra de hechizos, abajo en el centro** (`ui/spell_bar.gd`): las dos manos, la gema del báculo y las Artes, cada
+  una con su botón o su tecla. Recargando, el icono se apaga bajo una cortina que baja, con los segundos que faltan; al estar
+  listo, destella. Si no llega la Reserva, sale una gota roja. Sustituye a "[Q] ESCARCHA", "ARCANO [E]" y a los huecos de
+  abajo a la izquierda.
+- **Un arco por mano en la mira**: se llena mientras recarga y desaparece al estar lista. Antes era un solo anillo con la
+  media de las dos manos. Pulsar antes de tiempo pone en rojo el arco y sacude el hueco.
+- **Panel del mago sin placa ni rótulos**: el número de la Reserva sólo sale cuando no está llena.
+- **La barra del Pilón sólo sale** al entregar cristales y a menos de 13 m del Pilón o del Tragón.
+- **La bolsa dice "4 / 15"**; lo que vale, sólo al recoger algo o cuando está llena.
+- **Las estaciones ya no llevan su nombre flotando**: un icono pequeño (Pilón, Tragón, Santuario, Jaula) que sólo sale a más
+  de 32 m. La guía dice el nombre de su objetivo unos segundos y luego deja sólo el rombo.
+
+**Captura**: `docs/capturas/hud_antes_ahora.jpg`.
+
+**Cómo se probó:** en partida con `tests/tools/hud_shots.gd` (nuevo: captura el HUD al empezar, recargando, con todo
+  aprendido, sin Reserva y a varias distancias), la prueba nueva `tests/smoke/hud_smoke.gd` y otras 25 de `tests/smoke`.
+**Pendiente:** probarlo en Windows y en Steam Deck.
 
 ## 2026-12-25 · El juego se actualiza solo al abrirlo
 

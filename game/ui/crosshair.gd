@@ -1,11 +1,19 @@
 class_name Crosshair
 extends Control
-## Mira pixel art: cruz central, anillo de 12 puntos que muestra la carga del hechizo y
-## marcador de impacto (4 diagonales) que destella al acertar. Con la carga por etapas de un
+## Mira pixel art: cruz central, un arco por mano que se llena mientras recarga (el izquierdo, la
+## mano izquierda; el derecho, la derecha), con el color de su elemento, y desaparece con un
+## destello cuando vuelve a estar lista: sin arcos, se puede lanzar. Pulsar antes de tiempo los
+## pone en rojo. Al juntar las manos, un anillo de 12 puntos con la carga del combinado. Marcador
+## de impacto (4 diagonales) que destella al acertar. Con la carga por etapas de un
 ## combinado, una fila de rombos debajo (uno por círculo) que se encienden al encajar cada etapa,
 ## con un latido del anillo; con la última, una onda. Todo dibujado a píxel entero.
 
 const DOTS: int = 12
+## Arcos de recarga: radio, puntos de cada uno y lo que se abre desde la horizontal (rad).
+const ARC_R: float = 12.0
+const ARC_DOTS: int = 19
+const ARC_SPAN: float = 1.0
+const C_DENY := Color("#ff5a6a")
 const C_MAIN := Color("#f2f6ff")
 const C_SHADOW := Color("#14183a")
 const C_CHARGE := Color("#ffd27a")
@@ -27,11 +35,16 @@ const PIP_RIM: Array[Vector2] = [
 	Vector2(1, 1),
 ]
 
-var charge: float = 1.0
+var caster: SpellCaster
 var _hit_flash: float = 0.0
 var _hit_resonant: bool = false
 var _cast_kick: float = 0.0
+## Destello del anillo con el combinado cargado a tope.
 var _ready_flash: float = 0.0
+## Por mano: destello de "lista", rojo de "todavía no" y si recargaba en el fotograma anterior.
+var _hand_flash := PackedFloat32Array([0.0, 0.0])
+var _deny := PackedFloat32Array([0.0, 0.0])
+var _recharging: Array[bool] = [false, false]
 ## Etapas de la carga en curso (0 = sin etapas) y cuántas van; latido al encajar y onda final.
 var _stage_total: int = 0
 var _stage_lit: int = 0
@@ -43,8 +56,21 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Events.spell_impacted.connect(_on_impact)
 	Events.spell_cast.connect(func(_t: SpellTier, _s: int) -> void: _cast_kick = 1.0)
-	Events.spell_ready.connect(func() -> void: _ready_flash = 1.0)
+	Events.spell_ready.connect(_on_ready)
+	Events.cast_denied.connect(_on_denied)
 	Events.spell_charge_stage.connect(_on_charge_stage)
+
+
+## Avisa igual una mano lista y el combinado a tope: el anillo es sólo para el combinado.
+func _on_ready() -> void:
+	if caster and caster.is_combining():
+		_ready_flash = 1.0
+
+
+func _on_denied(action: StringName) -> void:
+	var side: int = SpellCaster.ACTIONS.find(action)
+	if side >= 0:
+		_deny[side] = 1.0
 
 
 func _on_charge_stage(stage: int, total: int) -> void:
@@ -70,6 +96,13 @@ func _process(delta: float) -> void:
 	_hit_flash = maxf(0.0, _hit_flash - delta * 5.0)
 	_cast_kick = maxf(0.0, _cast_kick - delta * 8.0)
 	_ready_flash = maxf(0.0, _ready_flash - delta * 4.0)
+	for side: int in 2:
+		_hand_flash[side] = maxf(0.0, _hand_flash[side] - delta * 4.0)
+		_deny[side] = maxf(0.0, _deny[side] - delta * 4.0)
+		var busy: bool = caster != null and caster.cooldown_left(side) > 0.0
+		if _recharging[side] and not busy:
+			_hand_flash[side] = 1.0
+		_recharging[side] = busy
 	_stage_kick = maxf(0.0, _stage_kick - delta * 6.0)
 	_stage_wave = maxf(0.0, _stage_wave - delta * 2.8)
 	queue_redraw()
@@ -88,8 +121,13 @@ func _draw() -> void:
 			_px(c + d * i + Vector2(1, 1), C_SHADOW)
 			_px(c + d * i, C_MAIN)
 	_px(c, C_MAIN)
-	# Anillo de carga: sólo visible mientras se recarga (y un destello al completarse).
-	if charge < 1.0 or _ready_flash > 0.0:
+	# Anillo de carga del combinado (y un destello al completarse); si no, la recarga por mano.
+	var combining: bool = caster != null and caster.is_combining()
+	if not combining:
+		for side: int in 2:
+			_draw_hand_arc(c, side)
+	if combining or _ready_flash > 0.0:
+		var charge: float = caster.combine_charge() if combining else 1.0
 		var lit: int = floori(charge * DOTS)
 		var radius: float = 9.0 + roundf(_stage_kick * 2.0)
 		for i: int in DOTS:
@@ -111,6 +149,32 @@ func _draw() -> void:
 		for d: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
 			for i: int in 3:
 				_px(c + d * (r + i), hc)
+
+
+## Arco de una mano: se llena de abajo arriba mientras recarga; al acabar, destella y se va.
+func _draw_hand_arc(c: Vector2, side: int) -> void:
+	if not _recharging[side] and _hand_flash[side] <= 0.0:
+		return
+	var out: float = -1.0 if side == 0 else 1.0
+	var k: float = caster.charge_ratio(side) if _recharging[side] else 1.0
+	var radius: float = ARC_R + (roundf((1.0 - _hand_flash[side]) * 3.0) if k >= 1.0 else 0.0)
+	var color: Color = caster.element_of(side).color
+	for pass_i: int in 2:
+		for i: int in ARC_DOTS:
+			var u: float = float(i) / float(ARC_DOTS - 1)
+			var a: float = lerpf(ARC_SPAN, -ARC_SPAN, u)
+			var p: Vector2 = (c + Vector2(cos(a) * out, sin(a)) * radius).round()
+			if pass_i == 0:
+				# Fondo oscuro de 3 px: se lee sobre el cielo y sobre el cristal.
+				var alpha: float = 0.75 if _recharging[side] else _hand_flash[side] * 0.6
+				draw_rect(Rect2(p - Vector2.ONE, Vector2(3, 3)), Color(C_SHADOW, alpha))
+				continue
+			if not _recharging[side]:
+				draw_rect(Rect2(p, Vector2(1, 1)), Color(1, 1, 1, _hand_flash[side]))
+			elif _deny[side] > 0.0:
+				_px(p, color.lerp(C_DENY, minf(_deny[side] * 2.0, 1.0)))
+			else:
+				_px(p, color if u <= k else color.lerp(C_SHADOW, 0.65))
 
 
 ## Rombos de las etapas bajo la mira (el recién encendido, en blanco) y la onda de la última.
