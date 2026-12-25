@@ -88,6 +88,7 @@ func _solar(i: int) -> void:
 	_check(not _begin(i), "con un sol bajando no nace otro")
 	await _until(func() -> bool: return VariantCast.to_int(sun.get(&"phase")) == 0, 6.0)
 	_check(_progression.essence < before, "el sol baja solo y daña el cristal")
+	_check(VariantCast.to_int(sun.get(&"_landed")) >= 8, "y sus llamaradas caen todas alrededor")
 	_arts.get(&"_cooldown")[i] = 5.0
 	_check(not VariantCast.to_bool(_arts.call(&"try_begin", i)), "en recarga no sale")
 
@@ -125,8 +126,31 @@ func _constellation(i: int) -> void:
 	_check(VariantCast.to_bool(stars.get(&"closed")), "volver a la primera cierra la figura")
 	await _until(func() -> bool: return not _busy(), 2.0)
 	_check(is_equal_approx(Engine.time_scale, 1.0) or _frozen(), "el tiempo vuelve")
-	await _wait(3.0)
-	_check(_progression.essence < before, "la constelación descarga")
+	var cannon: Node = stars.get(&"_cannon")
+	var firing: Callable = func() -> bool: return VariantCast.to_bool(cannon.call(&"is_busy"))
+	_check(VariantCast.to_bool(firing.call()), "la figura cerrada sube al cielo y arma el cañón")
+	_check(_progression.essence == before, "mientras se construye no golpea")
+	_check(not _begin(i), "con el cañón en marcha no se dibuja otra")
+	await _until(func() -> bool: return _progression.essence < before, 8.0)
+	_check(_progression.essence < before, "el cañón estelar graba la figura en el cristal")
+	await _until(func() -> bool: return not firing.call(), 8.0)
+	_check(not VariantCast.to_bool(firing.call()), "y al acabar se apaga solo")
+	await _open_figure(i, stars, cannon)
+
+
+## Una figura a medias no llega a cañón: sólo un rayo por trazo.
+func _open_figure(i: int, stars: Node, cannon: Node) -> void:
+	_check(_begin(i), "se puede dibujar otra")
+	await _frames(3)
+	stars.call(&"point", stars.call(&"star_uv", 0))
+	stars.call(&"press", true)
+	stars.call(&"point", stars.call(&"star_uv", 1))
+	await _frames(1)
+	var before: int = _progression.essence
+	_arts.call(&"finish")
+	_check(not VariantCast.to_bool(cannon.call(&"is_busy")), "a medias no hay cañón")
+	await _until(func() -> bool: return _progression.essence < before, 4.0)
+	_check(_progression.essence < before, "a medias descarga lo dibujado")
 
 
 func _openness() -> float:

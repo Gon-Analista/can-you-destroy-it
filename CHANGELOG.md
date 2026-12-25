@@ -45,6 +45,34 @@ más maná, obviamente").
 **Cómo se probó:** `movement_smoke` cubre las dos mejoras, el planeo, el borde y el techo; `tests/tools/move_measure.gd` da la tabla.
 **Pendiente:** jugarlo con ratón de verdad: las velocidades y precios están elegidos midiendo, no jugando.
 
+## 2026-12-25 · El sol estalla en llamaradas y la Constelación dispara un cañón estelar
+
+**Qué cambia** (pedido del equipo: "el corte dimensional es demasiado bueno, pero en vez de nerfearlo hay que mejorar el sol […] y
+el de dibujar las estrellas es claramente el peor, visualmente y en cuanto a daño"). El Corte y el Dragón no se tocan.
+
+- **Constelación**: al cerrar la figura empieza una minicinemática de cinco segundos. Lo dibujado sube, se abre un trozo de noche y
+  cientos de estrellas lo construyen trazo a trazo; la figura se tumba hacia el cristal, unos anillos de runas forman el cañón y el
+  haz graba tu dibujo en el cristal antes del estallido. A medio cerrar sigue siendo un rayo por trazo, sin cañón.
+- **Forja Solar**: tras el estallido saltan del cráter ocho llamaradas en arco que caen alrededor y vuelven a golpear. Desde el
+  nivel 13, dos oleadas.
+- El daño de las dos se ajusta nivel a nivel (`ArtDef.trim_by_level`). Esencia que quita un lanzamiento:
+
+| Nivel | Corte (igual) | Sol antes | Sol ahora | Constelación antes | Constelación ahora |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 130 | 117 | 149 | 75 | 133 |
+| 5 | 405 | 385 | 496 | 335 | 450 |
+| 8 | 1.876 | 1.978 | 2.331 | 1.600 | 2.000 |
+| 11 | 13.290 | 15.550 | 15.615 | 9.390 | 13.592 |
+| 15 | 356.227 | 146.320 | 504.183 | 73.739 | 409.467 |
+
+En los niveles 13 y 14 la Constelación se queda en unos tres cuartos del Corte; a cambio gasta menos maná y se recarga antes.
+
+![El cañón estelar](docs/capturas/arte_constelacion.jpg)
+
+![El sol y sus llamaradas](docs/capturas/arte_sol.jpg)
+
+**Cómo se probó:** todas las pruebas de humo; `arts_smoke` comprueba ahora el cañón, la figura a medias y las llamaradas. Vistas en
+el juego completo a nivel 8. `arts_measure` acepta `--trim` y `--yaw` para medir siempre en el mismo sitio.
 ## 2026-12-25 · El Tragón, con las patas cortitas
 
 **Qué cambia** (pedido del equipo: "las patas del hámster son como muy largas, se ve raro"): las de delante son redondas y quedan

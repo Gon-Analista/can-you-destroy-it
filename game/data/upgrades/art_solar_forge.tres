@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"art_solar_forge"
 display_name = "Forja Solar"
-description = "Arte (tecla Z). Forja un sol en lo alto: clic izquierdo lo alimenta, clic derecho lo comprime. Luego baja solo y se hunde en el cristal mientras sigues lanzando. Sube con la Potencia de la Chispa."
+description = "Arte (tecla Z). Forja un sol en lo alto: clic izquierdo lo alimenta, clic derecho lo comprime. Luego baja solo mientras sigues lanzando, se hunde en el cristal y estalla en llamaradas. Sube con la Potencia de la Chispa."
 branch = 0
 element = &"spark"
 star_pos = Vector2i(330, 270)

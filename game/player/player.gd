@@ -309,6 +309,18 @@ func look(relative: Vector2) -> void:
 	_head.rotation.x = clampf(_head.rotation.x - dy * sens, deg_to_rad(-80), deg_to_rad(80))
 
 
+## Acerca la mirada a un punto (`amount` 0..1 de lo que falta): las minicinemáticas de las Artes. No
+## la bloquea, y con un menú abierto no hace nada.
+func turn_to(at: Vector3, amount: float) -> void:
+	if _locked or _gaze_tween:
+		return
+	var d: Vector3 = at - _head.global_position
+	rotation.y = lerp_angle(rotation.y, atan2(-d.x, -d.z), amount)
+	var pitch: float = atan2(d.y, Vector2(d.x, d.z).length())
+	pitch = clampf(pitch, deg_to_rad(-80), deg_to_rad(80))
+	_head.rotation.x = lerpf(_head.rotation.x, pitch, amount)
+
+
 ## Abrir el Grimorio: levanta la cabeza al cielo; al cerrarlo, vuelve a mirar donde miraba.
 func _stargaze(on: bool, sec: float) -> void:
 	if _gaze_tween:
