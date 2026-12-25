@@ -2,6 +2,13 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · El Tragón, con las patas cortitas
+
+**Qué cambia** (pedido del equipo: "las patas del hámster son como muy largas, se ve raro"): las de delante son redondas y quedan
+  recogidas bajo la panza; antes salían casi medio metro más.
+
+**Cómo se probó:** capturas de frente, de lado y en el valle; pruebas rápidas de entrega y estaciones.
+
 ## 2026-12-25 · Los muebles de la casa chocan y el caldero sale de la cama
 
 **Qué cambia** (pedido del equipo: "en la casa los muebles y cosas no tienen hitbox" y el caldero estaba metido en la cama).
