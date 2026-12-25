@@ -2,6 +2,21 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · El título dice qué versión es y por qué no se actualiza
+
+**Qué cambia** (pedido del equipo: "¿por qué entré y no se me actualizó?").
+
+- **Pulsar JUGAR muy rápido ya no se salta la actualización**: si aún se está buscando, espera ("BUSCANDO NOVEDADES") y la instala.
+- **Abajo en el título** salen la fecha de la versión y su estado: al día, sin conexión, no se pudo bajar, hay que descargar el
+  juego otra vez, o que desde el editor no se actualiza solo. Antes fallaba en silencio.
+- **La fecha de cada copia es la de su último commit**, no la de la exportación: una copia vieja que itch.io exportara tarde
+  parecía más nueva que lo publicado y no se actualizaba.
+- Buscar y bajar pasa a `title/updater.gd`, que llega con las propias actualizaciones; `autoload/updates.gd`, que sólo llega con
+  una descarga nueva, se queda con lo mínimo.
+
+**Cómo se probó:** en Windows (servidores de GitHub), la primera versión con actualizaciones baja la de Cloudflare, se reinicia y
+  arranca; también pasa a ésta. En Linux, sin conexión lo dice, y pulsar JUGAR antes de tiempo ya la instala. `updates_smoke`, `boot_smoke`, `localization_smoke` y `settings_smoke` bien.
+
 ## 2026-12-25 · El Tragón y su Pilón, lejos del camino
 
 **Qué cambia** (pedido del equipo: "el hámster te pedí alejarlo un poco del camino, y a su pylon también").

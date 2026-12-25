@@ -1,11 +1,14 @@
 extends SceneTree
-## Actualizaciones automáticas (`Updates`), sin red: desde el editor no se busca nada; se baja
+## Actualizaciones automáticas (`Updates` y `Updater`), sin red: el editor no busca nada; se baja
 ## sólo lo que cambia; un archivo a medias o corrupto no vale; el paquete se monta con lo nuevo y
 ## con lo que siga valiendo del anterior; y uno que no llega al título dos veces se descarta.
 ## godot --headless --path game --script res://tests/smoke/updates_smoke.gd
 
 const DIR: String = "user://updates_smoke"
-const SCRIPT: String = "res://autoload/updates.gd"
+const SCRIPT: String = "res://title/updater.gd"
+## `Updater.Status`.
+const OFFLINE: int = 2
+const EDITOR: int = 6
 const SAME: String = "autoload/events.gd"
 const NEW: String = "updates_smoke_new.txt"
 
@@ -17,28 +20,36 @@ func _initialize() -> void:
 	_clean()
 	var cache: String = DIR.path_join("files")
 	DirAccess.make_dir_recursive_absolute(cache)
-	var updates: Node = _make()
+	var updates: Node = root.get_node(^"Updates")
+	updates.set(&"dir", DIR)
+	var updater: Node = (load(SCRIPT) as GDScript).new()
+	root.add_child(updater)
 	_check(updates.get(&"built") == 0, "el editor no lleva sello")
-	var found: Dictionary = await updates.call(&"find")
+	var found: Dictionary = await updater.call(&"find")
 	_check(found.is_empty(), "el editor no busca actualizaciones")
+	_check(updater.get(&"status") == EDITOR, "y lo dice")
+	updates.set(&"built", 1)
+	updates.set(&"url", "http://127.0.0.1:1")
+	await updater.call(&"find")
+	_check(updater.get(&"status") == OFFLINE, "sin red, lo dice")
+	updates.set(&"built", 0)
 
 	var sha: String = "novedad".sha256_text()
 	var files: Dictionary = {SAME: FileAccess.get_sha256("res://" + SAME), NEW: sha}
 	var plan: Dictionary = {}
 	updates.set(&"_state", {"files": [SAME]})
-	updates.call(&"_plan", files, plan)
+	updater.call(&"_plan", files, plan)
 	_check(plan["fetch"] == {NEW: sha}, "sólo se baja lo que cambia")
 	_check(plan["keep"] == [SAME], "se conserva lo del paquete anterior")
 
 	_write(cache.path_join(sha), "nov")
-	updates.set(&"url", "http://127.0.0.1:1")
-	var half: bool = await updates.call(&"_download", plan["fetch"], cache)
+	var half: bool = await updater.call(&"_download", plan["fetch"], cache)
 	_check(not half, "un archivo a medias no vale")
 	_write(cache.path_join(sha), "novedad")
-	var whole: bool = await updates.call(&"_download", plan["fetch"], cache)
+	var whole: bool = await updater.call(&"_download", plan["fetch"], cache)
 	_check(whole, "lo ya bajado se aprovecha")
 
-	_check(updates.call(&"_write_pack", DIR.path_join("pack_9.pck"), plan, cache), "paquete")
+	_check(updater.call(&"_write_pack", DIR.path_join("pack_9.pck"), plan, cache), "paquete")
 	var state: Dictionary = {
 		"pack": "pack_9.pck", "built": 9, "engine": updates.call(&"engine_version"), "boots": 2
 	}
@@ -50,18 +61,9 @@ func _initialize() -> void:
 	_mount(updates)
 	_check(updates.get(&"built") == 9, "el paquete se monta")
 	_check(FileAccess.get_file_as_string("res://" + NEW) == "novedad", "trae lo nuevo")
-	updates.free()
 	_clean()
 	print("updates_smoke: ", "OK" if _ok else "FALLO")
 	quit(0 if _ok else 1)
-
-
-func _make() -> Node:
-	var script: GDScript = load(SCRIPT)
-	var node: Node = script.new()
-	node.set(&"dir", DIR)
-	root.add_child(node)
-	return node
 
 
 func _mount(updates: Node) -> void:
