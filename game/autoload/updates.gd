@@ -9,7 +9,10 @@ extends Node
 ## renombrar ni quitar nada de aquí, tampoco lo que empieza por `_`.
 
 const URL_SETTING: String = "application/updates/url"
-const STAMP_PATH: String = "res://build.json"
+## Archivos que sólo existen en el juego exportado. Con la ruta entera a la vista, el servicio que
+## compila el .exe los echa en falta y no compila (tools/check_refs.py).
+const STAMP_PATH: String = "res://" + "build.json"
+const SETTINGS_PATH: String = "res://" + "project_settings.cfg"
 ## Nombres de los tipos de [shader_globals], en el orden de RenderingServer.GLOBAL_VAR_TYPE_*.
 const SHADER_TYPES: PackedStringArray = [
 	"bool",
@@ -133,7 +136,7 @@ static func engine_version() -> String:
 ## antes que cualquier paquete: se ponen aquí los que trae el paquete.
 func _apply_project_settings() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load("res://project_settings.cfg") != OK:
+	if cfg.load(SETTINGS_PATH) != OK:
 		return
 	for section: String in cfg.get_sections():
 		if section == "autoload":

@@ -2,6 +2,18 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · El .exe de itch.io vuelve a compilarse
+
+**Qué cambia** (pedido del equipo: "¿por qué sale hace más de 5 horas la update?").
+
+- El servicio que compila el .exe rechazaba `main` desde que hay actualizaciones: el código nombraba dos archivos que sólo existen
+  al exportar (`build.json` y `project_settings.cfg`). itch.io seguía con una copia de antes, sin actualizaciones.
+- `tools/check_refs.py` detecta ese caso, y se pasa en cada publicación.
+- La publicación usa Godot 4.7.2, como ese servicio.
+
+**Cómo se probó:** una copia sin git, exportada con Godot 4.7.2 sin importar antes, se actualiza desde un servidor local y arranca.
+**Pendiente:** ver que el servicio compila este commit.
+
 ## 2026-12-25 · El título dice qué versión es y por qué no se actualiza
 
 **Qué cambia** (pedido del equipo: "¿por qué entré y no se me actualizó?").
