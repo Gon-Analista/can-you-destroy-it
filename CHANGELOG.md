@@ -18,8 +18,19 @@ más maná, obviamente").
   el gasto nuevo, el simulador pasaba más de 10 minutos sin nada que comprar.
 - **Simulador:** el jugador normal sigue en unos 175 min.
 
-**Cómo se probó:** `tests/smoke`; `hardness_reserve_smoke` mide el gasto, el maná por capa y la bolsa.
+**Cómo se probó:** 42 de las 45 de `tests/smoke`. `free_mouse_smoke`, `grimoire_click_smoke` y `ray_spells_smoke` ya fallaban
+  aquí sin este cambio. `hardness_reserve_smoke` mide el gasto, el maná por capa y la bolsa.
 **Pendiente:** jugar una partida entera a mano.
+
+## 2026-12-25 · Saltar ya no frena al mago
+
+**Qué cambia** (pedido del equipo: "el salto que ya no relentice al personaje"). Correr sólo contaba con los pies en el suelo: al
+saltar se bajaba de 8 a 4,5 m/s y la cámara cerraba el campo de visión.
+
+- Con Shift mantenido se sigue corriendo en el aire, a la misma velocidad y con la misma vista, y se aterriza sin perder carrera.
+- Vale también para el doble salto y la levitación: volando con Shift se avanza a 8 m/s en vez de 4,5.
+
+**Cómo se probó:** `movement_smoke` mide ahora la velocidad durante un salto andando y corriendo; sin el arreglo, falla.
 
 ## 2026-12-25 · Los hechizos que eran el mismo rayo ahora son cinco distintos
 

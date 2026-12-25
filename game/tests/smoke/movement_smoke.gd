@@ -1,7 +1,7 @@
 extends SceneTree
-## Mejoras de movimiento: sin ellas no hay doble salto; con Doble salto se sube más; con
-## Levitación, manteniendo Espacio tras el doble salto se sigue subiendo y se gasta la carga, que
-## se recarga al pisar suelo. Sin daño por caída.
+## Saltar no frena, ni andando ni corriendo. Mejoras de movimiento: sin ellas no hay doble salto;
+## con Doble salto se sube más; con Levitación, manteniendo Espacio tras el doble salto se sigue
+## subiendo y se gasta la carga, que se recarga al pisar suelo. Sin daño por caída.
 ## godot --headless --path game --script res://tests/smoke/movement_smoke.gd
 
 var _ok: bool = true
@@ -28,6 +28,16 @@ func _initialize() -> void:
 	# Sin mejoras: dos pulsaciones de Espacio = un solo salto.
 	var peak: float = await _jump_test(player, start, 2, 1.6)
 	_check(peak > 0.8 and peak < 2.4, "salto normal (%.2f m)" % peak)
+	# Saltar no frena: ni corriendo ni andando.
+	for run: bool in [true, false]:
+		var speeds: Vector2 = await _moving_jump(player, start, run)
+		_check(
+			speeds.x > (7.5 if run else 4.0) and speeds.y > speeds.x - 0.2,
+			(
+				"%s, el salto mantiene la velocidad (%.2f -> %.2f m/s)"
+				% ["corriendo" if run else "andando", speeds.x, speeds.y]
+			)
+		)
 	var levels: Dictionary = prog.get(&"upgrade_levels")
 	levels[&"double_jump"] = 1
 	root.get_node(^"Events").emit_signal(&"upgrade_bought", &"double_jump", 1)
@@ -98,6 +108,41 @@ func _jump_test(player: CharacterBody3D, start: Vector3, taps: int, hold: float)
 		if player.is_on_floor() and i > 10:
 			break
 	return peak
+
+
+## Avanza (corriendo si `run`), salta y devuelve la velocidad horizontal al despegar (x) y la
+## mínima hasta un instante después de aterrizar (y).
+func _moving_jump(player: CharacterBody3D, start: Vector3, run: bool) -> Vector2:
+	player.global_position = start
+	player.rotation.y = deg_to_rad(120.0)  # campo abierto: ni cristal, ni cabaña, ni Tragón
+	player.velocity = Vector3.ZERO
+	for i: int in 30:
+		await physics_frame
+	Input.action_press(&"move_forward")
+	if run:
+		Input.action_press(&"sprint")
+	for i: int in 40:
+		await physics_frame
+	var before: float = Vector2(player.velocity.x, player.velocity.z).length()
+	var slowest: float = before
+	var flew: bool = false
+	var grounded: int = 0
+	Input.action_press(&"jump")
+	for i: int in 180:
+		await physics_frame
+		slowest = minf(slowest, Vector2(player.velocity.x, player.velocity.z).length())
+		if not player.is_on_floor():
+			flew = true
+			Input.action_release(&"jump")
+		elif flew:
+			grounded += 1
+			if grounded > 10:
+				break
+	for action: StringName in [&"jump", &"move_forward", &"sprint"]:
+		Input.action_release(action)
+	player.rotation.y = 0.0
+	_check(flew and grounded > 10, "despega y aterriza en marcha")
+	return Vector2(before, slowest)
 
 
 func _check(cond: bool, what: String) -> void:
