@@ -2,6 +2,25 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · El Envío directo pasa a ser la última mejora de recoger
+
+**Qué cambia** (pedido del equipo: "el envío directo del juego está demasiado roto, debería ser la mejora final o algo así"). Se
+compraba por 1.200 de maná hacia el minuto 12 y quitaba los viajes al Tragón el resto de la partida.
+
+- **Orden nuevo en El Búho**: Telequinesis, Vórtice, Envío directo. Las dos estrellas cambian de sitio en el cielo.
+- **Envío directo**: 500.000 de maná (antes 1.200), pide el Vórtice y el Pilón al 75 %.
+- **Vórtice**: 120.000 (antes 170.000), se abre con el Pilón al 40 % (antes 75 %). Sin Envío directo llena la bolsa y, cuando no
+  cabe más, para.
+- **Partidas empezadas**: quien lo tenía con el Pilón por debajo del 75 % lo pierde y recupera sus 1.200 de maná; un aviso lo dice
+  al entrar. Por encima del 75 % se conserva. El guardado pasa a la versión 2.
+
+![El Búho](docs/capturas/envio_directo_final.jpg)
+
+**Cómo se probó:** `milestones_smoke` cubre los requisitos, la devolución y que el Vórtice para con la bolsa llena; 12 pruebas de humo;
+cargadas partidas viejas con el Pilón al 20 % y al 80 %. Simulador, jugador normal: el Vórtice llega en el minuto 168 y el Envío
+directo en el 191, de una partida de 198 (antes 176). Jugador eficiente: de 142 a 147 minutos.
+**Pendiente:** jugarlo; la partida normal queda por encima de las 3 h del objetivo.
+
 ## 2026-12-25 · Los hechizos de las manos conservan su color y crecen con cada mejora
 
 **Qué cambia** (pedido del equipo: "que el fuego no cambie de color a morado, que se quede rojo al mejorarlo pero más

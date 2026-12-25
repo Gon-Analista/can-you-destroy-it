@@ -127,6 +127,20 @@ func _ready() -> void:
 		Events.shard_collected.connect(_on_first_collect, CONNECT_ONE_SHOT)
 	_shown_mana = GameState.progression.mana
 	_had_available = _guide.has_new_upgrade()
+	if GameState.direct_send_returned > 0:
+		_tell_direct_send_returned()
+
+
+## Una vez por partida vieja, cuando ya se ve el valle.
+func _tell_direct_send_returned() -> void:
+	while LoadingCover.current != null:
+		await get_tree().process_frame
+	await get_tree().create_timer(1.0).timeout
+	_push_hint(
+		tr("EL ENVÍO DIRECTO ES AHORA LA ÚLTIMA MEJORA: +%d DE MANÁ") % GameState.direct_send_returned,
+		C_GOLD
+	)
+	GameState.direct_send_returned = 0
 
 
 func _on_first_impact(_hit: SpellHit) -> void:
