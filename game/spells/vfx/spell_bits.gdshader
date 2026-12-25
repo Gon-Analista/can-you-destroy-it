@@ -6,6 +6,11 @@ render_mode unshaded, blend_premul_alpha, depth_draw_always, cull_back, fog_disa
 
 #include "res://fx/world_depth/world_occlusion.gdshaderinc"
 
+#include "res://fx/hands_mask/hands_cover.gdshaderinc"
+
+// 1: va por detrás de las manos (lo que está lejos); 0: por delante (lo que sale de la palma).
+uniform float behind_hands = 0.0;
+
 const float COUNT = 4.0;
 
 varying vec3 world_n;
@@ -30,6 +35,7 @@ void fragment() {
 	float lit = smoothstep(-0.5, 1.0, dot(normalize(world_n), normalize(vec3(-0.55, 0.75, 0.35))));
 	vec3 col = COLOR.rgb * mix(0.4, 1.2, lit) * mix(0.55, 1.35, light);
 	float world_fade = world_soft_fade(SCREEN_UV, VERTEX, INV_PROJECTION_MATRIX, 0.3);
+	world_fade *= 1.0 - hands_cover(SCREEN_UV) * behind_hands;
 	if (world_fade < 0.01) {
 		discard;  // lo que no se ve tampoco debe tapar (escribe profundidad)
 	}

@@ -2,6 +2,31 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-25 · Artes de la Tierra y del Viento: el Titán de Piedra y el Ojo del Huracán
+
+**Qué cambia** (pedido del equipo: "hay que hacer una ultimate para cada rama, igual o más espectaculares de los que hay
+ahora"). Faltaban dos ramas; ahora las seis tienen la suya.
+
+- **Titán de Piedra (T, Tierra):** el cielo se vuelve roca con vetas de ámbar y del prado se levanta un coloso de peñas
+  sueltas. Con los clics (o dejándolos apretados) sus puños pegan donde miras, de 6 a 15 golpes según el nivel. Al acabar
+  arranca una montaña del suelo y la tira: revienta en púas y en ocho peñas que caen alrededor.
+- **Ojo del Huracán (G, Viento):** girando el ratón en círculos baja un embudo de las nubes que arranca trozos del
+  cristal; cuantas más vueltas (hasta 8), más grande. Al soltar llega la calma, los trozos se vuelven lanzas de hielo, caen
+  en ráfaga y las remata una columna de viento.
+- **Se aprenden en el Cielo Interior**, detrás de la Potencia de su rama: 15.000 y 10.000 de maná.
+- **Daño a la altura de las otras cuatro, sin pasar a la Forja Solar** (`trim_by_level`, medido con `arts_measure.gd`).
+  Esencia por lanzamiento a nivel 1, 5, 8, 11, 13, 14 y 15:
+  Titán 130, 491, 2.359, 13.090, 155.431, 364.544 y 490.103;
+  Huracán 143, 498, 2.143, 12.604, 106.641, 357.213 y 590.483.
+- **Las rocas y el hielo lejanos pasan por detrás de las manos** (`behind_hands`, `hands_cover.gdshaderinc`).
+- **La tecla de depuración de maná gratis pasa de G a H.**
+
+**Cómo se probó:** `arts_smoke` y `arts_sky_smoke` cubren las dos nuevas (el segundo no esperaba a que el dragón echara a
+  volar y ahora sí). 45 de las 47 de `tests/smoke`; `free_mouse_smoke` y
+  `grimoire_click_smoke` ya fallaban en este entorno sin este cambio.
+  Grabadas en partida con el renderizador por software.
+**Pendiente:** probarlas a mano en una tarjeta gráfica de verdad. SIM
+
 ## 2026-12-25 · Los hechizos gastan más maná y el cristal duro da más
 
 **Qué cambia** (pedido del equipo: "hay que hacer que los hechizos gasten más maná" y "los cristales más duros deben dar

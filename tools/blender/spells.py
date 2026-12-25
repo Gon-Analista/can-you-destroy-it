@@ -13,6 +13,8 @@ Modelos (el frente, hacia donde vuelan, es -Z; miden ~1 de radio o de largo y el
   stalactite   estalactita con su cepellón de roca (Lluvia de Estalactitas)
   ice_bloom, rock_bloom   corona de púas que brota donde golpean el hielo y la roca
   dragon_head, dragon_body, dragon_tail   el Dragón de Escarcha (Arte): cráneo, anillo y cola
+  titan_head, titan_chest, titan_shoulder, titan_arm, titan_forearm, titan_fist, titan_peak
+               el Titán de Piedra (Arte), por piezas que flotan sueltas, y la montaña que arroja
   bits_ice, bits_rock     cuatro trozos en una malla; el shader de partículas enseña uno
 
 El color no va en la malla: lo ponen los shaders con la rampa de cada hechizo. Las UV llevan datos:
@@ -368,6 +370,129 @@ def dragon_tail(_rng):
     return join(parts)
 
 
+# --- Titán de Piedra (Arte) ----------------------------------------------------------------------
+
+
+def lump(seed, at, size, tris=520, turn=0.0, **kw) -> Geo:
+    """Bloque de cantera de medio lado `size` puesto en `at`, girado `turn` sobre X."""
+    g = rock(seed, tris, **{"planes": 11, "cells": 7, "crack": 0.05, "sub": 5, **kw})
+    # Sin costuras de brasas en cada bloque: sólo las grietas más hondas.
+    g.sway = sstep(0.8, 1.0, g.sway) * 0.6
+    c, s = math.cos(turn), math.sin(turn)
+    v = g.v * np.asarray(size, float)
+    g.v = v @ np.array([[1, 0, 0], [0, c, s], [0, -s, c]]) + np.asarray(at, float)
+    return g
+
+
+def ember(at, size) -> Geo:
+    """Hueco encendido (ojos, corazón): todo grieta."""
+    g = icosphere(2)
+    g.v = g.v * np.asarray(size, float) + np.asarray(at, float)
+    return set_data(g, 1.0, 0.5)
+
+
+def crag(base, axis, length, radius, seed) -> Geo:
+    g = rock_spike(np.asarray(base, float), axis, length, radius, np.random.default_rng(seed))
+    g.sway = g.sway * 0.0
+    return g
+
+
+def titan_head(_rng):
+    """Cabeza chata de ceño hondo, mandíbula de bloque y una corona de riscos."""
+    parts = [
+        lump(301, (0, 0.05, 0.1), (0.62, 0.62, 0.62), 700),
+        lump(302, (0, 0.27, -0.42), (0.66, 0.2, 0.3), 420, 0.25),
+        lump(303, (0, -0.42, -0.3), (0.52, 0.27, 0.42), 520, -0.1),
+        lump(304, (0, -0.06, -0.58), (0.13, 0.27, 0.16), 160),
+    ]
+    parts += both(lambda s: lump(305, (0.46, -0.1, -0.22), (0.2, 0.3, 0.3), 220))
+    parts += both(lambda s: ember((0.25, 0.02, -0.53), (0.13, 0.065, 0.09)))
+    parts += both(lambda s: crag((0.42, 0.35, 0.05), (0.75, 1.0, 0.25), 0.95, 0.15, 306))
+    parts += both(lambda s: crag((0.2, 0.5, 0.0), (0.25, 1.0, 0.15), 0.6, 0.13, 307))
+    parts.append(crag((0, 0.5, 0.2), (0, 1.0, 0.5), 0.75, 0.16, 308))
+    return join(parts)
+
+
+def titan_chest(_rng):
+    """Torso en cuña: pectorales, vientre de estratos, espalda de riscos y el corazón encendido."""
+    parts = [
+        lump(311, (0, 0.25, 0.08), (1.25, 0.72, 0.72), 1500, planes=16, cells=12),
+        lump(312, (0, -0.62, 0.05), (0.78, 0.5, 0.55), 800, strata=0.05),
+        lump(313, (0, -1.15, 0.05), (0.95, 0.42, 0.68), 800, strata=0.05),
+        lump(314, (0, 0.82, 0.2), (0.62, 0.32, 0.45), 420),
+        ember((0, 0.12, -0.66), (0.24, 0.3, 0.12)),
+    ]
+    parts += both(lambda s: lump(315, (0.52, 0.32, -0.45), (0.5, 0.42, 0.36), 620))
+    for k, (x, y, ln) in enumerate(((0.28, 0.75, 1.25), (0.62, 0.55, 1.0), (0.3, 0.2, 0.85), (0.7, 0.05, 0.7))):
+        parts += both(lambda s, x=x, y=y, ln=ln, k=k: crag(
+            (x, y, 0.45), (0.35 + 0.2 * k, 0.85 - 0.12 * k, 0.9), ln, 0.2, 316 + k))
+    return join(parts)
+
+
+def titan_shoulder(_rng):
+    """Hombrera: un cerro con sus peñas. La de la izquierda es la misma, reflejada."""
+    parts = [
+        lump(321, (0, 0, 0), (0.68, 0.6, 0.66), 900, planes=13, cells=10),
+        lump(322, (0.12, 0.3, 0), (0.66, 0.24, 0.74), 520, strata=0.06),
+    ]
+    for k, (x, z, ln) in enumerate(((0.35, 0.0, 1.15), (0.0, 0.3, 0.85), (0.1, -0.32, 0.8), (0.55, 0.28, 0.6))):
+        parts.append(crag((x, 0.3, z), (0.45 + 0.4 * x, 1.0, 0.7 * z), ln, 0.2, 323 + k))
+    return join(parts)
+
+
+def titan_arm(_rng):
+    """Tramo del brazo, a lo largo de -Z."""
+    return join([
+        lump(331, (0, 0, 0), (0.42, 0.42, 0.62), 700, planes=12),
+        lump(332, (0, 0.16, 0.1), (0.36, 0.34, 0.38), 260),
+    ])
+
+
+def titan_forearm(_rng):
+    """Antebrazo que engorda hacia la muñeca (-Z), con losas por guardabrazo."""
+    parts = [
+        lump(341, (0, 0, -0.1), (0.56, 0.54, 0.86), 1000, planes=14, cells=11),
+        lump(342, (0, 0, -0.72), (0.66, 0.62, 0.24), 520),
+    ]
+    for k in range(5):
+        a = math.tau * (k + 0.5) / 5
+        out = np.array([math.cos(a), math.sin(a), 0.0])
+        parts.append(crag(out * 0.42 + (0, 0, -0.3), out * 0.55 + (0, 0, 1.0), 1.0, 0.17, 343 + k))
+    return join(parts)
+
+
+def titan_fist(_rng):
+    """Puño cerrado que golpea hacia -Z: palma, cuatro dedos doblados y el pulgar."""
+    parts = [lump(351, (0, 0, 0.12), (0.72, 0.6, 0.6), 900, planes=14)]
+    for k in range(4):
+        x = -0.54 + 0.36 * k
+        parts.append(lump(352 + k, (x, 0.2, -0.5), (0.2, 0.32, 0.34), 260, planes=9, cells=4))
+        parts.append(lump(357 + k, (x, -0.26, -0.44), (0.19, 0.24, 0.3), 220, planes=9, cells=4))
+    parts.append(lump(362, (0.62, -0.3, -0.25), (0.24, 0.24, 0.46), 260))
+    return join(parts)
+
+
+def titan_peak(_rng):
+    """Una montaña arrancada de cuajo: cumbres arriba y raíz de roca partida abajo."""
+    parts = [
+        lump(371, (0, -0.1, 0), (1.05, 0.5, 1.0), 1500, planes=18, cells=16, crack=0.08),
+        lump(372, (0.05, -0.6, 0), (0.7, 0.6, 0.66), 800, planes=13, crack=0.08),
+        lump(373, (-0.1, 0.45, 0.05), (0.62, 0.62, 0.6), 900, planes=12),
+        lump(374, (0.5, 0.25, -0.2), (0.42, 0.45, 0.42), 420),
+    ]
+    rng = np.random.default_rng(375)
+    for k in range(9):
+        a = k * 2.39996
+        r = 0.0 if k == 0 else 0.3 + 0.06 * k
+        up = np.array([math.cos(a) * r * 0.35, 1.0, math.sin(a) * r * 0.35])
+        # Una cumbre que manda y sus contrafuertes, anchos de base: montaña y no erizo.
+        parts.append(crag((math.cos(a) * r, -0.1, math.sin(a) * r), up, 2.1 if k == 0 else 1.3 - 0.07 * k,
+                          0.62 if k == 0 else 0.4, 376 + k))
+        parts.append(crag((math.cos(a) * r, -0.5, math.sin(a) * r), up * (1, -1, 1),
+                          rng.uniform(0.7, 1.1), 0.24, 390 + k))
+    return join(parts)
+
+
 # --- Fuego -------------------------------------------------------------------------------------
 
 
@@ -444,6 +569,10 @@ def ice_model(fn, seed):
     return lambda root, name: put(name, fn(np.random.default_rng(seed)), root, flat=True)
 
 
+def titan_model(fn):
+    return lambda root, name: put(name, fn(None), root, sharp_deg=26)
+
+
 def fireball(root, _name):
     put("Core", boiling_core(), root)
     put("Shell", flames(5, 34, 0.86, 1.9, 5600), root)
@@ -466,6 +595,9 @@ MODELS = {
     "dragon_head": ice_model(dragon_head, 0),
     "dragon_body": ice_model(dragon_body, 0),
     "dragon_tail": ice_model(dragon_tail, 0),
+    **{f"titan_{n}": titan_model(fn) for n, fn in (
+        ("head", titan_head), ("chest", titan_chest), ("shoulder", titan_shoulder), ("arm", titan_arm),
+        ("forearm", titan_forearm), ("fist", titan_fist), ("peak", titan_peak))},
     "bits_ice": ice_model(lambda _r: bits("ice"), 0),
     "bits_rock": ice_model(lambda _r: bits("rock"), 0),
 }

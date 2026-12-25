@@ -20,7 +20,7 @@ Abre `game/project.godot` con Godot 4.7 y pulsa F5.
 | Recoger fragmento (mantener: en cadena) / dar de comer al Tragón | F |
 | Mejoras (el cielo de constelaciones) | Tab |
 | Cambiar el elemento de la mano izq. / der. | Q / E |
-| Artes, según se aprenden | Z, X, C, V |
+| Artes, según se aprenden | Z, X, C, V, T, G |
 | Libro de Combinaciones | B |
 | Soltar el ratón | Esc |
 | Nivel de chispa (sólo debug) | 1 a 5 |

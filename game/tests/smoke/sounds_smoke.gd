@@ -67,7 +67,7 @@ func _check_stages(r: SpellRecipe) -> void:
 	fx.free()
 
 
-## Cada Arte (X, Z, C, V) tiene su entrada, y su golpe pesa más que el de cualquier combinación.
+## Cada Arte (Z, X, C, V, T, G) tiene su entrada, y su golpe pesa más que el de cualquier combinación.
 func _check_arts() -> void:
 	var audio: Node = root.get_node(^"AudioDirector")
 	var seen: Array[AudioStream] = []
@@ -80,7 +80,7 @@ func _check_arts() -> void:
 		hit.fx_scale = 1.0
 		var weight: float = audio.call(&"heaviness", hit)
 		_check(is_equal_approx(weight, 1.0), "%s: golpe máximo" % d.id)
-	_check(seen.size() == 4, "las cuatro Artes (%d)" % seen.size())
+	_check(seen.size() == 6, "las seis Artes (%d)" % seen.size())
 
 
 func _check_takes() -> void:

@@ -2,7 +2,8 @@ shader_type spatial;
 // El cielo de un Arte: una bóveda alrededor de la cámara que se abre desde `focus` y tapa el cielo del
 // valle (sólo el cielo: el cristal y las montañas la tapan a ella). `mode`: 0 vacío resquebrajado
 // (Corte), 1 eclipse en llamas (Forja), 2 noche estrellada con la Vía Láctea (Constelación), 3 aurora
-// boreal (Dragón). Va detrás del resto de la magia.
+// boreal (Dragón), 4 cielo de roca con vetas de oro (Titán), 5 el ojo del huracán visto desde abajo
+// (Huracán). Va detrás del resto de la magia.
 render_mode unshaded, blend_premul_alpha, depth_draw_never, depth_test_disabled, cull_front, fog_disabled, shadows_disabled;
 
 #include "res://fx/world_depth/world_occlusion.gdshaderinc"
@@ -18,6 +19,8 @@ uniform float flash = 0.0;
 uniform float clock = 0.0;
 // Cuánto se ve reflejado en el cristal.
 uniform float reflection = 0.7;
+// Modo 5: lo que ha girado la tormenta (rad); lo mueve el Arte.
+uniform float turn = 0.0;
 uniform vec3 focus = vec3(0.0, 0.5, -0.8);
 
 varying vec3 dir;
@@ -70,6 +73,36 @@ void fragment() {
 			float ring = exp(-pow((dot(d, axis) - 0.25 * float(i)) / 0.004, 2.0));
 			c += color.rgb * ring * 0.7;
 		}
+	} else if (mode == 4) {
+		// La bóveda de una caverna sin fin: estratos que ondulan, vetas de oro y polvo que sube.
+		float h = d.y * 5.0 + hd_fbm(d * 2.2 + 3.0) * 2.4 + clock * 0.06;
+		float layer = fract(h);
+		float tone = hd_hash(vec3(floor(h), 3.0, 7.0));
+		c = mix(vec3(0.05, 0.022, 0.03), vec3(0.24, 0.105, 0.045), tone * 0.7 + 0.3 * n);
+		c *= 0.45 + 0.75 * smoothstep(0.0, 0.25, layer);
+		c += color.rgb * exp(-max(d.y, 0.0) * 7.0) * 0.38;
+		float ridge = 1.0 - abs(hd_noise(d * 5.0 + n * 1.3) * 2.0 - 1.0);
+		float vein = smoothstep(0.965, 1.0, ridge) * 0.3 * (0.55 + 0.45 * sin(clock * 2.0 + n * 18.0));
+		c += (hot.rgb * vein + color.rgb * smoothstep(0.85, 1.0, ridge) * 0.06) * (0.75 + flash);
+		c += hot.rgb * stars(d + vec3(0.0, -clock * 0.012, 0.0), 46.0, 0.975) * 0.8;
+	} else if (mode == 5) {
+		// Los brazos se enroscan hacia el ojo (`focus`): cuanto más cerca, más deprisa y más prietos.
+		vec3 side = normalize(cross(f, vec3(0.31, 0.2, 0.93)));
+		vec3 other = cross(f, side);
+		float r = away * 3.1415927;
+		float a = atan(dot(d, other), dot(d, side)) + log(r + 0.05) * 2.6 - turn * (0.35 + 0.65 / (1.0 + r * 5.0));
+		vec3 q = vec3(cos(a) * 1.7, sin(a) * 1.7, r * 5.5);
+		float cloud = hd_fbm(q + vec3(0.0, 0.0, 4.0));
+		float arms = 0.5 + 0.5 * sin(a * 4.0 + cloud * 5.0);
+		float thick = clamp(cloud * 0.95 + arms * 0.4 - 0.12, 0.0, 1.0);
+		vec3 dark = vec3(0.006, 0.02, 0.04);
+		vec3 pale = mix(vec3(0.14, 0.27, 0.31), color.rgb * 0.62, exp(-r * 1.6));
+		c = mix(dark, pale, smoothstep(0.35, 0.8, thick));
+		// El ojo: cielo limpio dentro y una pared de luz alrededor.
+		float eye = 1.0 - smoothstep(0.085, 0.11, r);
+		c = mix(c, vec3(0.16, 0.42, 0.62), eye);
+		c += hot.rgb * exp(-pow((r - 0.115) / 0.022, 2.0)) * (0.5 + 0.35 * cloud);
+		c += color.rgb * exp(-r * 4.5) * 0.4 * thick;
 	} else {
 		c = mix(vec3(0.01, 0.05, 0.1), vec3(0.01, 0.02, 0.08), clamp(d.y, 0.0, 1.0));
 		float a = atan(d.x, d.z) * 3.0;

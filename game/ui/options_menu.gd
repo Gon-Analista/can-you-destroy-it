@@ -234,7 +234,7 @@ func _key_list(page: VBoxContainer) -> void:
 	items.append(tr("Q / E: ELEMENTO DE CADA MANO"))
 	items.append(tr("R / RUEDA: ELEMENTO DEL BÁCULO"))
 	items.append(tr("B: LIBRO DE COMBINACIONES"))
-	items.append(tr("Z / X / C / V: ARTES, CUANDO LAS APRENDAS"))
+	items.append(tr("Z / X / C / V / T / G: ARTES, CUANDO LAS APRENDAS"))
 	items.append(tr("ESC: MENÚ Y OPCIONES"))
 	items.append(tr("ALT: SOLTAR EL RATÓN"))
 	var grid := GridContainer.new()

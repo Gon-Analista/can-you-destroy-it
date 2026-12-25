@@ -8,6 +8,11 @@ render_mode unshaded, blend_premul_alpha, depth_draw_always, cull_back, fog_disa
 
 #include "res://fx/world_depth/world_occlusion.gdshaderinc"
 
+#include "res://fx/hands_mask/hands_cover.gdshaderinc"
+
+// 1: va por detrás de las manos (lo que está lejos); 0: por delante (lo que sale de la palma).
+uniform float behind_hands = 0.0;
+
 #include "res://fx/hd/hd_noise.gdshaderinc"
 
 uniform sampler2D ramp : source_color, filter_linear, repeat_disable;
@@ -79,6 +84,7 @@ void fragment() {
 		col = mix(col, hot, 0.5 * dissolve);
 	}
 	float world_fade = world_soft_fade(SCREEN_UV, VERTEX, INV_PROJECTION_MATRIX, 0.4);
+	world_fade *= 1.0 - hands_cover(SCREEN_UV) * behind_hands;
 	if (world_fade < 0.01) {
 		discard;  // lo que no se ve tampoco debe tapar (escribe profundidad)
 	}

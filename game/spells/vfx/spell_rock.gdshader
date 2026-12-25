@@ -8,6 +8,11 @@ render_mode unshaded, blend_premul_alpha, depth_draw_always, cull_back, fog_disa
 
 #include "res://fx/world_depth/world_occlusion.gdshaderinc"
 
+#include "res://fx/hands_mask/hands_cover.gdshaderinc"
+
+// 1: va por detrás de las manos (lo que está lejos); 0: por delante (lo que sale de la palma).
+uniform float behind_hands = 0.0;
+
 #include "res://fx/hd/hd_noise.gdshaderinc"
 
 uniform vec4 rock_color : source_color = vec4(0.17, 0.12, 0.11, 1.0);
@@ -23,6 +28,9 @@ uniform float burn = 1.0;
 // Dirección del vuelo en el mundo: esa cara arde.
 uniform vec3 travel_dir = vec3(0.0, -1.0, 0.0);
 uniform float seed = 0.0;
+// Musgo en lo que mira al cielo (el Titán lleva encima el prado del que sale).
+uniform vec4 moss_color : source_color = vec4(0.24, 0.42, 0.13, 1.0);
+uniform float moss = 0.0;
 
 varying vec3 obj_pos;
 varying vec3 world_n;
@@ -44,6 +52,8 @@ void fragment() {
 	col *= mix(0.35, 1.0, smoothstep(0.05, 0.5, baked));
 	// Aristas gastadas, más claras.
 	col = mix(col, rock_light.rgb * 1.5, smoothstep(0.52, 0.85, baked) * (0.25 + 0.5 * lit));
+	float green = smoothstep(0.5, 0.75, n.y + (grain - 0.5) * 0.9) * (1.0 - smoothstep(0.1, 0.5, crack));
+	col = mix(col, moss_color.rgb * (0.55 + 0.9 * lit) * (0.6 + 0.8 * grain), green * moss);
 	// La cara de delante, al rojo vivo; el resto, con brasas sueltas en lo hondo.
 	float lead = smoothstep(0.25, 0.95, dot(n, normalize(travel_dir)) + (grain - 0.5) * 0.7);
 	float ember = smoothstep(0.42, 0.1, baked) * smoothstep(0.35, 0.6, grain);
@@ -59,6 +69,7 @@ void fragment() {
 	col = mix(col, lava * crack_energy * pulse, smoothstep(0.08, 0.4, crack) * heat);
 	// Tapado por el valle con borde suave (ver world_occlusion.gdshaderinc).
 	float world_fade = world_soft_fade(SCREEN_UV, VERTEX, INV_PROJECTION_MATRIX, 0.5);
+	world_fade *= 1.0 - hands_cover(SCREEN_UV) * behind_hands;
 	if (world_fade < 0.01) {
 		discard;  // lo que no se ve tampoco debe tapar (escribe profundidad)
 	}
