@@ -3,7 +3,7 @@ extends Node
 
 const SAVE_PATH: String = "user://save.json"
 const TMP_PATH: String = "user://save.json.tmp"
-const SAVE_VERSION: int = 1
+const SAVE_VERSION: int = 2
 
 ## En el modo demo (`-- --autoplay`) no se toca la partida guardada: las capturas empiezan de
 ## cero y sus trucos (--mana, --bag) no ensucian la partida del jugador.
@@ -73,9 +73,10 @@ func load_game() -> void:
 		push_warning("Guardado corrupto; se empieza partida nueva.")
 		return
 	var data: Dictionary = parsed
-	# Aquí van las migraciones cuando SAVE_VERSION suba.
 	var saved: Dictionary = data.get("progression", {})
 	GameState.progression.load_dict(saved)
+	if VariantCast.to_int(data.get("version", 1)) < 2:
+		GameState.return_early_direct_send()
 	var legacy: Variant = data.get("legacy", {})
 	if legacy is Dictionary:
 		GameState.legacy.load_dict(legacy)

@@ -173,7 +173,8 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
 - **Hechizos que resaltan** (`spells/`): en vuelo, la misma llama de la mano (`SpellOrb`) de cara a la cámara con
   estela de fuego en píxeles sólidos (`spells/vfx/spell_trail.gd`), brasas y luz; al impactar, un estallido pixel art
   (`fx/impact_blast.gdshader`) con los colores del hechizo. Aspecto por nivel en `SpellTier` (`visual`, `orb_scale`,
-  `trail_*`): Chispa (1-2), Llama (3) y Llama mágica rosa (4-5), también en las manos.
+  `trail_*`): Chispa (1-2), Llama (3), Infierno (4) y Fuego solar (5+), siempre rojos y también en
+  las manos. En la mano, cada nivel suma satélites, aros y el dibujo de su elemento (`player/hands/hand_aura.gd`).
 - **Pilón de Maná** (`pylon/`): vidrio y bronce con el maná líquido subiendo (raíz del progreso real, ver
   `ManaPylon.display_fill`), marcas al 10/25/50/75/100 %, cristal flotante, zumbido que crece. Al acercarte con la
   bolsa, los fragmentos vuelan de la mano con estela y cada gota sube una nota de la pentatónica.
@@ -396,6 +397,8 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-25 | **Alt suelta el ratón jugando** (`FreeMouse`, acción `free_mouse`) y **cursor propio** (`GameCursor`, cursor del sistema con imagen). Todo Control del HUD con `MOUSE_FILTER_STOP` recibe clics con el ratón suelto. Lo que pregunta si se está jugando usa `FreeMouse.playing()`; si hay pantalla abierta, `Hud.mouse_screen_open()` (una pantalla nueva se añade ahí). | Pedido del equipo. El cursor del sistema no tiene retraso aunque bajen los FPS, al contrario que un sprite dibujado por el juego. |
 | 2026-12-25 | **Absorber fragmentos tiene una sola voz** (`PickupVoice`): grave, por debajo de los hechizos, y en las rachas suena menos a menudo y más bajo. Nada de notas que suben ni campanitas por pieza. | Pedido del equipo: molestaba y quitaba épica. Lo que suena cientos de veces no puede ser agudo ni ir una vez por fragmento. |
 | 2026-12-25 | **Ningún hechizo es "un rayo de otro color".** Lanza de Hielo, Lanza Cargada y Eco de Hielo (`IceSpears`), Haz de Plasma (`PlasmaBeam`) y Tormenta de Arena (`SandTwister`, `Delivery.TWISTER`) tienen cada uno su lanzamiento e impacto. Un hechizo que crece lo declara en su receta (`grow_count` piezas y `grow_size` metros, del nivel 1 al 15). El daño se reparte entre las piezas (`SpellRecipe.split_damage`, `SpellHit.part`): más piezas no es más daño. Los cuatro de toque pasan a `charge_payoff` 0,35 y la Tormenta de Arena baja de x7 a x6,3. | Pedido del equipo: "son como lo mismo con otro color" y "no crece mucho con los niveles". |
+| 2026-12-25 | **El Envío directo es la última mejora de recoger**: Telequinesis, Vórtice (Pilón al 40 %), Envío directo (Pilón al 75 %, 500.000). Sin él, el Vórtice sólo atrapa lo que cabe en la bolsa (`ManaVortex._has_room`). Guardado versión 2: `GameState.return_early_direct_send` lo devuelve a quien lo compró pronto. | Pedido del equipo: estaba demasiado roto; por 1.200 de maná quitaba los viajes al Tragón toda la partida. |
+| 2026-12-25 | **Mejorar un hechizo no le cambia el color.** El fuego es rojo del nivel 1 al 15 (la Llama mágica rosa y el Fuego estelar azul desaparecen) y `ElementDef.ensure_levels` ya no tira hacia el violeta, el dorado ni el blanco. La mejora se nota en la mano con `HandAura`: satélites, aros, dibujo del elemento y ondas. | Pedido del equipo: "que se quede rojo al mejorarlo pero más espectacular, lo mismo para los demás hechizos". Sustituye a "de naranja a rosa mágico" (2026-11-17). |
 
 ## 10. Preguntas abiertas
 

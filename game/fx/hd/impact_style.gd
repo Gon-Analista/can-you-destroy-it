@@ -306,8 +306,8 @@ class Profile:
 static var _cache: Array[Profile] = []
 
 
-## Estilo de un golpe: los de una mano, por su elemento (la Llama mágica rosa de la Chispa sigue
-## siendo fuego); los combinados, por la forma de su hechizo (`SpellVisualDef.style`).
+## Estilo de un golpe: los de una mano, por su elemento; los combinados, por la forma de su
+## hechizo (`SpellVisualDef.style`).
 static func of(hit: SpellHit) -> int:
 	if hit.recipe == null and ELEMENT_STYLE.has(hit.element):
 		return ELEMENT_STYLE[hit.element]

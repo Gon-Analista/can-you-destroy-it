@@ -82,15 +82,13 @@ const ASCENDED_LEVEL: int = 6
 
 ## Completa `tiers` hasta el nivel 15 a partir del último escrito a mano: cada nivel nuevo pega
 ## más (`damage_growth`; los niveles 9 y 10, además x`late_growth`), es algo más rápido, más grande
-## y de más área, y el color tira hacia el violeta arcano. El 11 (Ascensión) multiplica el daño por
-## `apex_damage_mult` y brilla dorado; el 12 (Apoteosis), por `apotheosis_damage_mult` y brilla
-## blanco, casi sol; del 13 al 15 (las bombas), por `NUKE_GROWTH`. Los números salen del
-## simulador (tools/balance_sim.py).
+## y de más área. El color es siempre el suyo: mejorar no lo cambia. El 11 (Ascensión) multiplica el
+## daño por `apex_damage_mult`; el 12 (Apoteosis), por `apotheosis_damage_mult`; del
+## 13 al 15 (las bombas), por `NUKE_GROWTH`. Los números salen del simulador (tools/balance_sim.py).
 func ensure_levels() -> void:
 	while tiers.size() < MAX_LEVEL and not tiers.is_empty():
 		var prev: SpellTier = tiers[tiers.size() - 1]
 		var t: SpellTier = prev.duplicate()
-		var k: float = clampf(float(tiers.size() - 4) / float(APEX_LEVEL - 5), 0.0, 1.0)
 		var level: int = tiers.size() + 1
 		var growth: float = damage_growth
 		if level >= 9 and level < APEX_LEVEL:
@@ -112,20 +110,18 @@ func ensure_levels() -> void:
 		t.light_energy = prev.light_energy
 		t.shake = minf(prev.shake + 0.02, 0.3)
 		t.trail_width = prev.trail_width * 1.06
-		t.color_glow = prev.color_glow.lerp(Color(0.78, 0.45, 1.0), 0.12 + k * 0.1)
 		# Lo que deja ecos suma uno más a nivel 6, a nivel 9, en la Ascensión y en la Apoteosis.
 		if prev.echoes > 0 and (level in [6, 9, APEX_LEVEL, APOTHEOSIS_LEVEL]):
 			t.echoes = prev.echoes + 1
 		if level == APEX_LEVEL:
-			# Ascensión: más grande, con más luz y con el resplandor dorado.
+			# Ascensión: más grande, con más luz.
 			t.orb_scale = prev.orb_scale * 1.3
 			t.crack_radius = prev.crack_radius * 1.5
 			t.shake = minf(prev.shake + 0.08, 0.4)
 			t.light_energy = prev.light_energy * 1.4
 			t.trail_width = prev.trail_width * 1.3
-			t.color_glow = prev.color_glow.lerp(Color(1.0, 0.85, 0.45), 0.45)
 		elif level == APOTHEOSIS_LEVEL:
-			# Apoteosis: aún más grande y con luz blanca de sol (los rayos, de arco iris).
+			# Apoteosis: aún más grande y con el centro más blanco (los rayos, de arco iris).
 			t.cooldown_sec = prev.cooldown_sec
 			t.orb_scale = prev.orb_scale * 1.25
 			t.crack_radius = prev.crack_radius * 1.35
@@ -133,7 +129,6 @@ func ensure_levels() -> void:
 			t.light_energy = prev.light_energy * 1.5
 			t.trail_width = prev.trail_width * 1.3
 			t.impact_particles = prev.impact_particles + 8
-			t.color_glow = prev.color_glow.lerp(Color(1.0, 0.97, 0.9), 0.55)
 			t.color_core = prev.color_core.lerp(Color(1.0, 1.0, 1.0), 0.5)
 		elif level >= NUKE_LEVEL:
 			# Las bombas: el proyectil crece poco (lo enorme es el estallido, ver NukeBlast).
@@ -145,5 +140,4 @@ func ensure_levels() -> void:
 			t.trail_width = prev.trail_width * 1.12
 			t.shards_max = prev.shards_max
 			t.shards_min = prev.shards_min
-			t.color_glow = prev.color_glow
 		tiers.append(t)

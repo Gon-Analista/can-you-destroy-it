@@ -16,6 +16,10 @@ signal released
 
 const RIBBON_SHADER: Shader = preload("res://spells/vfx/spell_ribbon.gdshader")
 const RING_SEGMENTS: int = 72
+## Cuántas más brasas, luz y resplandor lleva en la mano al nivel máximo.
+const LEVEL_RICHNESS: float = 1.6
+## Y cuánto crece la llama (deja mucho hueco en su quad: sin esto se perdía entre sus coronas).
+const FIRE_GROWTH: float = 1.7
 
 @export var def: SpellVisualDef
 ## 0..1. Con carga baja el orbe es pequeño y tenue; con carga completa, a tope.
@@ -27,6 +31,9 @@ const RING_SEGMENTS: int = 72
 ## Multiplica el destello de `release()`. Al llegar al blanco el estallido lo pone `HdImpact`:
 ## el del orbe (que en vuelo es enorme) se baja para no tapar el cristal de blanco.
 var release_flash_mul: float = 1.0
+## Nivel (1..15) del hechizo que flota en la mano: cuanto más, más espectacular (`HandAura`). Se
+## pone antes de añadirlo a la escena. 0 = sin aura (en vuelo, en el báculo...).
+var level: int = 0
 ## Muestra el modelo 3D (en vuelo, el Meteoro no: lleva el suyo `MeteorRock`).
 var model_enabled: bool = true:
 	set(value):
@@ -58,11 +65,19 @@ var _precession: float = 0.0
 var _t: float = 0.0
 ## Cuerpo en 3D (`def.model`): sustituye al plano.
 var _model: SpellModel
+var _aura: HandAura
+## Brasas y resplandor de más por el nivel (1 = los del aspecto).
+var _rich: float = 1.0
+var _body_growth: float = 1.0
 
 
 func _ready() -> void:
 	assert(def != null, "SpellOrb necesita un SpellVisualDef")
 	var seed_f: float = float(def.seed) * 1.37
+	if level > 0:
+		_rich = lerpf(1.0, LEVEL_RICHNESS, HandAura.power_of(level))
+		if def.style == 0:
+			_body_growth = lerpf(1.0, FIRE_GROWTH, HandAura.power_of(level))
 	_glow = HdFx.quad(HdFx.GLOW_SHADER, 1.0, 3)
 	_glow.name = "Glow"
 	_glow_mat = _glow.material_override
@@ -104,6 +119,10 @@ func _ready() -> void:
 	_light.omni_attenuation = 1.4
 	_light.shadow_enabled = false
 	add_child(_light)
+	if level > 1:
+		_aura = HandAura.new()
+		add_child(_aura)
+		_aura.setup(def, level)
 	_apply_charge()
 
 
@@ -171,6 +190,9 @@ func _process(delta: float) -> void:
 	if _model and _model.visible:
 		var world_scale: float = global_basis.get_scale().x
 		_model.pose(def.core_radius * def.body_scale * _scale() * world_scale, travel, away, delta)
+	if _aura:
+		var gone: float = clampf(_release_t / def.release_time, 0.0, 1.0)
+		_aura.update(charge, gone, delta)
 	# Las partículas que se arremolinan sólo mientras se está cargando.
 	_converge.emitting = _release_t < 0.0 and def.converge_amount > 0 and charge < 0.98
 	var flicker: float = 0.9 + 0.1 * sin(_t * 23.0) * sin(_t * 17.0)
@@ -179,9 +201,7 @@ func _process(delta: float) -> void:
 			_flare = maxf(0.0, _flare - delta * 1.1)
 			var fl: float = _flare * _flare
 			_glow.scale = Vector3.ONE * _glow_size() * (1.0 + fl * 1.5)
-			_body.scale = (
-				Vector3.ONE * def.core_radius * 2.0 * def.body_scale * _scale() * (1.0 + fl * 0.6)
-			)
+			_body.scale = Vector3.ONE * _body_size() * (1.0 + fl * 0.6)
 			_ring_mat.set_shader_parameter("progress", 1.0 - _flare)
 			_ring.visible = _flare > 0.0
 		_light.light_energy = _light_energy() * flicker * (1.0 + _flare * 4.0)
@@ -228,21 +248,25 @@ func _scale() -> float:
 	return lerpf(def.charge_min_scale, 1.0, charge)
 
 
+func _body_size() -> float:
+	return def.core_radius * 2.0 * def.body_scale * _scale() * _body_growth
+
+
 func _glow_size() -> float:
 	return def.core_radius * 2.0 * def.glow_scale * _scale()
 
 
 func _glow_intensity() -> float:
-	return def.glow_intensity * lerpf(0.35, 1.0, charge)
+	return def.glow_intensity * _rich * lerpf(0.35, 1.0, charge)
 
 
 func _light_energy() -> float:
-	return def.light_energy * lerpf(0.35, 1.0, charge)
+	return def.light_energy * _rich * lerpf(0.35, 1.0, charge)
 
 
 func _apply_charge() -> void:
 	var s: float = _scale()
-	_body.scale = Vector3.ONE * def.core_radius * 2.0 * def.body_scale * s
+	_body.scale = Vector3.ONE * _body_size()
 	_glow.scale = Vector3.ONE * _glow_size()
 	_ring.scale = Vector3.ONE * def.core_radius * 2.0 * def.release_ring_scale * 2.0
 	_body_mat.set_shader_parameter("charge", charge)
@@ -271,7 +295,7 @@ func _build_particles() -> void:
 	# En el fuego, brasas pequeñas y nítidas: grandes y suaves, delante de la bola (se suman),
 	# la velaban hasta dejarla de color crema.
 	var dot: float = def.core_radius * (0.16 if def.style == 0 else 0.35)
-	_embers = HdFx.embers(def.sparkle_amount, dot, cols)
+	_embers = HdFx.embers(roundi(def.sparkle_amount * _rich), dot, cols)
 	_embers.name = "Embers"
 	_embers.lifetime = def.sparkle_lifetime
 	var epm: ParticleProcessMaterial = _embers.process_material
