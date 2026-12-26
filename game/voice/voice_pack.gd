@@ -9,10 +9,10 @@ signal finished(ok: bool)
 const FOLDER: String = "voz"
 ## La publica .github/workflows/voz.yml. Al cambiar algo de tools/voice/ se sube su VERSION y, ya
 ## publicada, se ponen aquí el número, el tamaño y la huella.
-const VERSION: int = 1
+const VERSION: int = 2
 const RELEASES: String = "https://github.com/Gon-Analista/can-you-destroy-it/releases/download"
-const SIZE: int = 54040354
-const SHA256: String = "1aae91890701cca4c79272a642619981420b616282f09a2961bc13dca01ad011"
+const SIZE: int = 95223480
+const SHA256: String = "9dfe76fbcf810cce3494ef3d50d535fdf0c1a5d638165e8f05e69970489bec27"
 
 ## Las pruebas bajan de otro sitio y a otra carpeta.
 static var url: String = "%s/voz-%d/voz-windows.zip" % [RELEASES, VERSION]

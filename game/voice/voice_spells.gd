@@ -11,20 +11,43 @@ signal heard(spell: Resource, known: bool)
 
 enum State { OFF, DOWNLOADING, FAILED, LOADING, READY, NO_MIC }
 
-## Otras formas de entender un nombre, en español.
-const ALIASES: Dictionary[String, String] = {"arcana": "arcano"}
+## Otras formas de entender un nombre.
+const ALIASES: Dictionary[String, String] = {
+	"arcana": "arcano",
+	"still act tight rain": "act tight rain",
+}
+## Palabras que el modelo no conoce y lo que oye en su lugar.
+const RESPELL: Dictionary[String, String] = {"stalactite": "act tight"}
 ## DOOM, que acaba la partida: aquí basta con que lo parezca, porque hay que decirlo dos veces
 ## (`Doom.speak`).
-const DOOM_WORDS: PackedStringArray = ["doom", "dum"]
-## Las palabras más corrientes (las que suenan a un hechizo, como "hace" con "haz", no están).
-const FILLERS_ES: String = (
-	"el la los las un una unos y o a en con por para que no sí se me te lo le es era hay mucho muy "
-	+ "más ya como pero si mi tu su este esta ese esa eso esto todo todos nada algo aquí ahí ahora "
-	+ "hoy ayer mañana después luego bueno vale pues dale mira espera voy vamos tengo tiene quiero "
-	+ "puedo creo sé ver ir hacer vez tiempo día noche juego cristal mago bicho maná gracias favor "
-	+ "cómo qué cuándo dónde quién porque cuando fue estaba está están son he ha al del de tres dos "
-	+ "uno"
-)
+const DOOM_WORDS: Dictionary[String, String] = {
+	"es": "doom dum",
+	"en": "doom dome",
+}
+## Las palabras más corrientes. Faltan las que suenan a un hechizo ("hace" y "haz", "wizard" y
+## "blizzard").
+const FILLERS: Dictionary[String, String] = {
+	"es":
+	(
+		"el la los las un una unos y o a en con por para que no sí se me te lo le es era hay "
+		+ "mucho muy más ya como pero si mi tu su este esta ese esa eso esto todo todos nada algo "
+		+ "aquí ahí ahora hoy ayer mañana después luego bueno vale pues dale mira espera voy "
+		+ "vamos tengo tiene quiero puedo creo sé ver ir hacer vez tiempo día noche juego cristal "
+		+ "mago bicho maná gracias favor cómo qué cuándo dónde quién porque cuando fue estaba "
+		+ "está están son he ha al del de tres dos uno"
+	),
+	"en":
+	(
+		"the a an i you he she it we they me my your his her our them this that these those "
+		+ "here there what where who why how and or but so because then than to of in on at for "
+		+ "with from by up down out off over again more less very too just not no yes is are was "
+		+ "were be been am does did can can't could will would should have has had get got go "
+		+ "going gone come look see know think want need like make take give say said let "
+		+ "good great bad big little new now today night day time thing okay well hey wait man "
+		+ "dude right really all some any one two three about game crystal mana please thanks "
+		+ "back something nothing"
+	),
+}
 
 var caster: SpellCaster
 var state: State = State.OFF
@@ -44,6 +67,7 @@ var _pack: VoicePack
 var _worker: VoiceEarWorker
 ## Frase -> lo que lanza: ArtDef, SpellRecipe o ElementDef.
 var _phrases: Dictionary[String, Resource] = {}
+var _doom_words: PackedStringArray = []
 var _focused: bool = true
 
 
@@ -80,7 +104,14 @@ func is_listening() -> bool:
 
 ## Nombre de un hechizo tal como se dice: en minúsculas y sin signos.
 static func spoken(text: String) -> String:
-	return " ".join(text.to_lower().replace("-", " ").split(" ", false))
+	var words: PackedStringArray = text.to_lower().replace("-", " ").split(" ", false)
+	for i: int in words.size():
+		words[i] = RESPELL.get(words[i], words[i])
+	return " ".join(words)
+
+
+static func _model(dir: String, locale: String) -> String:
+	return dir.path_join("modelo-" + locale)
 
 
 ## Todo lo que se puede decir (las reacciones no se lanzan).
@@ -119,21 +150,18 @@ func _open() -> void:
 			state = State.DOWNLOADING
 			_pack.download()
 		return
-	# Sin modelo del idioma del juego, los nombres se dicen en español.
+	# Los nombres se dicen en el idioma del juego o, si no hay modelo suyo, en español.
 	var locale: String = TranslationServer.get_locale().get_slice("_", 0)
-	var model: String = dir.path_join("modelo-" + locale)
-	var translated: bool = locale != "es" and DirAccess.dir_exists_absolute(model)
-	if not translated:
-		model = dir.path_join("modelo-es")
+	if not FILLERS.has(locale) or not DirAccess.dir_exists_absolute(_model(dir, locale)):
+		locale = "es"
 	_phrases.clear()
 	for spell: Resource in spells():
 		var said: String = str(spell.get(&"display_name"))
-		_phrases[spoken(tr(said) if translated else said)] = spell
-	var fillers := PackedStringArray()
-	if not translated:
-		fillers = FILLERS_ES.split(" ")
-		for alias: String in ALIASES:
+		_phrases[spoken(tr(said) if locale != "es" else said)] = spell
+	for alias: String in ALIASES:
+		if _phrases.has(ALIASES[alias]):
 			_phrases[alias] = _phrases[ALIASES[alias]]
+	_doom_words = DOOM_WORDS[locale].split(" ")
 	# El ajuste se mira al abrir el micrófono; así no hace falta para quien no usa la voz.
 	ProjectSettings.set_setting("audio/driver/enable_input", true)
 	var mic: Error = AudioServer.set_input_device_active(true)
@@ -141,9 +169,11 @@ func _open() -> void:
 	_worker.opened.connect(_on_opened.bind(mic == OK))
 	_worker.said.connect(_on_said)
 	var words := PackedStringArray(_phrases.keys())
-	words.append_array(DOOM_WORDS)
-	_worker.loose = DOOM_WORDS
-	if _worker.start(dir, model, words, fillers, AudioServer.get_input_mix_rate()):
+	words.append_array(_doom_words)
+	_worker.loose = _doom_words
+	var fillers: PackedStringArray = FILLERS[locale].split(" ")
+	var rate: float = AudioServer.get_input_mix_rate()
+	if _worker.start(dir, _model(dir, locale), words, fillers, rate):
 		state = State.LOADING
 	else:
 		_close()
@@ -173,7 +203,7 @@ func _on_said(phrase: String) -> void:
 	if not is_listening():
 		return
 	var doom: Doom = get_tree().get_first_node_in_group(&"doom") as Doom
-	if DOOM_WORDS.has(phrase):
+	if _doom_words.has(phrase):
 		if doom:
 			doom.speak()
 		return

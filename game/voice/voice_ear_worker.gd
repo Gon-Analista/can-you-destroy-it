@@ -14,7 +14,7 @@ signal said(phrase: String)
 const EXTENSION_FILE: String = "voice_ear.gdextension"
 ## Una frase de varias palabras vale en cuanto pasa este tiempo sin que cambie lo entendido. Con
 ## menos, a media palabra salía otra (docs/voz.md).
-const SETTLE_SEC: float = 0.25
+const SETTLE_SEC: float = 0.3
 ## Palabras que puede haber antes ("dale, bola de fuego"). Con más, es una charla.
 const MAX_WORDS_BEFORE: int = 2
 ## Las de una sola palabra salen en cualquier charla: se espera al silencio y a estar seguro.

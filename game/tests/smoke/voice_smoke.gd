@@ -2,7 +2,7 @@ extends SceneTree
 ## Hechizos por voz (VoiceSpells). Sin la carpeta de voz, el juego va igual y la opción no sale.
 ## Con ella (y grabaciones con el id del hechizo delante: `solar_forge__x.wav`; `no__x.wav`, lo
 ## que no es un hechizo; `doom__x.wav`, que sólo se entiende), cada una lanza el suyo.
-## godot --headless --path game --script res://tests/smoke/voice_smoke.gd -- --wavs=DIR
+## godot --headless --path game --script res://tests/smoke/voice_smoke.gd -- --wavs=DIR [--lang=en]
 
 var _ok: bool = true
 var _progression: Progression
@@ -27,6 +27,8 @@ func _run() -> void:
 	arts.set(&"free_cast", true)
 	var states: Dictionary = (voice.get_script() as Script).get_script_constant_map()["State"]
 	var settings: Node = root.get_node(^"Settings")
+	settings.set(&"locale", _arg("lang", "es"))
+	settings.call(&"apply_locale")
 	settings.set(&"voice_cast", false)
 	settings.emit_signal(&"changed")
 	_check(voice.get(&"state") == states["OFF"], "sin encenderla, no escucha")
@@ -49,6 +51,13 @@ func _run() -> void:
 	quit(0 if _ok else 1)
 
 
+func _arg(name: String, def: String) -> String:
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--%s=" % name):
+			return arg.get_slice("=", 1)
+	return def
+
+
 func _with_pack(voice: Node, arts: Node, states: Dictionary) -> void:
 	for i: int in 600:
 		if voice.get(&"state") != states["LOADING"]:
@@ -63,10 +72,7 @@ func _with_pack(voice: Node, arts: Node, states: Dictionary) -> void:
 	_check(not VariantCast.to_bool(voice.call(&"is_listening")), "sin jugar no escucha")
 	voice.set(&"always_listen", true)
 	await process_frame
-	var dir: String = ""
-	for arg: String in OS.get_cmdline_user_args():
-		if arg.begins_with("--wavs="):
-			dir = arg.trim_prefix("--wavs=")
+	var dir: String = _arg("wavs", "")
 	for file: String in DirAccess.get_files_at(dir) if dir != "" else PackedStringArray():
 		if not file.ends_with(".wav"):
 			continue
@@ -77,7 +83,9 @@ func _with_pack(voice: Node, arts: Node, states: Dictionary) -> void:
 		var spell: Resource = got["spell"]
 		var id: String = str(spell.get(&"id")) if spell else ""
 		if want == "doom":
-			_check(not _said.is_empty() and ["doom", "dum"].has(_said[-1]), file + ": entendido")
+			_check(
+				not _said.is_empty() and _said[-1] in ["doom", "dum", "dome"], file + ": entendido"
+			)
 			want = "no"
 		_check(
 			id == ("" if want.begins_with("no") else want),
@@ -94,9 +102,14 @@ func _with_pack(voice: Node, arts: Node, states: Dictionary) -> void:
 ## Dice una grabación a tiempo real. Devuelve el hechizo que salió y cuánto después de callarse.
 func _say(voice: Node, arts: Node, sound: PackedVector2Array) -> Dictionary:
 	var rate: float = AudioServer.get_input_mix_rate()
-	var silence := PackedVector2Array()
-	silence.resize(int(rate * 1.5))
-	var all: PackedVector2Array = sound + silence
+	var lead: int = int(rate * 0.5)
+	var all := PackedVector2Array()
+	all.resize(lead)
+	all.append_array(sound)
+	all.resize(all.size() + int(rate * 1.5))
+	# Un micrófono nunca da silencio perfecto.
+	for i: int in all.size():
+		all[i] += Vector2.ONE * randf_range(-0.004, 0.004)
 	_heard.clear()
 	var start: int = Time.get_ticks_msec()
 	var sent: int = 0
@@ -109,7 +122,7 @@ func _say(voice: Node, arts: Node, sound: PackedVector2Array) -> Dictionary:
 		sent = until
 		if out["spell"] == null and not _heard.is_empty():
 			out["spell"] = _heard[0]
-			out["delay"] = spent - float(sound.size()) / rate
+			out["delay"] = spent - float(lead + sound.size()) / rate
 			if arts.call(&"is_channeling"):
 				arts.call(&"cancel")
 	_check(_heard.size() < 2, "  sin repetirse")
