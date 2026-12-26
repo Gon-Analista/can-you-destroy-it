@@ -25,7 +25,8 @@ demasiado, tengan mejor animación de movimiento", "los bosses en especial deben
 
 **Cómo se probó:** `defense_smoke` (con casos nuevos del golpe al mago y del tamaño), `defense_spells_smoke`, `critters_smoke`,
 `hardness_reserve_smoke`, el paquete exportado y capturas dentro del castillo.
-**Pendiente:** los FPS del equipo no se pueden medir aquí, sin tarjeta gráfica. Falta jugar los días altos para ver si el tamaño nuevo cambia la dificultad.
+**Pendiente:** los FPS del equipo no se pueden medir aquí, sin tarjeta gráfica. Los quince días, simulados con los tamaños nuevos, salen
+igual de difíciles que antes; falta que los juegue una persona.
 
 ## 2026-12-26 · El castillo se construye a la vista y la horda llega por todas partes
 
