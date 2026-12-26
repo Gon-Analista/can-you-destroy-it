@@ -2,6 +2,26 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-26 · Título, icono e inicio nuevos
+
+**Qué cambia** (pedido del equipo: "quiero que hagas el título, icono del juego, inicio, arte en general más bonito", "el
+título-menú está medio abajo ya que el título ocupa mucho arriba").
+
+- **Ilustración propia en el inicio**: el aprendiz, de espaldas, levanta su chispita ante el Cristal Madre al anochecer, con el
+  castillo, la aldea y el bosque del juego. Son tres capas que se mueven un poco con el ratón; la chispa arde, el cristal
+  destella y las estrellas titilan.
+- **Logotipo tallado**: letras de oro agrietadas sobre astillas de cristal y un "?" de hielo, que se sigue pudiendo romper a golpes.
+- **El menú sube y va a la izquierda**: antes empezaba en el píxel 140 de 360 y acababa en el 312; ahora va del 118 al 253, sin
+  panel que tape el dibujo. Botones nuevos, un rombo señala el elegido y sólo se enciende uno a la vez.
+- **Icono nuevo**, dibujado aparte para cada tamaño de Windows (de 16 a 256 px).
+- **La pantalla de arranque y la de carga** usan la misma ilustración en penumbra.
+
+![Antes y ahora](docs/capturas/titulo_antes_ahora.jpg)
+
+**Cómo se probó:** capturas en español e inglés del menú, la defensa, las opciones y la carga; `boot`, `language_switch`,
+`settings`, `localization`, `updates`, `progression` y `loop`; y `pack_check` sobre el paquete exportado.
+**Pendiente:** el icono del `.exe` y la pantalla de arranque sólo cambian al descargar el juego de nuevo; lo demás llega solo.
+
 ## 2026-12-26 · La primera torreta ya se puede construir en el juego publicado
 
 **Qué cambia** (pedido del equipo: "estoy aquí pero no pasa nada", al lado del haz de luz; y "demasiado IA el texto que sale al
