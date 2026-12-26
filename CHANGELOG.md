@@ -14,6 +14,9 @@ pegando poco para lo grande que es").
 - **Cañón estelar**: la figura ya no flota cerca del cristal. Sube a 240 m sobre el valle y ocupa el firmamento: setecientas estrellas
   la construyen trazo a trazo mientras el cielo empieza a girar alrededor como una galaxia. Del cielo baja un ánima de aros de runas,
   todas las estrellas disparan a la vez y el haz, del ancho de una torre, cae por la cara del cristal grabando tu dibujo.
+- **Cañón estelar, el rayo**: más del triple de gordo, con el núcleo ancho, y las aristas del cristal ya no lo cortan. Suena a espacio:
+  una carga que sube tres octavas y se corta en seco, un láser gigante con ecos de cable tenso, el zumbido del rayo mientras dura y
+  la cola que se aleja (`sfx_cannon_charge`, `sfx_cannon_fire`).
 - **Forja Solar**: el cráter es del tamaño del sol que se ve, no solo del centro, y quita alrededor del doble que un corte.
 - **Las manos ya no se borran** delante de los cielos de las Artes al mirar hacia arriba.
 - **El cristal pasa de 3 a 6 millones de Esencia** para que las seis ultimates no lo acaben antes de tiempo. Las partidas guardadas

@@ -19,7 +19,8 @@ const RISE_SFX: AudioStream = preload("res://audio/sfx/sfx_star_collapse_01.ogg"
 const NOTE_SFX: AudioStream = preload("res://audio/sfx/sfx_star_place_01.ogg")
 const FULL_SFX: AudioStream = preload("res://audio/sfx/sfx_star_close_01.ogg")
 const RING_SFX: AudioStream = preload("res://audio/sfx/sfx_charge_orbital_cannon_ring_04.ogg")
-const FIRE_SFX: AudioStream = preload("res://audio/sfx/sfx_star_fire_01.ogg")
+const FIRE_SFX: AudioStream = preload("res://audio/sfx/sfx_cannon_fire_01.ogg")
+const CHARGE_SFX: AudioStream = preload("res://audio/sfx/sfx_cannon_charge_01.ogg")
 const CHARGE_LOOP: AudioStream = preload("res://audio/sfx/amb_charge_orbital_cannon_loop.ogg")
 const MAX_POINTS: int = StarFigures.MAX_POINTS
 const STARS: int = 700
@@ -42,7 +43,7 @@ const SPAN: float = 0.43
 ## figura). El haz se ve más ancho de lo que graba.
 const RING_STEP: float = 0.165
 const RING_WIDE: Array[float] = [1.28, 0.62, 0.45, 0.32, 0.21]
-const BEAM_SHOW: float = 2.1
+const BEAM_SHOW: float = 7.0
 ## Franjas negras de cine (parte del alto de la pantalla).
 const BARS: float = 0.09
 ## A qué altura de la pantalla va el nombre: encima del rótulo del Arte.
@@ -312,7 +313,8 @@ func _process(delta: float) -> void:
 	var gone: float = clampf((_t - END_AT) / FADE_SEC, 0.0, 1.0)
 	_sing(gather, charge)
 	if _t >= FIRE_AT and _carved == 0:
-		AudioDirector.play_sfx(FIRE_SFX, 1.0, 0.9, AudioDirector.VALLEY_BUS)
+		_loop.stop()  # la carga y el rayo traen su propio zumbido
+		AudioDirector.play_sfx(FIRE_SFX, 1.0)
 		arts.shake(1.0)
 		arts.stage.flare(0.7)
 		if arts.camera is CameraRig:
@@ -338,6 +340,8 @@ func _process(delta: float) -> void:
 
 ## Una nota por trazo construido y un golpe seco por aro que sale.
 func _sing(gather: float, charge: float) -> void:
+	if charge > 0.0 and _rings_out == 0:
+		AudioDirector.play_sfx(CHARGE_SFX, -1.0)
 	var n: int = _shape.size() - 1
 	while _notes < n and gather >= (float(_notes) + 0.9) / float(n):
 		var scale_up: Array[float] = [1.0, 1.125, 1.25, 1.5, 1.667, 2.0, 2.25, 2.5, 3.0]
@@ -348,7 +352,7 @@ func _sing(gather: float, charge: float) -> void:
 			AudioDirector.play_sfx(FULL_SFX, 0.0)
 	while _rings_out < RINGS - 1 and charge > float(_rings_out) * 0.18:
 		_rings_out += 1
-		AudioDirector.play_sfx(RING_SFX, -5.0, 0.85 + 0.12 * float(_rings_out))
+		AudioDirector.play_sfx(RING_SFX, -9.0, 0.85 + 0.12 * float(_rings_out))
 		arts.shake(0.2)
 	if _loop.playing:
 		_loop.volume_db = lerpf(-20.0, -2.0, clampf(_t / FIRE_AT, 0.0, 1.0))
@@ -497,12 +501,13 @@ func _draw_beam(charge: float, fire: float, gone: float) -> void:
 	SpellArt.draw_ribbon(_beam, pts, half, eye, false)
 	SpellArt.mat(_beam).set_shader_parameter(&"clock", _clock)
 	SpellArt.mat(_beam).set_shader_parameter(&"energy", lerpf(0.65, 0.82, flash))
-	SpellArt.draw_ribbon(_aura, pts, half * 3.0, eye, false)
+	SpellArt.draw_ribbon(_aura, pts, half * 1.9, eye, false)
 	SpellArt.mat(_aura).set_shader_parameter(&"clock", _clock)
 	SpellArt.mat(_aura).set_shader_parameter(&"energy", 0.28 * flash)
 	FireGlow.put(self, _tip + (eye - _tip).normalized() * 12.0, 170.0, def.color, 0.55 * open)
-	_hit.global_position = _tip + (eye - _tip).normalized() * 1.5
-	_hit.scale = Vector3.ONE * half * 4.0 * beat
+	# Hacia el ojo no se mueve en pantalla, y así la cara del cristal no lo corta.
+	_hit.global_position = _tip.move_toward(eye, minf(half * 1.4, _tip.distance_to(eye) * 0.45))
+	_hit.scale = Vector3.ONE * half * 2.8 * beat
 	(_hit.material_override as ShaderMaterial).set_shader_parameter(&"intensity", 1.8 * flash)
 	_sparks.global_position = _hit.global_position
 	if not _sparks.emitting:

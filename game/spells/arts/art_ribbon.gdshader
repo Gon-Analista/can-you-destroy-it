@@ -74,7 +74,8 @@ void fragment() {
 		float run = UV.x * 9.0 - clock * 7.0;
 		float flow = hd_fbm(vec3(run, x * 2.6, seed));
 		float shell = 1.0 - smoothstep(0.5 + 0.35 * flow, 0.72 + 0.35 * flow, y);
-		float core = exp(-y * y * mix(48.0, 26.0, flow));
+		shell *= 1.0 - smoothstep(0.8, 0.98, y);
+		float core = exp(-y * y * mix(24.0, 12.0, flow));
 		float turn = UV.x * 24.0 - clock * 15.0;
 		float helix = 0.0;
 		for (int i = 0; i < 2; i++) {
@@ -82,10 +83,12 @@ void fragment() {
 			float near = 0.6 + 0.4 * cos(phase);
 			helix += exp(-pow((x - 0.62 * sin(phase)) * 9.0, 2.0)) * near;
 		}
-		vec2 cell = vec2(UV.x * 46.0 - clock * 26.0, UV.y * 7.0);
+		vec2 cell = vec2(UV.x * 38.0 - clock * 21.0, UV.y * 15.0);
 		float spark = step(0.86, hd_hash(vec3(floor(cell), seed))) * smoothstep(0.5, 0.05, length(fract(cell) - 0.5));
 		vec3 body = mix(vec3(0.16, 0.2, 0.75), color.rgb, smoothstep(0.25, 0.75, flow + 0.25 * (1.0 - y)));
 		col = body * shell * 0.85 + hot.rgb * core * 1.25 + color.rgb * helix * 1.3 + hot.rgb * spark * shell * 1.8;
+		// La punta se deshace en el fogonazo del golpe en vez de acabar en un corte recto.
+		vis *= 1.0 - smoothstep(0.93, 1.0, UV.x);
 		col *= energy;
 		a = clamp(shell * 0.75 + core, 0.0, 1.0) * min(energy, 1.0);
 		if (hands_mask_on > 0.5) {
@@ -99,6 +102,9 @@ void fragment() {
 		a = clamp(core * 0.6 + halo * 0.25, 0.0, 1.0);
 	}
 	float world_fade = world_soft_fade(SCREEN_UV, VERTEX, INV_PROJECTION_MATRIX, 1.2);
+	if (mode == 4) {
+		world_fade = 1.0; // cae por la cara que se ve: tan ancho, las aristas del cristal lo cortarían
+	}
 	ALBEDO = col * vis * world_fade;
 	ALPHA = a * vis * world_fade;
 }
