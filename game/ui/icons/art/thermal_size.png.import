@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dy5qqebawd0vg"
+path="res://.godot/imported/thermal_size.png-c19f1df1a933ce9b6cd8d396dcf8c3a4.image"
+
+[deps]
+
+source_file="res://ui/icons/art/thermal_size.png"
+dest_files=["res://.godot/imported/thermal_size.png-c19f1df1a933ce9b6cd8d396dcf8c3a4.image"]
+
+[params]
+

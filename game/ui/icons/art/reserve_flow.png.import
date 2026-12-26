@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://ciacxtuspgqo1"
+path="res://.godot/imported/reserve_flow.png-9297eba5404d765de120a102e7f946bf.image"
+
+[deps]
+
+source_file="res://ui/icons/art/reserve_flow.png"
+dest_files=["res://.godot/imported/reserve_flow.png-9297eba5404d765de120a102e7f946bf.image"]
+
+[params]
+

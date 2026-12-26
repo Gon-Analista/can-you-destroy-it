@@ -3,33 +3,17 @@ extends Control
 ## Contador de Lágrimas del Núcleo en el HUD, a la izquierda del maná (lo coloca HudLoop con
 ## `right_x`). Aparece al llegar al Corazón Cristalino o con la primera Lágrima. La gota late
 ## como las del mundo; al recoger una, una gota vuela desde donde estaba hasta el contador
-## dejando estela, y al llegar el número salta, destella y suelta un anillo de píxeles.
-## Dibujado a píxel entero con las fuentes pixel del HUD.
+## dejando estela, y al llegar el número salta, destella y suelta un anillo de chispas.
 
 const C_SHADOW := Color("#14183a")
 const C_TEAR := Color("#8a4fe0")
 const C_PINK := Color("#ff7ad9")
 const C_TEXT := Color("#f2e6ff")
-## Lágrima de 7x10 (distinta de la gota rosa del maná): 'o' borde violeta claro, '#' cuerpo casi
-## negro y '+' el corazón rosa que late.
-const ICON: PackedStringArray = [
-	"...o...",
-	"...o...",
-	"..o#o..",
-	"..o#o..",
-	".o###o.",
-	"o##+##o",
-	"o#+++#o",
-	"o##+##o",
-	".o###o.",
-	"..ooo.."
-]
-const C_BODY := Color("#2a1240")
-const C_RIM := Color("#c79bff")
 const FLY_SEC: float = 0.55
 const BEAT_SEC: float = 1.15
 const TRAIL: int = 10
-## Tamaño de píxel de la gota (como la del maná).
+## Lado de la gota y medida de su hueco (la mitad de su ancho y alto, en px).
+const ICON: float = 20.0
 const PX: int = 2
 
 ## Borde derecho del contador (px del HUD): justo a la izquierda de la gota del maná.
@@ -47,10 +31,6 @@ var _fly_t: PackedFloat32Array = PackedFloat32Array()
 var _camera: Camera3D
 var _icon_x: float = 400.0
 var _label_value: int = -1
-## Píxeles de ICON por tipo (borde, cuerpo, corazón), calculados una vez: dibujar no crea textos.
-var _px_rim: PackedVector2Array = PackedVector2Array()
-var _px_body: PackedVector2Array = PackedVector2Array()
-var _px_heart: PackedVector2Array = PackedVector2Array()
 
 
 func _ready() -> void:
@@ -65,15 +45,6 @@ func _ready() -> void:
 	UiFonts.outline(_label, C_SHADOW)
 	_label.size = Vector2(60, UiFonts.HEAD_LINE)
 	add_child(_label)
-	for yy: int in ICON.size():
-		for x: int in ICON[yy].length():
-			match ICON[yy][x]:
-				"o":
-					_px_rim.append(Vector2(x, yy))
-				"#":
-					_px_body.append(Vector2(x, yy))
-				"+":
-					_px_heart.append(Vector2(x, yy))
 	for i: int in 4:
 		_fly_from.append(Vector2.ZERO)
 		_fly_t.append(-1.0)
@@ -174,16 +145,13 @@ func _beat() -> float:
 func _draw() -> void:
 	var at := Vector2(_icon_x, y - 4.0 - roundi(_punch * 3.0))
 	var beat: float = _beat()
-	var rim: Color = C_RIM.lerp(Color.WHITE, _punch * 0.7)
-	var heart: Color = C_PINK.lerp(Color.WHITE, beat * 0.6)
-	if beat > 0.5 or _punch > 0.2:
-		# Halo de un píxel alrededor en cada latido.
-		_draw_icon(at + Vector2(-1, 0), Color(C_PINK, 0.35), PX)
-		_draw_icon(at + Vector2(1, 0), Color(C_PINK, 0.35), PX)
-	_draw_icon(at + Vector2(1, 1), C_SHADOW, PX)
-	_draw_icon(at, rim, PX, heart, C_BODY.lerp(C_TEAR, beat * 0.4))
+	var c: Vector2 = at + Vector2(3.5, 5.0) * PX
+	# Late: crece un poco y se enciende.
+	var glow: float = maxf(beat * 0.5, _punch)
+	var side: float = ICON * (1.0 + 0.10 * beat + 0.15 * _punch)
+	var tint: Color = Color.WHITE.lerp(Color(1.8, 1.8, 1.8), glow)
+	_draw_tear(c, side, tint)
 	if _ring > 0.0:
-		var c: Vector2 = at + Vector2(3.5, 5.0) * PX
 		var r: float = (1.0 - _ring) * 22.0 + 4.0
 		for k: int in 12:
 			var a: float = TAU * float(k) / 12.0 + _t
@@ -203,9 +171,7 @@ func _draw_flight(i: int, to: Vector2) -> void:
 		var a: float = (1.0 - float(s) / float(TRAIL)) * 0.8
 		draw_rect(Rect2(p.round(), Vector2(2, 2)), Color(C_PINK if s % 2 == 0 else C_TEAR, a))
 	var head: Vector2 = _flight_pos(_fly_from[i], to, k)
-	_draw_icon(
-		head.round() - Vector2(3, 5) * PX, C_RIM.lerp(Color.WHITE, 1.0 - k), PX, C_PINK, C_BODY
-	)
+	_draw_tear(head, ICON, Color.WHITE.lerp(Color(2, 2, 2), 1.0 - k))
 
 
 static func _flight_pos(from: Vector2, to: Vector2, k: float) -> Vector2:
@@ -215,15 +181,7 @@ static func _flight_pos(from: Vector2, to: Vector2, k: float) -> Vector2:
 	return p
 
 
-## Sin `heart` (alfa 0), de un solo color (sombra y halo).
-func _draw_icon(
-	at: Vector2, rim: Color, px: int, heart := Color(0, 0, 0, 0), body := Color(0, 0, 0, 0)
-) -> void:
-	var flat: bool = heart.a <= 0.0
-	var sz := Vector2(px, px)
-	for p: Vector2 in _px_rim:
-		draw_rect(Rect2(at + p * px, sz), rim)
-	for p: Vector2 in _px_body:
-		draw_rect(Rect2(at + p * px, sz), rim if flat else body)
-	for p: Vector2 in _px_heart:
-		draw_rect(Rect2(at + p * px, sz), rim if flat else heart)
+## La gota centrada en `c`. Se estira de una textura fija: el tamaño cambia en cada fotograma.
+func _draw_tear(c: Vector2, side: float, tint: Color) -> void:
+	var tex: Texture2D = GameIcons.texture(&"tear", GameIcons.screen_px(self, ICON * 1.25))
+	draw_texture_rect(tex, Rect2(c - Vector2.ONE * side * 0.5, Vector2.ONE * side), false, tint)

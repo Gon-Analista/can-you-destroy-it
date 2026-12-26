@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bqeyjx7bu3l5e"
+path="res://.godot/imported/rune_seal.png-d1a368f7c2c2535a178ab56c5b3e62c9.image"
+
+[deps]
+
+source_file="res://ui/icons/art/rune_seal.png"
+dest_files=["res://.godot/imported/rune_seal.png-d1a368f7c2c2535a178ab56c5b3e62c9.image"]
+
+[params]
+

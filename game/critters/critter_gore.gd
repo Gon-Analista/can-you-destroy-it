@@ -127,7 +127,8 @@ func burst(c: Critter, gore: bool) -> void:
 	var def: CritterDef = c.def
 	var at: Vector3 = c.center()
 	var push: Vector3 = c.push
-	var s: float = def.size
+	var s: float = c.gore_size
+	var big: float = s / def.size
 	var goo: Color = def.goo_color
 	match c.flavor:
 		Critter.Flavor.FIRE, Critter.Flavor.BOLT:
@@ -153,15 +154,15 @@ func burst(c: Critter, gore: bool) -> void:
 		var ground: Vector3 = _on_ground(at)
 		if c.flavor == Critter.Flavor.EARTH:
 			# La tortita se queda en el suelo.
-			_spawn_splat(ground, goo.darkened(0.08), c.rig.hit_radius * 3.6)
+			_spawn_splat(ground, goo.darkened(0.08), c.rig.hit_radius * 3.6 * big)
 		else:
-			_spawn_splat(ground, goo.darkened(0.08), c.rig.hit_radius * 3.0)
+			_spawn_splat(ground, goo.darkened(0.08), c.rig.hit_radius * 3.0 * big)
 			for k: int in 2:
 				var off := Vector3(_rng.randf_range(-1, 1), 0.0, _rng.randf_range(-1, 1)) * s
 				_spawn_splat(_on_ground(at + off + push * 0.6), goo.darkened(0.05), 0.7 * s)
 		for i: int in c.eye_count():
 			# Algo más grandes que en la cara (siguen saltones del susto): se leen rodando.
-			_spawn_eye(c.eye_position(i), c.rig.eye_r[i] * 1.3, push, c.def, i)
+			_spawn_eye(c.eye_position(i), c.rig.eye_r[i] * 1.3 * big, push, c.def, i)
 		_spray(at, goo, s)
 		if c.flavor == Critter.Flavor.FIRE:
 			_puff(at, Color(0.22, 0.18, 0.17), 1.6 * s)

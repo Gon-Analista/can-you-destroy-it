@@ -35,6 +35,7 @@ var director: DayDirector
 var sites: FortSites
 var marker: DefenseHud
 var dreams: DreamScreen
+var sheet: DaySheet
 
 var _day_night: DayNight
 var _sky_life: SkyLife
@@ -44,7 +45,7 @@ var _time_speed: float = 0.1
 var _plan: WavePlan
 var _mana_at_dawn: int = 0
 var _kills_at_dawn: int = 0
-var _warned: PackedFloat32Array = [-99.0, -99.0, -99.0]
+var _warned: PackedFloat32Array = [-99.0, -99.0]
 var _keep_warned: float = -99.0
 var _t: float = 0.0
 var _lesson: FirstNight
@@ -221,6 +222,11 @@ func _build_hud() -> void:
 	$HUDLayer.add_child(marker)
 	$HUDLayer.move_child(marker, 0)
 	marker.bind(fort)
+	# Por encima de la mira y del resto del HUD.
+	sheet = DaySheet.new()
+	sheet.name = "DaySheet"
+	marker.sheet = sheet
+	$HUDLayer.add_child(sheet)
 	dreams = DreamScreen.new()
 	dreams.name = "DreamScreen"
 	$HUDLayer.add_child(dreams)
@@ -231,6 +237,7 @@ func _connect_all() -> void:
 	sites.built.connect(_on_built)
 	sites.refused.connect(func(text: String) -> void: Events.hint.emit(text, C_WARN))
 	dreams.chosen.connect(_on_dreamt)
+	sheet.closed.connect(_go_night)
 	director.wave_started.connect(_on_wave)
 	director.day_won.connect(_win_day)
 	fort.gate_changed.connect(_on_gate_hurt)
@@ -403,31 +410,25 @@ func _win_day() -> void:
 	var mana: int = GameState.progression.mana - _mana_at_dawn
 	marker.gained_stone(stone)
 	var victory: bool = run.won and not was_won
-	if victory:
-		AudioDirector.play_sfx(TRIUMPH_SFX, 0.0)
-		marker.announce(
-			tr("¡EL CASTILLO RESISTE!"),
-			tr("HAS AGUANTADO 15 DÍAS. PUEDES SEGUIR JUGANDO"),
-			DefenseHud.C_GOLD,
-			8.0
-		)
-	else:
-		marker.announce(tr("DÍA %d SUPERADO") % day, "", DefenseHud.C_GREEN, 5.2)
-	var lines: Array[String] = [
-		tr("BICHOS REVENTADOS: %d") % (run.kills - _kills_at_dawn),
-		tr("MANÁ: +%s") % Hud.format_int(mana),
-		tr("PIEDRA: +%d") % stone,
-		tr("PUERTAS EN PIE: %d DE %d") % [up, FortLayout.GATES],
-		(
-			tr("DAÑO: TÚ %d %%  ·  EL CASTILLO %d %%")
-			% [roundi(horde.mage_ratio() * 100.0), 100 - roundi(horde.mage_ratio() * 100.0)]
-		),
+	var mage: float = horde.mage_ratio()
+	var rows: Array[Array] = [
+		[tr("BICHOS REVENTADOS"), str(run.kills - _kills_at_dawn)],
+		[tr("MANÁ"), "+%s" % Hud.format_int(mana)],
+		[tr("PIEDRA"), "+%d" % stone],
+		[tr("PUERTAS EN PIE"), tr("%d DE %d") % [up, FortLayout.GATES]],
 	]
 	if clean:
-		lines.append(tr("¡NI UN RASGUÑO EN LA TORRE! +%d") % cfg.stone_untouched)
-	marker.show_sheet(lines, 8.0 if victory else 5.2)
+		rows.append([tr("¡NI UN RASGUÑO EN LA TORRE!"), "+%d" % cfg.stone_untouched])
+	rows.append([tr("DAÑO HECHO POR TI"), "%d %%" % roundi(mage * 100.0)])
+	var title: String = tr("DÍA %d SUPERADO") % day
+	var sub: String = ""
+	if victory:
+		AudioDirector.play_sfx(TRIUMPH_SFX, 0.0)
+		title = tr("¡EL CASTILLO RESISTE!")
+		sub = tr("HAS AGUANTADO 15 DÍAS. PUEDES SEGUIR JUGANDO")
+	sites.enabled = false
+	sheet.open(title, sub, DefenseHud.C_GOLD if victory else DefenseHud.C_GREEN, rows, mage)
 	DefenseSave.mark_night()
-	get_tree().create_timer(8.0 if victory else 5.2).timeout.connect(_go_night)
 
 
 ## La torre se viene abajo: se repite el día con parte del maná.
@@ -510,6 +511,8 @@ func _capture_mouse() -> void:
 
 ## Clic para capturar el ratón (ver `Main._input`).
 func _input(event: InputEvent) -> void:
+	if sheet.is_open:
+		return
 	if dreams.is_open:
 		if event.is_action_pressed(&"ui_cancel"):
 			get_viewport().set_input_as_handled()

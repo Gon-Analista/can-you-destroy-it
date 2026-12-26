@@ -2,6 +2,87 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-26 · La horda, rehecha: más grande, con voz y con ganas de pegarte
+
+**Qué cambia** (pedido del equipo: "una pasada de calidad a los monstruos, que tengan sonidos, te puedan atacar si te acercas
+demasiado, tengan mejor animación de movimiento", "los bosses en especial deben ser enormes").
+
+- **Los diez modelos son nuevos**, con esqueleto: una sola piel que se dobla, en vez de piezas sueltas. Cada especie tiene su forma
+  de andar, atacar, marearse y salir por los aires, y el paso va a la par de lo que avanza: no patinan.
+- **Más grandes**: los normales, entre 1,4 y 1,65 veces el tamaño de su modelo; el trol, 2,7. **Los tres jefes sobresalen por encima
+  de la muralla**, hacen temblar el suelo al pisar y rugen al llegar.
+- **Tienen voz**: cada especie gruñe al andar, grita al atacar y se queja al recibir. Son 78 sonidos, todos de grabaciones CC0.
+  Sólo suenan los más cercanos.
+- **Si te arrimas, te pegan**: se vuelven, avisan con un gesto y un grito, y sueltan el golpe. Apartarse a tiempo lo evita. Empuja y
+  quita Reserva; sin Reserva, deja aturdido un momento sin poder lanzar. El sapo te escupe desde más lejos, el murciélago se tira en
+  picado y la calabomba revienta. Detrás de la muralla, los de a pie no te alcanzan.
+
+![Los tres jefes ante el castillo](docs/capturas/horda_jefes.jpg)
+![La horda por el camino](docs/capturas/horda_camino.jpg)
+
+**Cuánto cuesta**, con cincuenta a la vez, comparado con lo anterior: 169 llamadas de dibujo (antes 189), 584.000 triángulos (antes
+641.000) y 2,3 ms de código por fotograma (antes 2,4). Se mide con `tests/tools/horde_bench.gd`.
+
+**Cómo se probó:** `defense_smoke` (con casos nuevos del golpe al mago y del tamaño), `defense_spells_smoke`, `critters_smoke`,
+`hardness_reserve_smoke`, el paquete exportado y capturas dentro del castillo.
+**Pendiente:** los FPS del equipo no se pueden medir aquí, sin tarjeta gráfica. Los quince días, simulados con los tamaños nuevos, salen
+igual de difíciles que antes; falta que los juegue una persona.
+
+## 2026-12-26 · El castillo se construye a la vista y la horda llega por todas partes
+
+**Qué cambia** (pedido del equipo: "se necesita una animación al construir", "que [el resumen] quede por encima de tu cursor hasta
+que se vaya y que lo puedas quitar con un clic", "yo no pondría 3 caminos, sino solo 2, más enemigos que no vayan solo por el
+camino, sino sueltos por ahí, que tengas un vuelo por defecto pero mejorable", "para ambos modos de juego pon todos los elementos
+para comprar al mismo precio de nivel 1").
+
+- **Construir se ve**: un sello se dibuja en el suelo, las piedras suben en espiral, la pieza baja y se clava con un golpe de luz,
+  polvo y chispas. Lo tienen las torretas, las runas, las puertas y la torre, también al mejorarlas.
+- **El resumen del día** sale por encima de la mira, con las cuentas una a una y una barra con tu parte del daño. Un clic lo quita y
+  no lanza nada; los clics del primer medio segundo no cuentan, porque son del último hechizo.
+- **Dos caminos en vez de tres** (sur y este). El tercer lado ahora es muralla con su escalera. A una partida empezada se le devuelve
+  la piedra gastada en la puerta y la runa que ya no están.
+- **Más enemigos y muchos sueltos**: del 20 % el primer día a la mitad el último salen de cualquier parte del bosque, rodean
+  la muralla y buscan una puerta. Si te ven en el prado, van a por ti. Caben 50 a la vez.
+- **En la defensa se vuela desde el primer día** (salta dos veces y mantén Espacio); la carga y la velocidad se mejoran en el
+  Grimorio, como antes. En el modo del cristal, volar sigue siendo una estrella que se compra.
+- **Los cinco elementos cuestan 100 de maná en los dos modos** y ninguno pide otro antes.
+- Los quince días están reequilibrados para dos caminos. Fuera el anillo de baldosas de tierra sueltas que rodeaba el castillo: era
+  del claro del cristal.
+
+![Levantando una torreta](docs/capturas/defensa_construir.jpg)
+![El resumen del día](docs/capturas/defensa_resumen.jpg)
+![Enemigos sueltos](docs/capturas/defensa_sueltos.jpg)
+
+**Cómo se probó:** `defense_smoke` comprueba además que todos los días traen sueltos, que ninguno atraviesa la muralla, que llegan a las
+dos puertas y persiguen al mago si no vuela, que el resumen se quita con un clic, la devolución de piedra y los precios. Las 55
+pruebas de humo y `pack_check` sobre el paquete exportado. Partidas que se juegan solas: a ritmo normal gana los quince días
+sin perder ninguno y los hechizos hacen entre el 56 y el 94 % del daño (el día 13, el 42 %); disparando tres veces más despacio
+repite el día 13. En el modo del cristal, `balance_sim` a ritmo normal acaba en 155
+minutos (antes 167); el rato más largo sin poder comprar nada pasa de 364 a 464 s, y en la primera hora baja de 200 a 166 s.
+**Pendiente:** que lo juegue una persona.
+
+## 2026-12-26 · Todos los iconos, rehechos
+
+**Qué cambia** (pedido del equipo: "todos los iconos del juego hay que hacerlos con más calidad, incluyendo las runas").
+
+- **123 iconos nuevos** en lugar de los signos de píxeles: elementos, Artes, las mejoras del Grimorio, runas, dones del Legado,
+  sueños del castillo, rangos, maná, piedra, astillas, Lágrimas, candados, ratón y micrófono. Son esculturas pequeñas con luz,
+  relieve y contorno, como los modelos 3D del juego.
+- **Nítidos a cualquier resolución**: se reducen al tamaño exacto de la pantalla en vez de agrandarse a cuadros.
+- **Las runas son piedras talladas**, en su pantalla, sobre la mesa del Santuario y alrededor del mago.
+- **El mago del marcador** es nuevo, cambia de túnica y sombrero con el rango, y los escudos de rango van a juego.
+- **Los bichos del castillo** tienen retrato y cara nuevos, sacados de sus modelos 3D.
+- Lo bloqueado o sin aprender sale apagado con el mismo dibujo.
+- **Arreglado: las runas de las manos se quedaban pintadas sobre el Altar del Renacer** al abrirlo.
+
+![Los iconos nuevos](docs/capturas/iconos_nuevos.jpg)
+![En el juego: sueños, mesa de runas, Grimorio y barra de hechizos](docs/capturas/iconos_en_el_juego.jpg)
+
+**Cómo se probó:** capturas de cada pantalla en el juego (Grimorio, libro, barra de hechizos, estaciones, runas, Espejo, Altar y
+castillo); `icons_smoke` (nueva: ninguna mejora, runa, don, sueño ni rango se queda sin icono propio) y las pruebas de las pantallas
+tocadas; `pack_check` sobre el paquete exportado.
+**Pendiente:** al cambiar los modelos de los bichos hay que volver a sacar sus retratos (`horde.py --portraits`).
+
 ## 2026-12-26 · Título, icono e inicio nuevos
 
 **Qué cambia** (pedido del equipo: "quiero que hagas el título, icono del juego, inicio, arte en general más bonito", "el

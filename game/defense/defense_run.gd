@@ -4,7 +4,7 @@ extends RefCounted
 ## mejoras del mago van aparte, en su propia `Progression` (la del cristal no se toca). Reglas
 ## puras: se prueban sin escena. La guarda `DefenseSave`.
 
-const GATES: int = 3
+const GATES: int = FortLayout.GATES
 const TURRETS: int = 6
 
 var config: DefenseConfig
@@ -12,12 +12,12 @@ var config: DefenseConfig
 var day: int = 1
 var night: bool = true
 var stone: int = 0
-var gate_levels: PackedInt32Array = [0, 0, 0]
+var gate_levels: PackedInt32Array = [0, 0]
 var keep_level: int = 0
 ## -1: solar vacío; si no, el índice en `DefenseConfig.turrets`.
 var turret_types: PackedInt32Array = [-1, -1, -1, -1, -1, -1]
 var turret_levels: PackedInt32Array = [0, 0, 0, 0, 0, 0]
-var trap_levels: PackedInt32Array = [0, 0, 0]
+var trap_levels: PackedInt32Array = [0, 0]
 ## Sueños que se tienen: id -> nivel.
 var dreams: Dictionary[StringName, int] = {}
 var kills: int = 0
@@ -228,6 +228,7 @@ func load_dict(d: Dictionary) -> void:
 	falls = VariantCast.to_int(d.get("falls", 0))
 	best_day = VariantCast.to_int(d.get("best_day", 0))
 	won = d.get("won", false) == true
+	stone += _old_gate_stone(d)
 	var saved: Variant = d.get("dreams", {})
 	if saved is Dictionary:
 		var kept: Dictionary = saved
@@ -242,6 +243,21 @@ func load_dict(d: Dictionary) -> void:
 		var list: Array = lessons
 		for id: Variant in list:
 			taught[StringName(str(id))] = true
+
+
+## Las partidas de cuando había tres puertas: la piedra de la que ya no está se devuelve.
+func _old_gate_stone(d: Dictionary) -> int:
+	var back: int = 0
+	for part: Array in [["gates", config.gate_costs], ["traps", config.trap_costs]]:
+		var levels: Variant = d.get(part[0])
+		if not levels is Array:
+			continue
+		var list: Array = levels
+		var costs: PackedInt32Array = part[1]
+		for i: int in range(GATES, list.size()):
+			for k: int in clampi(VariantCast.to_int(list[i]), 0, costs.size()):
+				back += costs[k]
+	return back
 
 
 static func _read(from: Variant, into: PackedInt32Array, low: int, high: int) -> void:

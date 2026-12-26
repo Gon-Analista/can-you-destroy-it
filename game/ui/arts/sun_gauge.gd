@@ -95,31 +95,14 @@ func _draw() -> void:
 func _draw_wait(at: Vector2) -> void:
 	var held: Array[bool] = _art.clicks()
 	var beat: float = 0.5 + 0.5 * sin(_t * 6.0)
-	var colors: Array[Color] = []
-	for side: int in 2:
-		colors.append(FIRE[4] if held[side] else FIRE[1].lerp(FIRE[3], beat))
-	_draw_mouse(at - Vector2(9.0, 11.0), 2.0, colors)
+	# El botón pulsado se queda encendido; el que falta, parpadea.
+	var icon: StringName = GameIcons.mouse(held[0] or beat > 0.5, held[1] or beat > 0.5)
+	GameIcons.draw(self, icon, at - Vector2(14.0, 14.0), 28.0)
 	for i: int in 6:
 		var life: float = fposmod(_t * 0.8 + float(i) * 0.37, 1.0)
 		var x: float = (11.0 + float(i % 3) * 3.0) * (1.0 if i % 2 else -1.0)
 		var p := Vector2(x, 8.0 - life * 26.0).round()
 		draw_rect(Rect2(at + p, Vector2.ONE), Color(FIRE[3], 1.0 - life))
-
-
-## `SpellBar.MOUSE` a `px` píxeles por punto, con cada botón de su color.
-func _draw_mouse(at: Vector2, px: float, buttons: Array[Color]) -> void:
-	for pass_i: int in 2:
-		for y: int in SpellBar.MOUSE.size():
-			for x: int in SpellBar.MOUSE[y].length():
-				var ch: String = SpellBar.MOUSE[y][x]
-				if ch == ".":
-					continue
-				var box := Rect2(at + Vector2(x, y) * px, Vector2(px, px))
-				if pass_i == 0:
-					draw_rect(box.grow(1.0), C_BACK)
-				else:
-					var body: Color = C_GOLD.darkened(0.25)
-					draw_rect(box, buttons[0] if ch == "L" else buttons[1] if ch == "R" else body)
 
 
 ## Fila `y` (-MOON_H..MOON_H) de la media luna: dónde empieza por fuera y lo gruesa que es.
@@ -163,13 +146,9 @@ func _draw_moon(c: Vector2, side: int, fill: float) -> void:
 	if fill > 0.0 and not full:
 		_draw_tip(c, way, int(level), held)
 	var foot := Vector2(way * (_row(MOON_H).x - 2.0), float(MOON_H) + 8.0)
-	var lit: Color = FIRE[4] if held else FIRE[2].darkened(0.35 + 0.25 * sin(_t * 6.0))
-	var off := Color("#6a4a52")
-	_draw_mouse(
-		(c + foot - Vector2(5.0, 0.0)).floor(),
-		1.0,
-		[lit if side == 0 else off, lit if side == 1 else off]
-	)
+	var hot: bool = held or sin(_t * 6.0) > 0.0
+	var icon: StringName = GameIcons.mouse(side == 0 and hot, side == 1 and hot)
+	GameIcons.draw(self, icon, c + foot + Vector2(-8.0, -3.0), 16.0)
 	_label(
 		tr(_art.gauge_names()[side]),
 		c + foot + Vector2(0.0, 23.0),

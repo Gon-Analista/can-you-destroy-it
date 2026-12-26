@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://b6gf10x56utqi"
+path="res://.godot/imported/comet.png-44d5aaf085005ff38556cc0c771b03e3.image"
+
+[deps]
+
+source_file="res://ui/icons/art/comet.png"
+dest_files=["res://.godot/imported/comet.png-44d5aaf085005ff38556cc0c771b03e3.image"]
+
+[params]
+

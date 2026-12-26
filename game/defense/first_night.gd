@@ -92,7 +92,7 @@ func _process(delta: float) -> void:
 		Step.CLIMB:
 			beam = true
 			spot = _way_up()
-			text = tr("SUBE A LA MURALLA SUR, QUE VIENEN POR AHÍ")
+			text = tr("VUELA A LA MURALLA SUR: SALTA DOS VECES Y MANTÉN ESPACIO")
 		Step.FIGHT:
 			text = tr("¡DISPÁRALES!")
 	_game.sites.bed_waits = step == Step.BUILD and _game.run.day == 1

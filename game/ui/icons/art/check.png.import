@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://q5pkn1b0ujq"
+path="res://.godot/imported/check.png-bca45c58042805f07735d4fbfcc6179c.image"
+
+[deps]
+
+source_file="res://ui/icons/art/check.png"
+dest_files=["res://.godot/imported/check.png-bca45c58042805f07735d4fbfcc6179c.image"]
+
+[params]
+

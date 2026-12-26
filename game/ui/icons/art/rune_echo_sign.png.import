@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bxm57kpsmt5to"
+path="res://.godot/imported/rune_echo_sign.png-e1273645b0daf8b86954dc3e1da81325.image"
+
+[deps]
+
+source_file="res://ui/icons/art/rune_echo_sign.png"
+dest_files=["res://.godot/imported/rune_echo_sign.png-e1273645b0daf8b86954dc3e1da81325.image"]
+
+[params]
+

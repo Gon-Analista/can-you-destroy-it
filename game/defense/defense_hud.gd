@@ -1,11 +1,14 @@
 class_name DefenseHud
 extends Control
 ## El marcador del modo de defensa: arriba en el centro el día, la oleada y el aguante de la torre;
-## arriba a la derecha el plano del castillo (puertas, horda y mago: con tres caminos hay que
-## saber de un vistazo dónde arde); abajo a la derecha la piedra, encima del maná. De noche, el
-## parte de mañana: qué viene y por qué puerta. También los avisos grandes, el resumen del día,
+## arriba a la derecha el plano del castillo (puertas, horda y mago: con bichos por todas partes hay
+## que saber de un vistazo dónde arde); abajo a la derecha la piedra, encima del maná. De noche, el
+## parte de mañana: qué viene y por qué puerta. También los avisos grandes,
 ## las etiquetas de precio sobre los solares y el fundido a negro al dormir.
 
+## Lado de la cara de un bicho en el censo y del retrato del que se estrena.
+const FACE: float = 28.0
+const PORTRAIT: float = 88.0
 const C_BG := Color("#14183a")
 const C_TEXT := Color("#f2f6ff")
 const C_CYAN := Color("#a5dae5")
@@ -34,6 +37,8 @@ var player: Node3D
 var black: float = 0.0
 ## Lo que toca hacer la primera noche.
 var lesson: FirstNight
+## El resumen del día: mientras está abierto, este marcador calla.
+var sheet: DaySheet
 
 ## El que se presenta con el aviso grande (null = nadie).
 var portrait: Texture2D
@@ -49,16 +54,14 @@ var _prompt: Label
 var _detail: Label
 var _lesson: Label
 var _boss: Label
-var _sheet: Array[Label] = []
 var _census: Array[Label] = []
-var _gate_hit: PackedFloat32Array = [0.0, 0.0, 0.0]
+var _gate_hit: PackedFloat32Array = [0.0, 0.0]
 var _keep_flash: float = 0.0
 var _keep_lag: float = 1.0
 var _shown_stone: float = 0.0
 var _gain_t: float = 0.0
 var _big_t: float = 0.0
 var _big_len: float = 1.0
-var _sheet_t: float = 0.0
 var _t: float = 0.0
 var _vignette: float = 0.0
 
@@ -79,10 +82,6 @@ func _ready() -> void:
 	_detail = _label(UiFonts.BOLD, UiFonts.SMALL, C_CYAN, Rect2(40, 228, 560, 12), 1)
 	_lesson = _label(UiFonts.BOLD, UiFonts.SMALL, C_TEXT, Rect2(60, LESSON_Y, 520, 12), 1)
 	_boss = _label(UiFonts.BOLD, UiFonts.SMALL, C_GOLD, Rect2(170, 46, 300, 12), 1)
-	for i: int in 6:
-		_sheet.append(
-			_label(UiFonts.BOLD, UiFonts.SMALL, C_TEXT, Rect2(190, 132 + 15 * i, 260, 12), 1)
-		)
 	for i: int in 10:
 		_census.append(_label(UiFonts.BOLD, UiFonts.SMALL, C_TEXT, Rect2(0, 0, 60, 12), 0))
 
@@ -133,17 +132,6 @@ func announce(
 	_big_len = sec
 
 
-## El resumen del día: líneas que van saliendo.
-func show_sheet(lines: Array[String], sec: float) -> void:
-	for i: int in _sheet.size():
-		_sheet[i].text = lines[i] if i < lines.size() else ""
-	_sheet_t = sec
-
-
-func sheet_open() -> bool:
-	return _sheet_t > 0.0
-
-
 func gained_stone(n: int) -> void:
 	if n > 0:
 		_stone_gain.text = tr("+%d DE PIEDRA") % n
@@ -172,10 +160,7 @@ func _process(delta: float) -> void:
 	_stone_gain.visible = _gain_t > 0.0
 	_tick_titles()
 	_tick_big(delta)
-	_sheet_t -= delta
-	for i: int in _sheet.size():
-		_sheet[i].visible = _sheet_t > 0.0 and _sheet[i].text != ""
-	var free: bool = _sheet_t <= 0.0
+	var free: bool = not sheet.is_open
 	_prompt.text = sites.prompt() if free else ""
 	_detail.text = sites.detail() if free else ""
 	if sites.current:
@@ -244,17 +229,17 @@ func _tick_big(delta: float) -> void:
 
 ## El parte: un icono por clase de bicho con cuántos vienen.
 func _tick_census() -> void:
-	var on: bool = run.night and plan != null and _sheet_t <= 0.0
+	var on: bool = run.night and plan != null and not sheet.is_open
 	var i: int = 0
 	if on:
 		var c: Dictionary[FoeDef, int] = plan.census(cfg)
-		var w: float = 46.0
+		var w: float = 52.0
 		var x: float = 320.0 - float(c.size()) * w * 0.5
 		for f: FoeDef in c:
 			if i >= _census.size():
 				break
 			_census[i].text = "x%d" % c[f]
-			_census[i].position = Vector2(roundf(x + float(i) * w) + 24.0, 38.0)
+			_census[i].position = Vector2(roundf(x + float(i) * w) + 28.0, 38.0)
 			_census[i].visible = true
 			i += 1
 	for k: int in range(i, _census.size()):
@@ -276,10 +261,8 @@ func _draw() -> void:
 			_draw_keep_bar()
 			_draw_boss_bar()
 		_draw_map()
-		DreamIcons.draw(self, &"stone", Vector2(628.0 - _stone_width() - 20.0, 319.0), 1.0, C_STONE)
+		GameIcons.draw(self, &"stone", Vector2(628.0 - _stone_width() - 23.0, 315.0), 19.0)
 		_draw_arrows()
-	if _sheet_t > 0.0:
-		_draw_sheet()
 	if _big_t > 0.0 and black < 1.0:
 		var a: float = _big.modulate.a * 0.45
 		draw_rect(Rect2(0, 88, 640, 36 if _big_sub.text == "" else 58), Color(C_BG, a))
@@ -341,13 +324,13 @@ func _draw_boss_bar() -> void:
 
 
 func _draw_census() -> void:
-	if plan == null or _sheet_t > 0.0:
+	if plan == null or sheet.is_open:
 		return
 	var i: int = 0
 	for f: FoeDef in plan.census(cfg):
 		if i >= _census.size():
 			break
-		var at: Vector2 = _census[i].position + Vector2(-13.0, 4.0)
+		var at: Vector2 = _census[i].position + Vector2(-15.0, 4.0)
 		_draw_foe_icon(f, at)
 		i += 1
 
@@ -355,7 +338,7 @@ func _draw_census() -> void:
 ## Carita del papel, sacada de su modelo.
 func _draw_foe_icon(f: FoeDef, at: Vector2) -> void:
 	if f.icon:
-		draw_texture(f.icon, (at - f.icon.get_size() * 0.5).round())
+		GameIcons.draw_fitted(self, f.icon, at, FACE)
 
 
 ## El retrato del que se estrena, junto a su aviso.
@@ -364,9 +347,8 @@ func _draw_portrait() -> void:
 		return
 	var age: float = _big_len - _big_t
 	var slide: float = 1.0 - pow(1.0 - clampf(age / 0.35, 0.0, 1.0), 3.0)
-	var face: Vector2 = portrait.get_size()
-	var at := Vector2(lerpf(-face.x, 14.0, slide), 118.0 - face.y * 0.5).round()
-	draw_texture(portrait, at, Color(1, 1, 1, _big.modulate.a))
+	var at := Vector2(lerpf(-PORTRAIT * 0.5, 16.0 + PORTRAIT * 0.5, slide), 118.0)
+	GameIcons.draw_fitted(self, portrait, at, PORTRAIT, Color(1, 1, 1, _big.modulate.a))
 
 
 ## Del mundo al plano: por dentro de la muralla a escala; por fuera, los caminos más apretados. El
@@ -527,7 +509,7 @@ func _draw_arrow(at: Vector3, col: Color, text: String) -> void:
 
 ## Etiquetas de precio de noche sobre lo que se puede levantar o mejorar.
 func _draw_tags() -> void:
-	if camera == null or not run.night or _sheet_t > 0.0 or black > 0.3:
+	if camera == null or not run.night or sheet.is_open or black > 0.3:
 		return
 	for s: FortSites.Site in sites.sites:
 		if s == sites.current or not sites.usable(s) or camera.is_position_behind(s.at):
@@ -540,7 +522,7 @@ func _draw_tags() -> void:
 			continue
 		var a: float = clampf((48.0 - d) / 12.0, 0.0, 1.0)
 		if s.kind == FortSites.Kind.BED:
-			DreamIcons.draw(self, &"moon", p - Vector2(7, 7), 1.0, Color(C_NIGHT, a))
+			GameIcons.draw(self, &"moon", p - Vector2(9, 9), 18.0, Color(1, 1, 1, a))
 			continue
 		var ok: bool = sites.affordable(s)
 		var col: Color = C_GOLD if ok else Color("#8d86a8")
@@ -551,7 +533,7 @@ func _draw_tags() -> void:
 		)
 		var r := Rect2(p - Vector2(roundf(w * 0.5) + 2.0, 7), Vector2(w + 4.0, 14))
 		draw_rect(r, Color(C_BG, 0.8 * a))
-		DreamIcons.draw(self, &"stone", r.position + Vector2(1, 1), 1.0, Color(C_STONE, a))
+		GameIcons.draw(self, &"stone", r.position + Vector2(0, -1), 15.0, Color(1, 1, 1, a))
 		draw_string(
 			UiFonts.BOLD,
 			r.position + Vector2(16, 11),
@@ -561,10 +543,3 @@ func _draw_tags() -> void:
 			UiFonts.SMALL,
 			Color(col, a)
 		)
-
-
-func _draw_sheet() -> void:
-	var n: int = 0
-	for l: Label in _sheet:
-		n += int(l.text != "")
-	GameMenu.draw_panel(self, Rect2(180, 124, 280, 15 * n + 14))

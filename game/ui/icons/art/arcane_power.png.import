@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://ct40yc3o0q8mg"
+path="res://.godot/imported/arcane_power.png-0a3b45f066aab792f6011a8c8e6c0c01.image"
+
+[deps]
+
+source_file="res://ui/icons/art/arcane_power.png"
+dest_files=["res://.godot/imported/arcane_power.png-0a3b45f066aab792f6011a8c8e6c0c01.image"]
+
+[params]
+

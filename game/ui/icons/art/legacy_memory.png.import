@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://d21qqxaeb2t2c"
+path="res://.godot/imported/legacy_memory.png-53d922fa46d2db11f4d6cae30d7d3683.image"
+
+[deps]
+
+source_file="res://ui/icons/art/legacy_memory.png"
+dest_files=["res://.godot/imported/legacy_memory.png-53d922fa46d2db11f4d6cae30d7d3683.image"]
+
+[params]
+

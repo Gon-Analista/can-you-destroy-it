@@ -1605,6 +1605,117 @@ def _(r, i):
     return Mix(0.75).add(tremolo(src("oga/electric-1", r.uniform(0, 4), 0.6), 28, 0.8), 0, 0).add(tremolo(src("oga/laugh-2", 0.2, 0.7, 6), 28, 0.8), 0, -7).done("room", -18, 1.3, 0.15)
 
 
+# =================================================================== la horda
+# La voz de cada uno: capas (grabación, semitonos, giro del tono al final, dB, retraso). Dos tomas
+# distintas de cada; `i` cambia de grabación cuando hay más de una donde elegir.
+FOES = {
+    "grumo": {  # Trasgo: carcajada de granuja con la nariz tapada.
+        "call": ((("oga/laugh-1", "oga/laugh-2"), 4, -3, 0, 0), (("oga/zombie-3",), 7, 2, -7, 0.02)),
+        "attack": ((("oga/zombie-4", "oga/zombie-5"), 6, 3, 0, 0), (("oga/dog-3", "oga/dog-1"), 2, 2, -4, 0.0)),
+        "hurt": ((("oga/dog-4", "oga/cat-2"), 5, -5, 0, 0), (("oga/slap-1",), 2, 0, -8, 0)),
+    },
+    "carcoma": {  # Carcomas: chasquidos y siseos de bicho.
+        "call": ((("oga/frog-3", "oga/frog-4"), 14, 3, 0, 0), (("oga/frog-4",), 17, 3, -3, 0.09), (("oga/frog-3",), 19, -2, -5, 0.17)),
+        "attack": ((("oga/hiss-1", "oga/hiss-3"), 9, 4, 0, 0), (("oga/frog-4",), 12, 0, -2, 0.05)),
+        "hurt": ((("oga/hiss-2", "oga/cat-1"), 12, 6, 0, 0), (("oga/squish-1",), 5, 0, -6, 0)),
+    },
+    "sapo": {  # Sapo: croar de barriga honda.
+        "call": ((("oga/frog-1", "oga/frog-2"), -7, -3, 0, 0), (("sp/misc_burp",), -2, -3, -9, 0.05)),
+        "attack": ((("oga/frog-2", "oga/frog-1"), -4, 5, 0, 0), (("oga/squish-2",), -3, 6, -4, 0.1)),
+        "hurt": ((("oga/frog-3", "oga/frog-4"), -3, -5, 0, 0), (("oga/squish-3",), -4, 0, -6, 0)),
+    },
+    "ariete": {  # Carnero: balido con mala leche y bufido.
+        "call": ((("oga/sheep-1", "oga/sheep-2"), -7, -3, 0, 0), (("oga/breath-2",), -4, 0, -5, 0.5)),
+        "attack": ((("oga/sheep-3", "oga/sheep-1"), -9, 4, 0, 0), (("oga/breath-1",), -6, 0, -3, 0)),
+        "hurt": ((("oga/sheep-2", "oga/sheep-3"), -4, -4, 0, 0), (("oga/chain-2",), -3, 0, -7, 0)),
+    },
+    "calabomba": {  # Calabomba: risilla histérica.
+        "call": ((("oga/laugh-2",), 6, 4, 0, 0),),
+        "attack": ((("oga/laugh-2", "oga/laugh-1"), 9, 8, 0, 0), (("oga/hiss-4", "oga/hiss-2"), 4, 7, -5, 0)),
+        "hurt": ((("oga/zombie-5", "oga/zombie-4"), 9, -6, 0, 0),),
+    },
+    "murcigordo": {  # Murcigordo: chillido y aleteo.
+        "call": ((("oga/seagull-4", "oga/cat-1"), 12, -4, 0, 0), (("oga/wing_flap-2",), -4, 0, -5, 0.12)),
+        "attack": ((("oga/cat-1", "oga/seagull-4"), 10, -8, 0, 0), (("oga/hiss-1",), 7, -3, -6, 0)),
+        "hurt": ((("oga/cat-2", "oga/dog-4"), 14, -5, 0, 0), (("oga/wing_flap-2",), 0, 0, -6, 0)),
+    },
+    "trol": {  # Trol: gruñido de montaña con resaca.
+        "call": ((("oga/zombie-1", "oga/zombie-2"), -9, -3, 0, 0), (("oga/cow-1",), -14, -3, -4, 0.04)),
+        "attack": ((("oga/roar-4", "oga/roar-5"), -7, -3, 0, 0), (("oga/zombie-2",), -7, 0, -4, 0)),
+        "hurt": ((("oga/zombie-4", "oga/zombie-5"), -11, -4, 0, 0), (("oga/slap-1",), -8, 0, -8, 0)),
+    },
+    "gelaton": {  # Rey Gelatón: carcajada de gelatina, con sus burbujas.
+        "call": ((("oga/laugh-1",), -10, -4, 0, 0), (("oga/roar-2", "oga/roar-1"), -9, -3, -4, 0.1), (("oga/squish-2",), -10, 4, -4, 0), (("oga/bubbles-3",), -8, 5, -5, 0.4)),
+        "attack": ((("oga/roar-5", "oga/roar-4"), -9, 5, 0, 0), (("oga/squish-1", "oga/squish-2"), -9, 6, -2, 0.05)),
+        "hurt": ((("oga/squish-3", "oga/squish-1"), -9, -4, 0, 0), (("oga/zombie-4",), -10, -4, -3, 0)),
+    },
+    "caracolosa": {  # Caracolosa: mugido de sirena de barco y piedra que cruje.
+        "call": ((("oga/cow-1",), -17, -4, 0, 0), (("oga/roar-1", "oga/roar-2"), -14, -3, -4, 0.05), (("oga/chain-1",), -9, 0, -10, 0.1)),
+        "attack": ((("oga/cow-1", "oga/frog-2"), -13, 4, 0, 0), (("oga/chain-3",), -7, 0, -6, 0)),
+        "hurt": ((("oga/zombie-5", "oga/frog-3"), -15, -4, 0, 0), (("oga/squish-2",), -8, 0, -4, 0)),
+    },
+    "dragon": {  # Carbonilla: el rugido grande.
+        "call": ((("oga/roar-3", "oga/roar-2"), -9, -5, 0, 0), (("oga/roar-1",), -13, -4, -2, 0.05), (("oga/hiss-4",), -12, -3, -8, 0.6)),
+        "attack": ((("oga/roar-4", "oga/roar-5"), -7, 3, 0, 0), (("oga/hiss-3",), -9, 0, -4, 0.05)),
+        "hurt": ((("oga/roar-5", "oga/roar-4"), -4, -7, 0, 0), (("oga/zombie-2",), -9, -3, -5, 0)),
+    },
+}
+GIANTS = ("gelaton", "caracolosa", "dragon")
+
+
+def _cry(who, what):
+    big = who in GIANTS
+
+    def make(r, i):
+        long = {"call": 3.4 if big else 1.3, "attack": 1.6 if big else 0.75, "hurt": 1.0 if big else 0.5}[what]
+        m = Mix(long + 0.4)
+        for names, semis, turn, gain, late in FOES[who][what]:
+            x = fade(snap(src(names[i % len(names)], 0, None, semis + r.uniform(-1.2, 1.2))), 0.004, 0.08)
+            x = bend(x, 0, turn)[: int(long * SR)]
+            m.add(fade(sat(x, 1.8), 0.002, min(0.18, len(x) / SR / 3)), late, gain)
+        if big and what != "hurt":
+            m.add(boom(r, 0.5, 2.2), 0, -8).add(fade(rumble(r, long), 0.05, long * 0.6), 0, -9)
+        return m.done("valley" if big else "room", -9 if big else -18, 1.5, 0.9 if big else 0.15)
+
+    return make
+
+
+for _who, _kinds in FOES.items():
+    for _what in _kinds:
+        sfx(f"sfx_foe_{_who}_{_what}", 2, mono=True, lvl="foe_boss" if _who in GIANTS else "foe_" + _what)(_cry(_who, _what))
+
+
+@sfx("sfx_foe_step", 2, 3, mono=True, lvl="foe_step")
+def _(r, i):
+    """Pies descalzos por la hierba."""
+    m = Mix(0.4).add(hit(f"hit/footstep_grass_00{int(r.integers(0, 5))}", r.uniform(-4, 1)), 0, 0)
+    return m.add(hit("oga/drum-1", r.uniform(-3, 2), 0.12), 0, -9).done("room", -20, 1.2, 0.06)
+
+
+@sfx("sfx_foe_stomp", 2, 3, mono=True, lvl="foe_stomp")
+def _(r, i):
+    """La pisada de un gigante: golpe hondo y tierra que salta."""
+    m = Mix(1.6).add(boom(r, 0.6, 1.4), 0, 0).add(rock_slam(r, 0.6, 1.2), 0.01, -5).add(hit(pick(r, PUNCH), -9), 0, -2)
+    return m.add(debris(r, 1.0, 14), 0.08, -12).done("valley", -15, 1.5, 0.4)
+
+
+@sfx("sfx_mage_hurt", 1, 4, lvl="foe_mage")
+def _(r, i):
+    """El golpe en el mago: puñetazo, tela y el aire que se le va."""
+    m = Mix(0.8).add(hit(pick(r, PUNCH), r.uniform(-4, -1)), 0, 0).add(hit(f"rpg/cloth{int(r.integers(1, 5))}", -2, 0.25), 0.01, -5)
+    return m.add(hit("oga/breath-2", -5), 0.05, -4).add(sub(150, 50, 0.3, 0.05, 0.1), 0, -5).done("room", -18, 1.5, 0.15)
+
+
+@sfx("sfx_mage_daze", 1, 2, lvl="foe_daze")
+def _(r, i):
+    """Pajaritos: campanillas que dan vueltas y se van cayendo."""
+    m = Mix(2.4)
+    for k in range(9):
+        m.add(play(r, "chime", 26 - k + 3 * (k % 2), 0.9), 0.17 * k, -3 - k, 0.7 * (-1) ** k)
+    m.add(tremolo(glass_tone(r, 2, 2.0), 5.0, 0.6), 0, -11)
+    return m.add(bend(src("oga/bird-4", 0.1, 0.45, 2), 0, -4), 0.3, -13).done("plate", -12, 1.0, 0.8)
+
+
 # =================================================================== rangos y final
 RANK_ROOTS = (-12, -10, -8, -5, 0)
 

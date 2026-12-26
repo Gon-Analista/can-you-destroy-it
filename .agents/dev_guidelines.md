@@ -47,13 +47,15 @@ Tecnologías ya previstas (validar la versión al integrarlas):
 | Arte pixel | Aseprite (fuentes `.aseprite`) + exportación PNG | Importar con filtro nearest. |
 | Mallas del prototipo | `core/mesh_kit.gd` (prismas, conos, cajas con normales planas y color por vértice) | Corrige el orden de vértices solo. |
 | Bichos y familiares | **Blender** por código (`pip install bpy`): `tools/blender/{kit,critters,owls}.py` -> `critters/models/*.glb`, `familiars/models/*.glb` | Colores, tamaño y ojos salen de los `.tres`: si cambian, volver a ejecutarlo. UV.x = vaivén, UV.y = brillo (`critter_toon.gdshader`). |
+| Horda del castillo | **Blender** por código: `tools/blender/horde.py [id] [--preview DIR] [--portraits]` (especies en `horde_small.py` y `horde_bosses.py`, animaciones en `horde_clips.py`, esqueleto en `horde_rig.py`) -> `defense/models/horde/*.glb` | Un esqueleto y una malla por especie. La zancada (`Stride`) ha de ser paso / tiempo de apoyo, o patinan. Verlos: `tests/tools/horde_lab.gd`; medirlos: `horde_bench.gd`. Voces: `FOES` en `tools/sfx/world.py`. |
 | Lo que cruza el cielo | **Blender** por código: `tools/blender/sky_creatures.py [id] [--preview DIR]` -> `sky_life/models/*.glb`; en el juego, `SkyLife` y `SkyVisitor` | Una malla sin huesos: la mueve `sky_life/sky_creature.gdshader` (UV.x = aleteo, UV.y = luz propia). Cuándo, por dónde y cómo se mueve cada uno, en `data/sky_life/*.tres`. Uno nuevo: función en el script, `.tres` y a la lista de `sky_life_config.tres`. Para verlo: `tests/tools/sky_life_shots.gd` o `-- --sky-life=whale`. |
 | Mapa (casas, muebles, estaciones, paisaje, cristales sueltos) | **Blender** por código: `tools/blender/{hut,sanctum,machines,glutton,land,crystals}.py` (taller común: `forge.py`) -> `*/models/*.glb` | En el juego se cogen por pieza con `ModelKit.add/mesh`. Alfa del color = dibujo de `terrain.gdshader`; UV.y = brillo (`gloss_map` = 1). `plants.glb` y `crystals.glb` se importan sin LOD. Las medidas de los fragmentos salen de `data/shards/*.tres`. Para verlo: `tests/tools/map_shots.gd` y `model_gallery.gd`. |
 | Contorno pixel art | `fx/outline.gdshader`: post-proceso de profundidad + normales | Técnica estándar de "3D pixel art" en Godot 4. |
 | Efectos de sonido (todos) | `tools/sfx/sources.py` (baja las grabaciones CC0) y `tools/sfx/build.py [--only regex] [--out DIR]` -> `game/audio/sfx/*.ogg` | Mezclas de grabaciones reales con semilla fija. `spells.py`: los sonidos de cada combinación; `world.py`: el resto; `elements.py`: fuego, hielo, rayo, roca...; `kit.py`: el taller; `levels.json`: la sonoridad de cada uno. Todo lo que tiene nota, en La mayor. |
 | Elementos y combinaciones | `tools/gen_spells.py` -> `game/data/elements/{bolt,earth,arcane}.tres`, `game/data/spells/{vfx_*,recipe_*}.tres` | Números, textos, colores y sonidos de Rayo, Tierra, Arcano y sus combinaciones; Chispa, Escarcha, Bola de Fuego y Choque Térmico siguen a mano. |
 | Balance | `tools/balance_sim.py` | Simula la partida con los datos reales; ver sección 8. |
-| Retrato del mago (HUD) | `tools/make_wizard_portrait.py` | Pixel art procedural; claves de material y tono que `WizardPortrait` pinta por rango. |
+| Iconos (hechizos, Artes, mejoras, runas, sueños, recursos, rangos, mago del HUD) | `python3 tools/icons/build.py [nombres] [--sheet hoja.png]` -> `game/ui/icons/art/*.png` | Esculturas 3D pequeñas en numpy (`art.py`, piezas en `pieces.py`, motor en `kit.py`), 192 px. En el juego, sólo con `GameIcons.draw(self, &"id", sitio, lado)`: reduce al tamaño exacto de pantalla. Una mejora, runa o sueño nuevos necesitan su `@icon`; prueba: `icons_smoke.gd`. |
+| Retratos y caras de la horda | `tools/blender/horde.py --portraits` -> `game/defense/icons/` | Repetir al cambiar un modelo. |
 | Sprite del báculo | `tools/make_staff_sprite.py` | Pixel art procedural. |
 | Cielo del Grimorio | `tools/sky_art.py [--only nebula\|figures\|<figura>] [--preview DIR]` -> `game/ui/sky/*.webp` | Las figuras se esculpen en 3D en `tools/sky_sculpt.py` (una función por figura) y van en un lienzo de 440x300, el mismo de `UpgradeNode.star_pos` y `StarChart.TRUNKS`. Capturas: `tests/tools/grimoire_shots.gd`. |
 | Música | `tools/music_synth.py` (valle por capas) y `tools/music_title.py` (vals del título) | Mismos instrumentos sintetizados; bucles sin costura. |
@@ -349,6 +351,7 @@ godot --path game --write-movie /tmp/captura/f.png --fixed-fps 60 --quit-after 1
 godot --headless --path game --script res://tests/smoke/progression_smoke.gd
 ```
 
+- `tests/smoke/icons_smoke.gd`, que cada mejora, runa, don, sueño, elemento y rango tiene icono propio;
 - `tests/smoke/progression_smoke.gd` cubre `Progression`, `SpellRecipe` y `StreakTracker`; `tests/smoke/hit_stop_smoke.gd`,
   que el tiempo siempre vuelve a la normalidad tras un hit-stop; `tests/smoke/combine_input_smoke.gd`, la combinación
   con las dos manos (carga la escena principal); `tests/smoke/loop_smoke.gd`, el bucle bolsa -> Pilón -> Grimorio;
@@ -461,7 +464,7 @@ Recursos de terceros (fuentes) en `CREDITS.md`.
 
 ## 15. Arte 2D con Sprite AI
 
-No hay artista: el arte 2D a mano (manos del mago, efectos, iconos) se genera con **Sprite AI**. Guía completa,
+No hay artista: el arte 2D a mano (manos del mago, efectos) se genera con **Sprite AI**. Guía completa,
 costes y registro de todo lo generado en `docs/sprite_ai.md`. Lo esencial:
 
 - **La clave nunca va al repo.** En local, variable de entorno `SPRITE_AI_API_KEY` (la lee `.mcp.json`). En la

@@ -104,7 +104,11 @@ func _spawn() -> void:
 	while _next < list.size() and list[_next].at <= _t:
 		if not horde.has_room():
 			return
-		horde.send(list[_next].foe, list[_next].road)
+		var s: WavePlan.Spawn = list[_next]
+		if s.stray:
+			horde.send_stray(s.foe, s.road, s.angle)
+		else:
+			horde.send(s.foe, s.road)
 		_next += 1
 
 

@@ -12,8 +12,6 @@ extends UpgradeNode
 enum Kind { MULTISHOT, BOUNCE, PIERCE, ECHO, HARVEST }
 
 @export var kind: Kind = Kind.MULTISHOT
-## Glifo 8x8 de la runa ('#' color, '+' brillo, '.' vacío): mesa, manos y pantalla.
-@export var glyph: PackedStringArray = PackedStringArray()
 @export var color: Color = Color("#c79bff")
 ## Color caliente (HDR) de sus destellos y círculos.
 @export var color_hot: Color = Color(2.0, 1.8, 2.2)

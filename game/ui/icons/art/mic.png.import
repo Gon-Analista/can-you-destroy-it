@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://pj0e0c4o0ags"
+path="res://.godot/imported/mic.png-8d0997e71019d09645782a92334dc7a2.image"
+
+[deps]
+
+source_file="res://ui/icons/art/mic.png"
+dest_files=["res://.godot/imported/mic.png-8d0997e71019d09645782a92334dc7a2.image"]
+
+[params]
+

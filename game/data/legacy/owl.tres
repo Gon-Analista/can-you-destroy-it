@@ -15,4 +15,3 @@ value_format = "+%d familiar"
 level_names = PackedStringArray("Sin buhito", "1 buhito desde el inicio", "2 buhitos desde el inicio")
 color = Color(0.6471, 0.8549, 0.898, 1)
 group = 0
-glyph = PackedStringArray("#......#", "##....##", "#+#..#+#", "#.+##+.#", "#.####.#", ".#+##+#.", "..####..", "..#..#..")

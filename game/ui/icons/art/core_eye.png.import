@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bv8nikv6ydbci"
+path="res://.godot/imported/core_eye.png-03fb53a77e5dcd4b4cbff82df8a84249.image"
+
+[deps]
+
+source_file="res://ui/icons/art/core_eye.png"
+dest_files=["res://.godot/imported/core_eye.png-03fb53a77e5dcd4b4cbff82df8a84249.image"]
+
+[params]
+

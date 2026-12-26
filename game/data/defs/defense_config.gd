@@ -20,6 +20,9 @@ extends Resource
 @export var foe_damage_growth: float = 1.05
 @export var waves_by_day: PackedInt32Array = PackedInt32Array()
 @export var roads_by_day: PackedInt32Array = PackedInt32Array()
+## Qué parte de la horda va suelta por el prado, sin seguir los caminos: el primer día y el último.
+@export_range(0.0, 1.0) var stray_first: float = 0.2
+@export_range(0.0, 1.0) var stray_last: float = 0.5
 ## Cada cuántos días viene un gigante.
 @export var boss_every: int = 5
 ## Lo que tarda en salir una oleada entera y el respiro como mucho entre dos.
@@ -119,6 +122,10 @@ func waves(day: int) -> int:
 
 func roads(day: int) -> int:
 	return roads_by_day[clampi(day, 1, roads_by_day.size()) - 1]
+
+
+func stray_share(day: int) -> float:
+	return lerpf(stray_first, stray_last, clampf(float(day - 1) / float(last_day - 1), 0.0, 1.0))
 
 
 func is_boss_day(day: int) -> bool:

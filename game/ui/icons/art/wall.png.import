@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://rsd0nrm0gcd5"
+path="res://.godot/imported/wall.png-e2b01faa221c134ef3813a9b14e24bf8.image"
+
+[deps]
+
+source_file="res://ui/icons/art/wall.png"
+dest_files=["res://.godot/imported/wall.png-e2b01faa221c134ef3813a9b14e24bf8.image"]
+
+[params]
+

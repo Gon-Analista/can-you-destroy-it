@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cciatwas621h5"
+path="res://.godot/imported/star.png-46a526090094045d40a7e99c5b0e897f.image"
+
+[deps]
+
+source_file="res://ui/icons/art/star.png"
+dest_files=["res://.godot/imported/star.png-46a526090094045d40a7e99c5b0e897f.image"]
+
+[params]
+

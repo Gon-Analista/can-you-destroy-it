@@ -38,14 +38,8 @@ var eye_r: PackedFloat32Array = []
 ## Largo de las antenas de los ojos (0 = ojos pegados a la cara).
 var stalk_len: float = 0.0
 var mouth_pos := Vector3.ZERO
-## Piezas sueltas que sólo traen los de la horda (null o vacío en los demás): armadura que se cae,
-## lo que brilla, y alas y brazos (derecho e izquierdo) con el punto por el que giran.
+## Armadura que se cae: sólo la traen algunos de la horda (sus demás piezas las lleva `FoeBody`).
 var armor: ArrayMesh
-var glow: ArrayMesh
-var wings: Array[ArrayMesh] = []
-var wing_pos: PackedVector3Array = []
-var arms: Array[ArrayMesh] = []
-var arm_pos: PackedVector3Array = []
 ## Cadera de cada pata.
 var leg_pos: PackedVector3Array = []
 var hit_center := Vector3.ZERO
@@ -85,9 +79,6 @@ func _load(def: CritterDef) -> void:
 	mouth_pos = _find(model, "MouthAt").position
 	height = _find(model, "Top").position.y
 	armor = _part(model, ^"Armor")
-	glow = _part(model, ^"Glow")
-	_pair(model, "Wing", wings, wing_pos)
-	_pair(model, "Arm", arms, arm_pos)
 	var hit: Node3D = _find(model, "Hit")
 	var hit_at: Vector3 = hit.position if hit else Vector3.ZERO
 	var hit_r: float = hit.scale.x if hit else 0.0
@@ -110,17 +101,6 @@ func _load(def: CritterDef) -> void:
 			_set_hit(Vector3(0.0, 0.58, 0.0) * s, 0.45 * s)
 	if hit_r > 0.0:
 		_set_hit(hit_at, hit_r)
-
-
-## Pieza derecha e izquierda (`<name>R` y `<name>L`), si las trae.
-static func _pair(
-	model: Node, part: String, meshes: Array[ArrayMesh], at: PackedVector3Array
-) -> void:
-	for side: String in ["R", "L"]:
-		var mi: MeshInstance3D = _find(model, part + side) as MeshInstance3D
-		if mi:
-			meshes.append(mi.mesh as ArrayMesh)
-			at.append(mi.position)
 
 
 func _set_hit(center: Vector3, radius: float) -> void:

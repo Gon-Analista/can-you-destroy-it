@@ -56,6 +56,18 @@ const float FUR_FAR = 24.0;
 varying float v_near;
 #endif
 
+#ifdef FOE
+#include "res://defense/foe_skin.gdshaderinc"
+// Cuánto aviva lo que brilla solo (mechas, brasas, veneno, ventanas).
+instance uniform float power = 1.0;
+varying flat int v_skin;
+// El brillo con el dibujo puesto (lo calcula fragment() y lo usa light()).
+varying float v_shine;
+#define SHINE v_shine
+#else
+#define SHINE v_gloss
+#endif
+
 varying float v_gloss;
 // Posición y normal del modelo: la pintura va pegada al bicho y no resbala al andar.
 varying vec3 v_pos;
@@ -65,6 +77,11 @@ void vertex() {
 	v_gloss = wet;
 	v_pos = VERTEX;
 	v_nrm = NORMAL;
+#ifdef FOE
+	// Con huesos, VERTEX llega ya doblado: la posición en reposo viene en las UV.
+	v_pos = vec3(UV2, CUSTOM0.x);
+	v_skin = int(COLOR.a * 10.0 + 0.5);
+#endif
 #ifdef FACE_BEND
 	v_rest = VERTEX;
 	if (gape + gape_wide + puff.x + puff.y + abs(gulp.y) > 0.001) {
@@ -153,7 +170,16 @@ void fragment() {
 #elif defined(FACE_BEND)
 	c = art_paint(c, v_rest * 4.5, n, art_style * paint);
 #else
-	c = art_paint(c, v_pos * 4.5, n, art_style * paint);
+	c = art_paint(c, v_pos * 4.5, n, art_style * paint * (v_gloss > 2.5 ? 0.25 : 1.0));
+#endif
+#ifdef FOE
+	// De lejos el dibujo es más pequeño que un píxel: se apaga antes de que parpadee.
+	float near = smoothstep(0.05, 0.012, length(fwidth(v_pos)));
+	float shine = min(v_gloss, 1.0);
+	if (v_skin > 0 && near > 0.0) {
+		c *= skin_detail(v_skin, v_pos, n, near, shine);
+	}
+	v_shine = shine;
 #endif
 #ifdef FUR_ROOT
 	c *= mix(1.0, 0.8, v_near);
@@ -166,6 +192,15 @@ void fragment() {
 	c = mix(c, tint.rgb, tint.a);
 	ALBEDO = c;
 	EMISSION = c * self_light + vec3(flash);
+#ifdef FOE
+	if (v_gloss > 2.5) {
+		// Los ojos se leen también a contraluz.
+		EMISSION = c * 0.36 + vec3(flash);
+	} else if (v_gloss > 1.5) {
+		ALBEDO = vec3(0.0);
+		EMISSION = c * (1.0 + 0.7 * power);
+	}
+#endif
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }
@@ -181,10 +216,10 @@ void light() {
 	float edge = mix(step(0.72, r), smoothstep(0.55, 1.0, r) * 0.6, art_style);
 	edge *= mix(1.0, 0.45, art_style);
 	DIFFUSE_LIGHT += edge * smoothstep(0.1, 0.3, ndl) * rim * rim_color.rgb * LIGHT_COLOR / PI;
-	if (v_gloss > 0.0) {
+	if (SHINE > 0.0) {
 		float nh = clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0);
 		float hard = step(0.9, nh) * wet;
 		float soft = pow(nh, 26.0) * 0.16;
-		SPECULAR_LIGHT += mix(hard, soft * v_gloss, art_style) * step(0.05, ndl) * LIGHT_COLOR;
+		SPECULAR_LIGHT += mix(hard, soft * SHINE, art_style) * step(0.05, ndl) * LIGHT_COLOR;
 	}
 }

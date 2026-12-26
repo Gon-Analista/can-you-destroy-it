@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bvk60llykbtis"
+path="res://.godot/imported/spark_power.png-11358d1eb077a585dec7de9c788fb350.image"
+
+[deps]
+
+source_file="res://ui/icons/art/spark_power.png"
+dest_files=["res://.godot/imported/spark_power.png-11358d1eb077a585dec7de9c788fb350.image"]
+
+[params]
+

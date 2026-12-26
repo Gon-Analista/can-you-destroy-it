@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://63v8cbbuy6r8"
+path="res://.godot/imported/flame.png-0e801b32f210316bdeb286e7b608f7c3.image"
+
+[deps]
+
+source_file="res://ui/icons/art/flame.png"
+dest_files=["res://.godot/imported/flame.png-0e801b32f210316bdeb286e7b608f7c3.image"]
+
+[params]
+

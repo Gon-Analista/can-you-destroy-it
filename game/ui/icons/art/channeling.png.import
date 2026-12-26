@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://b27ifols0f53h"
+path="res://.godot/imported/channeling.png-d43e77ae727d781796845e6fc10c3c61.image"
+
+[deps]
+
+source_file="res://ui/icons/art/channeling.png"
+dest_files=["res://.godot/imported/channeling.png-d43e77ae727d781796845e6fc10c3c61.image"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cwho0hynio12u"
+path="res://.godot/imported/rune_multishot.png-9e7199f9ef231dea0b62bafbffab73a1.image"
+
+[deps]
+
+source_file="res://ui/icons/art/rune_multishot.png"
+dest_files=["res://.godot/imported/rune_multishot.png-9e7199f9ef231dea0b62bafbffab73a1.image"]
+
+[params]
+

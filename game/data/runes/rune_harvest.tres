@@ -16,7 +16,6 @@ stat = &"rune_harvest"
 values = PackedFloat32Array(1, 1.15, 1.25, 1.35)
 value_format = "maná x%.2f"
 kind = 4
-glyph = PackedStringArray("....##..", "...#++#.", "..#++#..", ".#.##...", "...#....", "..###...", ".#+++#..", "..###...")
 color = Color(0.5608, 0.8902, 0.4196, 1)
 color_hot = Color(1.4, 2.4, 1.0, 1)
 damage_values = PackedFloat32Array(1, 0.92, 0.9, 0.88)

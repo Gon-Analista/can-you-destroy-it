@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bb7fo4l6lkr0e"
+path="res://.godot/imported/levitation.png-abc1319295e7061c3afee1900c4c22d4.image"
+
+[deps]
+
+source_file="res://ui/icons/art/levitation.png"
+dest_files=["res://.godot/imported/levitation.png-abc1319295e7061c3afee1900c4c22d4.image"]
+
+[params]
+

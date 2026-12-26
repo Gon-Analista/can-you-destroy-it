@@ -16,7 +16,6 @@ stat = &"rune_pierce"
 values = PackedFloat32Array(0, 3.0, 4.5, 6.0)
 value_format = "túnel de %.1f m"
 kind = 2
-glyph = PackedStringArray("...#....", "..###...", ".#+#+#..", "...#....", "#######.", "...#....", "#######.", "...+....")
 color = Color(1.0000, 0.3529, 0.4314, 1)
 color_hot = Color(2.6, 1.0, 1.2, 1)
 damage_values = PackedFloat32Array(0, 0.6, 0.75, 0.9)

@@ -7,9 +7,9 @@ extends Node
 ## construye, dispara) y escribe cómo va cada día; --bot-weak=x dispara x veces más despacio;
 ## --days=N sale tras N días; --speed=N acelera; --warp=x,y,z --yaw= --pitch= cámara fija;
 ## --time=0..1 la hora; --foes=id:n,... saca esos bichos a --foes-at m del centro (con --go, al
-## empezar el día); --shot=ruta:s guarda la pantalla a los s segundos (se puede repetir); --blind sólo dibuja
-## para esas capturas; --film=carpeta:de:a graba en JPG cada fotograma entre esos segundos (con
-## --fixed-fps); --quit=s sale; --hold=s carga y suelta combinados; --dream-open enseña
+## empezar el día); --shot=ruta:s guarda la pantalla a los s segundos (se puede repetir); --blind
+## sólo dibuja para esas capturas; --film=carpeta:de:a graba en JPG cada fotograma entre esos
+## segundos (con --fixed-fps); --quit=s sale; --hold=s carga y suelta combinados; --dream-open enseña
 ## los sueños.
 
 ## Cada cuánto suelta el bot un combinado (s).
@@ -275,7 +275,7 @@ func _shop() -> void:
 	var run: DefenseRun = game.run
 	var roads: int = game.cfg.roads(run.day)
 	var order: Array[int] = [0, 5, 1, 2, 3, 4]
-	var roads_of: Array[int] = [0, 1, 1, 2, 2, 0]
+	var roads_of: Array[int] = [0, 1, 1, 0, 0, 0]
 	var types: Array[int] = [0, 2, 1, 3, 2, 1]
 	for guard: int in 60:
 		var spent: int = run.stone
