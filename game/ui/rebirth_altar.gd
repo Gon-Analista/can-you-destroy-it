@@ -367,14 +367,13 @@ func _draw() -> void:
 		draw_rect(Rect2(0, 0, 640, 360), Color(0.95, 0.85, 1.0, k * k))
 
 
-## Icono de la mejora sobre su piedrecita; apagado si aún no tiene nivel.
+## Icono de la mejora sobre su piedrecita; más oscuro si aún no tiene nivel.
 func _draw_icon(at: Vector2, perk: LegacyPerk, lit: bool, flash: float) -> void:
 	var box := Rect2(at - Vector2(1, 1), Vector2(18, 18))
 	draw_rect(box.grow(1), GameMenu.C_BG)
 	draw_rect(box, perk.color.darkened(0.65) if lit else Color(GameMenu.C_PANEL_LIGHT, 1.0))
-	GameIcons.draw(
-		self, perk.id, at - Vector2.ONE, 18.0, Color.WHITE.lerp(Color(2, 2, 2), flash), not lit
-	)
+	var tint: Color = Color.WHITE if lit else Color(0.72, 0.72, 0.8)
+	GameIcons.draw(self, perk.id, at - Vector2.ONE, 18.0, tint.lerp(Color(2, 2, 2), flash))
 
 
 func _bottom_button(at: Vector2, action: Callable) -> Button:

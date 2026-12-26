@@ -30,10 +30,10 @@ func _ready() -> void:
 	Events.runes_changed.connect(_on_runes_changed)
 	Events.upgrade_bought.connect(func(_id: StringName, _l: int) -> void: refresh())
 	Events.spell_cast.connect(_on_spell_cast)
-	Events.grimoire_opened.connect(func() -> void: _covered = true)
-	Events.grimoire_closed.connect(func() -> void: _covered = false)
-	Events.menu_opened.connect(func() -> void: _covered = true)
-	Events.menu_closed.connect(func() -> void: _covered = false)
+	Events.grimoire_opened.connect(_cover.bind(true))
+	Events.grimoire_closed.connect(_cover.bind(false))
+	Events.menu_opened.connect(_cover.bind(true))
+	Events.menu_closed.connect(_cover.bind(false))
 	refresh()
 
 
@@ -45,6 +45,12 @@ func refresh() -> void:
 		_signs.append(StringName(def.id + "_sign"))
 	visible = not _runes.is_empty()
 	set_process(visible)
+	queue_redraw()
+
+
+## Al tapar las manos se borra en el acto: con el juego en pausa no vuelve a pasar por `_process`.
+func _cover(on: bool) -> void:
+	_covered = on
 	queue_redraw()
 
 

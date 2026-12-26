@@ -14,6 +14,7 @@ Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev
 - **El mago del marcador** es nuevo, cambia de túnica y sombrero con el rango, y los escudos de rango van a juego.
 - **Los bichos del castillo** tienen retrato y cara nuevos, sacados de sus modelos 3D.
 - Lo bloqueado o sin aprender sale apagado con el mismo dibujo.
+- **Arreglado: las runas de las manos se quedaban pintadas sobre el Altar del Renacer** al abrirlo.
 
 ![Los iconos nuevos](docs/capturas/iconos_nuevos.jpg)
 ![En el juego: sueños, mesa de runas, Grimorio y barra de hechizos](docs/capturas/iconos_en_el_juego.jpg)
