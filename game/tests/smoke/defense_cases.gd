@@ -17,13 +17,16 @@ func run() -> bool:
 	_check_save()
 	await _open()
 	await _check_lesson()
+	await _check_works()
 	_check_share()
+	_check_strays()
 	await _check_lean()
 	_check_roles()
 	_check_armor()
 	_check_king()
 	_check_snail()
 	_check_dragon()
+	await _check_sheet()
 	await _close()
 	return _ok
 
@@ -65,11 +68,23 @@ func _check_plans() -> void:
 				else:
 					_check(s.foe.first_day <= day, "día %d: %s aún no sale" % [day, s.foe.id])
 		_check(bosses == int(day % 5 == 0), "día %d: jefe sólo cada cinco días" % day)
+		_check(_strays(plan) > 0, "día %d: algunos vienen sueltos" % day)
+		_check(_strays(plan) < plan.count(), "día %d: y otros por el camino" % day)
+	_check(CFG.roads(30) == 2 and FortLayout.GATES == 2, "dos caminos y dos puertas")
 	_check(chiefs.slice(0, 3) == [&"gelaton", &"caracolosa", &"dragon"], "cada jefe a su turno")
 	for f: FoeDef in CFG.foes:
 		if not f.is_boss:
 			var seen: bool = WavePlan.build(CFG, f.first_day).debuts(CFG).has(f)
 			_check(seen, "%s se estrena el día %d" % [f.id, f.first_day])
+
+
+func _strays(plan: WavePlan) -> int:
+	var n: int = 0
+	for w: WavePlan.Wave in plan.waves:
+		for s: WavePlan.Spawn in w.spawns:
+			n += int(s.stray)
+			_check(not (s.stray and s.foe.is_boss), "los jefes van por el camino")
+	return n
 
 
 func _check_run() -> void:
@@ -82,7 +97,7 @@ func _check_run() -> void:
 	for i: int in 12:
 		r.upgrade_gate(1)
 		r.upgrade_keep()
-		r.upgrade_trap(2)
+		r.upgrade_trap(1)
 		r.upgrade_turret(0, 2)
 	_check(r.turret_levels[0] == CFG.turret_costs.size(), "las torretas tienen tope")
 	_check(r.gate_max_hp(1) > r.gate_max_hp(0), "la puerta reforzada aguanta más")
@@ -90,8 +105,16 @@ func _check_run() -> void:
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(r.to_dict()))
 	copy.load_dict(saved)
 	_check(copy.to_dict() == r.to_dict(), "la partida se guarda y se carga igual")
+	# Una partida de cuando había tres puertas: lo gastado en la tercera vuelve en piedra.
+	saved["gates"] = [0, 1, 2]
+	saved["traps"] = [1, 0, 1]
+	copy = DefenseRun.new(CFG)
+	copy.load_dict(saved)
+	var back: int = CFG.gate_costs[0] + CFG.gate_costs[1] + CFG.trap_costs[0]
+	_check(copy.stone == r.stone + back, "la tercera puerta se devuelve en piedra")
+	_check(copy.gate_levels.size() == 2 and copy.gate_levels[1] == 1, "y las otras dos siguen")
 	var day: int = r.day
-	var gain: int = r.finish_day(3, true)
+	var gain: int = r.finish_day(2, true)
 	_check(gain > r.stone_reward(0, false) and r.day == day + 1, "defender bien da más piedra")
 	var p: Progression = DefenseSave.new_progression()
 	p.mana = 1000
@@ -138,6 +161,18 @@ func _check_save() -> void:
 	var r: DefenseRun = DefenseSave.begin(true)
 	_check(GameState.progression != mine, "la defensa juega con su propia partida")
 	GameState.progression.mana += 777
+	for id: StringName in [&"levitation", &"free_flight"]:
+		_check(GameState.progression.get_level(id) > 0, "se vuela desde el primer día (%s)" % id)
+		_check(
+			GameState.progression.get_level(id) < _node(id).get_max_level() or id == &"free_flight",
+			"y se puede volar mejor (%s)" % id
+		)
+	var prices: Dictionary[int, bool] = {}
+	for node: UpgradeNode in GameState.UPGRADES:
+		if String(node.id).begins_with("awaken_"):
+			prices[node.costs[0]] = true
+			_check(node.prerequisites.is_empty(), "%s no pide otro elemento" % node.id)
+	_check(prices.size() == 1, "todos los elementos cuestan lo mismo")
 	r.day = 4
 	for node: UpgradeNode in GameState.UPGRADES:
 		if DefenseSave.BANNED.has(node.id):
@@ -153,6 +188,13 @@ func _check_save() -> void:
 	DefenseSave.end()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(DefenseSave.path))
 	DefenseSave.path = old_path
+
+
+func _node(id: StringName) -> UpgradeNode:
+	for node: UpgradeNode in GameState.UPGRADES:
+		if node.id == id:
+			return node
+	return null
 
 
 # --- La horda -------------------------------------------------------------------------------
@@ -245,6 +287,76 @@ func _check_lesson() -> void:
 	await _stand(FortLayout.trap_at(0) + Vector3.UP * 0.2)
 	_check(sites.current == null and sites.prompt() != "", "de día, el círculo se explica")
 	run.night = true
+
+
+## Levantar algo se ve: mientras dura la obra no hay cartel, y al acabar el arma está en su sitio.
+func _check_works() -> void:
+	var fort: Fortress = _game.fort
+	_game.run.stone = 999
+	await _stand(FortLayout.corner_frame(2).origin * 0.82 + Vector3.UP * 0.2)
+	await _until(func() -> bool: return not fort.works.busy(), 4.0)
+	_press_f()
+	_check(_game.run.turret_types[2] >= 0 and fort.works.busy(), "construir se anima")
+	await get_tree().process_frame
+	_check(_game.sites.prompt() == "", "sin cartel en medio de la obra")
+	await _until(func() -> bool: return not fort.turrets[2].working(), 4.0)
+	_check(not fort.works.busy() and not fort.turrets[2].working(), "y la obra se acaba")
+
+
+## Los sueltos: rodean la muralla sin atravesarla, llegan a una puerta y persiguen al mago.
+func _check_strays() -> void:
+	_start(&"grumo", 40.0)
+	_game.horde.clear(false)
+	_game._player.global_position = FortLayout.WAKE
+	for i: int in 12:
+		var a: float = TAU * float(i) / 12.0
+		var road: int = StrayPath.road_for(a, 2)
+		var f: Foe = _game.horde.send_stray(CFG.foe(&"calabomba"), road, a)
+		_check(f != null and f.stray, "sale un suelto")
+	var deepest: float = -INF
+	for i: int in 200:
+		_pass(0.2)
+		for f: Foe in _game.horde._foes:
+			if f.is_alive() and f._on_the_loose() and _game.fort.gate_up(f.road):
+				deepest = maxf(deepest, FortLayout.inside_by(f.global_position))
+	_check(deepest < 0.0, "ninguno atraviesa la muralla (%.1f m)" % deepest)
+	var hit: bool = _game.fort.gates[0].ratio() < 1.0 and _game.fort.gates[1].ratio() < 1.0
+	_check(hit, "y llegan a las dos puertas")
+	_start(&"grumo", 40.0)
+	_game.horde.clear(false)
+	var hunter: Foe = _game.horde.send_stray(CFG.foe(&"grumo"), 0, 0.6)
+	_pass(0.2)
+	var at: Vector3 = hunter.global_position + Vector3(8.0, 0.0, 0.0)
+	_game._player.global_position = at
+	_pass(1.0)
+	_check(hunter.hunting, "si ve al mago en el prado, va a por él")
+	_game._player.global_position = at + Vector3.UP * 8.0
+	_pass(0.2)
+	_check(not hunter.hunting, "volando no lo alcanza")
+	_game._player.global_position = FortLayout.WAKE
+
+
+## El resumen del día: por encima de la mira, y un clic lo quita sin lanzar nada.
+func _check_sheet() -> void:
+	_game.horde.clear(false)
+	_game.fort.refresh(true)
+	_game.phase = Defense.Phase.DAY
+	_game._win_day()
+	_check(_game.sheet.is_open and _game.phase == Defense.Phase.DUSK, "sale el resumen")
+	var over: bool = _game.sheet.get_index() > _game._hud.get_index()
+	_check(over or _game.sheet.z_index > _game._hud.z_index, "por encima de la mira")
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = true
+	_game.sheet._input(e)
+	await _until(func() -> bool: return false, 0.4)
+	_check(_game.sheet.is_open, "el clic del último hechizo no lo quita")
+	# El jefe de antes deja el tiempo a cámara lenta: se cuenta con el reloj del resumen.
+	await _until(func() -> bool: return _game.sheet._t > DaySheet.DEAF, 5.0)
+	_game.sheet._input(e)
+	await _until(func() -> bool: return not _game.sheet.is_open, 5.0)
+	_check(not _game.sheet.is_open, "un clic lo quita")
+	_check(_game.phase != Defense.Phase.DUSK, "y se hace de noche")
 
 
 ## Lo que pesa cada uno: los hechizos cuentan para el mago y le devuelven Reserva; una torreta a

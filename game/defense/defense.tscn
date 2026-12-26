@@ -89,6 +89,7 @@ directional_shadow_max_distance = 240.0
 
 [node name="Valley" type="Node3D" parent="WorldView/WorldViewport"]
 script = ExtResource("3")
+crystal_ring = false
 
 [node name="ValleyDetails" type="Node3D" parent="WorldView/WorldViewport"]
 script = ExtResource("9")

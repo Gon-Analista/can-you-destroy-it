@@ -1,7 +1,7 @@
 class_name Fortress
 extends Node3D
-## El castillo del mago (modo de defensa): seis paños de muralla con su adarve, tres con puerta
-## y tres con escaleras, seis torres de esquina (los solares de las torretas) y en medio la
+## El castillo del mago (modo de defensa): seis paños de muralla con su adarve, dos con puerta
+## y cuatro con escaleras, seis torres de esquina (los solares de las torretas) y en medio la
 ## torre del homenaje con la alcoba abierta al sur. Monta los modelos de
 ## `tools/blender/fortress.py`, sus colisiones, las barreras (`FortGate`), las torretas
 ## (`FortTurret`) y las runas de los caminos (`FortTrap`), y lleva el aguante de la torre: si
@@ -23,6 +23,7 @@ const KEEP_HIT_SFX: Array[AudioStream] = [
 const FALL_SFX: AudioStream = preload("res://audio/sfx/sfx_titan_crumble_01.ogg")
 ## Los pretiles sólo paran al mago: hechizos y mira pasan por encima.
 const RAIL_LAYER: int = 1 << 5
+const KEEP_GLOW := Color("#ffd27a")
 const STAIR_Z: float = -2.35
 ## Lo que entra el pretil desde el borde de la muralla: poco, para poder asomarse y disparar a lo
 ## que golpea la puerta justo debajo.
@@ -43,6 +44,7 @@ var untouched: bool = true
 var hand_damage: float = 3.0
 var toon: ShaderMaterial
 var glow: StandardMaterial3D
+var works: FortWorks
 
 var _body: StaticBody3D
 var _rails: StaticBody3D
@@ -95,6 +97,10 @@ func _ready() -> void:
 		add_child(t)
 		t.setup(self, i)
 		turrets.append(t)
+	works = FortWorks.new()
+	works.name = "Works"
+	add_child(works)
+	works.setup(horde)
 	refresh(true)
 
 
@@ -141,7 +147,7 @@ static func _box(body: StaticBody3D, frame: Transform3D, low: Vector3, high: Vec
 
 func _build_side(s: int) -> void:
 	var f: Transform3D = FortLayout.wall_frame(s)
-	var gate: bool = s % 2 == 0
+	var gate: bool = FortLayout.GATE_SIDES.has(s)
 	_part(&"WallGate" if gate else &"WallSolid", f)
 	var w: float = FortLayout.CORNER_R * 0.5
 	var z: float = FortLayout.WALL_FRONT
@@ -264,6 +270,27 @@ func refresh(quiet: bool = false) -> void:
 	for r: int in FortLayout.GATES:
 		gate_changed.emit(r)
 	keep_changed.emit()
+
+
+## La obra que se acaba de pagar, a la vista: el efecto común y las piezas de cada cosa.
+func show_work(kind: FortSites.Kind, index: int) -> void:
+	match kind:
+		FortSites.Kind.TURRET:
+			var t: FortTurret = turrets[index]
+			works.play(t.global_position, 1.5, 2.6, t.def.color)
+			t.raise_up()
+		FortSites.Kind.TRAP:
+			var t: FortTrap = traps[index]
+			works.play(t.global_position, cfg.trap_radius * 0.62, 1.0, t.color(), false)
+			t.raise_up()
+		FortSites.Kind.GATE:
+			var g: FortGate = gates[index]
+			var at: Vector3 = FortLayout.road_dir(index) * FortLayout.WARD_R
+			at.y = Valley.ground_height(at.x, at.z)
+			works.play(at, FortLayout.WARD_HALF, FortLayout.GATE_TOP, g.color())
+			g.raise_up()
+		FortSites.Kind.KEEP:
+			works.play(Vector3.UP * 0.1, FortLayout.KEEP_HALF * 1.45, FortLayout.KEEP_H, KEEP_GLOW)
 
 
 func gate_up(road: int) -> bool:

@@ -37,6 +37,10 @@ static var _bar_mesh: QuadMesh
 
 var foe: FoeDef
 var road: int = 0
+## Va suelto por el prado (`StrayPath`) hasta llegar a su puerta.
+var stray: bool = false
+## Suelto y a por el mago.
+var hunting: bool = false
 var hp: float = 1.0
 var max_hp: float = 1.0
 var armor: float = 0.0
@@ -121,9 +125,11 @@ func setup(herd: CritterHerd, index: int) -> void:
 
 
 ## Sale por el camino `p_road` con `p_hp` de vida.
-func march(p_foe: FoeDef, p_road: int, p_hp: float, at: Vector3) -> void:
+func march(p_foe: FoeDef, p_road: int, p_hp: float, at: Vector3, p_stray: bool = false) -> void:
 	foe = p_foe
 	road = p_road
+	stray = p_stray
+	hunting = false
 	life_id += 1
 	max_hp = p_hp
 	hp = p_hp
@@ -426,7 +432,14 @@ func _goal() -> Vector3:
 	var d: Vector3 = FortLayout.road_dir(road)
 	var side: Vector3 = FortLayout.road_side(road)
 	if flying():
+		if stray:
+			return Vector3(global_position.x, 0.0, global_position.z).normalized() * FLY_RING
 		return d * FLY_RING + side * _lane * 1.6
+	if _on_the_loose():
+		var mage: Vector3 = _horde.player_position()
+		hunting = StrayPath.can_chase(global_position, mage, hunting)
+		return mage if hunting else StrayPath.goal(global_position, road, _seed_t, _t)
+	hunting = false
 	var r: float = body_radius()
 	var along: float = Vector3(global_position.x, 0, global_position.z).dot(d)
 	var lane: float = clampf(_lane, -maxf(LANE_MAX - r * 0.4, 0.0), maxf(LANE_MAX - r * 0.4, 0.0))
@@ -450,10 +463,17 @@ func _goal() -> Vector3:
 	return d * stand + side * lane
 
 
+## Suelto por el prado, sin haber entrado ni llegado a su puerta.
+func _on_the_loose() -> bool:
+	return stray and not _inside and not flying() and StrayPath.loose(global_position, road)
+
+
 ## Ya tiene a tiro lo que ha venido a romper (con los de delante parados, pega desde detrás).
 func _in_reach() -> bool:
 	if flying():
 		return Vector2(global_position.x, global_position.z).length() < FLY_RING + 0.6
+	if hunting or _on_the_loose():
+		return false
 	var d: Vector3 = FortLayout.road_dir(road)
 	var r: float = body_radius()
 	if _inside or not _horde.fort.gate_up(road):
@@ -670,6 +690,8 @@ func _move(by: Vector3) -> void:
 	if flying():
 		p.y = Valley.ground_height(p.x, p.z) + FLY_Y + sin(_t * 2.6 + _seed_t) * 0.5
 	else:
+		if _on_the_loose():
+			p = StrayPath.keep_out(p, body_radius())
 		p = _on_ground(p)
 	global_position = p
 
@@ -683,7 +705,7 @@ func _slide(delta: float) -> void:
 	# Nunca hacia dentro de la muralla: el empujón no le hace el trabajo.
 	var p: Vector3 = global_position + by
 	var d: Vector3 = FortLayout.road_dir(road)
-	if not _inside and not flying():
+	if not _inside and not flying() and not _on_the_loose():
 		var floor_at: float = FortLayout.WARD_R + body_radius()
 		if p.dot(d) < floor_at:
 			by += d * (floor_at - p.dot(d))
