@@ -24,14 +24,12 @@ NUEVA CAPA: %s,NUEVA CAPA: %s,NEW LAYER: %s
 ROMPE LOS SELLOS DEL NÚCLEO,ROMPE LOS SELLOS DEL NÚCLEO,BREAK THE CORE SEALS
 EL NÚCLEO NO CEDE,EL NÚCLEO NO CEDE,THE CORE WON'T GIVE
 EL NÚCLEO QUEDA EXPUESTO,EL NÚCLEO QUEDA EXPUESTO,THE CORE LIES EXPOSED
-DI DOOM OTRA VEZ SI QUIERES QUE SE ACABE TODO,DI DOOM OTRA VEZ SI QUIERES QUE SE ACABE TODO,SAY DOOM AGAIN IF YOU WANT IT ALL TO END
-GRACIAS.,GRACIAS.,THANK YOU.
+DI DOOM OTRA VEZ PARA USAR,DI DOOM OTRA VEZ PARA USAR,SAY DOOM AGAIN TO USE
+RENACER,RENACER,REBIRTH
+CERRAR EL JUEGO,CERRAR EL JUEGO,QUIT THE GAME
 NO USAR,NO USAR,DO NOT USE
-MANTÉN %s SI QUIERES QUE SE ACABE TODO,MANTÉN %s SI QUIERES QUE SE ACABE TODO,HOLD %s IF YOU WANT EVERYTHING TO END
-HE DICHO QUE NO,HE DICHO QUE NO,I SAID NO
-¡SUELTA LA R!,¡SUELTA LA R!,LET GO OF R!
-NO QUEDA NADA.,NO QUEDA NADA.,NOTHING IS LEFT.
-SALVO UN ECO.,SALVO UN ECO.,EXCEPT AN ECHO.
+MANTÉN %s PARA USAR,MANTÉN %s PARA USAR,HOLD %s TO USE
+SIENTES LA ENERGÍA PARA RENACER,SIENTES LA ENERGÍA PARA RENACER,YOU FEEL THE ENERGY TO BE REBORN
 [F] COGER EL PERGAMINO PROHIBIDO,[F] COGER EL PERGAMINO PROHIBIDO,[F] TAKE THE FORBIDDEN SCROLL
 EL VALLE ES TUYO,EL VALLE ES TUYO,THE VALLEY IS YOURS
 MIRA AL NÚCLEO Y JUNTA LAS MANOS,MIRA AL NÚCLEO Y JUNTA LAS MANOS,LOOK AT THE CORE AND JOIN YOUR HANDS
@@ -107,6 +105,40 @@ HAY UNA VERSIÓN NUEVA: DESCARGA EL JUEGO OTRA VEZ,HAY UNA VERSIÓN NUEVA: DESCA
 DESDE EL EDITOR NO SE ACTUALIZA SOLO,DESDE EL EDITOR NO SE ACTUALIZA SOLO,NO AUTOMATIC UPDATES FROM THE EDITOR
 CLIC IZQ,CLIC IZQ,L CLICK
 CLIC DER,CLIC DER,R CLICK
+PISTA: %s,PISTA: %s,HINT: %s
+Pon el tercer elemento en la gema del báculo (R) y junta las manos.,Pon el tercer elemento en la gema del báculo (R) y junta las manos.,Put the third element in the staff's gem (R) and join your hands.
+Carga y suelta: sale el hechizo y sus ecos fantasma lo repiten.,Carga y suelta: sale el hechizo y sus ecos fantasma lo repiten.,Charge and release: the spell flies and its ghostly echoes repeat it.
+Reacción: no se lanza. Pasa en el cristal cuando un elemento toca la huella de otro.,Reacción: no se lanza. Pasa en el cristal cuando un elemento toca la huella de otro.,Reaction: it isn't cast. It happens on the crystal when one element touches another's mark.
+Un clic lo lanza con esa mano. Q y E cambian el elemento de cada una.,Un clic lo lanza con esa mano. Q y E cambian el elemento de cada una.,One click casts it with that hand. Q and E change each hand's element.
+"Tu primera magia: una chispa de fuego en la palma. Sola es poca cosa; con otra al lado, ya veremos.","Tu primera magia: una chispa de fuego en la palma. Sola es poca cosa; con otra al lado, ya veremos.","Your first magic: a spark of fire in your palm. Alone it isn't much; with another beside it, we'll see."
+"Mantén su tecla. O mejor, no.","Mantén su tecla. O mejor, no.","Hold its key. Or better, don't."
+"Esta página no estaba aquí. Alguien la ha escrito con prisa, y se acaba a mitad de la frase: «si lees esto, no lo»","Esta página no estaba aquí. Alguien la ha escrito con prisa, y se acaba a mitad de la frase: «si lees esto, no lo»","This page wasn't here before. Someone wrote it in a hurry, and it stops mid-sentence: ""if you are reading this, do not"""
+Aún duerme. Despiértalo en el cielo de mejoras (TAB).,Aún duerme. Despiértalo en el cielo de mejoras (TAB).,It still sleeps. Awaken it in the sky of upgrades (TAB).
+Aún no la sabes. Se aprende en el cielo de mejoras (TAB).,Aún no la sabes. Se aprende en el cielo de mejoras (TAB).,You don't know it yet. Learn it in the sky of upgrades (TAB).
+Pide un elemento que aún duerme. Despiértalo en el cielo de mejoras (TAB).,Pide un elemento que aún duerme. Despiértalo en el cielo de mejoras (TAB).,It needs an element that still sleeps. Awaken it in the sky of upgrades (TAB).
+Pide el báculo: búscalo en la constelación del Báculo del Grimorio.,Pide el báculo: búscalo en la constelación del Báculo del Grimorio.,Needs the staff: find it in the Staff constellation of the Grimoire.
+"Junta las manos, carga y suelta: sale hacia delante.","Junta las manos, carga y suelta: sale hacia delante.","Join your hands, charge and release: it flies forward."
+Carga mirando el blanco: se abren círculos en el cielo y cae desde arriba.,Carga mirando el blanco: se abren círculos en el cielo y cae desde arriba.,Charge while looking at the target: circles open in the sky and it falls from above.
+Carga mirando el blanco: llueve del cielo sobre toda la zona.,Carga mirando el blanco: llueve del cielo sobre toda la zona.,Charge while looking at the target: it rains from the sky over the whole area.
+Carga y suelta: atraviesa el cristal y perfora un túnel hondo.,Carga y suelta: atraviesa el cristal y perfora un túnel hondo.,Charge and release: it goes through the crystal and drills a deep tunnel.
+Carga y suelta: un haz continuo que sigue tu mirilla.,Carga y suelta: un haz continuo que sigue tu mirilla.,Charge and release: a continuous beam that follows your crosshair.
+Carga y suelta: una onda corre por el suelo hasta el cristal.,Carga y suelta: una onda corre por el suelo hasta el cristal.,Charge and release: a wave runs along the ground to the crystal.
+"Carga y suelta: imanta el cristal, le arranca losas y se las estampa de vuelta.","Carga y suelta: imanta el cristal, le arranca losas y se las estampa de vuelta.","Charge and release: it magnetizes the crystal, tears slabs off it and slams them back in."
+Carga y suelta: se abre un pozo delante de ti que se traga los fragmentos del valle.,Carga y suelta: se abre un pozo delante de ti que se traga los fragmentos del valle.,Charge and release: a well opens in front of you and swallows the shards in the valley.
+Carga mirando el cristal: lo hace vibrar entero y tus golpes resuenan unos segundos.,Carga mirando el cristal: lo hace vibrar entero y tus golpes resuenan unos segundos.,Charge while facing the crystal: it hums all over and your hits resonate for a few seconds.
+Carga y suelta: una nube de tormenta se queda sobre el blanco y descarga sola.,Carga y suelta: una nube de tormenta se queda sobre el blanco y descarga sola.,Charge and release: a storm cloud stays over the target and strikes on its own.
+"Carga y suelta: una estrella vuela al blanco, se contrae y estalla.","Carga y suelta: una estrella vuela al blanco, se contrae y estalla.","Charge and release: a star flies to the target, contracts and explodes."
+Carga y suelta: los remolinos corren hasta el cristal y lo muelen donde mires.,Carga y suelta: los remolinos corren hasta el cristal y lo muelen donde mires.,Charge and release: the whirlwinds run to the crystal and grind it wherever you look.
+LIBRO DE,LIBRO DE,BOOK OF
+HECHIZOS,HECHIZOS,SPELLS
+ELEMENTOS,ELEMENTOS,ELEMENTS
+ARTES,ARTES,ARTS
+REACCIONES,REACCIONES,REACTIONS
+COMBINACIONES,COMBINACIONES,COMBINATIONS
+TRIPLES,TRIPLES,TRIPLES
+ELEMENTO,ELEMENTO,ELEMENT
+ARTE · TECLA,ARTE · TECLA,ART · KEY
+CLIC EN UN NOMBRE: IR A SU PÁGINA  ·  A/D: PASAR HOJA  ·  B: CERRAR,CLIC EN UN NOMBRE: IR A SU PÁGINA  ·  A/D: PASAR HOJA  ·  B: CERRAR,CLICK A NAME: GO TO ITS PAGE  ·  A/D: TURN THE PAGE  ·  B: CLOSE
 REINICIAR,REINICIAR,RESTART
 DEPURACIÓN,DEPURACIÓN,DEBUG
 ALT+F1 · ESC,ALT+F1 · ESC,ALT+F1 · ESC
@@ -116,7 +148,6 @@ BOLSA,BOLSA,BAG
 LLENAR,LLENAR,FILL
 VACIAR,VACIAR,EMPTY
 +3 LÁGRIMAS,+3 LÁGRIMAS,+3 TEARS
-HECHIZOS,HECHIZOS,SPELLS
 AUTO,AUTO,AUTO
 PILÓN,PILÓN,PYLON
 CRISTAL,CRISTAL,CRYSTAL
@@ -138,6 +169,7 @@ RUNAS,RUNAS,RUNES
 DESBLOQUEAR TODAS,DESBLOQUEAR TODAS,UNLOCK ALL
 BICHOS,BICHOS,CRITTERS
 APARECER 5,APARECER 5,SPAWN 5
+EN EL CIELO,EN EL CIELO,IN THE SKY
 IR A,IR A,GO TO
 SANTUARIO,SANTUARIO,SANCTUM
 PARTIDA,PARTIDA,GAME
@@ -165,6 +197,8 @@ MODO DIOS: SIN RECARGA Y VUELO INFINITO,MODO DIOS: SIN RECARGA Y VUELO INFINITO,
 MODO DIOS: NO,MODO DIOS: NO,GOD MODE: OFF
 ¡RUNAS AL MÁXIMO! %d INSCRITAS,¡RUNAS AL MÁXIMO! %d INSCRITAS,RUNES MAXED! %d INSCRIBED
 ¡%d BICHOS!,¡%d BICHOS!,%d CRITTERS!
+¡MIRA AL CIELO!,¡MIRA AL CIELO!,LOOK UP!
+CIELO VACÍO,CIELO VACÍO,EMPTY SKY
 TELETRANSPORTE: %s,TELETRANSPORTE: %s,TELEPORT: %s
 NO HAY RANGO MÁS ALTO,NO HAY RANGO MÁS ALTO,THERE IS NO HIGHER RANK
 PARTIDA GUARDADA,PARTIDA GUARDADA,GAME SAVED
@@ -184,13 +218,8 @@ ALT O CLIC EN EL VALLE: VOLVER A LA MIRA,ALT O CLIC EN EL VALLE: VOLVER A LA MIR
 MEJORAS  (TAB),MEJORAS  (TAB),UPGRADES  (TAB)
 HECHIZOS  (B),HECHIZOS  (B),SPELLS  (B)
 MENÚ  (ESC),MENÚ  (ESC),MENU  (ESC)
-VER TU ESPEJO DEL ARCHIMAGO,VER TU ESPEJO DEL ARCHIMAGO,SEE YOUR ARCHMAGE'S MIRROR
-GASTAR MANÁ EN EL CIELO DE MEJORAS,GASTAR MANÁ EN EL CIELO DE MEJORAS,SPEND MANA IN THE SKY OF UPGRADES
-CAMBIAR EL ELEMENTO DE ESTA MANO,CAMBIAR EL ELEMENTO DE ESTA MANO,CHANGE THIS HAND'S ELEMENT
-CAMBIAR LA GEMA DEL BÁCULO,CAMBIAR LA GEMA DEL BÁCULO,CHANGE THE STAFF'S GEM
 PAUSA,PAUSA,PAUSED
 REANUDAR,REANUDAR,RESUME
-RENACER,RENACER,REBIRTH
 MENÚ PRINCIPAL,MENÚ PRINCIPAL,MAIN MENU
 GUARDAR Y SALIR,GUARDAR Y SALIR,SAVE AND QUIT
 ¡%s!,¡%s!,%s!
@@ -203,7 +232,6 @@ CRISTAL MADRE,CRISTAL MADRE,MOTHER CRYSTAL
 ¡LÁGRIMA!,¡LÁGRIMA!,TEAR!
 ¡EL NÚCLEO!,¡EL NÚCLEO!,THE CORE!
 ESENCIA DEL CRISTAL,ESENCIA DEL CRISTAL,CRYSTAL ESSENCE
-ESC: MENÚ Y OPCIONES,ESC: MENÚ Y OPCIONES,ESC: MENU AND OPTIONS
 ¡COMBINACIÓN NUEVA!,¡COMBINACIÓN NUEVA!,NEW COMBINATION!
 ¡ELEMENTO NUEVO! JÚNTALO CON LOS OTROS  ·  B LIBRO,¡ELEMENTO NUEVO! JÚNTALO CON LOS OTROS  ·  B LIBRO,NEW ELEMENT! COMBINE IT WITH THE OTHERS  ·  B BOOK
 CLIC PARA EMPEZAR  ·  WASD MOVERSE  ·  SHIFT CORRER  ·  ESPACIO SALTAR,CLIC PARA EMPEZAR  ·  WASD MOVERSE  ·  SHIFT CORRER  ·  ESPACIO SALTAR,CLICK TO START  ·  WASD MOVE  ·  SHIFT RUN  ·  SPACE JUMP
@@ -216,6 +244,48 @@ EL CRISTAL MADRE YA NO EXISTE,EL CRISTAL MADRE YA NO EXISTE,THE MOTHER CRYSTAL I
 FURIA +%d %%,FURIA +%d %%,FURY +%d %%
 ¡COMBINACIÓN TRIPLE!,¡COMBINACIÓN TRIPLE!,TRIPLE COMBINATION!
 %d / %d  ·  B LIBRO,%d / %d  ·  B LIBRO,%d / %d  ·  B BOOK
+NIVEL %d,NIVEL %d,LEVEL %d
+Se lanza con,Se lanza con,Cast with
+CLIC IZQUIERDO,CLIC IZQUIERDO,LEFT CLICK
+CLIC DERECHO,CLIC DERECHO,RIGHT CLICK
+Daño,Daño,Damage
+CLIC O %s: CAMBIAR DE ELEMENTO,CLIC O %s: CAMBIAR DE ELEMENTO,CLICK OR %s: CHANGE ELEMENT
+GEMA DEL BÁCULO,GEMA DEL BÁCULO,STAFF GEM
+Pone un tercer elemento cuando juntas las manos: así salen las triples.,Pone un tercer elemento cuando juntas las manos: así salen las triples.,Adds a third element when you join your hands: that's how triples happen.
+CLIC O LA RUEDA: CAMBIAR DE ELEMENTO,CLIC O LA RUEDA: CAMBIAR DE ELEMENTO,CLICK OR WHEEL: CHANGE ELEMENT
+"El último hechizo. Si lo lanzas, se acaba la partida.","El último hechizo. Si lo lanzas, se acaba la partida.",The last spell. Cast it and the game ends.
+Mantener pulsada,Mantener pulsada,Hold
+LIBRO DE HECHIZOS,LIBRO DE HECHIZOS,SPELL BOOK
+"Todos los hechizos, con la receta de los que ya has descubierto.","Todos los hechizos, con la receta de los que ya has descubierto.","Every spell, with the recipe of the ones you have found."
+CLIC O B: ABRIR EL LIBRO,CLIC O B: ABRIR EL LIBRO,CLICK OR B: OPEN THE BOOK
+RANGO %d DE %d,RANGO %d DE %d,RANK %d OF %d
+SIGUIENTE: %s,SIGUIENTE: %s,NEXT: %s
+CLIC: VER TU ESPEJO DEL ARCHIMAGO,CLIC: VER TU ESPEJO DEL ARCHIMAGO,CLICK: SEE YOUR ARCHMAGE'S MIRROR
+RESERVA,RESERVA,RESERVE
+"Lo que gastan tus hechizos. Vuelve sola, y más deprisa si dejas de lanzar un momento.","Lo que gastan tus hechizos. Vuelve sola, y más deprisa si dejas de lanzar un momento.","What your spells spend. It comes back on its own, faster if you stop casting for a moment."
+PILÓN DE MANÁ,PILÓN DE MANÁ,MANA PYLON
+"Se llena con los cristales que le das al Tragón. En cada marca, el valle cambia.","Se llena con los cristales que le das al Tragón. En cada marca, el valle cambia.","Fills with the crystals you feed the Glutton. At each mark, the valley changes."
+Siguiente marca,Siguiente marca,Next mark
+La esencia que le queda al cristal. Cada capa es más dura que la anterior.,La esencia que le queda al cristal. Cada capa es más dura que la anterior.,The essence the crystal has left. Each layer is harder than the last.
+Cristal destruido,Cristal destruido,Crystal destroyed
+Nivel de hechizo para romper esta capa,Nivel de hechizo para romper esta capa,Spell level to break this layer
+Nivel para hacerle todo el daño,Nivel para hacerle todo el daño,Level to deal full damage
+Con él compras mejoras y hechizos nuevos. Lo da el Tragón al comer cristales.,Con él compras mejoras y hechizos nuevos. Lo da el Tragón al comer cristales.,Buys upgrades and new spells. The Glutton makes it by eating crystals.
+CLIC O TAB: ABRIR EL CIELO DE MEJORAS,CLIC O TAB: ABRIR EL CIELO DE MEJORAS,CLICK OR TAB: OPEN THE SKY OF UPGRADES
+Los fragmentos que llevas. Acércate al Tragón y pulsa F para dárselos.,Los fragmentos que llevas. Acércate al Tragón y pulsa F para dárselos.,The shards you carry. Go to the Glutton and press F to feed it.
+Vale en maná,Vale en maná,Worth in mana
+Con las dos manos a la vez,Con las dos manos a la vez,With both hands at once
+Gasta de la Reserva,Gasta de la Reserva,Reserve cost
+Recarga,Recarga,Cooldown
+Listo en,Listo en,Ready in
+Estado,Estado,Status
+LISTO,LISTO,READY
+Tu primer fuego: rápido y siempre a mano.,Tu primer fuego: rápido y siempre a mano.,Your first fire: quick and always at hand.
+"Lenta y fría: congela el cristal, y ahí los otros golpes hacen el doble.","Lenta y fría: congela el cristal, y ahí los otros golpes hacen el doble.","Slow and cold: freezes the crystal, and other hits deal double there."
+Casi instantáneo: salta a otro punto del cristal.,Casi instantáneo: salta a otro punto del cristal.,Almost instant: jumps to another spot on the crystal.
+Rápido y ligero: cada golpe abre un tajo que cruza el cristal.,Rápido y ligero: cada golpe abre un tajo que cruza el cristal.,Quick and light: every hit opens a slash across the crystal.
+Lenta y pesada: arranca fragmentos más grandes.,Lenta y pesada: arranca fragmentos más grandes.,Slow and heavy: tears off bigger shards.
+Puro y extraño: cada disparo deja un eco que vuelve a golpear.,Puro y extraño: cada disparo deja un eco que vuelve a golpear.,Pure and strange: every shot leaves an echo that hits again.
 EL ENVÍO DIRECTO ES AHORA LA ÚLTIMA MEJORA: +%d DE MANÁ,EL ENVÍO DIRECTO ES AHORA LA ÚLTIMA MEJORA: +%d DE MANÁ,DIRECT DELIVERY IS NOW THE FINAL UPGRADE: +%d MANA
 ¡RECOGE LOS FRAGMENTOS CON [F]!,¡RECOGE LOS FRAGMENTOS CON [F]!,PICK UP THE SHARDS WITH [F]!
 ¡LLÉVALOS AL PILÓN DE MANÁ!,¡LLÉVALOS AL PILÓN DE MANÁ!,TAKE THEM TO THE MANA PYLON!
@@ -268,9 +338,10 @@ NÚMEROS DE DAÑO,NÚMEROS DE DAÑO,DAMAGE NUMBERS
 SANGRE DE CARICATURA,SANGRE DE CARICATURA,CARTOON GORE
 Q / E: ELEMENTO DE CADA MANO,Q / E: ELEMENTO DE CADA MANO,Q / E: EACH HAND'S ELEMENT
 R / RUEDA: ELEMENTO DEL BÁCULO,R / RUEDA: ELEMENTO DEL BÁCULO,R / WHEEL: STAFF ELEMENT
-R (MANTENER): DOOM. NO USAR,R (MANTENER): DOOM. NO USAR,R (HOLD): DOOM. DO NOT USE
-B: LIBRO DE COMBINACIONES,B: LIBRO DE COMBINACIONES,B: BOOK OF COMBINATIONS
+R (MANTENER): DOOM,R (MANTENER): DOOM,R (HOLD): DOOM
+B: LIBRO DE HECHIZOS,B: LIBRO DE HECHIZOS,B: SPELL BOOK
 "Z / X / C / V / T / G: ARTES, CUANDO LAS APRENDAS","Z / X / C / V / T / G: ARTES, CUANDO LAS APRENDAS","Z / X / C / V / T / G: ARTS, ONCE LEARNED"
+ESC: MENÚ Y OPCIONES,ESC: MENÚ Y OPCIONES,ESC: MENU AND OPTIONS
 ALT: SOLTAR EL RATÓN,ALT: SOLTAR EL RATÓN,ALT: FREE THE MOUSE
 SÍ,SÍ,ON
 NO,NO,OFF
@@ -293,11 +364,8 @@ VÍDEO,VÍDEO,VIDEO
 AUDIO,AUDIO,AUDIO
 CONTROLES,CONTROLES,CONTROLS
 ACCESIBILIDAD,ACCESIBILIDAD,ACCESSIBILITY
-PILÓN DE MANÁ,PILÓN DE MANÁ,MANA PYLON
 ESPEJO DEL ARCHIMAGO,ESPEJO DEL ARCHIMAGO,ARCHMAGE'S MIRROR
-SIGUIENTE: %s,SIGUIENTE: %s,NEXT: %s
 TIEMPO JUGADO,TIEMPO JUGADO,TIME PLAYED
-COMBINACIONES,COMBINACIONES,COMBINATIONS
 MEJORAS COMPRADAS,MEJORAS COMPRADAS,UPGRADES BOUGHT
 HECHIZOS LANZADOS,HECHIZOS LANZADOS,SPELLS CAST
 FRAGMENTOS RECOGIDOS,FRAGMENTOS RECOGIDOS,SHARDS COLLECTED
@@ -313,7 +381,6 @@ F / ESC CERRAR,F / ESC CERRAR,F / ESC CLOSE
 (Pilón %s),(Pilón %s),(Pylon %s)
 o Pilón %s,o Pilón %s,or Pylon %s
 ¡ERES %s!,¡ERES %s!,YOU ARE NOW %s!
-RANGO %d DE %d,RANGO %d DE %d,RANK %d OF %d
 RESERVA PEQUEÑA: ESTE HECHIZO PIDE %d. AMPLÍALA EN EL GRIMORIO,RESERVA PEQUEÑA: ESTE HECHIZO PIDE %d. AMPLÍALA EN EL GRIMORIO,RESERVE TOO SMALL: THIS SPELL NEEDS %d. EXPAND IT IN THE GRIMOIRE
 SIN RESERVA: DEJA DE LANZAR UN MOMENTO Y VUELVE SOLA,SIN RESERVA: DEJA DE LANZAR UN MOMENTO Y VUELVE SOLA,OUT OF RESERVE: STOP CASTING FOR A MOMENT AND IT COMES BACK
 ALTAR DEL RENACER,ALTAR DEL RENACER,ALTAR OF REBIRTH
@@ -327,7 +394,6 @@ MÁX,MÁX,MAX
 %d ECOS,%d ECOS,%d ECHOES
 "Gasta Ecos en mejoras eternas y renace: el cristal brota entero y tú, más fuerte.","Gasta Ecos en mejoras eternas y renace: el cristal brota entero y tú, más fuerte.","Spend Echoes on eternal upgrades and be reborn: the crystal grows back whole, and you stronger."
 AHORA: %s,AHORA: %s,NOW: %s
-Cristal destruido,Cristal destruido,Crystal destroyed
 Partida terminada,Partida terminada,Run finished
 Rapidez,Rapidez,Speed
 ECOS GANADOS,ECOS GANADOS,ECHOES EARNED
@@ -421,28 +487,6 @@ Se paga con Lágrimas del Núcleo,Se paga con Lágrimas del Núcleo,Paid with Co
 BÚHO,BÚHO,OWL
 EL BÚHO,EL BÚHO,THE OWL
 "Recoger, dar de comer y familiares","Recoger, dar de comer y familiares","Gathering, feeding and familiars"
-LIBRO DE COMBINACIONES,LIBRO DE COMBINACIONES,BOOK OF COMBINATIONS
-%d / %d DESCUBIERTAS,%d / %d DESCUBIERTAS,%d / %d DISCOVERED
-Reacción: no se lanza. Pasa en el cristal cuando un elemento toca la huella de otro.,Reacción: no se lanza. Pasa en el cristal cuando un elemento toca la huella de otro.,Reaction: it isn't cast. It happens on the crystal when one element touches another's mark.
-Pide un elemento que aún duerme. Despiértalo en el Grimorio.,Pide un elemento que aún duerme. Despiértalo en el Grimorio.,It needs an element that still sleeps. Awaken it in the Grimoire.
-Pide el báculo: búscalo en la constelación del Báculo del Grimorio.,Pide el báculo: búscalo en la constelación del Báculo del Grimorio.,Needs the staff: find it in the Staff constellation of the Grimoire.
-PISTA: %s,PISTA: %s,HINT: %s
-A/D PÁGINA  ·  W/S ELEGIR  ·  B / ESC CERRAR,A/D PÁGINA  ·  W/S ELEGIR  ·  B / ESC CERRAR,A/D PAGE  ·  W/S SELECT  ·  B / ESC CLOSE
-Pon el tercer elemento en la gema del báculo (R) y junta las manos.,Pon el tercer elemento en la gema del báculo (R) y junta las manos.,Put the third element in the staff's gem (R) and join your hands.
-Carga y suelta: sale el hechizo y sus ecos fantasma lo repiten.,Carga y suelta: sale el hechizo y sus ecos fantasma lo repiten.,Charge and release: the spell flies and its ghostly echoes repeat it.
-PAREJAS,PAREJAS,PAIRS
-TRIPLES,TRIPLES,TRIPLES
-"Junta las manos, carga y suelta: sale hacia delante.","Junta las manos, carga y suelta: sale hacia delante.","Join your hands, charge and release: it flies forward."
-Carga mirando el blanco: se abren círculos en el cielo y cae desde arriba.,Carga mirando el blanco: se abren círculos en el cielo y cae desde arriba.,Charge while looking at the target: circles open in the sky and it falls from above.
-Carga mirando el blanco: llueve del cielo sobre toda la zona.,Carga mirando el blanco: llueve del cielo sobre toda la zona.,Charge while looking at the target: it rains from the sky over the whole area.
-Carga y suelta: atraviesa el cristal y perfora un túnel hondo.,Carga y suelta: atraviesa el cristal y perfora un túnel hondo.,Charge and release: it goes through the crystal and drills a deep tunnel.
-Carga y suelta: un haz continuo que sigue tu mirilla.,Carga y suelta: un haz continuo que sigue tu mirilla.,Charge and release: a continuous beam that follows your crosshair.
-Carga y suelta: una onda corre por el suelo hasta el cristal.,Carga y suelta: una onda corre por el suelo hasta el cristal.,Charge and release: a wave runs along the ground to the crystal.
-"Carga y suelta: imanta el cristal, le arranca losas y se las estampa de vuelta.","Carga y suelta: imanta el cristal, le arranca losas y se las estampa de vuelta.","Charge and release: it magnetizes the crystal, tears slabs off it and slams them back in."
-Carga y suelta: se abre un pozo delante de ti que se traga los fragmentos del valle.,Carga y suelta: se abre un pozo delante de ti que se traga los fragmentos del valle.,Charge and release: a well opens in front of you and swallows the shards in the valley.
-Carga mirando el cristal: lo hace vibrar entero y tus golpes resuenan unos segundos.,Carga mirando el cristal: lo hace vibrar entero y tus golpes resuenan unos segundos.,Charge while facing the crystal: it hums all over and your hits resonate for a few seconds.
-Carga y suelta: una nube de tormenta se queda sobre el blanco y descarga sola.,Carga y suelta: una nube de tormenta se queda sobre el blanco y descarga sola.,Charge and release: a storm cloud stays over the target and strikes on its own.
-"Carga y suelta: una estrella vuela al blanco, se contrae y estalla.","Carga y suelta: una estrella vuela al blanco, se contrae y estalla.","Charge and release: a star flies to the target, contracts and explodes."
 ¡EL CORAZÓN HA LLORADO UNA LÁGRIMA!,¡EL CORAZÓN HA LLORADO UNA LÁGRIMA!,THE HEART HAS SHED A TEAR!
 ¡EL GRIMORIO REVELA SU ÚLTIMA PÁGINA!,¡EL GRIMORIO REVELA SU ÚLTIMA PÁGINA!,THE GRIMOIRE REVEALS ITS LAST PAGE!
 ¡LÁGRIMA DEL NÚCLEO!,¡LÁGRIMA DEL NÚCLEO!,CORE TEAR!
@@ -464,10 +508,12 @@ SIGUIENTE MEJORA RECOMENDADA: BOLSA DE APRENDIZ,SIGUIENTE MEJORA RECOMENDADA: BO
 SUBE LA POTENCIA DE TUS HECHIZOS,SUBE LA POTENCIA DE TUS HECHIZOS,RAISE THE POWER OF YOUR SPELLS
 %s Y %s: ELEMENTO DE CADA MANO,%s Y %s: ELEMENTO DE CADA MANO,%s AND %s: EACH HAND'S ELEMENT
 JUNTA DOS ELEMENTOS DISTINTOS,JUNTA DOS ELEMENTOS DISTINTOS,JOIN TWO DIFFERENT ELEMENTS
+PULSA ALT,PULSA ALT,PRESS ALT
 PULSA %s: %s,PULSA %s: %s,PRESS %s: %s
 "Cada estrella es un nivel, y esta capa pide el %d.","Cada estrella es un nivel, y esta capa pide el %d.","Each star is one level, and this layer needs %d."
 Una mano para cada uno. O los dos iguales.,Una mano para cada uno. O los dos iguales.,One in each hand. Or the same in both.
-Los dos clics a la vez. Se apunta en el Libro (B).,Los dos clics a la vez. Se apunta en el Libro (B).,Both clicks at once. It goes in the Book (B).
+Los dos clics a la vez.,Los dos clics a la vez.,Both clicks at once.
+Sale el ratón: señala lo que quieras y lo lees.,Sale el ratón: señala lo que quieras y lo lees.,The mouse appears: point at anything to read it.
 Gasta mucha Reserva y tarda en volver. Merece la pena.,Gasta mucha Reserva y tarda en volver. Merece la pena.,Uses a lot of Reserve and takes a while to return. Worth it.
 ...NI UN RASGUÑO.,...NI UN RASGUÑO.,...NOT EVEN A SCRATCH.
 ...TAMPOCO. QUÉ VERGÜENZA.,...TAMPOCO. QUÉ VERGÜENZA.,...NOPE. HOW EMBARRASSING.

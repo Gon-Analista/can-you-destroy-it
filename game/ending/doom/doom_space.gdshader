@@ -1,10 +1,12 @@
 shader_type canvas_item;
-// Desde el espacio: el agujero negro se come el planeta y luego a ti. Todo sale de seguir cada
+// Desde el espacio: tus sellos abren el agujero negro, que se come el planeta y luego a ti. Todo
+// sale de seguir cada
 // rayo a pasos: se dobla cerca del agujero, choca con el planeta (que se vacía por el lado que
 // mira al agujero, con el manto al aire) y cruza el río de roca y el disco. Se dibuja en una
 // ventana pequeña fija (`Doom.SPACE_SIZE`), así cuesta lo mismo en cualquier pantalla.
 
 #include "res://ending/doom/black_hole.gdshaderinc"
+#include "res://ending/doom/doom_seal.gdshaderinc"
 
 // Segundos desde que empieza la toma y lo que dura cada parte.
 uniform float clock = 0.0;
@@ -19,12 +21,25 @@ uniform vec3 cam_z = vec3(0.0, 0.0, 1.0);
 uniform float zoom = 1.3;
 uniform vec3 planet = vec3(-3.0, 0.0, 0.0);
 uniform float exposure = 1.0;
+// Los sellos del conjuro: ejes, centro, giro y aspecto (radio, dibujado, calor, fuerza). También
+// los dobla el agujero.
+uniform vec3 seal_x[4];
+uniform vec3 seal_y[4];
+uniform vec3 seal_at[4];
+uniform float seal_spin[4];
+uniform vec4 seal_look[4];
+// La semilla que se junta en el centro y la onda del nacimiento (radio; 0, no hay).
+uniform float seed = 0.0;
+uniform float wave = 0.0;
 
 const int STEPS = 120;
 const vec3 AX = vec3(1.0, 0.0, 0.0);
 const vec3 AY = vec3(0.0, 0.0, 1.0);
 const vec3 SUN = vec3(-0.45, 0.62, 0.64);
 const float RIVER_TURNS = 5.2;
+const int SEAL_KIND[4] = {0, 1, 2, 0};
+// Píxel de pantalla a un metro (medio alto de la imagen = 1).
+const float PIXEL = 0.0042;
 
 float fbm(vec3 p) {
 	return bh_noise3(p) * 0.55 + bh_noise3(p * 2.1 + 7.0) * 0.28 + bh_noise3(p * 4.3 + 3.0) * 0.17;
@@ -131,6 +146,8 @@ void fragment() {
 	vec3 light = vec3(0.0);
 	float see = 1.0;
 	bool gone = length(p) < rs;
+	float core = max(rs, 0.05);
+	float trip = 0.0;
 	// Un poco de ruido en el primer paso: el río no sale a rodajas.
 	float jitter = bh_hash(floor(UV * vec2(640.0, 360.0)) + fract(clock) * 13.0);
 	for (int i = 0; i < STEPS && see > 0.02 && !gone; i++) {
@@ -142,7 +159,7 @@ void fragment() {
 		if (r > 14.0 && dot(p, v) > 0.0) {
 			break;
 		}
-		float dt = clamp((r - rs * 0.7) * 0.2, rs * 0.05, 1.2);
+		float dt = clamp((r - rs * 0.7) * 0.2, core * 0.05, 1.2);
 		if (eaten < 0.999) {
 			float crust;
 			vec3 q = p - planet;
@@ -188,6 +205,31 @@ void fragment() {
 			light += d.rgb * d.a * see;
 			see *= 1.0 - d.a;
 		}
+		if (seed > 0.0) {
+			light += vec3(1.0, 0.55, 0.3) * seed * exp(-r * r * 90.0) * dt * 26.0 * see;
+			light += vec3(1.0, 0.12, 0.05) * seed * exp(-r * r * 7.0) * dt * 1.3 * see;
+		}
+		if (wave > 0.0 && p.y * q2.y < 0.0) {
+			float off = length(mix(p, q2, p.y / (p.y - q2.y))) - wave;
+			light += vec3(1.0, 0.45, 0.2) * exp(-off * off * 60.0) * 3.0 / (1.0 + wave) * see;
+		}
+		for (int k = 0; k < 4; k++) {
+			vec4 look = seal_look[k];
+			if (look.w <= 0.0) {
+				continue;
+			}
+			vec3 n = cross(seal_x[k], seal_y[k]);
+			float s0 = dot(p - seal_at[k], n);
+			float s1 = dot(q2 - seal_at[k], n);
+			if (s0 * s1 < 0.0) {
+				vec3 at = mix(p, q2, s0 / (s0 - s1)) - seal_at[k];
+				vec2 on = vec2(dot(at, seal_x[k]), dot(at, seal_y[k])) / look.x;
+				float far = trip + dt * s0 / (s0 - s1);
+				light += doom_seal_light(on, SEAL_KIND[k], seal_spin[k], far * PIXEL / look.x, look.y, look.z)
+					* look.w * see;
+			}
+		}
+		trip += dt;
 		p = q2;
 	}
 	if (!gone) {

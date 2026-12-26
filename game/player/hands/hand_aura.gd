@@ -12,10 +12,11 @@ const RING_LEVELS: Array[int] = [4, 8, 12]
 const BACKDROP_AT := Vector2(5.0, 9.0)
 const PULSE_AT := Vector2(10.0, 13.0)
 ## Un satélite a nivel 2 y uno más cada dos niveles.
-const MAX_SATELLITES: int = 7
-## Medio lado del dibujo (m) a nivel 1 y al máximo: a la distancia de las manos, unos 35 y 62 px de
-## 640x360. Más grande llegaría a la mira.
-const HALF_SIZE := Vector2(0.115, 0.205)
+const MAX_SATELLITES: int = 5
+## Medio lado del dibujo (m) a nivel 1 y al máximo: a la distancia de las manos, unos 30 y 41 px de
+## 640x360. Con 77 px molestaba y tapaba la vista (el equipo, 2026-12-26): la mejora se nota en
+## el detalle, no en el tamaño.
+const HALF_SIZE := Vector2(0.1, 0.135)
 ## Órbita de los satélites y su tamaño respecto a ese medio lado, y vueltas por segundo.
 const ORBIT: float = 0.72
 const SATELLITE_SIZE: float = 0.17
@@ -56,7 +57,7 @@ func setup(def: SpellVisualDef, level: int) -> void:
 	if def.model == SpellModel.Kind.FIREBALL or def.model == SpellModel.Kind.METEOR:
 		# Las bolas de los combinados son más grandes que el aura: se quedaba escondida dentro.
 		var ball: float = def.core_radius * def.body_scale * SpellModel.SIZE[def.model]
-		_half = maxf(_half, ball * lerpf(1.7, 2.2, _power))
+		_half = maxf(_half, ball * lerpf(1.6, 1.75, _power))
 	var lv := float(level)
 	_back = _quad(def, 2)
 	_front = _quad(def, 7)

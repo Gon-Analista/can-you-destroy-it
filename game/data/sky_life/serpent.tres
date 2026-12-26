@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="SkyVisitorDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/sky_visitor_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://sky_life/models/serpent.glb" id="2_model"]
+[ext_resource type="AudioStream" path="res://audio/sfx/amb_sky_dragon_01.ogg" id="3_voice"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"serpent"
+model = ExtResource("2_model")
+scale = 22.0
+weight_day = 1.0
+weight_dusk = 1.0
+weight_night = 0.6
+height = Vector2(75, 125)
+distance = Vector2(125, 185)
+speed = 17.0
+reach = 340.0
+weave = 18.0
+bob = 8.0
+wave = Vector2(0.36, 0.26)
+wave_length = 3.3
+wave_rate = 1.0
+wave_from = -3.4
+wave_to = -0.6
+sway = 0.12
+glow_day = 0.35
+glow_night = 1.8
+motes = 48
+mote_color = Color(0.5, 1.25, 1.1, 1)
+mote_size = 2.2
+mote_fall = 1.2
+voice_db = -5.0
+voice_every = Vector2(11, 19)
+voice = ExtResource("3_voice")

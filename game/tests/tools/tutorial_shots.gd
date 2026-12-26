@@ -5,7 +5,7 @@ extends SceneTree
 ##   -- --autoplay --no-cast --tutorial --lang es --out=/tmp/tutorial
 ## `--no-world`: sin dibujar el valle, sólo la interfaz (mucho más rápido sin GPU).
 
-const STEPS: Array[int] = [4, 6, 8, 10]
+const STEPS: Array[int] = [4, 6, 12, 8, 10]
 
 var _dir: String = "/tmp/tutorial"
 

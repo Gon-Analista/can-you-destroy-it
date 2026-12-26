@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SkyLifeConfig" format=3]
+
+[ext_resource type="Script" path="res://data/defs/sky_life_config.gd" id="1_cfg"]
+[ext_resource type="Script" path="res://data/defs/sky_visitor_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/sky_life/whale.tres" id="3_whale"]
+[ext_resource type="Resource" path="res://data/sky_life/serpent.tres" id="4_serpent"]
+[ext_resource type="Resource" path="res://data/sky_life/manta.tres" id="5_manta"]
+[ext_resource type="Resource" path="res://data/sky_life/phoenix.tres" id="6_phoenix"]
+[ext_resource type="Resource" path="res://data/sky_life/jellyfish.tres" id="7_jellyfish"]
+[ext_resource type="Resource" path="res://data/sky_life/skyship.tres" id="8_skyship"]
+
+[resource]
+script = ExtResource("1_cfg")
+visitors = Array[ExtResource("2_def")]([ExtResource("3_whale"), ExtResource("4_serpent"), ExtResource("5_manta"), ExtResource("6_phoenix"), ExtResource("7_jellyfish"), ExtResource("8_skyship")])

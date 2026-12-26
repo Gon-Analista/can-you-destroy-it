@@ -119,7 +119,7 @@ func _on_menu_closed() -> void:
 		_claim.call_deferred()
 
 
-## Con la pantalla abierta no se abren el Grimorio ni el Libro de Combinaciones por debajo (los
+## Con la pantalla abierta no se abren el Grimorio ni el Libro de Hechizos por debajo (los
 ## botones ya han recibido sus teclas antes; Esc sí llega a la pausa).
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or event.is_action_pressed(&"ui_cancel"):

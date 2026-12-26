@@ -1,21 +1,16 @@
 class_name DoomOverlay
 extends Control
-## Lo que DOOM escribe en la pantalla: el cartel al aprenderlo, los avisos cada vez menos educados
-## mientras se mantiene la tecla, el negro del final y sus dos frases. Va dentro del HUD, por debajo
+## Lo que DOOM escribe en la pantalla, que es lo justo: el cartel al aprenderlo, NO USAR mientras se
+## mantiene la tecla, y al final, en negro, renacer o cerrar el juego. Va dentro del HUD, por debajo
 ## del Altar del Renacer.
+
+signal reborn
 
 const C_BLOOD := Color("#ff2a22")
 const C_DARK := Color("#1c0610")
 const C_PAPER := Color("#e8cfa6")
 const SHUTTER_SEC: float = 4.2
-const TICK_SFX: AudioStream = preload("res://audio/sfx/sfx_ui_tick_01.ogg")
-const TYPE_SEC: float = 0.075
-## Lo que dice mientras se mantiene la tecla, de menos a más.
-# i18n
-const WARNINGS: PackedStringArray = ["NO USAR", "HE DICHO QUE NO", "¡SUELTA LA R!"]
-## Lo que queda después.
-# i18n
-const LAST_WORDS: PackedStringArray = ["NO QUEDA NADA.", "SALVO UN ECO."]
+const OK_SFX: AudioStream = preload("res://audio/sfx/sfx_book_open_01.ogg")
 
 var _edge: TextureRect
 var _black: ColorRect
@@ -24,8 +19,8 @@ var _small: Label
 var _line: Label
 var _hold: float = 0.0
 var _learned: float = -1.0
-var _typed: String = ""
-var _type_t: float = -1.0
+var _choice: HBoxContainer
+var _offer: float = -1.0
 var _t: float = 0.0
 
 
@@ -57,7 +52,17 @@ func _ready() -> void:
 	add_child(_black)
 	_big = _label(UiFonts.TITLE, UiFonts.BIG, C_BLOOD, 118.0, 30.0)
 	_small = _label(UiFonts.BOLD, UiFonts.SMALL, C_PAPER, 152.0, UiFonts.LINE)
-	_line = _label(UiFonts.TITLE, UiFonts.HEAD, C_PAPER, 173.0, UiFonts.HEAD_LINE)
+	_line = _label(UiFonts.TITLE, UiFonts.HEAD, C_PAPER, 146.0, UiFonts.HEAD_LINE)
+	_line.visible = false
+	_choice = HBoxContainer.new()
+	_choice.theme = GameMenu.make_theme()
+	_choice.position = Vector2(160.0, 186.0)
+	_choice.size = Vector2(320.0, 20.0)
+	_choice.add_theme_constant_override(&"separation", 12)
+	_choice.visible = false
+	add_child(_choice)
+	_button("RENACER", _reborn)
+	_button("CERRAR EL JUEGO", _quit)
 	set_black(0.0)
 	warn(0.0)
 
@@ -76,6 +81,14 @@ func _label(font: Font, px: int, color: Color, y: float, h: float) -> Label:
 	return l
 
 
+func _button(text: String, action: Callable) -> void:
+	var b := Button.new()
+	b.text = tr(text)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.pressed.connect(action)
+	_choice.add_child(b)
+
+
 ## 0..1: cuánto se lleva mantenida la tecla.
 func warn(k: float) -> void:
 	_hold = k
@@ -87,7 +100,7 @@ func warn(k: float) -> void:
 func show_learned(key: String) -> void:
 	_learned = 0.0
 	_big.text = "DOOM"
-	_small.text = tr("NO USAR") + "  ·  " + tr("MANTÉN %s SI QUIERES QUE SE ACABE TODO") % key
+	_small.text = tr("NO USAR") + "  ·  " + tr("MANTÉN %s PARA USAR") % key
 
 
 ## 0..1: cuánto tapa el negro.
@@ -96,11 +109,30 @@ func set_black(k: float) -> void:
 	_black.visible = k > 0.0
 
 
-## Una frase, letra a letra, en mitad del negro ("" la quita).
-func say(text: String) -> void:
-	_typed = text
-	_type_t = 0.0 if text != "" else -1.0
-	_line.text = ""
+## Ya no queda nada más que elegir.
+func offer() -> void:
+	_offer = 0.0
+	_line.text = tr("SIENTES LA ENERGÍA PARA RENACER")
+	_line.visible = true
+	_choice.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	(_choice.get_child(0) as Button).grab_focus.call_deferred()
+
+
+func _reborn() -> void:
+	if _offer < 0.0:
+		return
+	_offer = -1.0
+	_line.visible = false
+	_choice.visible = false
+	AudioDirector.play_sfx(OK_SFX, -10.0)
+	reborn.emit()
+
+
+## Se guarda con el valle sin cristal y DOOM aprendido: al volver se puede lanzar otra vez.
+func _quit() -> void:
+	SaveSystem.save_game()
+	get_tree().quit()
 
 
 func _process(delta: float) -> void:
@@ -119,17 +151,14 @@ func _process(delta: float) -> void:
 	_small.modulate.a = _big.modulate.a
 	_big.position = Vector2(0.0, 118.0)
 	if on:
-		_big.text = tr(WARNINGS[mini(floori(_hold * 3.0), 2)])
+		_big.text = tr("NO USAR")
 		# Tiembla a píxel entero, cada vez más.
 		var amp: float = 1.0 + 4.0 * _hold * _hold
 		_big.position += Vector2(randf_range(-amp, amp), randf_range(-amp, amp)).round()
 		_big.modulate.a = 1.0 if fmod(_t * (5.0 + 9.0 * _hold), 1.0) < 0.72 else 0.45
 	_edge.modulate.a = maxf(smoothstep(0.0, 0.9, _hold), 0.35 * clampf(banner, 0.0, 1.0))
 	_edge.visible = _edge.modulate.a > 0.0
-	_line.visible = _type_t >= 0.0
-	if _type_t >= 0.0:
-		_type_t += delta
-		var n: int = clampi(floori(_type_t / TYPE_SEC), 0, _typed.length())
-		if n != _line.text.length():
-			_line.text = _typed.substr(0, n)
-			AudioDirector.play_sfx(TICK_SFX, -20.0, 0.6)
+	if _offer >= 0.0:
+		_offer += delta
+		_line.modulate.a = smoothstep(0.0, 1.6, _offer)
+		_choice.modulate.a = smoothstep(1.0, 2.0, _offer)

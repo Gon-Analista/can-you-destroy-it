@@ -167,6 +167,22 @@ func wizard_rect() -> Rect2:
 	return Rect2(wizard.position, wizard.size) if wizard.visible else Rect2()
 
 
+## La barra de la Reserva, debajo del rango.
+func reserve_rect() -> Rect2:
+	if not wizard.visible:
+		return Rect2()
+	return Rect2(wizard.position + WizardPanel.BAR_POS - Vector2(2, 1), Vector2(112, 12))
+
+
+func pylon_rect() -> Rect2:
+	return Rect2(_pylon_bar.position, _pylon_bar.size) if _pylon_bar.visible else Rect2()
+
+
+func bag_rect() -> Rect2:
+	var w: float = maxf(_text_w(_bag) + 16.0, 104.0)
+	return Rect2(632.0 - w, _bag.position.y, w, 19.0)
+
+
 func mana_rect() -> Rect2:
 	var w: float = _mana_text_width() + 28.0
 	return Rect2(632.0 - w, MANA_Y - 2.0, w, UiFonts.HEAD_LINE + 4.0)
@@ -262,9 +278,9 @@ func _process(delta: float) -> void:
 	# Lo que vale la bolsa en maná (un fragmento grande ocupa un hueco como una astilla pero vale
 	# mucho más): sólo al recoger algo y con la bolsa llena.
 	if full:
-		_bag.text = tr("BOLSA ¡LLENA!  ·  VALE %s") % Hud.format_int(_bag_worth())
+		_bag.text = tr("BOLSA ¡LLENA!  ·  VALE %s") % Hud.format_int(bag_worth())
 	elif count > 0 and _worth_t > 0.0:
-		_bag.text = tr("%d / %d  ·  VALE %s") % [count, cap, Hud.format_int(_bag_worth())]
+		_bag.text = tr("%d / %d  ·  VALE %s") % [count, cap, Hud.format_int(bag_worth())]
 	else:
 		_bag.text = "%d / %d" % [count, cap]
 	var bag_col: Color = C_TEXT.lerp(C_CYAN, _bag_punch)
@@ -365,7 +381,7 @@ func _draw_levitation() -> void:
 
 
 ## Maná que daría ahora todo lo que hay en la bolsa (con la Pureza y el rendimiento del cristal).
-static func _bag_worth() -> int:
+static func bag_worth() -> int:
 	var total: int = 0
 	for type: ShardType in ShardPool.bag_types():
 		var n: int = GameState.progression.bag.get(type.bag_key(), 0)

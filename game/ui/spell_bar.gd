@@ -32,6 +32,12 @@ const COUNT_FROM_SEC: float = 1.0
 const ELEMENT_PAGE: Dictionary[StringName, int] = {
 	&"spark": 1, &"frost": 2, &"bolt": 3, &"wind": 4, &"earth": 5
 }
+## El Libro de Hechizos, en su esquina mientras el ratón está suelto (ver `book_rect`).
+const BOOK_RECT := Rect2(10.0, TOP_Y, SLOT, SLOT)
+const BOOK_ICON: PackedStringArray = [
+	"........", "###..###", "#++##++#", "#++##++#", "#++##++#", "#++##++#", "########", "...##..."
+]
+const C_BOOK := Color("#b98aff")
 ## DOOM (`Doom`): una calavera, y nada de recarga.
 const DOOM_ICON: PackedStringArray = [
 	".######.", "########", "#..##..#", "#+.##+.#", "###..###", ".######.", ".#.##.#.", ".#.##.#."
@@ -56,8 +62,9 @@ const HANDS: int = 2
 const CYCLE_ACTIONS: Array[StringName] = [&"cycle_element_left", &"cycle_element_right"]
 
 var caster: SpellCaster
+var book: SpellBook
 ## Dónde está ahora cada hueco, por su acción (`cycle_element_left/right`, `cycle_staff` y la de
-## cada Arte). Los que no se ven no están. Con el ratón suelto se tocan: ver `click_rect`.
+## cada Arte). Los que no se ven no están. Con el ratón suelto se tocan: ver `slot_rect`.
 var rects: Dictionary[StringName, Rect2] = {}
 ## Hay más de un elemento: se enseñan las teclas que los cambian.
 var _cycles: bool = false
@@ -151,17 +158,22 @@ func layout() -> void:
 		rects[action].position += shift
 
 
-## Hueco que se toca para hacer `action` (vacío: no se ve o, con un solo elemento, no hay cambio).
-func click_rect(action: StringName) -> Rect2:
-	if CYCLE_ACTIONS.has(action) and not _cycles:
-		return Rect2()
+## Hueco de `action` (vacío: no se ve).
+func slot_rect(action: StringName) -> Rect2:
 	return rects.get(action, Rect2())
+
+
+## Sitio del icono del libro (vacío: no se ve). Sale con el resto de botones, al pulsar Alt.
+static func book_rect() -> Rect2:
+	return BOOK_RECT if FreeMouse.active else Rect2()
 
 
 func _draw() -> void:
 	if caster == null:
 		return
 	layout()
+	if book_rect().has_area():
+		_draw_book()
 	for side: int in HANDS:
 		var at: Vector2 = rects[CYCLE_ACTIONS[side]].position
 		_draw_hand(side, at)
@@ -176,6 +188,19 @@ func _draw() -> void:
 			_draw_art(i, rects[action].position)
 	if rects.has(Doom.ACTION):
 		_draw_doom(rects[Doom.ACTION].position)
+
+
+## El libro y su tecla. Con algo recién descubierto dentro, late en dorado hasta que se lee.
+func _draw_book() -> void:
+	var news: float = 0.0
+	if book and not book.fresh.is_empty():
+		news = 0.5 + 0.5 * sin(_t * 5.0)
+	var col: Color = C_BOOK.lerp(C_GOLD, news)
+	draw_rect(BOOK_RECT.grow(1.0 + roundf(news)), C_BACK.lerp(C_GOLD, news))
+	draw_rect(BOOK_RECT, col)
+	draw_rect(BOOK_RECT.grow(-1.0), C_BACK.lerp(col, 0.22))
+	_draw_icon(BOOK_ICON, BOOK_RECT.position + Vector2(3.0, 3.0), ICON_PX, col, C_TEXT)
+	_draw_key(key_of(&"open_spellbook"), BOOK_RECT.position, true)
 
 
 func _draw_hand(side: int, at: Vector2) -> void:

@@ -180,6 +180,10 @@ doom_hole={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+doom_seal={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 art_style={
 "type": "float",
 "value": 1.0

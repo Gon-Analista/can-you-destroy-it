@@ -26,7 +26,7 @@ const ELEMENTS: Array[ElementDef] = [
 	preload("res://data/elements/wind.tres"),
 ]
 ## Todas las combinaciones (una por pareja de elementos) y las reacciones (no se lanzan; se
-## descubren en el cristal). El Libro de Combinaciones las enseña en este orden.
+## descubren en el cristal). El Libro de Hechizos las enseña en este orden.
 const RECIPES: Array[SpellRecipe] = [
 	RECIPE,
 	preload("res://data/spells/recipe_thermal_shock.tres"),
@@ -713,6 +713,25 @@ func _resonant_chance(bonus: float = 0.0) -> float:
 		GameState.stat(&"resonant_percent", GameState.BALANCE.resonant_chance * 100.0) / 100.0
 		+ bonus
 	)
+
+
+## Daño y recarga (s) de un disparo de la mano `side`, con las mejoras puestas.
+func single_damage(side: int) -> int:
+	var el: ElementDef = element_of(side)
+	var spell_size: float = GameState.stat(el.size_stat, 1.0) if el.size_stat != &"" else 1.0
+	return _sized_damage(tier_for(side).damage, spell_size)
+
+
+func single_cooldown(side: int) -> float:
+	return _cooldown_for(tier_for(side))
+
+
+## Cuántos elementos se conocen.
+func unlocked_count() -> int:
+	var n: int = 0
+	for el: ElementDef in ELEMENTS:
+		n += int(is_unlocked(el))
+	return n
 
 
 ## Lo que gasta de la Reserva un disparo de la mano `side`.
