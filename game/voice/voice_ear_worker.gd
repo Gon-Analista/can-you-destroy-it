@@ -1,8 +1,11 @@
 class_name VoiceEarWorker
 extends RefCounted
-## Escucha en su propio hilo: carga el modelo, le va dando el sonido del micrófono y avisa de lo que
-## entiende. El reconocedor es `VoiceEar`, una GDExtension que no viene con el juego: se carga de la
-## carpeta de voz si está (ver docs/voz.md), así quien no la tenga juega igual.
+## Escucha en su propio hilo: carga el modelo, lee el micrófono y avisa de lo que entiende. El
+## reconocedor es `VoiceEar`, una GDExtension que no viene con el juego: se carga de la carpeta de
+## voz si está (ver docs/voz.md), así quien no la tenga juega igual.
+##
+## El micrófono se lee aquí y no en `_process` porque Godot sólo guarda una décima de segundo: con
+## un tirón de imagen se perdían trozos de palabra.
 
 ## Lo que se entiende hasta ahora, a media frase.
 signal partial(text: String)
@@ -12,18 +15,39 @@ signal settled(text: String)
 signal finished(text: String, confidence: float)
 signal opened(ok: bool)
 
+enum Order { BEGIN, END, QUIT }
+
 const EXTENSION_FILE: String = "voice_ear.gdextension"
 ## Medido con 6 voces y ruido (docs/voz.md): con menos, a media palabra salía otra Arte el 2 % de
 ## las veces; con esto, ninguna, y sale justo al acabar de hablar.
 const SETTLE_SEC: float = 0.25
-const END: int = 1
-const QUIT: int = 2
+## Sonido de antes de pulsar que también se oye: se suele empezar a hablar a la vez que se pulsa.
+const PRE_ROLL_SEC: float = 0.35
+## Y de después de soltar: el final de la última palabra.
+const TAIL_SEC: float = 0.2
+const POLL_MSEC: int = 8
+
+## Volumen del micrófono (0..1).
+var level: float = 0.0
 
 var _thread := Thread.new()
-var _wake := Semaphore.new()
 var _mutex := Mutex.new()
-## Trozos de sonido (PackedVector2Array) y órdenes (`END`, `QUIT`), en orden.
+## Órdenes (`Order`) y sonido puesto por una prueba (PackedVector2Array), en orden.
 var _queue: Array[Variant] = []
+
+# Lo de aquí abajo sólo lo toca el hilo.
+var _ear: Object
+var _rate: float = 48000.0
+var _listening: bool = false
+var _recent: Array[PackedVector2Array] = []
+var _recent_frames: int = 0
+var _said: String = ""
+var _worst: float = 1.0
+var _last_partial: String = ""
+## Frames que faltan para dar por buena la frase a medias (< 0: ya se avisó).
+var _settle: int = -1
+## Momento (ms) en que se deja de escuchar (< 0: sigue pulsada).
+var _end_at: int = -1
 
 
 ## Empieza a cargar. `dir`: carpeta de voz; `model`: la del idioma; `phrases`: lo que vale.
@@ -37,17 +61,22 @@ func start(dir: String, model: String, phrases: PackedStringArray, rate: float) 
 	return _thread.start(_run.bind(model, phrases, rate)) == OK
 
 
+## Sonido que no viene del micrófono (pruebas).
 func feed(frames: PackedVector2Array) -> void:
 	_push(frames)
 
 
+func begin_phrase() -> void:
+	_push(Order.BEGIN)
+
+
 func end_phrase() -> void:
-	_push(END)
+	_push(Order.END)
 
 
 func stop() -> void:
 	if _thread.is_started():
-		_push(QUIT)
+		_push(Order.QUIT)
 		_thread.wait_to_finish()
 
 
@@ -55,54 +84,92 @@ func _push(item: Variant) -> void:
 	_mutex.lock()
 	_queue.append(item)
 	_mutex.unlock()
-	_wake.post()
+
+
+func _pop() -> Variant:
+	_mutex.lock()
+	var item: Variant = _queue.pop_front()
+	_mutex.unlock()
+	return item
 
 
 func _run(model: String, phrases: PackedStringArray, rate: float) -> void:
-	var ear: Object = ClassDB.instantiate(&"VoiceEar")
+	_rate = rate
+	_ear = ClassDB.instantiate(&"VoiceEar")
 	# "[unk]": lo que no sea una de las frases, para no forzar la más parecida.
 	var list: Array = Array(phrases) + ["[unk]"]
-	var ok: bool = ear.call(&"open", model) and ear.call(&"set_phrases", JSON.stringify(list), rate)
+	var ok: bool = (
+		_ear.call(&"open", model) and _ear.call(&"set_phrases", JSON.stringify(list), rate)
+	)
 	opened.emit.call_deferred(ok)
-	var said: String = ""
-	var worst: float = 1.0
-	var last_partial: String = ""
-	# Frames que faltan para dar por buena la frase a medias (< 0: ya se avisó).
-	var settle: int = -1
 	while true:
-		_wake.wait()
-		_mutex.lock()
-		var item: Variant = _queue.pop_front()
-		_mutex.unlock()
-		if item is PackedVector2Array:
-			if not ok:
-				continue
-			var heard: Dictionary = _parse(ear.call(&"feed", item))
-			if heard.has("text"):
-				# Un silencio a media frase la parte en dos.
-				said = (said + " " + str(heard["text"])).strip_edges()
-				worst = minf(worst, _confidence(heard))
-			var now: String = (said + " " + str(heard.get("partial", ""))).strip_edges()
-			if now != last_partial:
-				last_partial = now
-				partial.emit.call_deferred(now)
-				settle = int(SETTLE_SEC * rate)
-			elif settle >= 0:
-				settle -= (item as PackedVector2Array).size()
-				if settle < 0:
-					settled.emit.call_deferred(now)
-		elif item == END:
-			var last: Dictionary = _parse(ear.call(&"finish")) if ok else {}
-			said = (said + " " + str(last.get("text", ""))).strip_edges()
-			finished.emit.call_deferred(said, minf(worst, _confidence(last)))
-			said = ""
-			worst = 1.0
-			last_partial = ""
-			settle = -1
-			if ok:
-				ear.call(&"reset")
-		else:
-			return
+		var item: Variant = _pop()
+		while item != null:
+			if item is PackedVector2Array:
+				_hear(item as PackedVector2Array)
+			elif item == Order.BEGIN and ok:
+				_begin()
+			elif item == Order.END:
+				_end_at = Time.get_ticks_msec() + int(TAIL_SEC * 1000.0)
+			elif item == Order.QUIT:
+				return
+			item = _pop()
+		var count: int = AudioServer.get_input_frames_available()
+		if count > 0:
+			_hear(AudioServer.get_input_frames(count))
+		if _listening and _end_at >= 0 and Time.get_ticks_msec() >= _end_at:
+			_finish()
+		OS.delay_msec(POLL_MSEC)
+
+
+func _begin() -> void:
+	_listening = true
+	_said = ""
+	_worst = 1.0
+	_last_partial = ""
+	_settle = -1
+	_end_at = -1
+	for frames: PackedVector2Array in _recent:
+		_recognize(frames)
+
+
+func _hear(frames: PackedVector2Array) -> void:
+	var peak: float = 0.0
+	for i: int in range(0, frames.size(), 8):
+		peak = maxf(peak, absf(frames[i].x))
+	level = maxf(peak, level * 0.9)
+	if _listening:
+		_recognize(frames)
+	_recent.append(frames)
+	_recent_frames += frames.size()
+	while _recent.size() > 1 and _recent_frames - _recent[0].size() >= int(PRE_ROLL_SEC * _rate):
+		_recent_frames -= _recent[0].size()
+		_recent.pop_front()
+
+
+func _recognize(frames: PackedVector2Array) -> void:
+	var heard: Dictionary = _parse(_ear.call(&"feed", frames))
+	if heard.has("text"):
+		# Un silencio a media frase la parte en dos.
+		_said = (_said + " " + str(heard["text"])).strip_edges()
+		_worst = minf(_worst, _confidence(heard))
+	var now: String = (_said + " " + str(heard.get("partial", ""))).strip_edges()
+	if now != _last_partial:
+		_last_partial = now
+		partial.emit.call_deferred(now)
+		_settle = int(SETTLE_SEC * _rate)
+	elif _settle >= 0:
+		_settle -= frames.size()
+		if _settle < 0:
+			settled.emit.call_deferred(now)
+
+
+func _finish() -> void:
+	_listening = false
+	var last: Dictionary = _parse(_ear.call(&"finish"))
+	_said = (_said + " " + str(last.get("text", ""))).strip_edges()
+	finished.emit.call_deferred(_said, minf(_worst, _confidence(last)))
+	_ear.call(&"reset")
 
 
 static func _confidence(heard: Dictionary) -> float:

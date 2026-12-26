@@ -13,10 +13,6 @@ const ACTION: StringName = &"voice_cast"
 const PACK_NAME: String = "voz"
 const DENY_SFX: AudioStream = preload("res://audio/sfx/sfx_spark_fizzle_01.ogg")
 const LISTEN_SFX: AudioStream = preload("res://audio/sfx/sfx_ui_tick_01.ogg")
-## Sonido de antes de pulsar que también se oye: se suele empezar a hablar a la vez que se pulsa.
-const PRE_ROLL_SEC: float = 0.35
-## Y de después de soltar: el final de la última palabra.
-const TAIL_SEC: float = 0.2
 ## Por debajo, no se fía de lo que ha entendido.
 const MIN_CONFIDENCE: float = 0.4
 ## El juego baja mientras se habla, para que no se cuele por los altavoces.
@@ -28,18 +24,14 @@ var state: State = State.OFF
 var heard: String = ""
 var matched: bool = false
 ## Volumen del micrófono (0..1).
-var level: float = 0.0
-## Segundos desde que se calla (o se suelta) hasta que sale el hechizo, para medir.
-var last_delay: float = -1.0
+var level: float:
+	get:
+		return _worker.level if _worker else 0.0
 
 var _worker: VoiceEarWorker
 ## Frase -> índice en `SpellArts.DEFS`.
 var _phrases: Dictionary[String, int] = {}
-var _recent: Array[PackedVector2Array] = []
-var _recent_frames: int = 0
-var _tail: float = -1.0
 var _cast_done: bool = false
-var _quiet_at: int = 0
 
 
 func setup(p_arts: SpellArts) -> void:
@@ -117,8 +109,6 @@ func _close() -> void:
 		_worker.stop()
 		_worker = null
 		AudioServer.set_input_device_active(false)
-	_recent.clear()
-	_recent_frames = 0
 	_set_state(State.OFF)
 
 
@@ -155,50 +145,23 @@ func listen() -> void:
 	heard = ""
 	matched = false
 	_cast_done = false
-	_tail = -1.0
-	_quiet_at = Time.get_ticks_usec()
 	AudioDirector.play_sfx(LISTEN_SFX, -12.0, 1.5)
 	_duck(true)
-	for frames: PackedVector2Array in _recent:
-		_worker.feed(frames)
+	_worker.begin_phrase()
 	_set_state(State.LISTENING)
 
 
 ## Se suelta la tecla: un momento más de sonido y se decide.
 func release() -> void:
-	if state == State.LISTENING and _tail < 0.0:
-		_tail = TAIL_SEC
-
-
-func _process(delta: float) -> void:
-	if state == State.OFF or state == State.NO_MIC:
-		return
-	var count: int = AudioServer.get_input_frames_available()
-	if count > 0:
-		take(AudioServer.get_input_frames(count))
-	if state == State.LISTENING and _tail >= 0.0:
-		_tail -= HitStop.real(delta)
-		if _tail < 0.0:
-			_duck(false)
-			_worker.end_phrase()
-			_set_state(State.THINKING)
-
-
-## Un trozo de sonido del micrófono (o de una prueba).
-func take(frames: PackedVector2Array) -> void:
-	var peak: float = 0.0
-	for i: int in range(0, frames.size(), 8):
-		peak = maxf(peak, absf(frames[i].x))
-	level = maxf(peak, level * 0.85)
 	if state == State.LISTENING:
-		if peak > 0.04:
-			_quiet_at = Time.get_ticks_usec()
-		_worker.feed(frames)
-	_recent.append(frames)
-	_recent_frames += frames.size()
-	var keep: int = int(PRE_ROLL_SEC * AudioServer.get_input_mix_rate())
-	while _recent.size() > 1 and _recent_frames - _recent[0].size() >= keep:
-		_recent_frames -= _recent.pop_front().size()
+		_duck(false)
+		_worker.end_phrase()
+		_set_state(State.THINKING)
+
+
+## Sonido que no viene del micrófono (pruebas).
+func hear(frames: PackedVector2Array) -> void:
+	_worker.feed(frames)
 
 
 ## Arte que nombra `text` (-1: ninguna).
@@ -210,7 +173,7 @@ func find(text: String) -> int:
 
 
 func _on_partial(text: String) -> void:
-	if state != State.LISTENING:
+	if state != State.LISTENING and state != State.THINKING:
 		return
 	heard = text.replace("[unk]", "").strip_edges()
 	changed.emit()
@@ -238,7 +201,8 @@ func _try_cast(text: String) -> bool:
 		return false
 	_cast_done = true
 	matched = true
-	last_delay = float(Time.get_ticks_usec() - _quiet_at) / 1e6
+	# El Arte suena entera aunque se siga apretando la tecla.
+	_duck(false)
 	if not arts.is_known(SpellArts.DEFS[i]):
 		Events.hint.emit(tr("ESA AÚN NO LA HAS APRENDIDO"), SpellArts.DEFS[i].color)
 	else:

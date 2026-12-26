@@ -75,7 +75,7 @@ func _say(voice: Node, arts: Node, states: Dictionary, sound: PackedVector2Array
 		var spent: float = float(Time.get_ticks_msec() - start) / 1000.0
 		var until: int = mini(int(spent * rate), all.size())
 		if until > sent:
-			voice.call(&"take", all.slice(sent, until))
+			voice.call(&"hear", all.slice(sent, until))
 			sent = until
 		if out["art"] < 0 and voice.get(&"matched"):
 			out["art"] = voice.call(&"find", voice.get(&"heard"))
