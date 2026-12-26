@@ -4,8 +4,10 @@ prueba para Windows que ya la trae. Ver docs/voz.md.
 
 Uso (Linux; necesita scons y, para Windows, g++-mingw-w64-x86-64-posix):
     python3 tools/voice/build.py windows build/voz          # sólo la carpeta
+    python3 tools/voice/build.py windows build/voz --zip     # y voz-windows.zip al lado, lo que baja el juego
     python3 tools/voice/build.py windows build/prueba --game
 """
+import hashlib
 import re
 import shutil
 import subprocess
@@ -80,11 +82,20 @@ def build_pack(platform: str, out: Path) -> None:
     for lib in [*libs.glob("*.dll"), *libs.glob("*.so")]:
         shutil.copy(lib, out)
     shutil.copy(HERE / "voice_ear.gdextension", out)
+    shutil.copy(HERE / "LICENCIAS.txt", out)
     model = out / "modelo-es"
     if not model.exists():
         with zipfile.ZipFile(fetch("modelo-es.zip")) as z:
             z.extractall(out)
         (out / "vosk-model-small-es-0.42").rename(model)
+
+
+def write_zip(platform: str, out: Path) -> None:
+    path = out.parent / f"voz-{platform}.zip"
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for file in sorted(p for p in out.rglob("*") if p.is_file()):
+            z.write(file, file.relative_to(out).as_posix())
+    print(path.name, path.stat().st_size, hashlib.sha256(path.read_bytes()).hexdigest())
 
 
 def replace(path: Path, old: str, new: str) -> None:
@@ -104,6 +115,7 @@ def build_game(platform: str, out: Path) -> None:
         f.write(TEST_SAVE)
     replace(game / "spells/arts/spell_arts.gd", "free_cast: bool = false", "free_cast: bool = true")
     replace(game / "player/spell_caster.gd", 'return el.unlock_upgrade == &"" or', "return true or")
+    replace(game / "autoload/settings.gd", "voice_cast: bool = false", "voice_cast: bool = true")
     preset, name = {
         "windows": ("Windows Desktop", "PruebaVoz.exe"),
         "linux": ("Linux", "PruebaVoz.x86_64"),
@@ -121,6 +133,8 @@ def main() -> None:
         build_game(platform, out)
     else:
         build_pack(platform, out)
+        if "--zip" in sys.argv:
+            write_zip(platform, out)
 
 
 if __name__ == "__main__":

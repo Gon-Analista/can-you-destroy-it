@@ -49,7 +49,7 @@ var hold_to_charge: bool = true
 var mouse_sensitivity: float = 1.0
 var invert_y: bool = false
 ## Hechizos por voz (VoiceSpells). Sólo cuenta, y sólo sale en Opciones, si está la carpeta de voz.
-var voice_cast: bool = true
+var voice_cast: bool = false
 var fullscreen: bool = false
 var vsync: bool = true
 ## FPS máximos (0 = sin límite).
@@ -184,7 +184,7 @@ func restore_defaults() -> void:
 	hold_to_charge = true
 	mouse_sensitivity = 1.0
 	invert_y = false
-	voice_cast = true
+	voice_cast = false
 	fullscreen = false
 	vsync = true
 	fps_limit = 0

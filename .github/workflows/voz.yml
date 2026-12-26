@@ -1,13 +1,15 @@
-# Prueba de las Artes por voz en Windows de verdad (docs/voz.md).
-name: Voz en Windows
+# Compila la carpeta de voz, la prueba en Windows y la publica como versión `voz-N` de GitHub, de donde la baja el
+# juego (docs/voz.md). N está en tools/voice/VERSION: una versión publicada no se cambia, se sube el número.
+name: Carpeta de voz
 on:
   push:
-    branches: [claude/project-thread-accbau]
+    branches: [main, claude/project-thread-accbau]
     paths: ["tools/voice/**", "game/voice/**", ".github/workflows/voz.yml"]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: voz
+  group: voz-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   carpeta:
@@ -16,22 +18,48 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq scons g++-mingw-w64-x86-64-posix
-      - run: python3 tools/voice/build.py windows build/voz
+      - run: python3 tools/voice/build.py windows build/voz --zip
       - uses: actions/upload-artifact@v4
-        with: {name: voz, path: build/voz, retention-days: 1}
-  windows:
+        with: {name: voz, path: build/voz-windows.zip, retention-days: 1}
+
+  reconocer:
     needs: carpeta
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v4
-        with: {name: voz, path: "peña/voz"}
+        with: {name: voz, path: descarga}
       - shell: bash
         run: |
+          TAR=/c/Windows/System32/tar.exe
+          mkdir -p "peña/voz"
+          $TAR -xf descarga/voz-windows.zip -C "peña/voz"
           curl -fsSL -o g.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip
-          /c/Windows/System32/tar.exe -xf g.zip -C "peña"
+          $TAR -xf g.zip -C "peña"
           G="$(ls peña/*console.exe)"
           "$G" --headless --path game --import > import.log 2>&1 || tail import.log
           "$G" --headless --path game --script res://tests/smoke/voice_smoke.gd -- --wavs="$(pwd -W)/tools/voice/muestras" 2>&1 | tee voz.log
           grep -q "el modelo carga" voz.log && grep -q "voice_smoke: OK" voz.log
+
+  publicar:
+    needs: reconocer
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with: {name: voz, path: descarga}
+      - run: |
+          TAG="voz-$(cat tools/voice/VERSION)"
+          sha256sum descarga/voz-windows.zip
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "$TAG ya está publicada: no se toca"
+          else
+            gh release create "$TAG" descarga/voz-windows.zip --prerelease --target "$GITHUB_SHA" --title "Carpeta de voz $TAG" \
+              --notes "La baja el juego al encender los hechizos por voz. No es el juego. Ver docs/voz.md."
+          fi

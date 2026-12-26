@@ -1,0 +1,8 @@
+Carpeta de voz de "Can you destroy it?"
+
+- voice_ear: parte del juego. Incluye godot-cpp, (c) 2017-present Godot Engine contributors, licencia MIT.
+  https://github.com/godotengine/godot-cpp/blob/master/LICENSE.md
+- libvosk (Vosk 0.3.45) y modelo-es (vosk-model-small-es-0.42), (c) Alpha Cephei Inc., licencia Apache 2.0.
+  https://github.com/alphacep/vosk-api/blob/master/COPYING
+- libstdc++, libgcc (GCC, GPL 3 con la excepción de la biblioteca de ejecución) y libwinpthread (MinGW-w64, MIT),
+  tal como los reparte Vosk.
