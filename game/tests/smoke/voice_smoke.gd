@@ -1,7 +1,7 @@
 extends SceneTree
 ## Hechizos por voz (VoiceSpells). Sin la carpeta de voz, el juego va igual y la opción no sale.
-## Con ella (y grabaciones a 48 kHz con el id del hechizo delante: `solar_forge__x.wav`; `no__x.wav`, lo que
-## no es un hechizo), cada una lanza el suyo.
+## Con ella (y grabaciones con el id del hechizo delante: `solar_forge__x.wav`; `no__x.wav`, lo
+## que no es un hechizo), cada una lanza el suyo.
 ## godot --headless --path game --script res://tests/smoke/voice_smoke.gd -- --wavs=DIR
 
 var _ok: bool = true
