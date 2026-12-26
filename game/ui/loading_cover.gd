@@ -2,9 +2,9 @@ class_name LoadingCover
 extends Control
 ## Pantalla de carga: tapa la entrada al juego mientras se carga la escena en otro hilo, se talla
 ## el cristal (`CrystalPrebuild`) y se precalientan los efectos (`Main._warm_up`). Vive en su
-## propia CanvasLayer bajo la raíz para sobrevivir al cambio de escena (`SceneFlow`). Título,
-## estrella que late, cielo de estrellas, barra de progreso con la etapa y un consejo que cambia;
-## al terminar se desvanece y se borra sola.
+## propia CanvasLayer bajo la raíz para sobrevivir al cambio de escena (`SceneFlow`). La
+## ilustración del título en penumbra, el logotipo, estrellas que titilan, barra de progreso con
+## la etapa y un consejo que cambia; al terminar se desvanece y se borra sola.
 
 const C_BG := Color("#14183a")
 const C_PANEL := Color("#24184f")
@@ -13,7 +13,15 @@ const C_GOLD_DARK := Color("#d8a23a")
 const C_PINK := Color("#ff7ad9")
 const C_CYAN := Color("#a5dae5")
 const C_STAR := Color("#c9f6ff")
-const BAR := Rect2i(200, 214, 240, 8)
+const BAR := Rect2i(200, 222, 240, 8)
+## El arte del título (margen de 8 px por lado) y lo oscuro que se ve.
+const ART: Array[Texture2D] = [
+	preload("res://title/title_sky.png"),
+	preload("res://title/title_world.png"),
+	preload("res://title/title_front.png"),
+]
+const DUSK := Color(0.36, 0.36, 0.54)
+const LOGO_Y: float = 74.0
 const TIP_SEC: float = 4.5
 ## Etapas que se enseñan bajo el título (las pasan `SceneFlow` y `Main._warm_up`; aquí para que
 ## se extraigan y traduzcan).
@@ -61,7 +69,6 @@ var _stage: String = ""
 var _tip_index: int = 0
 var _tip_t: float = 0.0
 var _stars: Array[Vector3i] = []
-var _title: Label
 var _sub: Label
 var _tip: Label
 var _pct: Label
@@ -93,11 +100,10 @@ func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	for i: int in 70:
-		_stars.append(Vector3i(rng.randi_range(0, 639), rng.randi_range(0, 359), rng.randi() % 100))
+		_stars.append(Vector3i(rng.randi_range(0, 639), rng.randi_range(0, 90), rng.randi() % 100))
 	_tip_index = randi() % TIPS.size()
-	_title = _label("CAN YOU DESTROY IT?", UiFonts.LOGO, 33, C_GOLD, Rect2(0, 132, 640, 40))
-	_sub = _label("", UiFonts.BOLD, UiFonts.SMALL, C_CYAN, Rect2(0, 190, 640, UiFonts.LINE))
-	_pct = _label("", UiFonts.BOLD, UiFonts.SMALL, C_GOLD, Rect2(0, 228, 640, UiFonts.LINE))
+	_sub = _label("", UiFonts.BOLD, UiFonts.SMALL, C_CYAN, Rect2(0, 200, 640, UiFonts.LINE))
+	_pct = _label("", UiFonts.BOLD, UiFonts.SMALL, C_GOLD, Rect2(0, 236, 640, UiFonts.LINE))
 	_tip = _label("", UiFonts.BOLD, UiFonts.SMALL, C_STAR, Rect2(16, 318, 608, UiFonts.LINE))
 	_set_stage("PREPARANDO LA MAGIA" if _stage == "" else _stage)
 	_show_tip()
@@ -160,20 +166,14 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), C_BG)
+	for layer: Texture2D in ART:
+		draw_texture(layer, Vector2(-8, -8), DUSK)
 	# Cielo de estrellas que titilan, a píxel entero.
 	for s: Vector3i in _stars:
 		var tw: float = 0.5 + 0.5 * sin(_t * (1.0 + s.z * 0.03) + s.z)
 		if tw > 0.25:
 			draw_rect(Rect2(s.x, s.y, 1, 1), Color(C_STAR, 0.15 + 0.5 * tw))
-	# Estrella de cuatro puntas que late.
-	var c := Vector2(320, 112)
-	var r: int = 3 + int(2.0 + 2.0 * sin(_t * 5.0))
-	var col: Color = C_PINK if fmod(_t, 0.6) < 0.3 else C_GOLD
-	draw_rect(Rect2(c.x - r * 2, c.y, r * 4 + 1, 1), col)
-	draw_rect(Rect2(c.x, c.y - r * 2, 1, r * 4 + 1), col)
-	for k: int in range(-r, r + 1):
-		var w: int = r - absi(k)
-		draw_rect(Rect2(c.x - w, c.y + k, w * 2 + 1, 1), col)
+	TitleLogo.draw_still(self, Vector2(roundf((640.0 - TitleLogoPieces.SIZE.x) * 0.5), LOGO_Y))
 	# Barra: marco dorado, fondo violeta, relleno rosa a dorado con un brillo que corre.
 	var b := Rect2(BAR)
 	draw_rect(b.grow(2), C_GOLD_DARK)
@@ -206,6 +206,7 @@ func _label(text: String, font: Font, font_size: int, color: Color, r: Rect2) ->
 	l.add_theme_font_override(&"font", font)
 	l.add_theme_font_size_override(&"font_size", font_size)
 	l.add_theme_color_override(&"font_color", color)
+	UiFonts.outline(l, C_BG)
 	l.position = r.position
 	l.size = r.size
 	add_child(l)

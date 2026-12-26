@@ -5,7 +5,8 @@
 | Recurso | Archivo | Autor | Licencia |
 |---|---|---|---|
 | Fusion Pixel Font (letras latinas de Ark Pixel Font) | `game/ui/fonts/fusion_pixel_*.woff2` | TakWolf y colaboradores | SIL Open Font License 1.1 (`game/ui/fonts/FUSION_PIXEL_OFL.txt`) |
-| Pixelify Sans (sólo el logotipo) | `game/ui/fonts/pixelify_sans_bold.woff2` | The Pixelify Sans Project Authors (Stefie Justprince) | SIL Open Font License 1.1 (`game/ui/fonts/PIXELIFY_SANS_OFL.txt`) |
+| Pixelify Sans (rótulos grandes) | `game/ui/fonts/pixelify_sans_bold.woff2` | The Pixelify Sans Project Authors (Stefie Justprince) | SIL Open Font License 1.1 (`game/ui/fonts/PIXELIFY_SANS_OFL.txt`) |
+| Skranji Bold (letras del logotipo, ya dibujadas: la fuente no va en el juego) | `art_source/title/Skranji-Bold.ttf` | Font Diner | SIL Open Font License 1.1 (`art_source/title/SKRANJI_OFL.txt`) |
 
 Pixelify Sans viene del paquete de Fontsource (`@fontsource/pixelify-sans`). Fusion Pixel viene del
 paquete npm `@vp-tw/cjk-web-fonts-fusion-pixel-font` (subconjuntos de la versión 2026.08.11);

@@ -115,7 +115,7 @@ Todos estos números viven en recursos de datos (`.tres`), nunca hardcodeados (v
 | `AGENTS.md`, `.agents/` | Instrucciones para agentes. |
 | `game/` | Proyecto Godot 4.7 (abrir `game/project.godot`). |
 | `.mcp.json` | Servidor MCP de Godot para agentes (ver dev guidelines, sección 14). |
-| `tools/make_branding.py` | Icono del juego (32 px x8, `.png` y `.ico` de Windows) y pantalla de arranque con el logo, en pixel art (`python3 tools/make_branding.py`, requiere Pillow, fontTools y brotli). Salida en `game/branding/`. |
+| `tools/title_art.py`, `tools/blender/title_scene.py` | Ilustración del título por capas, logotipo, botones, icono (`.png` y `.ico` de Windows) y pantalla de arranque. Primero la escena de Blender (deja las capas en `art_source/title/`) y luego el pixel art. |
 | `game/export_presets.cfg` | Presets de exportación Windows y Linux (x86_64, con el `.pck` junto al ejecutable, sin `tests/`, con `crystal/data/*.bin`). Salida en `build/` (ignorada). |
 
 **Prototipo M1b jugable: el bucle completo** (`game/main/main.tscn`). Golpeas el cristal, recoges los
@@ -431,6 +431,7 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-26 | Los hechizos no saben que hay dos modos: `HordeTarget` hereda de `MotherCrystal` y reparte los golpes entre la horda; los del suelo vacío de las Artes se guían al bicho más cercano. | Así cada hechizo nuevo vale en los dos modos sin escribirlo dos veces. |
 | 2026-12-26 | **Un Arte puede esperar al jugador** (`SpellArt.is_waiting`): mientras espera no corre su tiempo y soltarlo devuelve la Reserva. La usa Cruel Sun (antes Forja Solar; el id sigue siendo `solar_forge`), que es una chispa hasta que se aprietan los dos clics. Su marcador es `SunGauge`. | Pedido del equipo: el sol empezaba antes de entender qué hacer y las barras parecían un prototipo. |
 | 2026-12-26 | **La Constelación apunta sola** (`CrystalSeeker.biggest`: dónde hay más cristal a la vista) y `StarCannon` dispara una salva, una estrella cada vez, y una columna final. La figura está en el cielo: `StarCannon._place` busca el hueco despejado que menos obliga a mover la mirada (el 2026-12-26 estuvo unas horas delante del mago y el equipo la quiso arriba). Los sonidos `sfx_cannon_*` salen de grabaciones, sin sintetizadores. | Pedido del equipo: apuntar siempre a lo más grande sin mover tanto la cámara; el haz y su sonido parecían un láser malo. |
+| 2026-12-26 | Inicio nuevo: ilustración propia (el aprendiz de espaldas con su chispita ante el Cristal Madre) modelada en Blender con piezas del juego y pasada a pixel art, en tres capas que siguen al ratón; logotipo tallado; menú a la izquierda, sin panel. Icono, arranque y carga salen del mismo arte (`tools/title_art.py` sustituye a `make_branding.py`). | Pedido del equipo: título, icono e inicio más bonitos, y el menú quedaba bajo porque el título ocupaba todo lo de arriba. |
 
 ## 10. Preguntas abiertas
 

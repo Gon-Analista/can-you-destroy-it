@@ -63,7 +63,8 @@ Tecnologías ya previstas (validar la versión al integrarlas):
 | Textos e idiomas | `tools/extract_strings.py` -> `game/localization/strings.csv` | Conserva las traducciones; prueba: `localization_smoke.gd`. |
 | Avisos de GDScript | `tools/gd_warnings.py [--summary] [filtros]` | Los del Depurador del editor (vía su LSP); deben ser 0. |
 | Estelas de hechizos | `spells/vfx/spell_trail.gd` (`ImmediateMesh` orientada a cámara + `spell_trail.gdshader`) | Píxeles sólidos con bandas; se estrecha cerca de la cámara. |
-| Fuentes | Fusion Pixel (Ark Pixel) 10 px normal y negrita y 12 px negrita, OFL, por `ui/ui_fonts.gd` (`UiFonts.BODY/BOLD/TITLE`); Pixelify Sans sólo en el logotipo | Importadas sin antialiasing, hinting ni subpíxel; 1 píxel de fuente = 1 píxel del juego. `tools/make_ui_fonts.py` las prepara. |
+| Título, logotipo, icono y arranque | `tools/blender/title_scene.py` (escena en **Blender**, capas en `art_source/title/`) y `tools/title_art.py` -> `game/title/title_*.png`, `title_logo_pieces.gd`, `game/branding/` | Unos 20 s los dos. Para verlo sin abrir el juego: `title_art.py --preview RUTA.png`. |
+| Fuentes | Fusion Pixel (Ark Pixel) 10 px normal y negrita y 12 px negrita, OFL, por `ui/ui_fonts.gd` (`UiFonts.BODY/BOLD/TITLE`); Pixelify Sans en rótulos grandes; el logotipo del título son sprites | Importadas sin antialiasing, hinting ni subpíxel; 1 píxel de fuente = 1 píxel del juego. `tools/make_ui_fonts.py` las prepara. |
 | Sprites pixel art (manos, efectos) | **Sprite AI** (MCP `sprite-ai` en `.mcp.json`, o `tools/sprite_ai/sai.py`) | No hay artista: es la fuente de arte 2D. Ver sección 15 y `docs/sprite_ai.md`. |
 | Manos animadas | `tools/blender/make_hands.py` (Blender 5.2 como módulo `bpy`, Python 3.13) -> `player/hands/wizard_hand.glb` y `wizard_hand_skin.png` | Poses en `hand_poses.py`, animaciones en `hand_clips.py`, piel y sellos en `hand_skin.py`. Para verlas: `tests/tools/hands_lab.gd` (`--clip= --rank= --night`). |
 | Hechizos con cuerpo (fuego, roca, hielo) | **Blender** por código (`pip install bpy`): `tools/blender/spells.py` -> `spells/models/*.glb`; en el juego, `SpellModel` y `SpellVisualDef.model` | Las mallas no llevan color: las UV guardan datos (grieta, arista, lengua) y pintan `spells/vfx/spell_{rock,ice,flame,bits}.gdshader` con la rampa del hechizo. Ver `tests/vfx_gallery/models_lab.tscn` y, en partida, `tests/tools/spell_shots.gd`. |
@@ -242,7 +243,7 @@ godot --path game --write-movie /tmp/captura/f.png --fixed-fps 60 --quit-after 1
   El modo demo se salta el tutorial; `--tutorial` lo deja activo para grabarlo. La escena principal es el título
   (`title/title_screen.tscn`); con `--autoplay` pasa directo al juego, así que los comandos de captura no cambian.
   `--title-play` (sin `--autoplay`) pulsa JUGAR solo para grabar la pantalla de carga; `--backdrop` quita HUD y
-  manos (así se hizo `title/title_backdrop.png`: `--warp=-14,118 --yaw=8 --pitch=8 --time=0.70`).
+  manos (para capturas del paisaje limpio).
 
 - Comparado lado a lado con la referencia de estilo.
 
