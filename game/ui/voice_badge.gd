@@ -106,15 +106,6 @@ func _text(text: String, at: Vector2, align: HorizontalAlignment, color: Color) 
 	draw_string(UiFonts.BOLD, at, text, align, 400.0, UiFonts.SMALL, color)
 
 
-## Cápsula, arco y pie; tachado si no funciona.
+## Micrófono con el color de su estado; tachado si no funciona.
 func _draw_mic(at: Vector2, color: Color) -> void:
-	draw_rect(Rect2(at + Vector2(-4, -13), Vector2(9, 16)), C_BACK)
-	draw_rect(Rect2(at + Vector2(-1, -12), Vector2(3, 7)), color)
-	draw_rect(Rect2(at + Vector2(-3, -7), Vector2(1, 3)), color)
-	draw_rect(Rect2(at + Vector2(3, -7), Vector2(1, 3)), color)
-	draw_rect(Rect2(at + Vector2(-2, -4), Vector2(5, 1)), color)
-	draw_rect(Rect2(at + Vector2(0, -3), Vector2(1, 3)), color)
-	draw_rect(Rect2(at + Vector2(-2, 0), Vector2(5, 1)), color)
-	if _broken():
-		for i: int in 11:
-			draw_rect(Rect2(at + Vector2(i - 5, -11 + i), Vector2.ONE), color)
+	GameIcons.draw(self, &"mic_off" if _broken() else &"mic", at + Vector2(-8, -14), 17.0, color)

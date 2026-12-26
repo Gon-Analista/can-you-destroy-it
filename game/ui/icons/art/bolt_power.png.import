@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://ca42c0t0acqkj"
+path="res://.godot/imported/bolt_power.png-343e41a6fdeb5fd48227d4838517386e.image"
+
+[deps]
+
+source_file="res://ui/icons/art/bolt_power.png"
+dest_files=["res://.godot/imported/bolt_power.png-343e41a6fdeb5fd48227d4838517386e.image"]
+
+[params]
+

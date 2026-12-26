@@ -1,10 +1,13 @@
 shader_type spatial;
-// Una estrella del Grimorio (SkyDome): punto de luz con rayos, o medallón con su icono pixel art y
+// Una estrella del Grimorio (SkyDome): punto de luz con rayos, o medallón con su icono (`GameIcons`) y
 // los niveles en un anillo. Todo en píxeles de la interfaz (`p`), centrado en la estrella.
 render_mode unshaded, blend_premul_alpha, depth_draw_never, depth_test_disabled, cull_disabled, fog_disabled;
 
-uniform sampler2D icons : filter_nearest, source_color, repeat_disable;
-uniform float icon_count = 1.0;
+uniform sampler2D icons : filter_linear_mipmap, source_color, repeat_disable;
+// Casillas por lado de la hoja de iconos.
+uniform float icon_grid = 1.0;
+// Lado del icono, en px de la interfaz.
+uniform float icon_px = 21.0;
 // Lado del cuadrado, en px de la interfaz.
 uniform float extent = 120.0;
 uniform float flash_scale = 1.0;
@@ -86,13 +89,15 @@ void fragment() {
 		vec3 inside = mix(vec3(0.012, 0.014, 0.05), tint.rgb * 0.16, asleep ? 0.1 : 0.9 - 0.7 * r / R);
 		col = mix(col, inside, disc * 0.94);
 		a = disc * 0.94;
-		// Icono de 8x8 a 2 px por punto.
-		vec2 ic = (p + 8.0) / 16.0;
+		vec2 ic = p / icon_px + 0.5;
 		if (ic.x >= 0.0 && ic.x < 1.0 && ic.y >= 0.0 && ic.y < 1.0) {
-			vec4 tex = texture(icons, vec2((icon + ic.x) / icon_count, ic.y));
-			vec3 icc = mix(tint.rgb, vec3(1.0), tex.r * 0.6);
-			float ib = asleep ? 0.28 : (lit ? 1.25 : 0.9 + 0.25 * pulse);
-			col = mix(col, icc * ib, tex.a * disc);
+			float cell_x = mod(icon, icon_grid);
+			vec4 tex = texture(icons, (vec2(cell_x, floor(icon / icon_grid + 0.001)) + ic) / icon_grid);
+			// Dormida, casi en gris; abierta, a media luz; encendida, con todo su color.
+			vec3 icc = mix(vec3(dot(tex.rgb, vec3(0.3, 0.6, 0.1))), tex.rgb, asleep ? 0.25 : (lit || ready ? 1.0 : 0.8));
+			float ib = asleep ? 0.22 : (lit ? 1.1 : (ready ? 0.95 + 0.25 * pulse : 0.6));
+			col = mix(col, icc * ib, tex.a * mix(disc, 1.0, asleep ? 0.0 : 0.6));
+			a = max(a, tex.a * (asleep ? 0.0 : 0.6));
 		}
 		// Anillo de niveles: un arco por nivel.
 		float ang = fract(atan(p.x, -p.y) / 6.2831853 + 1.0);

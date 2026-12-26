@@ -2,6 +2,28 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-26 · Todos los iconos, rehechos
+
+**Qué cambia** (pedido del equipo: "todos los iconos del juego hay que hacerlos con más calidad, incluyendo las runas").
+
+- **123 iconos nuevos** en lugar de los signos de píxeles: elementos, Artes, las mejoras del Grimorio, runas, dones del Legado,
+  sueños del castillo, rangos, maná, piedra, astillas, Lágrimas, candados, ratón y micrófono. Son esculturas pequeñas con luz,
+  relieve y contorno, como los modelos 3D del juego.
+- **Nítidos a cualquier resolución**: se reducen al tamaño exacto de la pantalla en vez de agrandarse a cuadros.
+- **Las runas son piedras talladas**, en su pantalla, sobre la mesa del Santuario y alrededor del mago.
+- **El mago del marcador** es nuevo, cambia de túnica y sombrero con el rango, y los escudos de rango van a juego.
+- **Los bichos del castillo** tienen retrato y cara nuevos, sacados de sus modelos 3D.
+- Lo bloqueado o sin aprender sale apagado con el mismo dibujo.
+- **Arreglado: las runas de las manos se quedaban pintadas sobre el Altar del Renacer** al abrirlo.
+
+![Los iconos nuevos](docs/capturas/iconos_nuevos.jpg)
+![En el juego: sueños, mesa de runas, Grimorio y barra de hechizos](docs/capturas/iconos_en_el_juego.jpg)
+
+**Cómo se probó:** capturas de cada pantalla en el juego (Grimorio, libro, barra de hechizos, estaciones, runas, Espejo, Altar y
+castillo); `icons_smoke` (nueva: ninguna mejora, runa, don, sueño ni rango se queda sin icono propio) y las pruebas de las pantallas
+tocadas; `pack_check` sobre el paquete exportado.
+**Pendiente:** al cambiar los modelos de los bichos hay que volver a sacar sus retratos (`horde.py --portraits`).
+
 ## 2026-12-26 · La primera torreta ya se puede construir en el juego publicado
 
 **Qué cambia** (pedido del equipo: "estoy aquí pero no pasa nada", al lado del haz de luz; y "demasiado IA el texto que sale al

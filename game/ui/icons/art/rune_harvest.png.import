@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bshprt5cide7q"
+path="res://.godot/imported/rune_harvest.png-3658c37b4c5cfc5b03af10a543aaf611.image"
+
+[deps]
+
+source_file="res://ui/icons/art/rune_harvest.png"
+dest_files=["res://.godot/imported/rune_harvest.png-3658c37b4c5cfc5b03af10a543aaf611.image"]
+
+[params]
+

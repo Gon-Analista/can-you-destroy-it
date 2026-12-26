@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bov5mbo7lq0ka"
+path="res://.godot/imported/mouse_left.png-b626720d598807feab372e24df9e4f72.image"
+
+[deps]
+
+source_file="res://ui/icons/art/mouse_left.png"
+dest_files=["res://.godot/imported/mouse_left.png-b626720d598807feab372e24df9e4f72.image"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bjowpn6tvrppd"
+path="res://.godot/imported/swift_step.png-011b64179c0f87bdd80cc9a3f7308dc7.image"
+
+[deps]
+
+source_file="res://ui/icons/art/swift_step.png"
+dest_files=["res://.godot/imported/swift_step.png-011b64179c0f87bdd80cc9a3f7308dc7.image"]
+
+[params]
+

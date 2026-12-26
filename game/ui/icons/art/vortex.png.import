@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dvtr0u6dqb0fc"
+path="res://.godot/imported/vortex.png-e95d0f7be99e49b4ef1db6a100dba259.image"
+
+[deps]
+
+source_file="res://ui/icons/art/vortex.png"
+dest_files=["res://.godot/imported/vortex.png-e95d0f7be99e49b4ef1db6a100dba259.image"]
+
+[params]
+

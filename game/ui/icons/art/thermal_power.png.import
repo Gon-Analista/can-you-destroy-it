@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bi86uprn44q02"
+path="res://.godot/imported/thermal_power.png-f8827ddfa4d85e005dc1987b7677c184.image"
+
+[deps]
+
+source_file="res://ui/icons/art/thermal_power.png"
+dest_files=["res://.godot/imported/thermal_power.png-f8827ddfa4d85e005dc1987b7677c184.image"]
+
+[params]
+

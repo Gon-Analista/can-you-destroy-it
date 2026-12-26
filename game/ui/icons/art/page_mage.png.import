@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c5nuacbooxgk0"
+path="res://.godot/imported/page_mage.png-af79c0525fd4df947dc4a50cc6148b11.image"
+
+[deps]
+
+source_file="res://ui/icons/art/page_mage.png"
+dest_files=["res://.godot/imported/page_mage.png-af79c0525fd4df947dc4a50cc6148b11.image"]
+
+[params]
+

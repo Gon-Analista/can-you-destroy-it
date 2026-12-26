@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dumea3614t8ai"
+path="res://.godot/imported/moon.png-f53c8230d151ec8cfe2cb0014c63c2e6.image"
+
+[deps]
+
+source_file="res://ui/icons/art/moon.png"
+dest_files=["res://.godot/imported/moon.png-f53c8230d151ec8cfe2cb0014c63c2e6.image"]
+
+[params]
+

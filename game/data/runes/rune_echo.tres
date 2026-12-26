@@ -16,7 +16,6 @@ stat = &"rune_echo"
 values = PackedFloat32Array(0, 25, 35, 45)
 value_format = "%d %% de eco"
 kind = 3
-glyph = PackedStringArray("..####..", ".#....#.", "#..++..#", "#.+..+.#", "#.+..+.#", "#..++..#", ".#....#.", "..####..")
 color = Color(0.7804, 0.6078, 1.0000, 1)
 color_hot = Color(2.0, 1.5, 2.6, 1)
 damage_values = PackedFloat32Array(0, 0.8, 0.85, 0.9)

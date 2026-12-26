@@ -574,11 +574,11 @@ func _draw() -> void:
 	for i: int in RuneBook.RUNES.size():
 		_draw_tile(i)
 	_draw_card()
-	RuneGlyphs.draw(self, GrimoireIcons.MANA_ICON, Vector2(PANEL.end.x - 22, 61), 1, C_PINK)
+	GameIcons.draw(self, &"mana", Vector2(PANEL.end.x - 25, 57), 14.0)
 	if _fly_t < 1.0 and _fly_def:
 		var k: float = smoothstep(0.0, 1.0, _fly_t)
 		var p: Vector2 = _fly_from.lerp(_fly_to, k) + Vector2(0, -sin(k * PI) * 16.0)
-		RuneGlyphs.draw(self, _fly_def.glyph, (p - Vector2(8, 8)).round(), 2, _fly_def.color)
+		GameIcons.draw(self, _fly_def.id, p - Vector2(12, 12), 24.0)
 	for i: int in SPARKS:
 		if _spark_life[i] > 0.0:
 			draw_rect(Rect2(_spark_pos[i].round(), Vector2.ONE * 2.0), _spark_col[i])
@@ -645,11 +645,9 @@ func _draw_slots() -> void:
 			var glow: float = 0.5 + 0.5 * sin(_t * 3.0 + i)
 			draw_circle(c, SLOT_R - 2.0, Color(def.color.darkened(0.6), 0.6 + 0.3 * glow), true)
 			var bob: float = roundf(sin(_t * 2.5 + i) * 1.0)
-			RuneGlyphs.draw(
-				self, def.glyph, c - Vector2(8, 8 + bob), 2, def.color.lerp(Color.WHITE, flash)
-			)
+			GameIcons.draw(self, def.id, c - Vector2(11, 11 + bob), 22.0, _lit(flash))
 		elif i >= slots:
-			RuneGlyphs.draw(self, RuneGlyphs.LOCK, c - Vector2(4, 4), 1, C_DIM)
+			GameIcons.draw(self, &"lock", c - Vector2(7, 7), 14.0, Color.WHITE, true)
 		else:
 			for k: int in 6:
 				var ang: float = _t * 1.5 + TAU * k / 6.0
@@ -680,9 +678,8 @@ func _draw_tile(i: int) -> void:
 	draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), face.lightened(0.25))
 	if sel:
 		draw_rect(Rect2(r.position + Vector2(0, r.size.y - 1), Vector2(r.size.x, 1)), C_GOLD)
-	var col: Color = def.color if lv > 0 else C_DIM
-	var g: Vector2 = r.position + Vector2(4, 4) - Vector2(0, roundf(pulse * 3.0))
-	RuneGlyphs.draw(self, def.glyph, g, 3, col.lerp(Color.WHITE, pulse))
+	var g: Vector2 = r.position + Vector2(1, 1) - Vector2(0, roundf(pulse * 3.0))
+	GameIcons.draw(self, def.id, g, r.size.x - 2.0, _lit(pulse), lv <= 0)
 	if ink:
 		var gem := Vector2(r.end.x - 3, r.position.y + 2)
 		draw_rect(Rect2(gem - Vector2(2, 2), Vector2(6, 6)), C_SHADOW)
@@ -710,6 +707,11 @@ func _draw_card() -> void:
 	if lv > 0:
 		# Una barrita de su color a la izquierda de la ficha.
 		draw_rect(Rect2(PANEL.position.x + 6, CARD_Y + 2, 2, 74), def.color)
+
+
+## Destello sobre un icono: 0, tal cual; 1, el doble de luz.
+static func _lit(k: float) -> Color:
+	return Color.WHITE.lerp(Color(2, 2, 2), k)
 
 
 func _draw_button(r: Rect2, hover: bool, active: bool, lit: bool) -> void:

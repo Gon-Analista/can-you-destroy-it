@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dbmltqiqv45r7"
+path="res://.godot/imported/art_constellation.png-c319e0caaa87bd96640f1e4c89a94094.image"
+
+[deps]
+
+source_file="res://ui/icons/art/art_constellation.png"
+dest_files=["res://.godot/imported/art_constellation.png-c319e0caaa87bd96640f1e4c89a94094.image"]
+
+[params]
+

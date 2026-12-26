@@ -11,22 +11,12 @@ const NEAR_M: float = 32.0
 const FAR_M: float = 42.0
 const C_PLATE := Color("#14183a")
 const C_RIM := Color("#ffd27a")
-const C_ICON := Color("#ffd27a")
-const C_HOT := Color("#f2f6ff")
 const ALPHA: float = 0.9
 ## Placa (px) con la punta que señala el sitio debajo.
-const PLATE := Vector2(14.0, 14.0)
+const PLATE := Vector2(20.0, 20.0)
+const ICON: float = 17.0
 const TIP: float = 3.0
 const SIDE: float = 6.0
-const PYLON_ICON: PackedStringArray = [
-	"...##...", "..#++#..", "...##...", ".######.", ".#.++.#.", ".#.++.#.", ".#++++#.", "########"
-]
-const GLUTTON_ICON: PackedStringArray = [
-	".#....#.", "########", "#+#..#+#", "########", "##....##", "##....##", ".##..##.", "..####.."
-]
-const SANCTUM_ICON: PackedStringArray = [
-	"........", ".##..##.", "#++##++#", "#++##++#", "#++##++#", "#++##++#", ".##..##.", "...##..."
-]
 
 ## Oculto todo (dentro de la casucha, como la guía).
 var suppressed: bool = false
@@ -42,7 +32,7 @@ class Station:
 	extends RefCounted
 	var node: Node3D
 	var at: Callable
-	var icon: PackedStringArray
+	var icon: StringName
 	## Objetivo de la guía que es esta misma estación (`Guidance.Kind`).
 	var kind: int = Guidance.Kind.NONE
 	var screen := Vector2.ZERO
@@ -61,22 +51,22 @@ func bind_world(world: Node) -> void:
 	var pylon := world.get_node_or_null(^"ManaPylon") as ManaPylon
 	if pylon:
 		var top := func() -> Vector3: return pylon.mouth_position() + Vector3.UP * 1.4
-		add(pylon, top, PYLON_ICON, Guidance.Kind.NONE)
+		add(pylon, top, &"pylon", Guidance.Kind.NONE)
 	var glutton := world.get_node_or_null(^"ManaPylon/Glutton") as CrystalGlutton
 	if glutton:
-		add(glutton, glutton.marker_position, GLUTTON_ICON, Guidance.Kind.GLUTTON)
+		add(glutton, glutton.marker_position, &"glutton", Guidance.Kind.GLUTTON)
 	var sanctum := world.get_node_or_null(^"Sanctum") as Sanctum
 	if sanctum:
-		add(sanctum, sanctum.marker_position, SANCTUM_ICON, Guidance.Kind.SANCTUM)
+		add(sanctum, sanctum.marker_position, &"sanctum", Guidance.Kind.SANCTUM)
 	var nest := world.get_node_or_null(^"FamiliarFlock/FamiliarNest") as Node3D
 	if nest:
 		var over := func() -> Vector3: return nest.global_position + Vector3.UP * 3.2
-		add(nest, over, GrimoireIcons.ICONS[&"familiar"], Guidance.Kind.NONE)
+		add(nest, over, &"familiar", Guidance.Kind.NONE)
 
 
 ## Registra una estación. `at` devuelve el punto del mundo sobre el que va el icono; `kind`, el
 ## objetivo de la guía que le corresponde (NONE si la guía nunca la señala).
-func add(node: Node3D, at: Callable, icon: PackedStringArray, kind: int) -> void:
+func add(node: Node3D, at: Callable, icon: StringName, kind: int) -> void:
 	var s := Station.new()
 	s.node = node
 	s.at = at
@@ -153,10 +143,6 @@ func _draw_station(s: Station) -> void:
 	for y: int in int(TIP):
 		var half: float = TIP - y
 		draw_rect(Rect2(p + Vector2(PLATE.x * 0.5 - half, PLATE.y + y), Vector2(half * 2, 1)), rim)
-	for y: int in s.icon.size():
-		var row: String = s.icon[y]
-		for x: int in row.length():
-			var ch: String = row[x]
-			if ch != ".":
-				var col: Color = C_HOT if ch == "+" else C_ICON
-				draw_rect(Rect2(p + Vector2(3 + x, 3 + y), Vector2.ONE), Color(col, s.alpha))
+	GameIcons.draw(
+		self, s.icon, p + (PLATE - Vector2.ONE * ICON) * 0.5, ICON, Color(1, 1, 1, s.alpha)
+	)

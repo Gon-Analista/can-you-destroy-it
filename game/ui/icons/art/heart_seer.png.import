@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://b1ss8j7vy0nvg"
+path="res://.godot/imported/heart_seer.png-2e3c24bd80bda01583efa7a6c7da5f8e.image"
+
+[deps]
+
+source_file="res://ui/icons/art/heart_seer.png"
+dest_files=["res://.godot/imported/heart_seer.png-2e3c24bd80bda01583efa7a6c7da5f8e.image"]
+
+[params]
+

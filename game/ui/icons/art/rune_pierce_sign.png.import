@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bilrpco4f5drv"
+path="res://.godot/imported/rune_pierce_sign.png-148f51eddfddd9720b20d11a0a22ec15.image"
+
+[deps]
+
+source_file="res://ui/icons/art/rune_pierce_sign.png"
+dest_files=["res://.godot/imported/rune_pierce_sign.png-148f51eddfddd9720b20d11a0a22ec15.image"]
+
+[params]
+

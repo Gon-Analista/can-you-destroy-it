@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dhuwoslantin7"
+path="res://.godot/imported/wizard_body_2.png-e6f6612750bdf3ec1a52a52b1c1f5248.image"
+
+[deps]
+
+source_file="res://ui/icons/art/wizard_body_2.png"
+dest_files=["res://.godot/imported/wizard_body_2.png-e6f6612750bdf3ec1a52a52b1c1f5248.image"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://di8555dv1dbup"
+path="res://.godot/imported/element_frost.png-affa0c1f0753b362d2ee164b352e87ad.image"
+
+[deps]
+
+source_file="res://ui/icons/art/element_frost.png"
+dest_files=["res://.godot/imported/element_frost.png-affa0c1f0753b362d2ee164b352e87ad.image"]
+
+[params]
+

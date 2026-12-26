@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://vlr83q6bacdy"
+path="res://.godot/imported/thorn.png-81a31296634e3b859c1454d9ebabb00b.image"
+
+[deps]
+
+source_file="res://ui/icons/art/thorn.png"
+dest_files=["res://.godot/imported/thorn.png-81a31296634e3b859c1454d9ebabb00b.image"]
+
+[params]
+

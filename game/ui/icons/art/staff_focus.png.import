@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bk2oqiciva8mn"
+path="res://.godot/imported/staff_focus.png-3357fad6f591273027cadcb441d08cda.image"
+
+[deps]
+
+source_file="res://ui/icons/art/staff_focus.png"
+dest_files=["res://.godot/imported/staff_focus.png-3357fad6f591273027cadcb441d08cda.image"]
+
+[params]
+

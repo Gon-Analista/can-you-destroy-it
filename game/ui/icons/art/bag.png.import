@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cw4v8lfsv2huk"
+path="res://.godot/imported/bag.png-4808888b1ab86fc431056963b0a9d704.image"
+
+[deps]
+
+source_file="res://ui/icons/art/bag.png"
+dest_files=["res://.godot/imported/bag.png-4808888b1ab86fc431056963b0a9d704.image"]
+
+[params]
+

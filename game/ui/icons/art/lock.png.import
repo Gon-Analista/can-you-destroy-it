@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c65446v2hqgso"
+path="res://.godot/imported/lock.png-d867e1b827b451c1cfee9a2b86c4a01a.image"
+
+[deps]
+
+source_file="res://ui/icons/art/lock.png"
+dest_files=["res://.godot/imported/lock.png-d867e1b827b451c1cfee9a2b86c4a01a.image"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bddp5q1envu8q"
+path="res://.godot/imported/resonance.png-187f829ee5f924210bcf90a8ee1a1217.image"
+
+[deps]
+
+source_file="res://ui/icons/art/resonance.png"
+dest_files=["res://.godot/imported/resonance.png-187f829ee5f924210bcf90a8ee1a1217.image"]
+
+[params]
+

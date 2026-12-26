@@ -7,6 +7,8 @@ extends TextureRect
 ## Medidas: la constelación que se mira está a `RADIUS` y con el campo de visión normal (`FOV`)
 ## 1 px de su lienzo = 1 px de la interfaz (640x360), así que las letras pixel art caen a su lado.
 
+## Lado de cada icono en la hoja de las estrellas.
+const SHEET_PX: int = 128
 const NEBULA: Texture2D = preload("res://ui/sky/nebula.webp")
 const FIGURES: Dictionary[StringName, Texture2D] = {
 	&"mage": preload("res://ui/sky/figure_mage.webp"),
@@ -448,15 +450,15 @@ func _dust(count: int) -> MultiMesh:
 
 
 func _build_constellations() -> void:
-	var icons: Array[PackedStringArray] = []
+	var icons: Array[StringName] = []
 	var icon_at: Dictionary[int, int] = {}
 	for i: int in GameState.UPGRADES.size():
 		icon_at[i] = icons.size()
-		icons.append(GrimoireIcons.icon_for(GameState.UPGRADES[i]))
+		icons.append(GrimoireIcons.of(GameState.UPGRADES[i].id))
 	_star_mat = ShaderMaterial.new()
 	_star_mat.shader = preload("res://ui/sky/sky_star.gdshader")
-	_star_mat.set_shader_parameter(&"icons", _icon_strip(icons))
-	_star_mat.set_shader_parameter(&"icon_count", float(icons.size()))
+	_star_mat.set_shader_parameter(&"icons", _icon_sheet(icons))
+	_star_mat.set_shader_parameter(&"icon_grid", _grid(icons.size()))
 	_star_mat.set_shader_parameter(&"extent", STAR_PX)
 	var link_mat := ShaderMaterial.new()
 	link_mat.shader = preload("res://ui/sky/sky_link.gdshader")
@@ -551,16 +553,24 @@ static func _spot(p: Vector2) -> Vector3:
 	return Vector3(q.x, -q.y, 0.0)
 
 
-## Los iconos en fila, 8x8 cada uno: blanco, con el brillo (`+`) en el rojo.
-static func _icon_strip(icons: Array[PackedStringArray]) -> ImageTexture:
-	var img := Image.create(icons.size() * 8, 8, false, Image.FORMAT_RGBA8)
+## Casillas por lado de la hoja de iconos.
+static func _grid(count: int) -> float:
+	return ceilf(sqrt(float(count)))
+
+
+## Los iconos de las mejoras en una hoja cuadrada, para el sombreador de las estrellas.
+static func _icon_sheet(icons: Array[StringName]) -> ImageTexture:
+	var side: int = int(_grid(icons.size()))
+	var sheet := Image.create(side * SHEET_PX, side * SHEET_PX, false, Image.FORMAT_RGBA8)
 	for k: int in icons.size():
-		for y: int in mini(8, icons[k].size()):
-			var row: String = icons[k][y]
-			for x: int in mini(8, row.length()):
-				if row[x] != ".":
-					img.set_pixel(k * 8 + x, y, Color(1.0 if row[x] == "+" else 0.0, 0, 0, 1))
-	return ImageTexture.create_from_image(img)
+		var img: Image = GameIcons.image(icons[k]).duplicate() as Image
+		img.convert(Image.FORMAT_RGBA8)
+		img.resize(SHEET_PX, SHEET_PX, Image.INTERPOLATE_LANCZOS)
+		@warning_ignore("integer_division")
+		var cell := Vector2i(k % side, k / side)
+		sheet.blit_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), cell * SHEET_PX)
+	sheet.generate_mipmaps()
+	return ImageTexture.create_from_image(sheet)
 
 
 ## Chispas que salen de la estrella al inscribir.

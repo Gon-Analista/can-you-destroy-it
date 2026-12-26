@@ -114,7 +114,7 @@ func show_rank(rank: int) -> void:
 	_glass_mat.set_shader_parameter("color_deep", C_NIGHT.lerp(def.color_dark, 0.3))
 	_glass_mat.set_shader_parameter("color_mid", def.color_dark.lerp(def.color, 0.45))
 	_glass_mat.set_shader_parameter("color_light", def.color_light)
-	_crest.texture = RankCrest.texture(rank)
+	_crest.texture = GameIcons.world_texture(RankCrest.icon(rank))
 	# Luz cálida con un toque del rango: con el color puro, el oro del marco salía rosado.
 	_light.light_color = def.color.lerp(C_WARM_LIGHT, 0.65)
 	var pm: ParticleProcessMaterial = _motes.process_material
@@ -163,11 +163,11 @@ func _build_glass() -> void:
 func _build_crest() -> void:
 	_crest = Sprite3D.new()
 	_crest.name = "Crest"
-	_crest.pixel_size = 0.032
+	_crest.pixel_size = 0.62 / GameIcons.WORLD_PX
 	_crest.shaded = false
 	_crest.double_sided = true
-	_crest.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	_crest.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	_crest.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_crest.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
 	_crest.position = Vector3(0.0, CREST_Y, 0.04)
 	_crest.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_crest)

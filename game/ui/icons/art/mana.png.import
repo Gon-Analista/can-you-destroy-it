@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://ds6icwk8vuya7"
+path="res://.godot/imported/mana.png-533fdb4674b238e3899a6b4d6f1b70f7.image"
+
+[deps]
+
+source_file="res://ui/icons/art/mana.png"
+dest_files=["res://.godot/imported/mana.png-533fdb4674b238e3899a6b4d6f1b70f7.image"]
+
+[params]
+
