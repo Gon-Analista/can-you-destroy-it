@@ -2,6 +2,32 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-26 · Criaturas mágicas que cruzan el cielo
+
+**Qué cambia** (pedido del equipo: "que por el cielo de vez en cuando pasen criaturas mágicas y cosas así para que el mundo se
+sienta más vivo").
+
+- **Seis visitantes** modelados en Blender (`tools/blender/sky_creatures.py`): una **ballena** con un islote de abetos y cristales en
+  el lomo (a veces con su cría), un **dragón** largo de crin turquesa, una bandada de **mantas**, un **fénix** que deja ascuas, un
+  grupo de **medusas** que brillan y un **navío volador** con faroles.
+- **De vez en cuando**: el primero, a los 18-35 s de salir de la casucha; luego, de 1 a 2 minutos de cielo vacío entre uno y otro.
+  Cada paso dura entre 40 y 80 s. No se repite el último.
+- **Según la hora**: el fénix prefiere el amanecer y el atardecer, y las medusas la noche, que es cuando más brillan todos.
+- **Por donde se ven**: casi siempre cruzan por delante de donde mira el mago, nunca a través del Cristal Madre, y las nubes
+  sueltas los tapan o quedan detrás. Con el Núcleo expuesto el cielo se vacía.
+- **Cada uno con su voz** (18 sonidos nuevos): canto de ballena, bramido, silbos, grito, campanitas y campana de barco.
+- Sólo son para mirar: no dan ni quitan nada, y no tocan la partida.
+- Menú de depuración (Alt+F1) > BICHOS > EN EL CIELO: hace pasar otro cada vez que se pulsa.
+
+**Cómo se probó**: `sky_life_smoke` (nueva: 396 rumbos al azar sin rozar el cristal, un paso entero de cada uno, el Núcleo),
+además de `updates`, `boot`, `progression`, `localization`, `settings`, `loop`, `debug_menu` y `world_fx`. Capturas de día, al
+atardecer y de noche con `tests/tools/sky_life_shots.gd`. Coste mientras pasan: de 2 a 11 draw calls y de 6.000 a 28.000
+triángulos; con el cielo vacío, nada. Sin medir en una Steam Deck ni con gráfica de verdad.
+
+![Las seis criaturas](docs/capturas/criaturas_cielo.jpg)
+
+![En movimiento](docs/capturas/criaturas_cielo.gif)
+
 ## 2026-12-26 · Constelaciones reales, un cañón estelar gigante y el sol pega el doble
 
 **Qué cambia** (pedido del equipo: "el cañón estelar me refería al cielo de verdad y es muy poco espectacular aún y el sol sigue

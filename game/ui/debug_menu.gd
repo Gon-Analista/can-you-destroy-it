@@ -272,6 +272,7 @@ func _build() -> void:
 	_button(row, tr("DESBLOQUEAR TODAS"), _unlock_runes)
 	row = _row(box, tr("BICHOS"))
 	_button(row, tr("APARECER 5"), _spawn_critters)
+	_button(row, tr("EN EL CIELO"), _summon_sky_visitor)
 	row = _row(box, tr("IR A"))
 	_button(row, tr("SANTUARIO"), _warp.bind(&"sanctum"))
 	_button(row, tr("PILÓN"), _warp.bind(&"pylon"))
@@ -663,6 +664,15 @@ func _spawn_critters() -> void:
 	var herd: CritterHerd = CritterHerd.instance()
 	var n: int = herd.spawn_in_front(5) if herd else 0
 	_feedback(tr("¡%d BICHOS!") % n, PICKUP_SFX if n > 0 else DENY_SFX)
+
+
+## Algo cruza el cielo por donde se mira (cada pulsación, otra criatura).
+func _summon_sky_visitor() -> void:
+	var sky: SkyLife = SkyLife.instance()
+	var found: bool = sky != null and sky.summon() != &""
+	_feedback(
+		tr("¡MIRA AL CIELO!") if found else tr("CIELO VACÍO"), PICKUP_SFX if found else DENY_SFX
+	)
 
 
 ## Teletransporte delante del Santuario, del Pilón o del cristal, mirándolo.
