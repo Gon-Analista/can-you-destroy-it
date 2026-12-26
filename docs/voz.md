@@ -5,8 +5,9 @@ elementos. En una combinación las manos toman los elementos que haga falta y se
 suelta antes). Las teclas de siempre siguen valiendo. Todo se reconoce en el PC del jugador: el sonido no se envía ni se
 guarda.
 
-Viene **apagado**, porque encenderlo abre el micrófono y baja 95 MB: Opciones, Controles, HECHIZOS POR VOZ. Sólo en Windows de
-64 bits.
+Viene **encendido** (se apaga en Opciones, Controles). La carpeta de voz, de 95 MB, se baja sola de fondo la primera vez que se
+abre el juego, y al estar lista se avisa una vez de que se puede hablar. Sólo en Windows de 64 bits. Sin micrófono o sin
+internet se dice unos segundos y se juega como siempre.
 
 ## Cómo funciona
 
@@ -85,8 +86,8 @@ Medido frase a frase con 6 voces **sintéticas** a tres velocidades.
 ## Entrega
 
 - **El código** llega como siempre: con la actualización automática y con Parzel, que en `game/` sólo ve GDScript.
-- **La carpeta de voz** es una versión aparte de GitHub (`voz-2`, `voz-windows.zip`). La baja `VoicePack` al encender la opción,
-  comprueba su huella (SHA-256) y sólo la usa si está entera. Si falla, el micrófono sale tachado; se reintenta apagando y
+- **La carpeta de voz** es una versión aparte de GitHub (`voz-2`, `voz-windows.zip`). La baja `VoicePack` desde el
+  título, después de buscar actualizaciones; comprueba su huella (SHA-256) y sólo la usa si está entera. Si falla, el micrófono sale tachado unos segundos; se reintenta apagando y
   encendiendo la opción o al volver a jugar.
 
 `.github/workflows/voz.yml` la compila, la prueba en Windows, la publica si su número es nuevo y comprueba que se baja. **Una

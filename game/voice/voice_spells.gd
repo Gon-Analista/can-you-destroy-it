@@ -2,15 +2,17 @@ class_name VoiceSpells
 extends Node
 ## Hechizos por voz: se dice el nombre de un hechizo y sale, sin tecla: un Arte, una combinación
 ## (Bola de Fuego) o un elemento (Rayo). Escucha mientras se juega, no en los menús ni con otra
-## ventana delante. Se enciende en Opciones, que baja la carpeta de voz (`VoicePack`) la primera
-## vez; las teclas de siempre siguen valiendo. Hijo de `SpellCaster`. El sonido no sale del
-## ordenador ni se guarda.
+## ventana delante. Viene encendido (se apaga en Opciones); la carpeta de voz la baja `VoicePack`
+## al abrir el juego la primera vez. Las teclas de siempre siguen valiendo. Hijo de
+## `SpellCaster`. El sonido no sale del ordenador ni se guarda.
 
 ## Se ha dicho el nombre de un hechizo (`known`: y se puede lanzar).
 signal heard(spell: Resource, known: bool)
 
 enum State { OFF, DOWNLOADING, FAILED, LOADING, READY, NO_MIC }
 
+## Clave en `Progression.learned`.
+const TOLD: StringName = &"voice"
 ## Otras formas de entender un nombre.
 const ALIASES: Dictionary[String, String] = {
 	"arcana": "arcano",
@@ -69,6 +71,7 @@ var _worker: VoiceEarWorker
 var _phrases: Dictionary[String, Resource] = {}
 var _doom_words: PackedStringArray = []
 var _focused: bool = true
+var _announced: bool = false
 
 
 func setup(p_caster: SpellCaster) -> void:
@@ -94,7 +97,18 @@ func _notification(what: int) -> void:
 
 func _process(_delta: float) -> void:
 	if _worker:
-		_worker.active = is_listening()
+		var listening: bool = is_listening()
+		_worker.active = listening
+		if listening and not _announced:
+			_announced = true
+			_announce()
+
+
+## Una vez por partida: que se puede hablar y que se puede apagar.
+func _announce() -> void:
+	if GameState.progression.times(TOLD) == 0:
+		GameState.progression.learn(TOLD)
+		Events.hint.emit(tr("DI UN HECHIZO Y SALE. SE APAGA EN OPCIONES"), Color("#7fe8ff"))
 
 
 ## Lo que se diga ahora puede lanzar un hechizo.

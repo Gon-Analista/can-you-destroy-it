@@ -9,6 +9,8 @@ const C_HEAR := Color("#7fe8ff")
 const C_OK := Color("#ffd27a")
 const C_FAIL := Color("#ff5a4a")
 const SHOW_SEC: float = 1.4
+## Si no funciona se dice un momento y se quita: hay quien no tiene micrófono.
+const BROKEN_SEC: float = 6.0
 ## Volumen a partir del que se enciende.
 const HEAR_LEVEL: float = 0.04
 ## Altura del nombre bajo la mira y sitio del micrófono desde la esquina, sobre "ESC: MENÚ".
@@ -23,6 +25,7 @@ var voice: VoiceSpells:
 var _name: String = ""
 var _color: Color = C_OK
 var _left: float = 0.0
+var _broken_for: float = 0.0
 
 
 func _ready() -> void:
@@ -37,7 +40,8 @@ func _on_heard(spell: Resource, known: bool) -> void:
 
 
 func _process(delta: float) -> void:
-	visible = voice != null and voice.state != VoiceSpells.State.OFF
+	_broken_for = _broken_for + delta if voice != null and _broken() else 0.0
+	visible = (voice != null and voice.state != VoiceSpells.State.OFF and _broken_for < BROKEN_SEC)
 	if visible:
 		_left = maxf(0.0, _left - HitStop.real(delta))
 		queue_redraw()

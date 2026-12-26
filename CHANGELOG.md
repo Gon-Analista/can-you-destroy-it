@@ -2,6 +2,18 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-26 · La voz, encendida de serie
+
+**Qué cambia** (pedido del equipo: "¿por qué tiene que activar los comandos de voz el jugador y descargarlo? que esté por
+defecto").
+
+- **Los hechizos por voz vienen encendidos**, también para quien ya tenía el juego. Se apagan en Opciones, Controles.
+- **La carpeta de voz (95 MB) se baja sola** la primera vez que se abre el juego, de fondo: se puede ir jugando. Al estar lista, un
+  aviso dice una sola vez que se puede hablar.
+- **Sin micrófono o sin internet** se avisa unos segundos y se juega como siempre.
+
+**Cómo se probó:** `settings_smoke`, `voice_smoke` y `voice_pack_smoke` (en Windows, la descarga como al abrir el juego).
+
 ## 2026-12-26 · El inglés, a la vista y completo
 
 **Qué cambia** (pedido del equipo: "hay que dar opcion de jugar en ingles").
