@@ -59,8 +59,7 @@ pruebas de humo y `pack_check` sobre el paquete exportado. Partidas que se juega
 sin perder ninguno y los hechizos hacen entre el 56 y el 94 % del daño (el día 13, el 42 %); disparando tres veces más despacio
 repite el día 13. En el modo del cristal, `balance_sim` a ritmo normal acaba en 155
 minutos (antes 167); el rato más largo sin poder comprar nada pasa de 364 a 464 s, y en la primera hora baja de 200 a 166 s.
-**Pendiente:** los sueltos persiguen al mago pero aún no le pegan: el ataque llega con la mejora de los monstruos. Que lo juegue una
-persona.
+**Pendiente:** que lo juegue una persona.
 
 ## 2026-12-26 · Todos los iconos, rehechos
 
