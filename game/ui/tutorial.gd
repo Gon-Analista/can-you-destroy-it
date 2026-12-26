@@ -10,6 +10,7 @@ extends Control
 ##    lee al señalarla (los botones no se explican).
 ## 5. Junta maná para Potencia y la primera mejora de Bola de Fuego, que se compran mirando al
 ##    cielo (Tab): el cielo se abre por la estrella que toca.
+## 6. Recomienda la Bolsa de aprendiz y termina.
 ## El panel dice QUÉ hacer; el CÓMO de cada tecla lo enseña el aviso junto a la mira cuando toca
 ## (y deja de hacerlo cuando ya se sabe), y la guía de objetivos (`ObjectiveGuide`) dice ADÓNDE
 ## ir. Así ninguna instrucción se repite. Cada paso avanza con lo que pasa de verdad en el juego
