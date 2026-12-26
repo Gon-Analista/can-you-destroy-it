@@ -18,7 +18,7 @@ ayudar nada más").
   del camino, la mitad, y los sueños que las mejoran dan menos. A cambio, contra la horda tus hechizos hacen un 30 % más y **acertar devuelve Reserva**: se puede seguir
   lanzando. Al acabar el día se ve qué parte del daño fue tuya.
 - **Se le puede dar a lo que golpea la puerta**: la barrera sale por delante de la muralla y el pretil deja asomarse. Antes el muro
-  los tapaba y sólo llegaban las torretas.
+  los tapaba salvo pegado al borde.
 - **Arreglado: el Plasma y la Tormenta de Arena no hacían daño** al apuntar justo a un bicho de la horda.
 - **La alfombra de la alcoba** y el aro de los solares ya no parpadean: tenían dos caras a la misma altura.
 - El día 5 (Rey Gelatón) y los días 8, 9 y del 11 al 15 traen una horda algo más ligera, porque las torretas ya no la frenan tanto.
