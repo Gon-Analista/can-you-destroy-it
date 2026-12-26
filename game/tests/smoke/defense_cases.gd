@@ -359,6 +359,11 @@ func _check_strays() -> void:
 	_game._player.global_position = at
 	_pass(1.0)
 	_check(hunter.hunting, "si ve al mago en el prado, va a por él")
+	var blows: int = _game.horde.mage.hits
+	for i: int in 90:
+		_game._player.global_position = at
+		_pass(STEP)
+	_check(_game.horde.mage.hits > blows, "y al alcanzarlo le pega")
 	_game._player.global_position = at + Vector3.UP * 8.0
 	_pass(0.2)
 	_check(not hunter.hunting, "volando no lo alcanza")
