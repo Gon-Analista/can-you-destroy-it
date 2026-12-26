@@ -3,6 +3,7 @@ extends SceneTree
 ## xvfb-run godot --path game --resolution 1280x720 --fixed-fps 30 --script
 ##   res://tests/tools/doom_shots.gd -- --autoplay --no-cast --out=/tmp/doom
 ##   [--every=3] [--from=0] [--to=31] [--parts=scroll,hold,doom] [--wait=260] [--calm]
+## `--scroll`, `--learn`: fotogramas de la caída y del rótulo al cogerlo.
 ## `--from` y `--to`: segundos de DOOM que se dibujan (el resto se simula sin dibujar).
 ## No toca la partida guardada (SaveSystem no guarda con --script).
 
@@ -42,6 +43,7 @@ func _run() -> void:
 	print("cargado en %.0f s" % (Time.get_ticks_msec() / 1000.0))
 	# Sin ratón atrapado (xvfb), se juega con el ratón libre: si no, no hay hechizos.
 	(load("res://ui/free_mouse.gd") as GDScript).set(&"active", true)
+	(main.get_node(^"HUDLayer/Hud/FreeMouse") as CanvasItem).modulate.a = 0.0
 	var director: Node = main.get_node(^"EndingDirector")
 	var player: Node3D = main.get_node(^"WorldView/WorldViewport/Player")
 	var p := Vector3(-3.0, 0.0, 84.0)
@@ -59,7 +61,7 @@ func _run() -> void:
 		await _shoot(30)
 	scroll.call(&"take")
 	if parts.has("hold"):
-		await _shoot(150)
+		await _shoot(int(_arg("learn", "150")))
 	else:
 		await _skip(200)
 	var doom: Node = director.call(&"doom")

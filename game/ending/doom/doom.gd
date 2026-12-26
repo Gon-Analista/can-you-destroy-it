@@ -46,6 +46,15 @@ const SHOTS: Array[Array] = [
 	[12.0, Vector3(0.0, 0.02, 0.1), Vector3.ZERO, 1.0, 0.8],
 ]
 
+## Color de la imagen desde que se abre el agujero.
+const GRADE: Dictionary[StringName, Variant] = {
+	&"tonemap_mode": Environment.TONE_MAPPER_ACES,
+	&"adjustment_color_correction": null,
+	&"adjustment_saturation": 1.3,
+	&"adjustment_contrast": 1.08,
+	&"adjustment_brightness": 1.0,
+}
+
 var state: State = State.IDLE
 
 var _main: Main
@@ -70,7 +79,7 @@ var _start: Vector3
 var _glare: OmniLight3D
 ## El entorno es un recurso de la escena, que sobrevive a recargarla: se deja como estaba.
 var _env: Environment
-var _tonemap: int = -1
+var _env_was: Dictionary[StringName, Variant] = {}
 
 
 func setup(main: Main, world: SubViewport, player: Player, hud: Hud, day_night: DayNight) -> void:
@@ -326,10 +335,11 @@ func _open_hole() -> void:
 	_day_night.set_process(false)
 	_glare.global_position = _at
 	_glare.visible = true
-	# AgX lava los naranjas del disco; ACES los deja arder. El cambio lo tapa el fogonazo.
+	# AgX y el color de la noche lavan los naranjas del disco. El cambio lo tapa el fogonazo.
 	_env = _environment()
-	_tonemap = _env.tonemap_mode
-	_env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	for key: StringName in GRADE:
+		_env_was[key] = _env.get(key)
+		_env.set(key, GRADE[key])
 	# Lo que el remolino saca de su sitio no puede recortarse por donde estaba.
 	for n: Node in _world.find_children("*", "GeometryInstance3D", true, false):
 		var g: GeometryInstance3D = n
@@ -354,7 +364,7 @@ func _environment() -> Environment:
 
 ## El día se apaga: queda la brasa del disco como única luz.
 func _darken(k: float) -> void:
-	var env: Environment = (_world.get_node(^"WorldEnvironment") as WorldEnvironment).environment
+	var env: Environment = _environment()
 	env.ambient_light_color = env.ambient_light_color.lerp(Color(0.42, 0.13, 0.2), k * 0.2)
 	env.ambient_light_energy = lerpf(env.ambient_light_energy, 0.42, k * 0.2)
 	env.fog_light_color = env.fog_light_color.lerp(Color(0.16, 0.02, 0.03), k * 0.2)
@@ -441,6 +451,6 @@ func warm_up(at: Vector3) -> void:
 
 
 func _exit_tree() -> void:
-	if _tonemap >= 0:
-		_env.tonemap_mode = _tonemap as Environment.ToneMapper
+	for key: StringName in _env_was:
+		_env.set(key, _env_was[key])
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Ambience"), false)

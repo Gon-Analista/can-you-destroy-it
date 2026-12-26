@@ -53,7 +53,7 @@ vec3 doom_ember(vec3 p, vec3 c) {
 	float b = sin(p.z * 0.29 + sin(p.x * 0.23 - p.y * 0.17) * 2.3);
 	float crack = 1.0 - smoothstep(0.0, 0.16, min(abs(a), abs(b)));
 	float tone = dot(c, vec3(0.3, 0.55, 0.15));
-	vec3 lit = tone * vec3(1.5, 0.42, 0.16) * smoothstep(0.0, 0.25, k);
+	vec3 lit = tone * vec3(1.1, 0.3, 0.09) * smoothstep(0.0, 0.25, k);
 	return lit + vec3(2.4, 0.42, 0.04) * crack * smoothstep(0.03, 0.3, k);
 }
 
