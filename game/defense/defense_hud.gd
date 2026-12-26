@@ -251,13 +251,13 @@ func _tick_census() -> void:
 	var i: int = 0
 	if on:
 		var c: Dictionary[FoeDef, int] = plan.census(cfg)
-		var w: float = 46.0
+		var w: float = 52.0
 		var x: float = 320.0 - float(c.size()) * w * 0.5
 		for f: FoeDef in c:
 			if i >= _census.size():
 				break
 			_census[i].text = "x%d" % c[f]
-			_census[i].position = Vector2(roundf(x + float(i) * w) + 24.0, 38.0)
+			_census[i].position = Vector2(roundf(x + float(i) * w) + 28.0, 38.0)
 			_census[i].visible = true
 			i += 1
 	for k: int in range(i, _census.size()):
@@ -350,7 +350,7 @@ func _draw_census() -> void:
 	for f: FoeDef in plan.census(cfg):
 		if i >= _census.size():
 			break
-		var at: Vector2 = _census[i].position + Vector2(-13.0, 4.0)
+		var at: Vector2 = _census[i].position + Vector2(-15.0, 4.0)
 		_draw_foe_icon(f, at)
 		i += 1
 
