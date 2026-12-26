@@ -40,6 +40,12 @@ encienden) y `arts_sky_smoke` (de espaldas al cristal, el cañón lo encuentra),
 partida con sonido.
 **Pendiente:** que el equipo los oiga y los vea en su equipo.
 
+![Cruel Sun y su marcador](docs/capturas/arte_sol.jpg)
+
+![La salva de Orión](docs/capturas/arte_constelacion.jpg)
+
+![El disparo final](docs/capturas/arte_canon_estelar.jpg)
+
 ## 2026-12-26 · La voz, encendida de serie
 
 **Qué cambia** (pedido del equipo: "¿por qué tiene que activar los comandos de voz el jugador y descargarlo? que esté por
