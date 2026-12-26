@@ -16,6 +16,9 @@ func run() -> bool:
 	_check_models()
 	_check_save()
 	await _open()
+	await _check_lesson()
+	_check_share()
+	await _check_lean()
 	_check_roles()
 	_check_armor()
 	_check_king()
@@ -27,6 +30,7 @@ func run() -> bool:
 
 func run_spells() -> bool:
 	await _open()
+	await _check_beams()
 	await _check_recipes()
 	await _check_arts()
 	await _close()
@@ -191,6 +195,91 @@ func _hit(f: Foe, amount: float, element: StringName = &"spark") -> int:
 	return f.hurt(amount, Critter.Flavor.FIRE, element, true, Vector3.FORWARD)
 
 
+func _stand(at: Vector3) -> void:
+	_game._player.global_position = at
+	_game._player.velocity = Vector3.ZERO
+	for i: int in 3:
+		await get_tree().process_frame
+
+
+func _press_f() -> void:
+	var e := InputEventAction.new()
+	e.action = &"interact"
+	e.pressed = true
+	# Sin ventana no hay mira que capturar: como si se jugara con el ratón suelto.
+	FreeMouse.active = true
+	_game.sites._input(e)
+	FreeMouse.active = false
+
+
+## La primera noche, paso a paso: la cama espera, la torre del haz se levanta con F, las estrellas y
+## a dormir. Y todo solar contesta a F desde abajo y desde arriba.
+func _check_lesson() -> void:
+	var run: DefenseRun = _game.run
+	var sites: FortSites = _game.sites
+	var lesson: FirstNight = _game._lesson
+	await _stand(FortLayout.WAKE)
+	_check(sites.current == null, "al despertar, F no duerme sin querer")
+	_check(lesson.step == FirstNight.Step.BUILD and lesson.text != "", "lo primero, una torreta")
+	_check(lesson._beam.visible, "con su haz de luz")
+	await _stand(FortLayout.BED + Vector3(0.0, 0.2, 1.9))
+	_check(sites.current != null and sites.current.kind == FortSites.Kind.BED, "junto a la cama")
+	_press_f()
+	_check(_game.phase == Defense.Phase.NIGHT, "la cama espera a que se levante algo")
+	for i: int in DefenseRun.TURRETS:
+		var c: Vector3 = FortLayout.corner_frame(i).origin
+		await _stand(c * 0.82 + Vector3.UP * 0.2)
+		_check(sites.on_empty_plot() and sites.current.index == i, "solar %d desde el patio" % i)
+		await _stand(c * 0.95 + Vector3.UP * (FortLayout.WALK_Y + 0.1))
+		_check(sites.on_empty_plot() and sites.current.index == i, "solar %d desde arriba" % i)
+	await _stand(FortLayout.corner_frame(FirstNight.FIRST_PLOT).origin * 0.82 + Vector3.UP * 0.2)
+	_press_f()
+	_check(run.turret_types[FirstNight.FIRST_PLOT] >= 0, "F levanta la primera torreta")
+	await _stand(FortLayout.WAKE)
+	_check(lesson.step == FirstNight.Step.STARS, "luego, las estrellas")
+	Events.grimoire_opened.emit()
+	await _stand(FortLayout.WAKE)
+	_check(lesson.step == FirstNight.Step.SLEEP and not sites.bed_waits, "y a dormir")
+	# De día, el solar vacío dice por qué no se construye.
+	run.night = false
+	await _stand(FortLayout.trap_at(0) + Vector3.UP * 0.2)
+	_check(sites.current == null and sites.prompt() != "", "de día, el círculo se explica")
+	run.night = true
+
+
+## Lo que pesa cada uno: los hechizos cuentan para el mago y le devuelven Reserva; una torreta a
+## tope pega bastante menos que una mano.
+func _check_share() -> void:
+	var f: Foe = _start(&"trol", 40.0)
+	GameState.reserve.value = 10.0
+	_game.fort.smite(f, 6.0, Critter.Flavor.EARTH, &"earth", Vector3.UP)
+	_check(is_equal_approx(GameState.reserve.value, 10.0), "el castillo no devuelve Reserva")
+	_hit(f, 6.0)
+	_check(GameState.reserve.value > 12.0, "acertar devuelve Reserva")
+	_check(is_equal_approx(_game.horde.mage_ratio(), 0.5), "el daño se reparte bien")
+	var top: int = CFG.turret_power.size() - 1
+	for t: TurretDef in CFG.turrets:
+		var dps: float = t.power * CFG.turret_power[top] * CFG.turret_haste[top] / t.interval_sec
+		_check(dps < 0.5, "%s a tope ayuda, no gana (%.2f golpes/s)" % [t.id, dps])
+
+
+## Asomado al adarve se ve (y se le da) a quien golpea la puerta, también desde las esquinas.
+func _check_lean() -> void:
+	var foes: Array[Foe] = [_start(&"grumo", 32.0)]
+	for i: int in 3:
+		foes.append(_game.horde.send(CFG.foe(&"grumo"), 0, 32.0))
+	_pass(6.0)
+	for i: int in 3:
+		await get_tree().physics_frame
+	var space: PhysicsDirectSpaceState3D = _game._player.get_world_3d().direct_space_state
+	for x: float in [-12.0, -2.5, 0.0, 2.5, 12.0]:
+		var out: float = 2.4 if absf(x) > 10.0 else 0.8
+		var eye := Vector3(x, FortLayout.WALK_Y + 1.6, FortLayout.APOTHEM + out)
+		for f: Foe in foes:
+			var q := PhysicsRayQueryParameters3D.create(eye, f.center(), 1)
+			_check(space.intersect_ray(q).is_empty(), "desde x=%.1f se le da" % x)
+
+
 ## Cada papel llega y le hace algo al castillo; el que vuela, a la torre con la puerta en pie.
 func _check_roles() -> void:
 	for def: FoeDef in CFG.foes:
@@ -329,6 +418,34 @@ func _lost(foes: Array[Foe]) -> float:
 	for f: Foe in foes:
 		n += 1.0e7 - f.hp
 	return n
+
+
+## Los que siguen la mira (Plasma y Tormenta de Arena), apuntados justo a un bicho y sin que quede
+## nada en marcha de otro hechizo que haga el daño por ellos.
+func _check_beams() -> void:
+	var caster: SpellCaster = _game._player.get_caster()
+	for id: StringName in [&"awaken_frost", &"awaken_bolt", &"awaken_earth", &"awaken_wind"]:
+		GameState.progression.upgrade_levels[id] = 1
+	caster.set_debug_level(8)
+	_look_at(_stage(52.0)[0])
+	await _until(func() -> bool: return false, 0.7)
+	for r: SpellRecipe in SpellCaster.RECIPES:
+		if r.is_reaction or r.elements.size() != 2:
+			continue
+		if r.delivery not in [SpellRecipe.Delivery.BEAM, SpellRecipe.Delivery.TWISTER]:
+			continue
+		var foes: Array[Foe] = _stage(52.0)
+		for h: int in 2:
+			for k: int in SpellCaster.ELEMENTS.size():
+				if SpellCaster.ELEMENTS[k].id == r.elements[h]:
+					caster.hand_element[h] = k
+		await _settle(caster, foes[0])
+		_check(caster.try_begin_combine(), "%s: se juntan las manos" % r.id)
+		await get_tree().create_timer(r.charge_sec + 0.2).timeout
+		caster.try_release_combine()
+		await _until(func() -> bool: return _lost(foes) > 0.0, 5.0)
+		_check(_lost(foes) > 0.0, "%s apuntada a un bicho le hace daño" % r.id)
+		await get_tree().create_timer(3.0 + r.beam_sec).timeout
 
 
 func _check_recipes() -> void:

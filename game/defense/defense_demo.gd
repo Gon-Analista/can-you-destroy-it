@@ -12,6 +12,9 @@ extends Node
 ## --fixed-fps); --quit=s sale; --hold=s carga y suelta combinados; --dream-open enseña
 ## los sueños.
 
+## Cada cuánto suelta el bot un combinado (s).
+const COMBO_EVERY: float = 3.0
+
 var game: Defense
 var player: Player
 var hud: Hud
@@ -22,6 +25,7 @@ var _weak: float = 1.0
 var _days_left: int = 999
 var _fire_t: float = 0.0
 var _charge_t: float = 0.0
+var _combo_t: float = 0.0
 var _side: int = 0
 var _night_t: float = 0.0
 var _was: Defense.Phase = Defense.Phase.NIGHT
@@ -222,7 +226,7 @@ func _changed() -> void:
 	if _was == Defense.Phase.DAY:
 		print(
 			(
-				"DIA %d %s en %.0f s  torre %.0f%%  puertas %s  mano %d  mana %d  piedra %d"
+				"DIA %d %s en %.0f s  torre %.0f%%  puertas %s  mano %d  mana %d  piedra %d  mago %.0f%%"
 				% [
 					run.day - int(game.phase == Defense.Phase.DUSK),
 					"GANADO" if game.phase == Defense.Phase.DUSK else "PERDIDO",
@@ -231,7 +235,8 @@ func _changed() -> void:
 					game.fort.gates.map(func(g: FortGate) -> int: return roundi(g.ratio() * 100.0)),
 					roundi(game.fort.hand_damage),
 					GameState.progression.mana,
-					run.stone
+					run.stone,
+					game.horde.mage_ratio() * 100.0
 				]
 			)
 		)
@@ -317,7 +322,10 @@ func _fight(delta: float) -> void:
 		return
 	if not _fixed:
 		var d: Vector3 = FortLayout.road_dir(danger.road)
-		player.global_position = d * FortLayout.APOTHEM + Vector3.UP * (FortLayout.WALK_Y + 0.05)
+		# Asomado al pretil de fuera; si ya han entrado, al borde de dentro.
+		var inside: bool = danger.global_position.dot(d) < FortLayout.APOTHEM
+		var at_r: float = FortLayout.APOTHEM + (-0.9 if inside else 0.9)
+		player.global_position = d * at_r + Vector3.UP * (FortLayout.WALK_Y + 0.05)
 		player.velocity = Vector3.ZERO
 		if game.run.stone >= game.cfg.rebuild_cost and not game.fort.gate_up(danger.road):
 			game.run.pay(game.cfg.rebuild_cost)
@@ -337,12 +345,15 @@ func _fight(delta: float) -> void:
 			_fire_t = 0.25 * _weak
 		return
 	_fire_t -= delta
+	_combo_t -= delta
 	if _fire_t > 0.0:
 		return
-	_fire_t = 0.16 * _weak
-	if GameState.reserve.ratio() > 0.45 and _side % 6 == 0 and caster.try_begin_combine():
-		_charge_t = 0.0
-		_side += 1
+	if _combo_t <= 0.0 and GameState.reserve.ratio() > 0.45 and caster.recipe_for_hands() != null:
+		# Con maná de sobra, un combinado: se espera a tener libres las dos manos.
+		if caster.try_begin_combine():
+			_charge_t = 0.0
+			_combo_t = COMBO_EVERY * sqrt(_weak)
 		return
+	_fire_t = 0.16 * _weak
 	caster.try_cast(_side % 2)
 	_side += 1

@@ -83,8 +83,13 @@ extends Resource
 @export var arcane_share: float = 0.35
 
 @export_group("El mago")
+## Contra la horda sus hechizos pegan esto de más: la defensa es él; el castillo sólo ayuda.
+@export var mage_power: float = 1.3
 ## Lo que le quita de la Reserva un golpe de la horda.
 @export var player_drain: float = 12.0
+## Reserva que devuelven los hechizos por cada vida de trasgo que quitan: acertar deja seguir
+## lanzando. Lo que mata el castillo no devuelve nada.
+@export var reserve_per_foe: float = 14.0
 
 
 func at_day(table: PackedFloat32Array, day: int, growth: float) -> float:

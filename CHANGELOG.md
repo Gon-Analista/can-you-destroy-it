@@ -2,6 +2,37 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-26 · La primera noche se entiende y la defensa eres tú
+
+**Qué cambia** (pedido del equipo: "no entiendo el tutorial de construir la primera torre, me acerqué a esos círculos pero no pude
+hacer nada", "se bugea esa alfombra", "el modo de juego debe ser más que nada tu poder contra los bichos [...] las torres deben
+ayudar nada más").
+
+- **La primera noche va paso a paso**: un cartel dice qué toca (1/3 torreta, 2/3 estrellas, 3/3 dormir) y un haz de luz, una flecha
+  y los metros dicen dónde. Antes se despertaba al lado de la cama con `[F] DORMIR` delante: el F de "levanta una torreta con F"
+  saltaba la noche entera, y de día los círculos no hacen nada. Ahora la cama espera a que se levante algo y no estorba al
+  despertar.
+- **Los círculos siempre contestan**: de día dicen que se construye de noche; sin piedra, cuánta falta. Al alba, el cartel lleva a
+  la muralla y dice que disparar es cosa tuya.
+- **Las torretas ayudan, no ganan**: pegan un tercio de lo que pegaban (siguen frenando, aturdiendo y parando voladores), las runas
+  del camino, la mitad, y los sueños que las mejoran dan menos. A cambio, contra la horda tus hechizos hacen un 30 % más y **acertar devuelve Reserva**: se puede seguir
+  lanzando. Al acabar el día se ve qué parte del daño fue tuya.
+- **Se le puede dar a lo que golpea la puerta**: la barrera sale por delante de la muralla y el pretil deja asomarse. Antes el muro
+  los tapaba salvo pegado al borde.
+- **Arreglado: el Plasma y la Tormenta de Arena no hacían daño** al apuntar justo a un bicho de la horda.
+- **La alfombra de la alcoba** y el aro de los solares ya no parpadean: tenían dos caras a la misma altura.
+- El día 5 (Rey Gelatón) y los días 8, 9 y del 11 al 15 traen una horda algo más ligera, porque las torretas ya no la frenan tanto.
+
+![La primera noche](docs/capturas/defensa_primera_noche.jpg)
+![La alfombra](docs/capturas/defensa_alfombra.jpg)
+
+**Cómo se probó:** `defense_smoke` recorre la lección con la tecla F, comprueba los seis solares desde el patio y desde arriba, que
+desde el adarve y las esquinas se ve a quien golpea la puerta y que ninguna torreta a tope llega a medio golpe de mano por segundo;
+`defense_spells_smoke` apunta los haces justo a un bicho. Partidas que se juegan solas: a ritmo normal gana los
+quince días sin perder ninguno y los hechizos hacen entre el 73 y el 100 % del daño (el día 13, la mitad); antes había días en que
+las torretas hacían más de la mitad. Disparando muy despacio pierde y repite algún día (5, 9 y 15).
+**Pendiente:** que lo juegue una persona; el bot mide el reparto, no si se entiende.
+
 ## 2026-12-26 · Las constelaciones, esculpidas
 
 **Qué cambia** (pedido del equipo, con una captura del Ciervo: "esa constelacion se ve muy feita").

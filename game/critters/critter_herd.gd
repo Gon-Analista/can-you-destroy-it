@@ -75,6 +75,9 @@ static func beam(hit: SpellHit, aim: Dictionary) -> bool:
 	var node: Node = aim["collider"]
 	if _instance == null or node == null or not node.has_meta(&"critter"):
 		return false
+	# Los de la horda (modo de defensa) reciben el haz como si fueran cristal, a mordiscos.
+	if node.has_meta(&"mother_crystal"):
+		return false
 	hit.position = aim["position"]
 	_instance.on_spell_arrived(hit, node)
 	return true

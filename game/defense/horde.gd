@@ -70,6 +70,9 @@ var mana_per_weight: float = 1.0
 
 ## Por debajo de esta parte de su vida, revientan (sueño Último suspiro; a los gigantes no).
 var execute_at: float = 0.0
+## Vida que hoy le han quitado a la horda los hechizos y el castillo (torretas, runas y sueños).
+var mage_share: float = 0.0
+var castle_share: float = 0.0
 
 var _foes: Array[Foe] = []
 var _alive: Array[Foe] = []
@@ -239,6 +242,8 @@ func start_day(day: int, plan: WavePlan) -> void:
 	day_damage = pow(cfg.foe_damage_growth, float(day - 1))
 	mana_per_weight = float(cfg.day_mana(day)) / maxf(plan.total_weight, 1.0)
 	_mana_rest = 0.0
+	mage_share = 0.0
+	castle_share = 0.0
 
 
 func _free_foe() -> Foe:
@@ -317,6 +322,20 @@ static func _tier(el: ElementDef, level: int) -> SpellTier:
 
 func count_damage(n: int) -> void:
 	target.dealt += n
+
+
+## Vida que ha perdido la horda hoy: la que quitan los hechizos y la que quita el castillo.
+func tally(lost: float, castle: bool) -> void:
+	if castle:
+		castle_share += lost
+	else:
+		mage_share += lost
+		GameState.reserve.refund(cfg.reserve_per_foe * lost / maxf(day_hp, 1.0))
+
+
+## Qué parte del daño de hoy es del mago (0..1).
+func mage_ratio() -> float:
+	return mage_share / maxf(mage_share + castle_share, 0.001)
 
 
 ## La armadura salta por los aires.
@@ -413,7 +432,7 @@ func _hurl(f: Foe, dmg: float, at_keep: bool) -> void:
 		if g.at_keep:
 			g.to = d * (FortLayout.KEEP_HALF + 1.0) + Vector3.UP * _rng.randf_range(3.5, 7.0)
 		else:
-			g.to = d * (FortLayout.APOTHEM + FortLayout.WALL_FRONT) + Vector3.UP * 2.0
+			g.to = d * FortLayout.WARD_R + Vector3.UP * 2.0
 		g.mesh.global_position = g.from
 		g.mesh.visible = true
 		AudioDirector.play_sfx(LAUNCH_SFX, -4.0, 0.8)
@@ -429,7 +448,7 @@ func inhale(f: Foe) -> void:
 func breathe(f: Foe, at_keep: bool, first: bool) -> void:
 	var from: Vector3 = f.mouth_at()
 	var d: Vector3 = FortLayout.road_dir(f.road)
-	var to: Vector3 = d * (FortLayout.APOTHEM + FortLayout.WALL_FRONT) + Vector3.UP * 1.8
+	var to: Vector3 = d * FortLayout.WARD_R + Vector3.UP * 1.8
 	if at_keep:
 		to = d * (FortLayout.KEEP_HALF + 0.5) + Vector3.UP * 3.0
 	_breath.pour(from, to, get_process_delta_time())
@@ -481,7 +500,7 @@ func _spit(f: Foe, dmg: float, at_keep: bool) -> void:
 			g.to = Vector3(d.x * 7.4, _rng.randf_range(2.0, 6.0), d.z * 7.4)
 		else:
 			g.to = (
-				FortLayout.road_dir(f.road) * (FortLayout.APOTHEM + FortLayout.WALL_FRONT)
+				FortLayout.road_dir(f.road) * FortLayout.WARD_R
 				+ FortLayout.road_side(f.road) * _rng.randf_range(-2.0, 2.0)
 				+ Vector3.UP * _rng.randf_range(1.0, 2.8)
 			)
@@ -629,13 +648,13 @@ func _explode(f: Foe, at: Vector3) -> void:
 	_fx.play(at, Vector3.UP, _tier(SPARK, 7), false, 1.4)
 	AudioDirector.play_sfx(BOOM_SFX, -4.0, _rng.randf_range(0.8, 0.95))
 	_shake(0.25)
-	var by_gate: float = f.global_position.dot(FortLayout.road_dir(f.road)) - FortLayout.APOTHEM
+	var by_gate: float = f.global_position.dot(FortLayout.road_dir(f.road)) - FortLayout.WARD_R
 	if by_gate < f.foe.blast_radius + 1.0:
 		var at_keep: bool = by_gate < -3.0
 		_deal(f.foe.damage * day_damage * (1.0 if f.spent else 0.5), f.road, at_keep, at)
 	for o: Foe in foes_near(at, f.foe.blast_radius):
 		var got: int = o.hurt(
-			day_hp * BOMB_TO_FOES, Critter.Flavor.FIRE, &"spark", true, o.center() - at
+			day_hp * BOMB_TO_FOES, Critter.Flavor.FIRE, &"spark", true, o.center() - at, f.by_castle
 		)
 		count_damage(got)
 		Events.crystal_burned.emit(got, o.center() + Vector3.UP * 0.4)

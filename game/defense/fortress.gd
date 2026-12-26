@@ -24,6 +24,9 @@ const FALL_SFX: AudioStream = preload("res://audio/sfx/sfx_titan_crumble_01.ogg"
 ## Los pretiles sólo paran al mago: hechizos y mira pasan por encima.
 const RAIL_LAYER: int = 1 << 5
 const STAIR_Z: float = -2.35
+## Lo que entra el pretil desde el borde de la muralla: poco, para poder asomarse y disparar a lo
+## que golpea la puerta justo debajo.
+const RAIL_BACK: float = 0.05
 
 var run: DefenseRun
 var cfg: DefenseConfig
@@ -162,7 +165,7 @@ func _build_side(s: int) -> void:
 			)
 			_shape(_body, _stair_ramp(side), f)
 	# Pretil de fuera: para al mago, no a los hechizos.
-	_box(_rails, f, Vector3(-w, h, z - 0.35), Vector3(w, h + 1.0, z))
+	_box(_rails, f, Vector3(-w, h, z - RAIL_BACK), Vector3(w, h + 1.0, z + 0.3))
 
 
 ## La escalera, como rampa: sube hacia el centro del paño.
@@ -199,7 +202,7 @@ func _build_corner(i: int) -> void:
 		var seg: Transform3D = f * Transform3D(Basis(Vector3.UP, a), Vector3.ZERO)
 		var r: float = FortLayout.TOWER_R
 		var h: float = FortLayout.WALK_Y
-		_box(_rails, seg, Vector3(-1.0, h, r - 0.3), Vector3(1.0, h + 1.0, r))
+		_box(_rails, seg, Vector3(-1.1, h, r - RAIL_BACK), Vector3(1.1, h + 1.0, r + 0.3))
 
 
 func _build_keep() -> void:
@@ -324,8 +327,14 @@ func heal(amount: float) -> void:
 	keep_changed.emit()
 
 
-## Hace daño a la horda desde el castillo (torretas y runas): cuenta para el mago.
+## Hace daño a la horda desde el castillo (torretas, runas y sueños; `castle` a false si es de un
+## hechizo).
 func smite(
-	foe: Foe, amount: float, flavor: Critter.Flavor, element: StringName, push: Vector3
+	foe: Foe,
+	amount: float,
+	flavor: Critter.Flavor,
+	element: StringName,
+	push: Vector3,
+	castle: bool = true
 ) -> void:
-	horde.count_damage(foe.hurt(amount, flavor, element, true, push))
+	horde.count_damage(foe.hurt(amount, flavor, element, true, push, castle))

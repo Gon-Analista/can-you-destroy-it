@@ -49,16 +49,16 @@ func setup(p_road: int) -> void:
 	_mat = ShaderMaterial.new()
 	_mat.shader = SHADER
 	_mesh.material_override = _mat
-	_mesh.position.z = FortLayout.WALL_FRONT - 0.5
+	_mesh.position.z = FortLayout.WARD_R - FortLayout.APOTHEM
 	_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_mesh)
 	_light = OmniLight3D.new()
-	_light.position = Vector3(0.0, 2.2, FortLayout.WALL_FRONT + 0.8)
+	_light.position = Vector3(0.0, 2.2, FortLayout.WARD_R - FortLayout.APOTHEM + 0.6)
 	_light.omni_range = 8.0
 	_light.shadow_enabled = false
 	add_child(_light)
 	_shards = HdFx.sparks(SHARDS, 9.0, 0.16, PackedColorArray([Color(1.2, 1.7, 2.2), C_FULL]))
-	_shards.position = Vector3(0.0, 1.9, FortLayout.WALL_FRONT)
+	_shards.position = Vector3(0.0, 1.9, FortLayout.WARD_R - FortLayout.APOTHEM)
 	add_child(_shards)
 	_voice = AudioStreamPlayer3D.new()
 	_voice.bus = &"SFX"
@@ -71,13 +71,13 @@ func setup(p_road: int) -> void:
 
 ## El arco de la puerta relleno (medio punto sobre jambas), en su plano.
 static func _arch_mesh() -> ArrayMesh:
-	var pts: PackedVector2Array = [Vector2(-FortLayout.GATE_HALF, 0.0)]
+	var pts: PackedVector2Array = [Vector2(-FortLayout.WARD_HALF, 0.0)]
 	for k: int in 17:
 		var a: float = PI - PI * float(k) / 16.0
 		pts.append(
-			Vector2(cos(a) * FortLayout.GATE_HALF, 2.0 + sin(a) * (FortLayout.GATE_TOP - 1.9))
+			Vector2(cos(a) * FortLayout.WARD_HALF, 2.0 + sin(a) * (FortLayout.GATE_TOP - 1.9))
 		)
-	pts.append(Vector2(FortLayout.GATE_HALF, 0.0))
+	pts.append(Vector2(FortLayout.WARD_HALF, 0.0))
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i: int in Geometry2D.triangulate_polygon(pts):
