@@ -6,12 +6,22 @@ extends SpellArt
 ## vueltas. Al soltarlo (tecla, tiempo o ya con todas las vueltas) llega la calma: el viento se
 ## para, los trozos se afilan y quedan colgados en corona, apuntando; entonces salen todos como
 ## lanzas y el ojo entero se desploma detrás en una columna de aire.
+##
+## Mientras gira, los clics le lanzan el hechizo de esa mano y toda la tormenta se vuelve de su
+## elemento (`charm`): tornado de fuego, ventisca, tormenta eléctrica, de arena o arcana. Cambia lo
+## que se ve, lo que suena y con qué remata, no el daño. El último hechizo manda.
 
 enum Phase { NONE, STORM, CALM, VOLLEY, SLAM, FADE }
 
 const FUNNEL_SHADER: Shader = preload("res://spells/arts/art_funnel.gdshader")
+const GLOW_SHADER: Shader = preload("res://fx/hd/hd_glow.gdshader")
 const PILLAR_SHADER: Shader = preload("res://fx/hd/hd_pillar.gdshader")
 const STORM_LOOP: AudioStream = preload("res://audio/sfx/amb_hurricane_loop.ogg")
+## Lo que tarda el hechizo en llegar al embudo y en tomarlo entero, y lo que hay que esperar para
+## lanzarle otro.
+const CHARM_FLY: float = 0.42
+const CHARM_SEC: float = 1.15
+const CHARM_WAIT: float = 0.35
 const LAP_SFX: AudioStream = preload("res://audio/sfx/sfx_hurricane_lap_01.ogg")
 const CALM_SFX: AudioStream = preload("res://audio/sfx/sfx_hurricane_calm_01.ogg")
 const LANCE_SFX: AudioStream = preload("res://audio/sfx/sfx_hurricane_lance_01.ogg")
@@ -57,6 +67,9 @@ class Lance:
 	var mesh: MeshInstance3D
 	## La lanza de aire y hielo en la que se afila durante la calma.
 	var spear: MeshInstance3D
+	## Las dos que hay, y `spear` es la que toca: de hielo (o luz) y peña.
+	var ice: MeshInstance3D
+	var rock: MeshInstance3D
 	var trail: MeshInstance3D
 	## En el embudo: altura (0..1), ángulo, vueltas por segundo y tamaño.
 	var high: float
@@ -109,11 +122,31 @@ var _pillar: MeshInstance3D
 var _dust: GPUParticles3D
 var _loop: AudioStreamPlayer
 var _gust: float = 0.0
+## Elemento que ha tomado la tormenta (null: viento) y lo que lleva tomado (0..1).
+var _charm: ElementDef
+var _spread: float = 1.0
+## De qué color venía el cielo, y lo teñido que estaba.
+var _was_color: Color
+var _was_tint: float = 0.0
+## El hechizo en vuelo: el elemento, sus segundos (-1: ninguno) y de dónde salió.
+var _thrown: ElementDef
+var _throw_age: float = -1.0
+var _throw_from: Vector3
+var _throw_path: PackedVector3Array = PackedVector3Array()
+var _wait: float = 0.0
+var _orb: MeshInstance3D
+var _orb_trail: MeshInstance3D
+var _arcs: Array[MeshInstance3D] = []
+var _arc_next: float = 0.0
+var _motes: GPUParticles3D
+var _voice: AudioStreamPlayer
+## El aspecto de los golpes con cada elemento: el `SpellTier` del Arte con sus colores.
+var _tiers: Dictionary[StringName, SpellTier] = {}
 
 
 func _ready() -> void:
 	top_level = true
-	var cloth: ArrayMesh = _tube_mesh()
+	var cloth: ArrayMesh = StormLooks.tube(SIDES, STEPS)
 	for i: int in LAYERS:
 		var mi := MeshInstance3D.new()
 		mi.mesh = cloth
@@ -133,21 +166,22 @@ func _ready() -> void:
 		_funnels.append(mi)
 	for i: int in WINDS:
 		_winds.append(_band(5, float(i) * 1.7))
-	var ramp: GradientTexture1D = HdFx.smooth_ramp(def.recipe.tier.trail_ramp)
 	for i: int in MAX_LANCES:
 		var l := Lance.new()
 		l.mesh = MeshInstance3D.new()
 		l.mesh.top_level = true
 		l.mesh.visible = false
 		add_child(l.mesh)
-		l.spear = SpellModel.ice(&"ice_lance")
-		l.spear.top_level = true
-		l.spear.visible = false
-		SpellArt.mat(l.spear).set_shader_parameter(&"ramp", ramp)
-		SpellArt.mat(l.spear).set_shader_parameter(&"intensity", 0.95)
-		SpellArt.mat(l.spear).set_shader_parameter(&"seed", float(i) * 1.3)
-		SpellArt.mat(l.spear).set_shader_parameter(&"behind_hands", 1.0)
-		add_child(l.spear)
+		l.ice = SpellModel.ice(&"ice_lance")
+		SpellArt.mat(l.ice).set_shader_parameter(&"intensity", 0.95)
+		l.rock = SpellModel.boulder(1.0)
+		for spear: MeshInstance3D in [l.ice, l.rock]:
+			spear.top_level = true
+			spear.visible = false
+			SpellArt.mat(spear).set_shader_parameter(&"seed", float(i) * 1.3)
+			SpellArt.mat(spear).set_shader_parameter(&"behind_hands", 1.0)
+			add_child(spear)
+		l.spear = l.ice
 		l.trail = _band(6, float(i))
 		_lances.append(l)
 	_pillar = MeshInstance3D.new()
@@ -174,10 +208,28 @@ func _ready() -> void:
 	_dust.lifetime = 1.6
 	_dust.top_level = true
 	add_child(_dust)
+	_orb = HdFx.quad(GLOW_SHADER, 2.0, 9)
+	SpellArt.mat(_orb).set_shader_parameter(&"rays", 0.6)
+	_orb.top_level = true
+	_orb.visible = false
+	add_child(_orb)
+	_orb_trail = _band(8, 3.0)
+	for i: int in 6:
+		_arcs.append(_band(7, 20.0 + float(i)))
+	_motes = HdFx.embers(110, 1.0, PackedColorArray([def.hot, def.color]))
+	_motes.one_shot = false
+	_motes.explosiveness = 0.0
+	_motes.lifetime = 2.0
+	_motes.top_level = true
+	_motes.visibility_aabb = AABB(Vector3(-200, -60, -200), Vector3(400, 300, 400))
+	add_child(_motes)
 	_loop = AudioStreamPlayer.new()
 	_loop.bus = &"SFX"
 	_loop.stream = STORM_LOOP
 	add_child(_loop)
+	_voice = AudioStreamPlayer.new()
+	_voice.bus = &"SFX"
+	add_child(_voice)
 	set_process(false)
 
 
@@ -188,25 +240,6 @@ func _band(priority: int, seed_f: float) -> MeshInstance3D:
 	SpellArt.mat(mi).set_shader_parameter(&"seed", seed_f)
 	add_child(mi)
 	return mi
-
-
-## Cilindro abierto con UV.x = ángulo, UV.y = altura; el shader le da la forma.
-static func _tube_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for y: int in STEPS + 1:
-		for x: int in SIDES + 1:
-			# Más anillos abajo, donde se ve de cerca.
-			var h: float = pow(float(y) / float(STEPS), 1.6)
-			st.set_uv(Vector2(float(x) / float(SIDES), h))
-			st.add_vertex(Vector3(0.0, h, 0.0))
-	for y: int in STEPS:
-		for x: int in SIDES:
-			var a: int = y * (SIDES + 1) + x
-			var b: int = a + SIDES + 1
-			for k: int in [a, b, a + 1, a + 1, b, b + 1]:
-				st.add_index(k)
-	return st.commit()
 
 
 ## 0..1: lo acelerado que va.
@@ -266,6 +299,10 @@ func begin() -> bool:
 	_strength = 0.0
 	_cursor = Vector2(0.5, 0.42)
 	_count = mini(roundi(def.amount(level)), MAX_LANCES)
+	_wait = 0.0
+	_throw_age = -1.0
+	_wear(null)
+	_spread = 1.0
 	_arm_lances()
 	for mi: MeshInstance3D in _funnels + _winds:
 		mi.visible = true
@@ -278,7 +315,7 @@ func begin() -> bool:
 	_loop.play()
 	if arts.circles():
 		arts.circles().stamp(
-			_foot + Vector3.UP * 1.6, Vector3.UP, _radii.x * 3.4, def.color, def.hot, 2.2, 5.0
+			_foot + Vector3.UP * 1.6, Vector3.UP, _radii.x * 3.4, tone(), tone_hot(), 2.2, 5.0
 		)
 	if arts.hands:
 		arts.hands.play_cast(0)
@@ -317,7 +354,223 @@ func input(event: InputEvent) -> bool:
 		_slide_cursor(move)
 		swirl(move)
 		return true
-	return event.is_action(&"cast_left") or event.is_action(&"cast_right")
+	for side: int in 2:
+		if event.is_action(&"cast_left" if side == 0 else &"cast_right"):
+			if event.is_pressed() and not event.is_echo():
+				feed(side)
+			return true
+	return false
+
+
+func tone() -> Color:
+	return _look("color", def.color)
+
+
+func tone_hot() -> Color:
+	return _look("hot", def.hot)
+
+
+func _look(key: String, wind: Color) -> Color:
+	if _charm == null:
+		return wind
+	var look: Dictionary = StormLooks.ALL[_charm.id]
+	return look.get(key, wind)
+
+
+func guide() -> String:
+	return def.how if _charm or _laps < 1 else "CLIC: LÁNZALE UN HECHIZO Y SERÁ DE SU ELEMENTO"
+
+
+# --- El hechizo que la transforma ----------------------------------------------------------------
+
+
+## La mano `side` le lanza su hechizo.
+func feed(side: int) -> void:
+	if phase != Phase.STORM or _wait > 0.0:
+		return
+	charm(arts.caster.element_of(side), arts.caster.palm_point(side))
+	if arts.hands:
+		arts.hands.play_cast(side)
+
+
+## Un hechizo de `el` sale de `from`, da la vuelta al embudo y lo toma. Con uno en vuelo, espera.
+func charm(el: ElementDef, from: Vector3) -> void:
+	if _throw_age >= 0.0:
+		return
+	_wait = CHARM_FLY + CHARM_WAIT
+	_thrown = el
+	_throw_age = 0.0
+	_throw_from = from
+	_throw_path.clear()
+	var look: Dictionary = StormLooks.ALL.get(el.id, {})
+	var c: Color = look.get("color", def.color)
+	var h: Color = look.get("hot", def.hot)
+	SpellArt.mat(_orb).set_shader_parameter(&"color", c)
+	SpellArt.mat(_orb_trail).set_shader_parameter(&"color", c)
+	SpellArt.mat(_orb_trail).set_shader_parameter(&"hot", h)
+	if not el.cast_sfx.is_empty():
+		var take: AudioStream = el.cast_sfx.pick_random()
+		AudioDirector.play_sfx(take, -3.0, el.cast_pitch * 0.9)
+
+
+## El hechizo, por el aire: recto al principio y luego enroscándose en el embudo.
+func _fly_orb(delta: float) -> void:
+	_wait = maxf(_wait - delta, 0.0)
+	if _throw_age < 0.0:
+		_orb.visible = false
+		_orb_trail.visible = false
+		return
+	_throw_age += delta
+	var k: float = clampf(_throw_age / CHARM_FLY, 0.0, 1.0)
+	var eye: Vector3 = arts.camera.global_position
+	var away: Vector3 = eye - _foot
+	var a: float = atan2(away.z, away.x) + _way * k * 2.4
+	var wall: Vector3 = _on_funnel(lerpf(0.04, 0.16, k), a, 1.2)
+	var at: Vector3 = _throw_from.lerp(wall, 1.0 - pow(1.0 - k, 2.0))
+	_throw_path.append(at)
+	if _throw_path.size() > 10:
+		_throw_path.remove_at(0)
+	var far: float = eye.distance_to(at)
+	_orb.visible = true
+	_orb.global_position = at
+	_orb.scale = Vector3.ONE * (0.25 + far * 0.055)
+	_orb_trail.visible = _throw_path.size() > 1
+	SpellArt.draw_ribbon(_orb_trail, _throw_path, 0.04 + far * 0.012, eye)
+	SpellArt.mat(_orb_trail).set_shader_parameter(&"clock", _clock)
+	SpellArt.mat(_orb_trail).set_shader_parameter(&"fade", 1.0)
+	SpellArt.mat(_orb_trail).set_shader_parameter(&"energy", 1.5)
+	if k >= 1.0:
+		_throw_age = -1.0
+		_catch(at)
+
+
+## El embudo lo traga: la tormenta pasa a ser de su elemento, desde el suelo hacia arriba.
+func _catch(at: Vector3) -> void:
+	_wear(_thrown)
+	_spread = 0.0
+	ScreenDistortion.shock(at, _radii.x * 6.0, 0.7, 0.7)
+	arts.shake(0.55)
+	if not _thrown.impact_sfx.is_empty():
+		var take: AudioStream = _thrown.impact_sfx.pick_random()
+		AudioDirector.play_sfx(take, 0.0, 0.75, AudioDirector.VALLEY_BUS)
+	AudioDirector.play_sfx(BOOM_SFX, -9.0, 1.35, AudioDirector.VALLEY_BUS)
+	if arts.circles():
+		arts.circles().stamp(
+			_foot + Vector3.UP * 1.6, Vector3.UP, _radii.x * 4.5, tone(), tone_hot(), 1.6, 5.0
+		)
+	WorldReactions.gust(_foot, 160.0, 1.0)
+	if _charm:
+		var title: String = StormLooks.ALL[_charm.id]["name"]
+		Events.hint.emit(tr(title), tone())
+
+
+## Se viste del elemento (`null` o viento: el de siempre).
+func _wear(el: ElementDef) -> void:
+	for mi: MeshInstance3D in _funnels:
+		var m: ShaderMaterial = SpellArt.mat(mi)
+		m.set_shader_parameter(&"was_style", _style())
+		m.set_shader_parameter(&"was_color", tone())
+		m.set_shader_parameter(&"was_hot", tone_hot())
+		m.set_shader_parameter(&"was_shade", _look("shade", StormLooks.WIND_SHADE))
+	_was_color = _look("sky", tone())
+	_was_tint = float(_charm != null)
+	_charm = el if el and StormLooks.ALL.has(el.id) else null
+	for mi: MeshInstance3D in _funnels:
+		var m: ShaderMaterial = SpellArt.mat(mi)
+		m.set_shader_parameter(&"style", _style())
+		m.set_shader_parameter(&"color", tone())
+		m.set_shader_parameter(&"hot", tone_hot())
+		m.set_shader_parameter(&"shade", _look("shade", StormLooks.WIND_SHADE))
+	for mi: MeshInstance3D in _winds + _arcs:
+		SpellArt.mat(mi).set_shader_parameter(&"color", tone())
+		SpellArt.mat(mi).set_shader_parameter(&"hot", tone_hot())
+	SpellArt.mat(_pillar).set_shader_parameter(&"color", tone())
+	SpellArt.mat(_pillar).set_shader_parameter(&"color_hot", tone_hot())
+	var rock: int = StormLooks.ALL[_charm.id]["rock"] if _charm else 0
+	var ramp: GradientTexture1D = HdFx.smooth_ramp(_tier().trail_ramp)
+	for l: Lance in _lances:
+		l.spear.visible = false
+		l.spear = l.rock if rock > 0 else l.ice
+		SpellArt.mat(l.ice).set_shader_parameter(&"ramp", ramp)
+		SpellArt.mat(l.rock).set_shader_parameter(&"burn", 1.0 if rock == 2 else 0.0)
+		SpellArt.mat(l.rock).set_shader_parameter(&"heat", 1.0 if rock == 2 else 0.35)
+		SpellArt.mat(l.rock).set_shader_parameter(
+			&"rock_light", Color(0.75, 0.2, 0.05) if rock == 2 else Color(0.74, 0.59, 0.42)
+		)
+		SpellArt.mat(l.trail).set_shader_parameter(&"color", tone())
+		SpellArt.mat(l.trail).set_shader_parameter(&"hot", tone_hot())
+	var pm: ParticleProcessMaterial = _motes.process_material
+	pm.color_ramp = HdFx.color_ramp(
+		PackedColorArray([tone_hot() * 1.6, tone() * 1.3, tone() * 0.5])
+	)
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
+	pm.emission_ring_axis = Vector3.UP
+	pm.emission_ring_height = _height * 0.25
+	pm.emission_ring_radius = _radii.x * 3.0
+	pm.emission_ring_inner_radius = _radii.x * 1.2
+	pm.direction = Vector3.UP
+	pm.spread = 35.0
+	pm.gravity = Vector3(0.0, _height * 0.06, 0.0)
+	pm.initial_velocity_min = _height * 0.05
+	pm.initial_velocity_max = _height * 0.2
+	pm.scale_min = _radii.x * 0.06
+	pm.scale_max = _radii.x * 0.2
+	(_dust.process_material as ParticleProcessMaterial).color = (
+		tone().lerp(Color.WHITE, 0.25) if _charm else Color.WHITE
+	)
+	_motes.global_position = _foot + Vector3.UP * _height * 0.12
+	_motes.emitting = _charm != null
+	if _charm:
+		_voice.stream = StormLooks.ALL[_charm.id]["loop"]
+		_voice.play()
+	else:
+		_voice.stop()
+
+
+func _style() -> int:
+	return StormLooks.ALL[_charm.id]["style"] if _charm else 0
+
+
+## El `SpellTier` del Arte con los colores del elemento: el golpe es el mismo, pintado de otro.
+func _tier() -> SpellTier:
+	if _charm == null:
+		return def.recipe.tier
+	if not _tiers.has(_charm.id):
+		_tiers[_charm.id] = StormLooks.tier(def.recipe.tier, _charm)
+	return _tiers[_charm.id]
+
+
+## Relámpagos del embudo al cristal (rayo), quebrados y nuevos varias veces por segundo.
+func _show_arcs(delta: float) -> void:
+	var on: bool = _charm and _charm.id == &"bolt" and phase == Phase.STORM and _spread > 0.3
+	_arc_next -= delta
+	var fresh: bool = on and _arc_next <= 0.0
+	if fresh:
+		_arc_next = 0.08
+	var eye: Vector3 = arts.camera.global_position
+	for i: int in _arcs.size():
+		var arc: MeshInstance3D = _arcs[i]
+		if not on:
+			arc.visible = false
+			continue
+		SpellArt.mat(arc).set_shader_parameter(&"clock", _clock)
+		if not fresh:
+			continue
+		arc.visible = randf() < 0.6
+		var h: float = randf_range(0.15, 0.6)
+		var a: float = randf() * TAU
+		var from: Vector3 = _on_funnel(h, a, 1.0)
+		var to: Vector3 = (
+			_on_funnel(h * randf_range(0.1, 0.7), a + randf_range(-1.6, 1.6), 1.9)
+			if i % 2 == 0
+			else _target + Vector3(randf_range(-1, 1), randf_range(0, 1), 0.0) * _radii.x * 2.5
+		)
+		SpellArt.draw_ribbon(arc, StormLooks.bolt(from, to), _radii.x * 0.12, eye)
+		SpellArt.mat(arc).set_shader_parameter(&"energy", 2.2)
+		SpellArt.mat(arc).set_shader_parameter(&"fade", 1.0)
+
+
+# --- Las vueltas ---------------------------------------------------------------------------------
 
 
 ## El ratón se ha movido `move` píxeles: cuenta lo que ha girado su rumbo desde la última vez.
@@ -360,6 +613,8 @@ func release() -> void:
 	phase = Phase.CALM
 	_age = 0.0
 	_dust.emitting = false
+	_motes.emitting = false
+	_throw_age = -1.0
 	AudioDirector.play_sfx(CALM_SFX, -1.0)
 	AudioDirector.hush_before(CALM_SEC, 1.0)
 	_set_halo()
@@ -378,9 +633,13 @@ func _stop() -> void:
 		l.mesh.visible = false
 		l.spear.visible = false
 		l.trail.visible = false
+	for mi: MeshInstance3D in _arcs + [_orb, _orb_trail]:
+		mi.visible = false
 	_pillar.visible = false
 	_dust.emitting = false
+	_motes.emitting = false
 	_loop.stop()
+	_voice.stop()
 	set_process(false)
 
 
@@ -407,6 +666,16 @@ func _process(delta: float) -> void:
 				_stop()
 				return
 	arts.stage.turn_sky(_turn * 0.35)
+	_fly_orb(delta)
+	_show_arcs(delta)
+	if _spread < 1.0:
+		_spread = minf(_spread + delta / CHARM_SEC, 1.0)
+		arts.stage.tint(
+			self,
+			_was_color.lerp(_look("sky", tone()), _spread),
+			tone_hot(),
+			lerpf(_was_tint, float(_charm != null), _spread)
+		)
 	_show_funnel()
 	_show_winds()
 
@@ -414,6 +683,8 @@ func _process(delta: float) -> void:
 func _storm(delta: float) -> void:
 	_loop.pitch_scale = lerpf(0.75, 1.25, _strength)
 	_loop.volume_db = lerpf(-12.0, -2.0, _strength)
+	_voice.pitch_scale = _loop.pitch_scale
+	_voice.volume_db = lerpf(-14.0, -2.0, _strength)
 	arts.shake(delta * (0.3 + 1.0 * _strength))
 	_gust -= delta
 	if _gust <= 0.0:
@@ -440,6 +711,12 @@ func _storm(delta: float) -> void:
 		l.mesh.global_transform = Transform3D(
 			Basis(l.spin, _clock * 4.0 * l.speed).scaled(Vector3.ONE * l.size), l.at
 		)
+		# Por donde ya ha subido el elemento, los trozos se vuelven suyos.
+		l.spear.visible = _charm != null and _spread > l.high
+		if l.spear.visible:
+			l.spear.global_transform = Transform3D(
+				Basis(l.spin, _clock * 4.0 * l.speed).scaled(Vector3.ONE * l.size * 1.5), l.at
+			)
 
 
 ## Punto de la pared del embudo a la altura `h` (0..1), `wide` veces su radio (como el shader).
@@ -471,6 +748,7 @@ func _hit_at(spot: Dictionary, share: float) -> void:
 	var normal: Vector3 = spot["normal"]
 	var collider: Object = spot["collider"]
 	var hit: SpellHit = arts.make_hit(self, at, normal, share, true)
+	hit.tier = _tier()
 	# Muchos golpes seguidos: con el destello entero taparían el embudo.
 	hit.fx_scale *= 0.5
 	arts.strike(hit, collider if is_instance_valid(collider) else arts.crystal())
@@ -524,6 +802,7 @@ func _flying() -> int:
 
 func _calm(delta: float) -> void:
 	_loop.volume_db = lerpf(_loop.volume_db, -50.0, 1.0 - exp(-delta * 5.0))
+	_voice.volume_db = _loop.volume_db
 	var k: float = smoothstep(0.1, 0.8, _age / CALM_SEC)
 	for l: Lance in _lances:
 		if l.mesh.visible:
@@ -546,9 +825,13 @@ func _aim_lance(l: Lance, k: float) -> void:
 		turned * Basis.from_scale(Vector3.ONE * l.size * (1.0 - 0.7 * k)), l.at
 	)
 	l.spear.visible = k > 0.01
+	# La peña es maciza: más corta que la lanza.
+	var shape: Vector3 = Vector3.ONE * 0.8 if l.spear == l.rock else Vector3(1.0, 1.0, 1.35)
 	l.spear.global_transform = Transform3D(
-		turned * Basis.from_scale(Vector3(1.0, 1.0, 1.35) * _spear * maxf(k, 0.01)), l.at
+		turned * Basis.from_scale(shape * _spear * maxf(k, 0.01)), l.at
 	)
+	if l.spear == l.rock:
+		SpellArt.mat(l.rock).set_shader_parameter(&"travel_dir", dir)
 
 
 func _volley() -> void:
@@ -615,12 +898,16 @@ func _slam() -> void:
 	phase = Phase.FADE
 	_age = 0.0
 	var hit: SpellHit = arts.make_hit(self, _target, _normal, quality() * SLAM_SHARE, false)
+	hit.tier = _tier()
 	hit.size = lerpf(1.0, 1.6, power())
 	hit.fx_scale *= lerpf(0.7, 1.1, power())
 	arts.strike(hit, _collider if is_instance_valid(_collider) else arts.crystal())
 	AudioDirector.play_sfx(BOOM_SFX, 1.0, lerpf(1.15, 0.95, power()), AudioDirector.VALLEY_BUS)
 	arts.stage.finale(self, _target, _normal, quality())
 	arts.stage.leave(self, 2.2)
+	if _charm:
+		# Lo que llevaba dentro cae sobre el cristal.
+		arts.stage.rain(self, _target, _radii.x * 5.0, 1.8)
 	WorldReactions.gust(_foot, 220.0, 1.0)
 
 
@@ -654,6 +941,7 @@ func _show_funnel() -> void:
 		mi.visible = fade > 0.0
 		mi.global_position = _foot
 		var m: ShaderMaterial = SpellArt.mat(mi)
+		m.set_shader_parameter(&"spread", _spread if _spread < 1.0 else 2.0)
 		var wide: float = tight * (1.0 + 0.32 * float(i))
 		m.set_shader_parameter(&"radii", _radii * wide)
 		m.set_shader_parameter(&"height", _height)

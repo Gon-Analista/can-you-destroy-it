@@ -13,7 +13,7 @@ Modelos (el frente, hacia donde vuelan, es -Z; miden ~1 de radio o de largo y el
   stalactite   estalactita con su cepellón de roca (Lluvia de Estalactitas)
   ice_bloom, rock_bloom   corona de púas que brota donde golpean el hielo y la roca
   dragon_head, dragon_body, dragon_tail   el Dragón de Escarcha (Arte): cráneo, anillo y cola
-  titan_head, titan_chest, titan_shoulder, titan_arm, titan_forearm, titan_fist, titan_peak
+  titan_head, titan_jaw, titan_chest, titan_shoulder, titan_arm, titan_forearm, titan_fist, titan_peak
                el Titán de Piedra (Arte), por piezas que flotan sueltas, y la montaña que arroja
   bits_ice, bits_rock     cuatro trozos en una malla; el shader de partículas enseña uno
 
@@ -36,7 +36,7 @@ from mathutils import Vector, noise
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kit import (  # noqa: E402
-    ROOT, Geo, basis, bvh, decimate, export, join, new_scene, normals, sculpt, sstep, to_blender,
+    ROOT, Geo, ball, basis, bvh, chisel, decimate, export, join, new_scene, normals, sculpt, sstep, to_blender,
     tube, _mesh,
 )
 
@@ -384,8 +384,29 @@ def lump(seed, at, size, tris=520, turn=0.0, **kw) -> Geo:
     return g
 
 
+def carve(parts, tris, planes, seed, voxel=0.045, rough=0.02) -> Geo:
+    """Funde las piezas en un solo bloque de piedra y lo talla en `planes` caras, con los pliegues
+    hondos y los cantos gastados (UV.y). Sin brasas: las vetas las pone el shader."""
+    g = sculpt(parts, voxel, tris * 3, smooth=3)
+    g.v = g.v + normals(g) * (fbm(g.v, 3.2, 3, seed) * rough * 2.0)[:, None]
+    g = decimate(g, tris)
+    g.c = np.zeros_like(g.v)
+    out = chisel(g, planes, 1.0, 1.0, seed)
+    edge = np.clip(out.c[:, 0] / 0.12, 0.0, 1.0)
+    # La luz se mide en la piel cerrada: la tallada tiene los vértices de cada cara sueltos.
+    from mathutils.kdtree import KDTree
+
+    dark = occlusion(g, 0.45)
+    kd = KDTree(len(g.v))
+    for i, p in enumerate(g.v):
+        kd.insert(p, i)
+    kd.balance()
+    near = [kd.find(p)[1] for p in out.v]
+    return set_data(out, 0.0, np.clip(0.56 - dark[near] * 0.95 + edge * 0.3, 0.0, 1.0))
+
+
 def ember(at, size) -> Geo:
-    """Hueco encendido (ojos, corazón): todo grieta."""
+    """Hueco encendido (ojos, boca, corazón): todo grieta."""
     g = icosphere(2)
     g.v = g.v * np.asarray(size, float) + np.asarray(at, float)
     return set_data(g, 1.0, 0.5)
@@ -397,78 +418,136 @@ def crag(base, axis, length, radius, seed) -> Geo:
     return g
 
 
+def pair(at, size, axis=None):
+    """Una bola a cada lado."""
+    x, y, z = at
+    return [ball((s * x, y, z), size, 10, 16, None if axis is None else (s * axis[0], axis[1], axis[2]))
+            for s in (1.0, -1.0)]
+
+
 def titan_head(_rng):
-    """Cabeza chata de ceño hondo, mandíbula de bloque y una corona de riscos."""
-    parts = [
-        lump(301, (0, 0.05, 0.1), (0.62, 0.62, 0.62), 700),
-        lump(302, (0, 0.27, -0.42), (0.66, 0.2, 0.3), 420, 0.25),
-        lump(303, (0, -0.42, -0.3), (0.52, 0.27, 0.42), 520, -0.1),
-        lump(304, (0, -0.06, -0.58), (0.13, 0.27, 0.16), 160),
+    """Cráneo de ídolo: ceño que tapa los ojos, pómulos, dientes de arriba y dos cuernos enormes que
+    se cierran hacia delante. La mandíbula es otra pieza: la abre para rugir."""
+    skull = [
+        ball((0, 0.1, 0.06), (0.47, 0.5, 0.52), 12, 18),
+        ball((0, 0.24, -0.4), (0.5, 0.13, 0.2), 10, 16),
+        ball((0, -0.03, -0.5), (0.1, 0.24, 0.13), 8, 12),
+        ball((0, -0.24, -0.36), (0.3, 0.12, 0.2), 8, 14),
+        *pair((0.33, -0.12, -0.3), (0.17, 0.21, 0.22)),
+        *pair((0.4, 0.28, -0.1), (0.2, 0.2, 0.26)),
     ]
-    parts += both(lambda s: lump(305, (0.46, -0.1, -0.22), (0.2, 0.3, 0.3), 220))
-    parts += both(lambda s: ember((0.25, 0.02, -0.53), (0.13, 0.065, 0.09)))
-    parts += both(lambda s: crag((0.42, 0.35, 0.05), (0.75, 1.0, 0.25), 0.95, 0.15, 306))
-    parts += both(lambda s: crag((0.2, 0.5, 0.0), (0.25, 1.0, 0.15), 0.6, 0.13, 307))
-    parts.append(crag((0, 0.5, 0.2), (0, 1.0, 0.5), 0.75, 0.16, 308))
+    parts = [carve(skull, 1500, 80, 301, 0.032, 0.012)]
+    parts += both(lambda s: ember((0.2, 0.05, -0.47), (0.12, 0.07, 0.09)))
+    parts.append(ember((0, -0.36, -0.2), (0.25, 0.1, 0.24)))
+    parts += both(lambda s: carve([
+        tube([(0.36, 0.34, 0.02), (0.86, 0.5, 0.16), (1.24, 0.95, 0.06), (1.22, 1.5, -0.28), (0.98, 1.8, -0.62)],
+             [0.25, 0.22, 0.17, 0.1, 0.015], 26, 10),
+        *[ball(c, r, 6, 12, a) for c, r, a in (
+            ((0.6, 0.41, 0.1), (0.29, 0.06, 0.29), (1, 0.3, 0.2)),
+            ((0.88, 0.52, 0.16), (0.27, 0.06, 0.27), (0.9, 0.7, 0)),
+            ((1.13, 0.77, 0.12), (0.23, 0.05, 0.23), (0.5, 1, -0.1)))],
+    ], 620, 46, 302, 0.035, 0.0))
+    # Dientes y una cresta corta: los cuernos mandan.
+    parts += both(lambda s: crag((0.1, -0.3, -0.5), (0.05, -1.0, -0.1), 0.17, 0.05, 303))
+    parts += both(lambda s: crag((0.24, -0.29, -0.42), (0.1, -1.0, -0.1), 0.24, 0.06, 304))
+    for k in range(3):
+        parts.append(crag((0, 0.46 - 0.04 * k, -0.22 + 0.26 * k), (0, 1.0, 0.35 + 0.3 * k), 0.42, 0.12, 305 + k))
+    return join(parts)
+
+
+def titan_jaw(_rng):
+    """Mandíbula, con la bisagra en el origen."""
+    parts = [carve([
+        ball((0, -0.17, -0.42), (0.34, 0.15, 0.2), 10, 16),
+        ball((0, -0.24, -0.52), (0.2, 0.15, 0.14), 8, 12),
+        *pair((0.33, -0.07, -0.16), (0.12, 0.17, 0.34)),
+    ], 620, 40, 391, 0.03, 0.01)]
+    parts += both(lambda s: crag((0.16, -0.1, -0.52), (0.1, 1.0, -0.15), 0.26, 0.06, 392))
+    parts += both(lambda s: crag((0.28, -0.08, -0.38), (0.15, 1.0, -0.05), 0.18, 0.05, 393))
+    # Barba de estalactitas.
+    for k, x in enumerate((-0.2, -0.07, 0.08, 0.21)):
+        parts.append(crag((x, -0.25, -0.46), (x * 0.6, -1.0, -0.1), 0.42 - 0.1 * (k % 2), 0.08, 394 + k))
     return join(parts)
 
 
 def titan_chest(_rng):
-    """Torso en cuña: pectorales, vientre de estratos, espalda de riscos y el corazón encendido."""
-    parts = [
-        lump(311, (0, 0.25, 0.08), (1.25, 0.72, 0.72), 1500, planes=16, cells=12),
-        lump(312, (0, -0.62, 0.05), (0.78, 0.5, 0.55), 800, strata=0.05),
-        lump(313, (0, -1.15, 0.05), (0.95, 0.42, 0.68), 800, strata=0.05),
-        lump(314, (0, 0.82, 0.2), (0.62, 0.32, 0.45), 420),
-        ember((0, 0.12, -0.66), (0.24, 0.3, 0.12)),
+    """Torso de coloso: pectorales, abdominales de sillería, cintura estrecha y caderas; en el
+    esternón, un hogar encendido con su corona de losas."""
+    body = [
+        ball((0, 0.36, 0.08), (1.22, 0.78, 0.72), 14, 22),
+        *pair((0.56, 0.48, -0.42), (0.58, 0.42, 0.36), (0.25, 1, 0.1)),
+        *pair((0.62, 1.0, 0.18), (0.62, 0.3, 0.44), (-0.45, 1, 0)),
+        ball((0, 1.12, 0.12), (0.4, 0.42, 0.4), 10, 16),
+        ball((0, -0.62, 0.08), (0.66, 0.75, 0.46), 12, 18),
+        *pair((0.62, -0.32, -0.05), (0.26, 0.62, 0.4), (0.35, 1, 0)),
+        ball((0, -1.42, 0.05), (1.0, 0.42, 0.66), 12, 20),
+        *pair((0.95, 0.15, 0.2), (0.4, 0.62, 0.45)),
     ]
-    parts += both(lambda s: lump(315, (0.52, 0.32, -0.45), (0.5, 0.42, 0.36), 620))
-    for k, (x, y, ln) in enumerate(((0.28, 0.75, 1.25), (0.62, 0.55, 1.0), (0.3, 0.2, 0.85), (0.7, 0.05, 0.7))):
+    for k, y in enumerate((-0.3, -0.62, -0.94)):
+        body += pair((0.22, y, -0.42 + 0.02 * k), (0.215 - 0.012 * k, 0.15, 0.16))
+    parts = [carve(body, 3000, 150, 311, 0.045, 0.02), ember((0, 0.3, -0.72), (0.27, 0.3, 0.12))]
+    for k in range(8):
+        a = math.tau * (k + 0.5) / 8
+        out = np.array([math.cos(a), math.sin(a), 0.0])
+        parts.append(crag(out * 0.27 + (0, 0.3, -0.7), out + (0, 0, -0.85), 0.42, 0.13, 312 + k))
+    for k, (x, y, ln) in enumerate(((0.3, 0.95, 1.5), (0.72, 0.75, 1.15), (0.3, 0.25, 1.1), (0.75, 0.1, 0.8))):
         parts += both(lambda s, x=x, y=y, ln=ln, k=k: crag(
-            (x, y, 0.45), (0.35 + 0.2 * k, 0.85 - 0.12 * k, 0.9), ln, 0.2, 316 + k))
+            (x, y, 0.5), (0.3 + 0.2 * k, 0.9 - 0.2 * k, 1.0), ln, 0.24, 322 + k))
     return join(parts)
 
 
 def titan_shoulder(_rng):
-    """Hombrera: un cerro con sus peñas. La de la izquierda es la misma, reflejada."""
+    """Hombrera de losas montadas unas sobre otras, con tres riscos hacia fuera."""
     parts = [
-        lump(321, (0, 0, 0), (0.68, 0.6, 0.66), 900, planes=13, cells=10),
-        lump(322, (0.12, 0.3, 0), (0.66, 0.24, 0.74), 520, strata=0.06),
+        carve([ball((0, 0, 0), (0.66, 0.6, 0.64), 12, 18)], 420, 30, 331),
+        carve([ball((0.1, 0.24, 0), (0.86, 0.34, 0.86), 12, 20, (0.35, 1, 0))], 520, 26, 332, 0.045, 0.03),
+        carve([ball((0.3, 0.02, 0), (0.74, 0.24, 0.8), 12, 20, (0.8, 1, 0))], 460, 24, 333, 0.045, 0.03),
     ]
-    for k, (x, z, ln) in enumerate(((0.35, 0.0, 1.15), (0.0, 0.3, 0.85), (0.1, -0.32, 0.8), (0.55, 0.28, 0.6))):
-        parts.append(crag((x, 0.3, z), (0.45 + 0.4 * x, 1.0, 0.7 * z), ln, 0.2, 323 + k))
+    for k, (x, z, ln) in enumerate(((0.5, 0.0, 1.35), (0.25, 0.38, 0.95), (0.25, -0.38, 0.95))):
+        parts.append(crag((x, 0.35, z), (0.55, 1.0, 0.9 * z), ln, 0.25, 334 + k))
     return join(parts)
 
 
 def titan_arm(_rng):
-    """Tramo del brazo, a lo largo de -Z."""
-    return join([
-        lump(331, (0, 0, 0), (0.42, 0.42, 0.62), 700, planes=12),
-        lump(332, (0, 0.16, 0.1), (0.36, 0.34, 0.38), 260),
-    ])
+    """Brazo, a lo largo de -Z."""
+    return carve([
+        tube([(0, 0, 0.62), (0, 0.04, 0.2), (0, 0.02, -0.3), (0, 0, -0.66)], [0.36, 0.47, 0.42, 0.3], 16, 14),
+        ball((0, 0.24, 0.05), (0.32, 0.26, 0.42), 10, 14),
+    ], 760, 44, 341)
 
 
 def titan_forearm(_rng):
-    """Antebrazo que engorda hacia la muñeca (-Z), con losas por guardabrazo."""
-    parts = [
-        lump(341, (0, 0, -0.1), (0.56, 0.54, 0.86), 1000, planes=14, cells=11),
-        lump(342, (0, 0, -0.72), (0.66, 0.62, 0.24), 520),
-    ]
-    for k in range(5):
-        a = math.tau * (k + 0.5) / 5
+    """Antebrazo que engorda hacia la muñeca (-Z), con tres brazaletes y el fuego entre ellos."""
+    parts = [carve([
+        tube([(0, 0, 0.8), (0, 0.03, 0.3), (0, 0, -0.3), (0, 0, -0.85)], [0.36, 0.56, 0.6, 0.5], 18, 16)],
+        900, 50, 351)]
+    for k, (z, r) in enumerate(((0.12, 0.7), (-0.32, 0.76), (-0.76, 0.72))):
+        parts.append(carve([ball((0, 0, z), (r, 0.15, r), 10, 22, (0, 0, 1))], 420, 26, 352 + k, 0.04, 0.02))
+        if k:
+            parts.append(set_data(ball((0, 0, z + 0.22), (r * 0.9, 0.05, r * 0.9), 6, 20, (0, 0, 1)), 1.0, 0.5))
+    for k in range(4):
+        a = math.tau * (k + 0.5) / 4
         out = np.array([math.cos(a), math.sin(a), 0.0])
-        parts.append(crag(out * 0.42 + (0, 0, -0.3), out * 0.55 + (0, 0, 1.0), 1.0, 0.17, 343 + k))
+        parts.append(crag(out * 0.55 + (0, 0, -0.25), out * 0.6 + (0, 0, 1.0), 1.15, 0.2, 356 + k))
     return join(parts)
 
 
 def titan_fist(_rng):
-    """Puño cerrado que golpea hacia -Z: palma, cuatro dedos doblados y el pulgar."""
-    parts = [lump(351, (0, 0, 0.12), (0.72, 0.6, 0.6), 900, planes=14)]
+    """Puño cerrado que golpea hacia -Z: cuatro dedos enroscados, nudillos de risco y el pulgar."""
+    parts = [carve([
+        ball((0, 0.02, 0.1), (0.74, 0.5, 0.55), 12, 18),
+        ball((0, 0.22, -0.2), (0.7, 0.26, 0.36), 10, 18),
+        ball((0, 0, 0.55), (0.46, 0.42, 0.3), 10, 16),
+    ], 900, 48, 361)]
     for k in range(4):
         x = -0.54 + 0.36 * k
-        parts.append(lump(352 + k, (x, 0.2, -0.5), (0.2, 0.32, 0.34), 260, planes=9, cells=4))
-        parts.append(lump(357 + k, (x, -0.26, -0.44), (0.19, 0.24, 0.3), 220, planes=9, cells=4))
-    parts.append(lump(362, (0.62, -0.3, -0.25), (0.24, 0.24, 0.46), 260))
+        low = 0.05 * abs(k - 1.4)
+        parts.append(carve([tube(
+            [(x, 0.3, -0.12), (x, 0.36 - low, -0.55), (x, 0.08, -0.82 + low), (x, -0.26, -0.68), (x, -0.3, -0.3)],
+            [0.17, 0.19, 0.185, 0.17, 0.14], 16, 10)], 330, 22, 362 + k, 0.035, 0.008))
+        parts.append(crag((x, 0.44 - low, -0.52), (0.0, 0.75, -1.0), 0.42, 0.13, 367 + k))
+    parts.append(carve([tube([(0.72, -0.05, 0.1), (0.8, -0.2, -0.35), (0.45, -0.34, -0.78), (0.1, -0.36, -0.86)],
+                             [0.2, 0.22, 0.2, 0.15], 16, 10)], 360, 24, 372, 0.035, 0.008))
     return join(parts)
 
 
@@ -596,7 +675,7 @@ MODELS = {
     "dragon_body": ice_model(dragon_body, 0),
     "dragon_tail": ice_model(dragon_tail, 0),
     **{f"titan_{n}": titan_model(fn) for n, fn in (
-        ("head", titan_head), ("chest", titan_chest), ("shoulder", titan_shoulder), ("arm", titan_arm),
+        ("head", titan_head), ("jaw", titan_jaw), ("chest", titan_chest), ("shoulder", titan_shoulder), ("arm", titan_arm),
         ("forearm", titan_forearm), ("fist", titan_fist), ("peak", titan_peak))},
     "bits_ice": ice_model(lambda _r: bits("ice"), 0),
     "bits_rock": ice_model(lambda _r: bits("rock"), 0),

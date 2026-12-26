@@ -108,7 +108,21 @@ func _titan(i: int) -> void:
 func _hurricane(i: int) -> void:
 	var storm: Node = _arts.call(&"art", &"hurricane_eye")
 	_check(_begin(i), "Huracán: empieza mirando al cielo")
-	await _wait(1.2)
+	await _wait(0.6)
+	var wind: Color = storm.call(&"tone")
+	storm.call(&"feed", 0)
+	await _wait(1.0)
+	var fire: Color = storm.call(&"tone")
+	_check(
+		fire != wind and fire.r > fire.b * 2.0, "un clic le lanza la Chispa y se vuelve de fuego"
+	)
+	var caster: Node = _arts.get(&"caster")
+	var elements: Array = (caster.get_script() as Script).get_script_constant_map()["ELEMENTS"]
+	for el: ElementDef in elements:
+		storm.call(&"charm", el, _head.global_position)
+		await _wait(0.7)
+		var now: Color = storm.call(&"tone")
+		_check((now == wind) == (el.id == &"wind"), "la toma también %s" % el.id)
 	_arts.call(&"finish")
 	await _until(func() -> bool: return VariantCast.to_int(storm.get(&"phase")) == 0, 9.0)
 	_check(VariantCast.to_int(storm.get(&"phase")) == 0, "sin una sola vuelta también acaba")

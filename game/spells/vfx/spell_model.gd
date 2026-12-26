@@ -30,6 +30,7 @@ const SCENES: Dictionary[StringName, PackedScene] = {
 	&"dragon_body": preload("res://spells/models/dragon_body.glb"),
 	&"dragon_tail": preload("res://spells/models/dragon_tail.glb"),
 	&"titan_head": preload("res://spells/models/titan_head.glb"),
+	&"titan_jaw": preload("res://spells/models/titan_jaw.glb"),
 	&"titan_chest": preload("res://spells/models/titan_chest.glb"),
 	&"titan_shoulder": preload("res://spells/models/titan_shoulder.glb"),
 	&"titan_arm": preload("res://spells/models/titan_arm.glb"),

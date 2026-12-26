@@ -23,6 +23,8 @@ uniform float reflection = 0.7;
 uniform float whirl = 0.0;
 // Modo 5: lo que ha girado la tormenta (rad); lo mueve el Arte.
 uniform float turn = 0.0;
+// Modo 5: 0..1, lo que la tormenta ha tomado el color de un hechizo (0: nubes y cielo de verdad).
+uniform float tinted = 0.0;
 uniform vec3 focus = vec3(0.0, 0.5, -0.8);
 
 // Las manos son sprites del valle y no están en su profundidad: su silueta llega aparte.
@@ -119,12 +121,12 @@ void fragment() {
 		float cloud = hd_fbm(q + vec3(0.0, 0.0, 4.0));
 		float arms = 0.5 + 0.5 * sin(a * 4.0 + cloud * 5.0);
 		float thick = clamp(cloud * 0.95 + arms * 0.4 - 0.12, 0.0, 1.0);
-		vec3 dark = vec3(0.006, 0.02, 0.04);
-		vec3 pale = mix(vec3(0.14, 0.27, 0.31), color.rgb * 0.62, exp(-r * 1.6));
+		vec3 dark = mix(vec3(0.006, 0.02, 0.04), color.rgb * 0.045, tinted);
+		vec3 pale = mix(mix(vec3(0.14, 0.27, 0.31), color.rgb * 0.3, tinted), color.rgb * 0.62, exp(-r * 1.6));
 		c = mix(dark, pale, smoothstep(0.35, 0.8, thick));
 		// El ojo: cielo limpio dentro y una pared de luz alrededor.
 		float eye = 1.0 - smoothstep(0.085, 0.11, r);
-		c = mix(c, vec3(0.16, 0.42, 0.62), eye);
+		c = mix(c, mix(vec3(0.16, 0.42, 0.62), color.rgb * 0.75 + hot.rgb * 0.2, tinted), eye);
 		c += hot.rgb * exp(-pow((r - 0.115) / 0.022, 2.0)) * (0.5 + 0.35 * cloud);
 		c += color.rgb * exp(-r * 4.5) * 0.4 * thick;
 	} else {
