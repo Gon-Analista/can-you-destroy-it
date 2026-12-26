@@ -9,7 +9,7 @@
 script = ExtResource("4_wcyn7")
 id = &"murcigordo"
 display_name = "Murcigordo"
-tip = "Pasa por encima de la muralla y va derecho a la torre."
+tip = "Vuela. Si cae el escudo, va derecho al cristal de la azotea."
 critter = ExtResource("1_3cgt4")
 attack = 3
 icon = ExtResource("2_tkr7s")

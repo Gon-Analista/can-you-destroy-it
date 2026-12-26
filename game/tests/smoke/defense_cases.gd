@@ -99,27 +99,30 @@ func _check_run() -> void:
 	_check(r.upgrade_turret(0, 2) and r.stone == 0, "la torreta cuesta su piedra")
 	r.stone = 999
 	for i: int in 12:
-		r.upgrade_gate(1)
+		r.upgrade_shield()
 		r.upgrade_keep()
 		r.upgrade_trap(1)
 		r.upgrade_turret(0, 2)
 	_check(r.turret_levels[0] == CFG.turret_costs.size(), "las torretas tienen tope")
-	_check(r.gate_max_hp(1) > r.gate_max_hp(0), "la puerta reforzada aguanta más")
+	_check(r.shield_level == CFG.shield_costs.size(), "el escudo también")
+	_check(r.shield_max_hp() > DefenseRun.new(CFG).shield_max_hp(), "reforzado aguanta más")
 	var copy := DefenseRun.new(CFG)
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(r.to_dict()))
 	copy.load_dict(saved)
 	_check(copy.to_dict() == r.to_dict(), "la partida se guarda y se carga igual")
-	# Una partida de cuando había tres puertas: lo gastado en la tercera vuelve en piedra.
-	saved["gates"] = [0, 1, 2]
+	# Una partida de cuando cada puerta tenía su barrera: queda la mejor y lo demás vuelve en piedra.
+	saved.erase("shield")
+	saved["gates"] = [2, 1, 2]
 	saved["traps"] = [1, 0, 1]
 	copy = DefenseRun.new(CFG)
 	copy.load_dict(saved)
-	var back: int = CFG.gate_costs[0] + CFG.gate_costs[1] + CFG.trap_costs[0]
-	_check(copy.stone == r.stone + back, "la tercera puerta se devuelve en piedra")
-	_check(copy.gate_levels.size() == 2 and copy.gate_levels[1] == 1, "y las otras dos siguen")
+	var gate: PackedInt32Array = DefenseRun.OLD_GATE_COSTS
+	var back: int = gate[0] * 2 + gate[1] + CFG.trap_costs[0]
+	_check(copy.shield_level == 2, "el escudo hereda la mejor puerta")
+	_check(copy.stone == r.stone + back, "las otras se devuelven en piedra")
 	var day: int = r.day
-	var gain: int = r.finish_day(2, true)
-	_check(gain > r.stone_reward(0, false) and r.day == day + 1, "defender bien da más piedra")
+	var gain: int = r.finish_day(true, true)
+	_check(gain > r.stone_reward(false, false) and r.day == day + 1, "defender bien da más piedra")
 	var p: Progression = DefenseSave.new_progression()
 	p.mana = 1000
 	r.fall(p, 0)
@@ -335,25 +338,33 @@ func _check_works() -> void:
 	_check(not fort.works.busy() and not fort.turrets[2].working(), "y la obra se acaba")
 
 
-## Los sueltos: rodean la muralla sin atravesarla, llegan a una puerta y persiguen al mago.
+## Los sueltos: van derechos al escudo por donde les pilla, ninguno lo atraviesa, y con él caído
+## rodean la muralla sin cruzarla hasta dar con una puerta. Y persiguen al mago.
 func _check_strays() -> void:
 	_start(&"grumo", 40.0)
 	_game.horde.clear(false)
 	_game._player.global_position = FortLayout.WAKE
-	for i: int in 12:
-		var a: float = TAU * float(i) / 12.0
-		var road: int = StrayPath.road_for(a, 2)
-		var f: Foe = _game.horde.send_stray(CFG.foe(&"calabomba"), road, a)
-		_check(f != null and f.stray, "sale un suelto")
-	var deepest: float = -INF
-	for i: int in 200:
+	_ring_of_strays(&"calabomba")
+	var nearest: float = INF
+	for i: int in 100:
 		_pass(0.2)
-		for f: Foe in _game.horde._foes:
-			if f.is_alive() and f._on_the_loose() and _game.fort.gate_up(f.road):
+		for f: Foe in _game.horde.standing():
+			if not f.at_keep():
+				nearest = minf(nearest, FortLayout.flat_length(f.global_position))
+	_check(nearest >= FortLayout.DOME_R - 0.1, "ninguno atraviesa el escudo (%.1f m)" % nearest)
+	_check(_game.fort.shield.ratio() < 1.0, "y lo golpean")
+	_start(&"grumo", 40.0)
+	_game.horde.clear(false)
+	_game.fort.hurt_shield(1.0e6, Vector3.ZERO)
+	_ring_of_strays(&"grumo")
+	var deepest: float = -INF
+	for i: int in 300:
+		_pass(0.2)
+		for f: Foe in _game.horde.standing():
+			if f._route.off_road():
 				deepest = maxf(deepest, FortLayout.inside_by(f.global_position))
-	_check(deepest < 0.0, "ninguno atraviesa la muralla (%.1f m)" % deepest)
-	var hit: bool = _game.fort.gates[0].ratio() < 1.0 and _game.fort.gates[1].ratio() < 1.0
-	_check(hit, "y llegan a las dos puertas")
+	_check(deepest < 0.0, "sin escudo, tampoco cruzan la muralla (%.1f m)" % deepest)
+	_check(_game.fort.keep_ratio() < 1.0, "pero entran por las puertas y suben al cristal")
 	_start(&"grumo", 40.0)
 	_game.horde.clear(false)
 	var hunter: Foe = _game.horde.send_stray(CFG.foe(&"grumo"), 0, 0.6)
@@ -371,6 +382,13 @@ func _check_strays() -> void:
 	_pass(0.2)
 	_check(not hunter.hunting, "volando no lo alcanza")
 	_game._player.global_position = FortLayout.WAKE
+
+
+func _ring_of_strays(id: StringName) -> void:
+	for i: int in 12:
+		var a: float = TAU * float(i) / 12.0
+		var f: Foe = _game.horde.send_stray(CFG.foe(id), StrayPath.road_for(a, 2), a)
+		_check(f != null and f.stray, "sale un suelto")
 
 
 ## El resumen del día: por encima de la mira, y un clic lo quita sin lanzar nada.
@@ -412,11 +430,11 @@ func _check_share() -> void:
 		_check(dps < 0.5, "%s a tope ayuda, no gana (%.2f golpes/s)" % [t.id, dps])
 
 
-## Asomado al adarve se ve (y se le da) a quien golpea la puerta, también desde las esquinas.
+## Asomado al adarve se ve (y se le da) a quien golpea el escudo, también desde las esquinas.
 func _check_lean() -> void:
-	var foes: Array[Foe] = [_start(&"grumo", 32.0)]
+	var foes: Array[Foe] = [_start(&"grumo", 46.0)]
 	for i: int in 3:
-		foes.append(_game.horde.send(CFG.foe(&"grumo"), 0, 32.0))
+		foes.append(_game.horde.send(CFG.foe(&"grumo"), 0, 46.0))
 	_pass(6.0)
 	for i: int in 3:
 		await get_tree().physics_frame
@@ -429,20 +447,16 @@ func _check_lean() -> void:
 			_check(space.intersect_ray(q).is_empty(), "desde x=%.1f se le da" % x)
 
 
-## Cada papel llega y le hace algo al castillo; el que vuela, a la torre con la puerta en pie.
+## Cada papel llega y golpea el escudo, también el que vuela; con él caído, todos llegan al cristal.
 func _check_roles() -> void:
 	for def: FoeDef in CFG.foes:
 		if def.is_boss:
 			continue
-		var f: Foe = _start(def.id, 40.0)
+		var f: Foe = _start(def.id, 52.0)
 		_check(f.is_alive() and not f.is_attacking(), "%s sale andando" % def.id)
 		_pass(20.0)
-		if def.attack == FoeDef.Attack.FLY:
-			_check(_game.fort.keep_ratio() < 1.0, "%s llega a la torre" % def.id)
-			_check(_game.fort.gates[0].ratio() >= 1.0, "%s no toca la puerta" % def.id)
-		else:
-			_check(_game.fort.gates[0].ratio() < 1.0, "%s golpea la puerta" % def.id)
-			_check(_game.fort.keep_ratio() >= 1.0, "%s no llega a la torre" % def.id)
+		_check(_game.fort.shield.ratio() < 1.0, "%s golpea el escudo" % def.id)
+		_check(_game.fort.keep_ratio() >= 1.0, "%s no llega al cristal" % def.id)
 		_check(
 			f.is_alive() == (def.attack != FoeDef.Attack.BLAST),
 			"%s: sólo revienta la bomba" % def.id
@@ -450,12 +464,31 @@ func _check_roles() -> void:
 		if f.is_alive():
 			_hit(f, 1.0e6)
 			_check(not f.is_alive(), "%s muere" % def.id)
-	# Con la puerta caída, entran hasta la torre.
-	_start(&"grumo", 40.0)
-	_game.fort.hurt_gate(0, 1.0e6, Vector3.ZERO)
-	_check(not _game.fort.gate_up(0), "la puerta cae")
-	_pass(25.0)
-	_check(_game.fort.keep_ratio() < 1.0, "y por ella llegan a la torre")
+	for def: FoeDef in CFG.foes:
+		var f: Foe = _start(def.id, 44.0)
+		_game.fort.hurt_shield(1.0e6, Vector3.ZERO)
+		_check(not _game.fort.shield_up(), "el escudo cae")
+		var up: bool = false
+		for i: int in 60:
+			_pass(1.0)
+			up = up or f.at_the_crystal()
+			if _game.fort.keep_ratio() < 1.0:
+				break
+		_check(_game.fort.keep_ratio() < 1.0, "%s le da al cristal" % def.id)
+		_check(up == not(def.is_boss or f.flying() or f.ranged()), "%s sube si debe" % def.id)
+	# Quien sale de la azotea a empujones cae al patio y vuelve a subir.
+	var shoved: Foe = _start(&"grumo", 44.0)
+	_game.fort.hurt_shield(1.0e6, Vector3.ZERO)
+	for i: int in 40:
+		_pass(1.0)
+		if shoved.at_the_crystal():
+			break
+	shoved.shove(shoved.global_position * Vector3(3.0, 0.0, 3.0))
+	var low: float = INF
+	for i: int in 60:
+		_pass(STEP)
+		low = minf(low, shoved.global_position.y)
+	_check(low < 1.0, "cae al patio (%.1f m)" % low)
 	# Una calabomba reventada lejos se lleva a los suyos.
 	var bomb: Foe = _start(&"calabomba", 70.0)
 	var pals: Array[Foe] = []
@@ -604,32 +637,32 @@ func _boss_help(f: Foe) -> void:
 
 
 func _check_king() -> void:
-	var f: Foe = _start(&"gelaton", 32.0)
+	var f: Foe = _start(&"gelaton", 50.0)
 	var top: float = 0.0
 	for i: int in 300:
 		_pass(STEP)
 		top = maxf(top, f._model.position.y)
 	_check(top > 3.0, "el Rey salta (%.1f m)" % top)
-	_check(_game.fort.gates[0].ratio() < 1.0, "y cae sobre la puerta")
+	_check(_game.fort.shield.ratio() < 1.0, "y cae sobre el escudo")
 	_boss_help(f)
 
 
 func _check_snail() -> void:
-	var f: Foe = _start(&"caracolosa", 60.0)
+	var f: Foe = _start(&"caracolosa", 68.0)
 	_pass(22.0)
-	var out: float = f.global_position.z - FortLayout.APOTHEM
-	_check(out > 20.0, "Caracolosa se queda lejos (%.0f m)" % out)
-	_check(_game.fort.gates[0].ratio() < 1.0, "sus peñascos dan en la puerta")
-	_check(_game.fort.keep_ratio() < 1.0, "y alguno pasa por encima, a la torre")
+	var out: float = f.global_position.z - FortLayout.DOME_R
+	_check(out > 15.0, "Caracolosa se queda lejos (%.0f m)" % out)
+	_check(_game.fort.shield.ratio() < 1.0, "sus peñascos dan en el escudo")
+	_check(_game.fort.keep_ratio() >= 1.0, "y ninguno pasa por encima")
 	_boss_help(f)
 
 
 func _check_dragon() -> void:
-	var f: Foe = _start(&"dragon", 34.0)
+	var f: Foe = _start(&"dragon", 47.0)
 	_pass(2.6)
 	_check(_game.horde._breath.visible, "el dragón echa fuego")
 	_pass(3.0)
-	_check(_game.fort.gates[0].ratio() < 1.0, "que derrite la puerta")
+	_check(_game.fort.shield.ratio() < 1.0, "que derrite el escudo")
 	_boss_help(f)
 	_check(_game.fort.turrets[0]._hush_t > 0.0, "su bramido calla las torretas")
 	_hit(f, 1.0e9)
@@ -672,10 +705,13 @@ func _check_claws() -> void:
 	_check(not GameState.reserve.can_afford(1.0), "y aturdido no se lanza")
 	GameState.reserve.tick(MageHurt.DAZE_SEC + 0.1)
 	_check(GameState.reserve.can_afford(1.0), "hasta que se le pasa")
-	# Dentro del patio, los de fuera no llegan a través de la puerta.
-	var guard: Foe = _start(&"grumo", FortLayout.WARD_R + 1.0)
-	var inside: Vector3 = FortLayout.road_dir(0) * (FortLayout.APOTHEM - 0.5)
-	_check(not guard._reaches(inside), "la muralla protege del trasgo")
+	# Bajo el escudo, los de fuera no lo tocan; sin escudo, sólo tapa la muralla.
+	var guard: Foe = _start(&"trol", FortLayout.DOME_R + 1.0)
+	_pass(0.1)
+	var near: Vector3 = guard.global_position.normalized() * (FortLayout.DOME_R - 0.6)
+	_check(not guard._reaches(near), "el escudo protege del trol")
+	_game.fort.hurt_shield(1.0e6, Vector3.ZERO)
+	_check(guard._reaches(near), "sin escudo, no")
 	mage.global_position = home
 	mage.velocity = Vector3.ZERO
 	_game.horde.clear(false)

@@ -229,10 +229,16 @@ def keep(root, rng):
     for sx in (-1, 1):
         for sz in (-1, 1):
             p += tower(rng, (sx * hw, 0, sz * hw), 15.5 if sz > 0 else 18.0, 2.1, SLATE_B if sx * sz > 0 else PLUM, 14)
-    # Tejado central con aguja.
-    p.append(solid(*_pyramid(5.2, h, 7.5), SLATE_BL, 20))
-    p.append(lathe([(0.3, h + 7.0), (0.42, h + 7.4), (0.1, h + 7.8), (0.05, h + 9.2)], 8, GOLD, gloss=GOLD_GLOSS))
-    p.append(star(0.9, 0.3, GOLD_L, (0, h + 9.9, 0)))
+    # Azotea abierta: aquí va el cristal (`grounds.py heart`). Losas en damero y un cerco de oro.
+    p.append(box((0, h + 0.0, 0), (2 * hw - 0.6, 0.12, 2 * hw - 0.6), STONE_2, 0.02))
+    k = 9
+    for i in range(k):
+        for j in range(k):
+            c = STONE_1 if (i + j) % 2 else mix(STONE_2, PLUM, 0.12)
+            w = (2 * hw - 0.8) / k
+            at = (-hw + 0.4 + w * (i + 0.5), h + 0.08, -hw + 0.4 + w * (j + 0.5))
+            p.append(box(at, (w - 0.04, 0.1, w - 0.04), vary(rng, c, 0.05), 0.02))
+    p.append(hoop(4.6, 0.09, GOLD, (0, h + 0.14, 0), None, 48, 5, 0.4))
     put("Keep", join(p), root, reach=1.6, strength=0.5, ground=0.0)
     # Muebles de la alcoba: alfombra, estantería, candelabros y baúl.
     # La alfombra son tres discos, cada uno algo más alto: `lathe` tapa los extremos del perfil, así
@@ -255,11 +261,6 @@ def keep(root, rng):
                 p.append(box((x, y + hh / 2, z + t / 2), (0.46, hh, t), vary(rng, c, 0.1), 0.01, gloss=0.15))
                 z += t + 0.015 + (0.25 if rng.random() < 0.12 else 0)
     put("Furniture", join(p), root, reach=0.4, strength=0.5, ground=0.1)
-
-
-def _pyramid(w, y, h):
-    v = [(-w, y, -w), (w, y, -w), (w, y, w), (-w, y, w), (0, y + h, 0)]
-    return v, [[0, 1, 2, 3], [0, 4, 1], [1, 4, 2], [2, 4, 3], [3, 4, 0]]
 
 
 def bed(root, rng):

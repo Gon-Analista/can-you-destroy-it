@@ -9,7 +9,7 @@
 script = ExtResource("4_ugdtx")
 id = &"carcoma"
 display_name = "Carcomas en tropel"
-tip = "Roen puertas, corren mucho y aguantan poco. Los combinados las barren."
+tip = "Roen el escudo, corren mucho y aguantan poco. Los combinados las barren."
 critter = ExtResource("1_61ilf")
 icon = ExtResource("2_rot1h")
 portrait = ExtResource("3_568is")

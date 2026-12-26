@@ -2,7 +2,7 @@ class_name Horde
 extends CritterHerd
 ## La horda del modo de defensa: el rebaño de bichos (`CritterHerd`: sus materiales, voces y
 ## reventones de caricatura) puesto a marchar contra el castillo. Aquí está el pool de `Foe`, las
-## búsquedas que usan hechizos y torretas, los golpes a puertas y torre, los escupitajos y el maná
+## búsquedas que usan hechizos y torretas, los golpes al escudo y al cristal, los escupitajos y el maná
 ## que sueltan. Quién sale y cuándo lo decide `DayDirector`; lo que le pasa al mago cuando le pegan,
 ## `MageHurt`, y sus gruñidos y pisadas, `FoeVoices`.
 
@@ -24,14 +24,15 @@ const LAUNCH_SFX: AudioStream = preload("res://audio/sfx/sfx_titan_swing_01.ogg"
 const LAND_SFX: AudioStream = preload("res://audio/sfx/sfx_titan_punch_01.ogg")
 const FIRE_SFX: AudioStream = preload("res://audio/sfx/sfx_titan_burst_01.ogg")
 const BOOM_SFX: AudioStream = preload("res://audio/sfx/sfx_hit_fire_02.ogg")
-## Estallido de un bomba: a la puerta y, si lo revienta el mago lejos de ella, a los suyos (en
+## Estallido de un bomba: al castillo y, si lo revienta el mago lejos de ella, a los suyos (en
 ## vidas de un gelatín).
 const BOMB_TO_FOES: float = 1.6
 const SPREAD_EVERY: int = 3
 const ROCKS: int = 4
 const ROCK_SEC: float = 1.7
-## Uno de cada tantos peñascos pasa por encima de la muralla y va a la torre.
-const ROCK_OVER: int = 3
+## A qué altura del escudo dan los peñascos y el fuego.
+const ROCK_Y: float = 9.0
+const BREATH_Y: float = 7.0
 const SCRAPS: int = 4
 const SCRAP_SEC: float = 1.3
 ## Hasta dónde empuja al mago la caída del Rey (m).
@@ -59,7 +60,6 @@ class Glob:
 	var to: Vector3
 	var t: float = -1.0
 	var damage: float = 0.0
-	var road: int = 0
 	var at_keep: bool = false
 	## Va a por el mago: lo que le quita y lo que lo empuja (0 = va contra el castillo).
 	var claw: float = 0.0
@@ -103,7 +103,6 @@ var _rocks: Array[Glob] = []
 var _scraps: Array[Scrap] = []
 var _breath: FireBreath
 var _last_breath: float = -10.0
-var _throws: int = 0
 var _tick_i: int = 0
 var _mana_rest: float = 0.0
 ## Cuerpos libres de cada especie.
@@ -394,13 +393,13 @@ func clear(loud: bool) -> void:
 		g.mesh.visible = false
 
 
-## Los de un mismo camino no se pisan: se apartan de los que tienen pegados.
+## No se pisan: se apartan de los que tienen pegados.
 func _push_apart(f: Foe) -> Vector3:
 	var out := Vector3.ZERO
 	var p: Vector3 = f.global_position
 	var r: float = f.body_radius()
 	for o: Foe in _alive:
-		if o == f or o.road != f.road or o.flying() != f.flying():
+		if o == f or o.at_the_crystal() != f.at_the_crystal() or o.flying() != f.flying():
 			continue
 		var d := Vector3(p.x - o.global_position.x, 0.0, p.z - o.global_position.z)
 		var gap: float = r + o.body_radius() + 0.1
@@ -412,7 +411,7 @@ func _push_apart(f: Foe) -> Vector3:
 			d = Vector3(_rng.randf_range(-1, 1), 0.0, _rng.randf_range(-1, 1))
 			l = maxf(d.length(), 0.1)
 		out += d / l * (gap - l) * 3.0
-	if f.stray and StrayPath.loose(p, f.road):
+	if f.stray or f.at_the_crystal() or FortLayout.flat_length(p) < FoeRoute.FAN_FROM:
 		return out.limit_length(2.5)
 	# Sobre todo hacia los lados: empujar hacia delante aceleraba a los de cabeza.
 	var side: Vector3 = FortLayout.road_side(f.road)
@@ -583,7 +582,7 @@ func on_killed(f: Foe) -> void:
 # --- Los golpes de la horda -----------------------------------------------------------------
 
 
-## `f` descarga su golpe: contra la torre o contra la puerta de su camino.
+## `f` descarga su golpe: contra el escudo o, si ya lo ha pasado, contra el cristal.
 func strike(f: Foe, at_keep: bool) -> void:
 	var dmg: float = f.foe.damage * day_damage
 	if f.foe.attack == FoeDef.Attack.SPIT:
@@ -593,7 +592,7 @@ func strike(f: Foe, at_keep: bool) -> void:
 		_hurl(f, dmg, at_keep)
 		return
 	var at: Vector3 = f.center() - f.global_basis.z * f.body_radius()
-	_deal(dmg, f.road, at_keep, at)
+	_deal(dmg, at_keep, at)
 	var thorns: float = run.dream(&"thorns", 0.0)
 	if thorns > 0.0 and not at_keep:
 		fort.smite(f, thorns * fort.hand_damage, Critter.Flavor.GOO, &"", f.global_basis.z)
@@ -603,11 +602,13 @@ func strike(f: Foe, at_keep: bool) -> void:
 		stomp(f, 1.0)
 
 
-func _deal(dmg: float, road: int, at_keep: bool, at: Vector3) -> void:
+## `at` sólo dice desde dónde: el golpe se ve en el escudo o en el cristal.
+func _deal(dmg: float, at_keep: bool, at: Vector3) -> void:
 	if at_keep:
-		fort.hurt_keep(dmg, at)
+		fort.hurt_keep(dmg, FortLayout.CRYSTAL)
 	else:
-		fort.hurt_gate(road, dmg, at)
+		var y: float = clampf(at.y, 0.6, FortLayout.DOME_H * 0.8)
+		fort.hurt_shield(dmg, FortLayout.dome_point(at, y))
 
 
 ## El Rey cae a plomo: una onda en la hierba que levanta al mago si está fuera, cerca.
@@ -621,26 +622,25 @@ func _slam_down(f: Foe) -> void:
 		var a: float = TAU * float(k) / 8.0
 		dust(at + Vector3(cos(a), 0.05, sin(a)) * f.body_radius() * 1.4, 1.2)
 	var d: Vector3 = _player_pos - at
-	if d.y < 1.5 and Vector2(d.x, d.z).length() < SLAM_R:
+	if _exposed() and d.y < 1.5 and Vector2(d.x, d.z).length() < SLAM_R:
 		mage.hit(at, f.foe.claw_push, f.foe.claw_damage)
 
 
-## La catapulta de la torre andante: a la puerta, y uno de cada tres por encima, a la torre.
+## El escudo no tapa al mago (de lo que viene de fuera).
+func _exposed() -> bool:
+	return not fort.shelters(_player_pos)
+
+
+## La catapulta de la torre andante.
 func _hurl(f: Foe, dmg: float, at_keep: bool) -> void:
 	for g: Glob in _rocks:
 		if g.t >= 0.0:
 			continue
-		_throws += 1
 		g.t = 0.0
 		g.from = f.shell.sling_at()
 		g.damage = dmg
-		g.road = f.road
-		g.at_keep = at_keep or _throws % ROCK_OVER == 0
-		var d: Vector3 = FortLayout.road_dir(f.road)
-		if g.at_keep:
-			g.to = d * (FortLayout.KEEP_HALF + 1.0) + Vector3.UP * _rng.randf_range(3.5, 7.0)
-		else:
-			g.to = d * FortLayout.WARD_R + Vector3.UP * 2.0
+		g.at_keep = at_keep
+		g.to = FortLayout.CRYSTAL if at_keep else FortLayout.dome_point(f.global_position, ROCK_Y)
 		g.mesh.global_position = g.from
 		g.mesh.visible = true
 		AudioDirector.play_sfx(LAUNCH_SFX, -4.0, 0.8)
@@ -655,10 +655,9 @@ func inhale(f: Foe) -> void:
 ## El chorro de fuego, mientras dura: repartido en mordiscos pequeños.
 func breathe(f: Foe, at_keep: bool, first: bool) -> void:
 	var from: Vector3 = f.shell.mouth_at()
-	var d: Vector3 = FortLayout.road_dir(f.road)
-	var to: Vector3 = d * FortLayout.WARD_R + Vector3.UP * 1.8
+	var to: Vector3 = FortLayout.dome_point(f.global_position, BREATH_Y)
 	if at_keep:
-		to = d * (FortLayout.KEEP_HALF + 0.5) + Vector3.UP * 3.0
+		to = FortLayout.CRYSTAL
 	_breath.pour(from, to, get_process_delta_time())
 	if first:
 		AudioDirector.play_sfx(FIRE_SFX, -2.0, 0.85)
@@ -668,10 +667,10 @@ func breathe(f: Foe, at_keep: bool, first: bool) -> void:
 		return
 	_last_breath = _now
 	var share: float = BREATH_TICK / (f.foe.swing_sec * 0.58)
-	_deal(f.foe.damage * day_damage * share, f.road, at_keep, to)
+	_deal(f.foe.damage * day_damage * share, at_keep, to)
 	# Meterse en el chorro es mala idea.
 	var near: Vector3 = Geometry3D.get_closest_point_to_segment(_player_pos + Vector3.UP, from, to)
-	if near.distance_to(_player_pos + Vector3.UP) < BREATH_R:
+	if _exposed() and near.distance_to(_player_pos + Vector3.UP) < BREATH_R:
 		mage.hit(from, f.foe.claw_push, f.foe.claw_damage)
 
 
@@ -687,7 +686,7 @@ func boss_roar(f: Foe) -> void:
 		return
 	var out: float = Vector2(f.global_position.x, f.global_position.z).length()
 	for i: int in f.foe.minion_count:
-		var m: Foe = send(pal, f.road, maxf(out + 1.5, FortLayout.APOTHEM + 5.0))
+		var m: Foe = send(pal, f.road, maxf(out + 1.5, FortLayout.DOME_R + 3.0))
 		if m == null:
 			return
 		# No sueltan maná: así no renta dejar vivo al jefe.
@@ -704,16 +703,13 @@ func _spit(f: Foe, dmg: float, at_keep: bool) -> void:
 		g.claw = 0.0
 		g.from = f.shell.mouth_at()
 		if at_keep:
-			var d: Vector3 = f.global_position.normalized()
-			g.to = Vector3(d.x * 7.4, _rng.randf_range(2.0, 6.0), d.z * 7.4)
+			g.to = FortLayout.CRYSTAL + Vector3.UP * _rng.randf_range(-2.0, 1.5)
 		else:
-			g.to = (
-				FortLayout.road_dir(f.road) * FortLayout.WARD_R
-				+ FortLayout.road_side(f.road) * _rng.randf_range(-2.0, 2.0)
-				+ Vector3.UP * _rng.randf_range(1.0, 2.8)
+			var a: float = _rng.randf_range(-0.05, 0.05)
+			g.to = FortLayout.dome_point(
+				f.global_position.rotated(Vector3.UP, a), _rng.randf_range(1.5, 6.0)
 			)
 		g.damage = dmg
-		g.road = f.road
 		g.at_keep = at_keep
 		g.mesh.visible = true
 		(g.mesh.material_override as StandardMaterial3D).albedo_color = f.def.goo_color
@@ -769,7 +765,7 @@ func _tick_globs(delta: float) -> void:
 			AudioDirector.play_sfx(LAND_SFX, -3.0, 0.9)
 			_hd.play(g.to, Vector3.UP, _tier(EARTH, 7), false, true, 1.1, ImpactStyle.ROCK)
 			_shake(0.25)
-			_deal(g.damage, g.road, g.at_keep, g.to)
+			_deal(g.damage, g.at_keep, g.to)
 	for g: Glob in _globs:
 		if g.t < 0.0:
 			continue
@@ -780,10 +776,10 @@ func _tick_globs(delta: float) -> void:
 			g.mesh.visible = false
 			voices.play(CritterVoices.Kind.SPLORCH, g.to, -8.0, 1.5)
 			if g.claw > 0.0:
-				if g.to.distance_to(_player_pos + Vector3.UP * 0.9) < SPIT_R:
+				if _exposed() and g.to.distance_to(_player_pos + Vector3.UP * 0.9) < SPIT_R:
 					mage.hit(g.from, g.push, g.claw)
 				continue
-			_deal(g.damage, g.road, g.at_keep, g.to)
+			_deal(g.damage, g.at_keep, g.to)
 
 
 func _fly(g: Glob, delta: float) -> void:
@@ -854,16 +850,16 @@ func _count_pop(_def: CritterDef) -> void:
 	popped += 1
 
 
-## La bomba: a la puerta si llegó; a los suyos, siempre (reventarla lejos es media oleada).
+## La bomba: al escudo o al cristal si llegó; a los suyos, siempre (reventarla lejos es media oleada).
 func _explode(f: Foe, at: Vector3) -> void:
 	_hd.play(at, Vector3.UP, _tier(SPARK, 7), false, true, 1.3, ImpactStyle.FIRE)
 	_fx.play(at, Vector3.UP, _tier(SPARK, 7), false, 1.4)
 	AudioDirector.play_sfx(BOOM_SFX, -4.0, _rng.randf_range(0.8, 0.95))
 	_shake(0.25)
-	var by_gate: float = f.global_position.dot(FortLayout.road_dir(f.road)) - FortLayout.WARD_R
-	if by_gate < f.foe.blast_radius + 1.0:
-		var at_keep: bool = by_gate < -3.0
-		_deal(f.foe.damage * day_damage * (1.0 if f.spent else 0.5), f.road, at_keep, at)
+	var at_keep: bool = f.at_the_crystal()
+	var gap: float = FortLayout.flat_length(f.global_position) - FortLayout.DOME_R
+	if at_keep or (fort.shield_up() and gap > 0.0 and gap < f.foe.blast_radius + 1.0):
+		_deal(f.foe.damage * day_damage * (1.0 if f.spent else 0.5), at_keep, at)
 	for o: Foe in foes_near(at, f.foe.blast_radius):
 		var got: int = o.hurt(
 			day_hp * BOMB_TO_FOES, Critter.Flavor.FIRE, &"spark", true, o.center() - at, f.by_castle

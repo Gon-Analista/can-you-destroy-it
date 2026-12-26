@@ -45,7 +45,7 @@ var _time_speed: float = 0.1
 var _plan: WavePlan
 var _mana_at_dawn: int = 0
 var _kills_at_dawn: int = 0
-var _warned: PackedFloat32Array = [-99.0, -99.0]
+var _shield_warned: float = -99.0
 var _keep_warned: float = -99.0
 var _t: float = 0.0
 var _lesson: FirstNight
@@ -240,8 +240,8 @@ func _connect_all() -> void:
 	sheet.closed.connect(_go_night)
 	director.wave_started.connect(_on_wave)
 	director.day_won.connect(_win_day)
-	fort.gate_changed.connect(_on_gate_hurt)
-	fort.gate_broken.connect(_on_gate_broken)
+	fort.shield_hit.connect(_on_shield_hit)
+	fort.shield_broken.connect(_on_shield_broken)
 	fort.keep_changed.connect(_on_keep_hurt)
 	fort.keep_fallen.connect(_lose_day)
 	Events.upgrade_bought.connect(func(_id: StringName, _l: int) -> void: _refresh_hand())
@@ -357,27 +357,27 @@ func _on_wave(i: int, total: int) -> void:
 	elif i == 0:
 		var roads: Array[String] = []
 		for r: int in cfg.roads(run.day):
-			roads.append(tr(FortSites.GATE_NAMES[r]))
+			roads.append(tr(FortSites.ROAD_NAMES[r]))
 		marker.announce(tr("¡YA VIENEN!"), "  ·  ".join(roads), DefenseHud.C_GOLD, 2.6)
 
 
-func _on_gate_hurt(road: int) -> void:
-	if phase != Phase.DAY or not fort.gate_up(road) or fort.gates[road].ratio() >= 1.0:
+func _on_shield_hit(at: Vector3) -> void:
+	if phase != Phase.DAY or not fort.shield_up() or _t - _shield_warned < 18.0:
 		return
-	# Sólo si el mago está en otra parte: la que tiene delante ya la ve.
-	if FortLayout.road_near(_player.global_position) == road or _t - _warned[road] < 18.0:
+	# Sólo si le pegan por un lado que el mago no ve.
+	var cam: Camera3D = _player.get_camera()
+	if (at - cam.global_position).normalized().dot(-cam.global_basis.z) > 0.3:
 		return
-	_warned[road] = _t
-	Events.hint.emit(tr("¡ATACAN LA %s!") % tr(FortSites.GATE_NAMES[road]), C_WARN)
+	_shield_warned = _t
+	Events.hint.emit(tr("¡GOLPEAN EL ESCUDO POR DETRÁS DE TI!"), C_WARN)
 
 
-func _on_gate_broken(road: int) -> void:
+func _on_shield_broken() -> void:
 	if phase != Phase.DAY:
 		return
-	_warned[road] = _t
 	marker.announce(
-		tr("¡CAE LA %s!") % tr(FortSites.GATE_NAMES[road]),
-		tr("VE Y PULSA F PARA REPARARLA (%d DE PIEDRA)") % cfg.rebuild_cost,
+		tr("¡CAE EL ESCUDO!"),
+		tr("LEVÁNTALO CON F EN EL OBELISCO DEL PATIO (%d DE PIEDRA)") % cfg.rebuild_cost,
 		C_WARN,
 		3.6
 	)
@@ -390,7 +390,7 @@ func _on_keep_hurt() -> void:
 	marker.hurt_flash()
 	if _t - _keep_warned > BREAK_CARE_SEC:
 		_keep_warned = _t
-		Events.hint.emit(tr("¡ATACAN LA TORRE!"), DefenseHud.C_RED)
+		Events.hint.emit(tr("¡ATACAN EL CRISTAL!"), DefenseHud.C_RED)
 
 
 ## Cayó el último: atardece, se cobra y se cuenta.
@@ -404,7 +404,7 @@ func _win_day() -> void:
 	AudioDirector.set_music_layers(2, 3.0)
 	var day: int = run.day
 	var was_won: bool = run.won
-	var up: int = fort.gates_up()
+	var up: bool = fort.shield_up()
 	var clean: bool = fort.untouched
 	var stone: int = run.finish_day(up, clean)
 	var mana: int = GameState.progression.mana - _mana_at_dawn
@@ -415,10 +415,10 @@ func _win_day() -> void:
 		[tr("BICHOS REVENTADOS"), str(run.kills - _kills_at_dawn)],
 		[tr("MANÁ"), "+%s" % Hud.format_int(mana)],
 		[tr("PIEDRA"), "+%d" % stone],
-		[tr("PUERTAS EN PIE"), tr("%d DE %d") % [up, FortLayout.GATES]],
+		[tr("ESCUDO"), "%d %%" % roundi(fort.shield.ratio() * 100.0)],
 	]
 	if clean:
-		rows.append([tr("¡NI UN RASGUÑO EN LA TORRE!"), "+%d" % cfg.stone_untouched])
+		rows.append([tr("¡NI UN RASGUÑO EN EL CRISTAL!"), "+%d" % cfg.stone_untouched])
 	rows.append([tr("DAÑO HECHO POR TI"), "%d %%" % roundi(mage * 100.0)])
 	var title: String = tr("DÍA %d SUPERADO") % day
 	var sub: String = ""
@@ -431,7 +431,7 @@ func _win_day() -> void:
 	DefenseSave.mark_night()
 
 
-## La torre se viene abajo: se repite el día con parte del maná.
+## El cristal se rompe: se repite el día con parte del maná.
 func _lose_day() -> void:
 	if phase != Phase.DAY:
 		return
@@ -443,7 +443,7 @@ func _lose_day() -> void:
 	AudioDirector.play_sfx(LOSE_SFX, 0.0, 0.7)
 	AudioDirector.set_music_layers(1, 1.0)
 	marker.announce(
-		tr("LA TORRE HA CAÍDO"),
+		tr("SE HA ROTO EL CRISTAL"),
 		(
 			tr("REPITES EL DÍA CON +%s DE MANÁ Y +%d DE PIEDRA")
 			% [Hud.format_int(kept), cfg.stone_fall]

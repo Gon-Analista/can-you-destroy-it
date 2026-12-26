@@ -9,7 +9,7 @@
 script = ExtResource("4_frpbx")
 id = &"grumo"
 display_name = "Trasgo"
-tip = "Van a por la puerta a garrotazos. Con cualquier hechizo basta."
+tip = "Van a por el escudo a garrotazos. Con cualquier hechizo basta."
 critter = ExtResource("1_yaedi")
 icon = ExtResource("2_lktps")
 portrait = ExtResource("3_e1ax3")

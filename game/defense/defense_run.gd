@@ -6,13 +6,15 @@ extends RefCounted
 
 const GATES: int = FortLayout.GATES
 const TURRETS: int = 6
+## Lo que costaba reforzar cada una de las puertas de antes (ver `_old_stone`).
+const OLD_GATE_COSTS: PackedInt32Array = [5, 8, 12, 16]
 
 var config: DefenseConfig
 ## El día que viene (de noche) o el que se está jugando.
 var day: int = 1
 var night: bool = true
 var stone: int = 0
-var gate_levels: PackedInt32Array = [0, 0]
+var shield_level: int = 0
 var keep_level: int = 0
 ## -1: solar vacío; si no, el índice en `DefenseConfig.turrets`.
 var turret_types: PackedInt32Array = [-1, -1, -1, -1, -1, -1]
@@ -79,8 +81,8 @@ static func _next(costs: PackedInt32Array, level: int) -> int:
 
 
 ## Lo que cuesta la siguiente obra (-1: ya no hay más).
-func gate_cost(i: int) -> int:
-	return _next(config.gate_costs, gate_levels[i])
+func shield_cost() -> int:
+	return _next(config.shield_costs, shield_level)
 
 
 func keep_cost() -> int:
@@ -104,16 +106,16 @@ func pay(cost: int) -> bool:
 
 ## Se ha levantado o mejorado algo alguna vez.
 func built_any() -> bool:
-	for levels: PackedInt32Array in [turret_levels, gate_levels, trap_levels]:
+	for levels: PackedInt32Array in [turret_levels, trap_levels]:
 		if levels.count(0) < levels.size():
 			return true
-	return keep_level > 0
+	return keep_level > 0 or shield_level > 0
 
 
-func upgrade_gate(i: int) -> bool:
-	if not pay(gate_cost(i)):
+func upgrade_shield() -> bool:
+	if not pay(shield_cost()):
 		return false
-	gate_levels[i] += 1
+	shield_level += 1
 	return true
 
 
@@ -141,8 +143,8 @@ func upgrade_trap(i: int) -> bool:
 	return true
 
 
-func gate_max_hp(i: int) -> float:
-	return config.gate_hp[gate_levels[i]] * dream(&"walls")
+func shield_max_hp() -> float:
+	return config.shield_hp[shield_level] * dream(&"walls")
 
 
 func keep_max_hp() -> float:
@@ -157,16 +159,16 @@ func road_open(i: int, d: int = day) -> bool:
 # --- El paso de los días --------------------------------------------------------------------
 
 
-## Piedra que deja el día: la fija, la de las puertas en pie y la de la torre intacta.
-func stone_reward(gates_up: int, untouched: bool) -> int:
-	var n: int = config.stone_per_day + gates_up * config.stone_per_gate
+## Piedra que deja el día: la fija, la del escudo en pie y la del cristal intacto.
+func stone_reward(shield_up: bool, untouched: bool) -> int:
+	var n: int = config.stone_per_day + (config.stone_shield if shield_up else 0)
 	if untouched:
 		n += config.stone_untouched
 	return roundi(float(n) * dream(&"stone"))
 
 
-func finish_day(gates_up: int, untouched: bool) -> int:
-	var gain: int = stone_reward(gates_up, untouched)
+func finish_day(shield_up: bool, untouched: bool) -> int:
+	var gain: int = stone_reward(shield_up, untouched)
 	stone += gain
 	best_day = maxi(best_day, day)
 	if day >= config.last_day:
@@ -180,7 +182,7 @@ func start_day() -> void:
 	night = false
 
 
-## La torre cayó: se vuelve a la noche de antes con parte del maná de ese día y la
+## El cristal se rompió: se vuelve a la noche de antes con parte del maná de ese día y la
 ## piedra de los escombros.
 func fall(progression: Progression, mana_before: int) -> int:
 	falls += 1
@@ -198,7 +200,7 @@ func to_dict() -> Dictionary:
 	return {
 		"day": day,
 		"stone": stone,
-		"gates": Array(gate_levels),
+		"shield": shield_level,
 		"keep": keep_level,
 		"turret_types": Array(turret_types),
 		"turret_levels": Array(turret_levels),
@@ -218,7 +220,6 @@ func load_dict(d: Dictionary) -> void:
 	day = maxi(1, VariantCast.to_int(d.get("day", 1)))
 	night = true
 	stone = maxi(0, VariantCast.to_int(d.get("stone", config.start_stone)))
-	_read(d.get("gates"), gate_levels, 0, config.gate_costs.size())
 	keep_level = clampi(VariantCast.to_int(d.get("keep", 0)), 0, config.keep_costs.size())
 	_read(d.get("turret_types"), turret_types, -1, config.turrets.size() - 1)
 	_read(d.get("turret_levels"), turret_levels, 0, config.turret_costs.size())
@@ -228,7 +229,7 @@ func load_dict(d: Dictionary) -> void:
 	falls = VariantCast.to_int(d.get("falls", 0))
 	best_day = VariantCast.to_int(d.get("best_day", 0))
 	won = d.get("won", false) == true
-	stone += _old_gate_stone(d)
+	stone += _old_stone(d)
 	var saved: Variant = d.get("dreams", {})
 	if saved is Dictionary:
 		var kept: Dictionary = saved
@@ -245,19 +246,37 @@ func load_dict(d: Dictionary) -> void:
 			taught[StringName(str(id))] = true
 
 
-## Las partidas de cuando había tres puertas: la piedra de la que ya no está se devuelve.
-func _old_gate_stone(d: Dictionary) -> int:
+## Las partidas de cuando cada puerta tenía su barrera: el escudo se queda con el nivel de la mejor y
+## la piedra de las demás se devuelve, igual que la de la runa del tercer camino.
+func _old_stone(d: Dictionary) -> int:
+	shield_level = clampi(VariantCast.to_int(d.get("shield", 0)), 0, config.shield_costs.size())
 	var back: int = 0
-	for part: Array in [["gates", config.gate_costs], ["traps", config.trap_costs]]:
-		var levels: Variant = d.get(part[0])
-		if not levels is Array:
-			continue
-		var list: Array = levels
-		var costs: PackedInt32Array = part[1]
-		for i: int in range(GATES, list.size()):
-			for k: int in clampi(VariantCast.to_int(list[i]), 0, costs.size()):
-				back += costs[k]
+	var best: int = 0
+	for level: int in _list(d.get("gates")):
+		var lvl: int = clampi(level, 0, OLD_GATE_COSTS.size())
+		back += _spent(OLD_GATE_COSTS, mini(lvl, best))
+		best = maxi(best, lvl)
+	shield_level = maxi(shield_level, best)
+	var runes: PackedInt32Array = _list(d.get("traps"))
+	for i: int in range(GATES, runes.size()):
+		back += _spent(config.trap_costs, clampi(runes[i], 0, config.trap_costs.size()))
 	return back
+
+
+static func _spent(costs: PackedInt32Array, level: int) -> int:
+	var sum: int = 0
+	for k: int in level:
+		sum += costs[k]
+	return sum
+
+
+static func _list(from: Variant) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	if from is Array:
+		var list: Array = from
+		for v: Variant in list:
+			out.append(VariantCast.to_int(v))
+	return out
 
 
 static func _read(from: Variant, into: PackedInt32Array, low: int, high: int) -> void:

@@ -13,16 +13,24 @@ const WALL_HALF: float = 11.156
 const WALL_FRONT: float = 1.3
 const GATE_HALF: float = 3.0
 const GATE_TOP: float = 3.8
-## La barrera sale por delante de la muralla, entre los dos torreones: así quien la golpea queda a
-## la vista (y a tiro) del mago asomado al adarve. Distancia al centro y media anchura.
-const WARD_R: float = APOTHEM + 2.7
-const WARD_HALF: float = 3.5
+## El escudo: media elipse sobre todo el castillo (radio y alto). Nace del aro de losas de fuera
+## del foso, así que quien lo golpea queda a la vista (y a tiro) del mago asomado al adarve.
+const DOME_R: float = 38.4
+const DOME_H: float = 32.0
+## El foso, entre pretil y pretil, y la media anchura de sus puentes.
+const MOAT_IN: float = 32.4
+const MOAT_OUT: float = 36.9
+const BRIDGE_HALF: float = 3.9
 ## Escaleras: centro (en el paño, desde su mitad), largo y ancho.
 const STAIR_X: float = 4.2
 const STAIR_RUN: float = 8.4
 const STAIR_W: float = 2.0
 const KEEP_HALF: float = 7.0
+## La azotea, donde flota el cristal (a su centro apunta la horda).
 const KEEP_H: float = 13.0
+const CRYSTAL := Vector3(0.0, 19.8, 0.0)
+## Lo que ocupa el altar en la azotea.
+const ALTAR_R: float = 3.1
 const HALL_HALF: float = 4.5
 const HALL_BACK: float = -1.0
 const HALL_H: float = 4.6
@@ -32,7 +40,12 @@ const WAKE := Vector3(0.0, 0.2, 3.4)
 ## Donde sale la horda (m del centro).
 const SPAWN_R: float = 98.0
 ## Runas de los caminos: a esta distancia del centro.
-const TRAP_R: float = 41.0
+const TRAP_R: float = 47.0
+## Obeliscos del patio, a los lados de la alcoba: el del escudo y el del cristal.
+const SHIELD_POST := Vector3(-5.7, 0.0, 10.0)
+const CRYSTAL_POST := Vector3(5.7, 0.0, 10.0)
+## Runas que suben a la azotea.
+const LIFTS: PackedVector3Array = [Vector3(-9.6, 0.0, 1.5), Vector3(9.6, 0.0, 1.5)]
 const GATES: int = 2
 ## El sur (donde mira la alcoba) y el este: desde la esquina de en medio se ven las dos.
 const GATE_SIDES: PackedInt32Array = [0, 2]
@@ -97,3 +110,23 @@ static func inside_by(p: Vector3) -> float:
 	for s: int in SIDES:
 		worst = minf(worst, APOTHEM - Vector3(p.x, 0.0, p.z).dot(out(s)))
 	return worst
+
+
+static func flat_length(p: Vector3) -> float:
+	return Vector2(p.x, p.z).length()
+
+
+## Lo que abre la cúpula a la altura `y`.
+static func dome_r(y: float) -> float:
+	return DOME_R * sqrt(maxf(0.0, 1.0 - pow(y / DOME_H, 2.0)))
+
+
+## Bajo la cúpula (o donde estaría).
+static func under_dome(p: Vector3) -> bool:
+	return p.y < DOME_H and flat_length(p) < dome_r(maxf(p.y, 0.0))
+
+
+## El punto de la cúpula que mira a `p`, a la altura `y`.
+static func dome_point(p: Vector3, y: float) -> Vector3:
+	var d := Vector3(p.x, 0.0, p.z).normalized()
+	return d * dome_r(y) + Vector3.UP * y
