@@ -1,8 +1,9 @@
 class_name VoiceSpells
 extends Node
-## Hechizos por voz: se mantiene `ACTION`, se dice el nombre de un Arte y sale. Sólo existe si está
-## la carpeta de voz (`pack_dir`) y la opción encendida; las teclas de siempre siguen valiendo. Hijo
-## de `SpellCaster`. El sonido no sale del ordenador ni se guarda.
+## Hechizos por voz: se mantiene `ACTION`, se dice el nombre de un hechizo y sale: un Arte, una
+## combinación (Bola de Fuego) o un elemento (Rayo). Sólo existe si está la carpeta de voz
+## (`pack_dir`) y la opción encendida; las teclas de siempre siguen valiendo. Hijo de
+## `SpellCaster`. El sonido no sale del ordenador ni se guarda.
 
 ## Cambia lo que se enseña en `VoiceBadge`.
 signal changed
@@ -18,7 +19,7 @@ const MIN_CONFIDENCE: float = 0.4
 ## El juego baja mientras se habla, para que no se cuele por los altavoces.
 const DUCK_DB: float = -14.0
 
-var arts: SpellArts
+var caster: SpellCaster
 var state: State = State.OFF
 ## Lo último entendido y si valió, para enseñarlo.
 var heard: String = ""
@@ -29,13 +30,13 @@ var level: float:
 		return _worker.level if _worker else 0.0
 
 var _worker: VoiceEarWorker
-## Frase -> índice en `SpellArts.DEFS`.
-var _phrases: Dictionary[String, int] = {}
+## Frase -> lo que lanza: ArtDef, SpellRecipe o ElementDef.
+var _phrases: Dictionary[String, Resource] = {}
 var _cast_done: bool = false
 
 
-func setup(p_arts: SpellArts) -> void:
-	arts = p_arts
+func setup(p_caster: SpellCaster) -> void:
+	caster = p_caster
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Settings.changed.connect(_apply_option)
 	Events.locale_changed.connect(_reload)
@@ -55,9 +56,20 @@ static func pack_dir() -> String:
 	return ""
 
 
-## Nombre de un Arte tal como se dice: en minúsculas y sin signos.
+## Nombre de un hechizo tal como se dice: en minúsculas y sin signos.
 static func spoken(text: String) -> String:
 	return " ".join(text.to_lower().replace("-", " ").split(" ", false))
+
+
+## Todo lo que se puede decir (las reacciones no se lanzan).
+static func spells() -> Array[Resource]:
+	var out: Array[Resource] = []
+	out.append_array(SpellArts.DEFS)
+	out.append_array(SpellCaster.ELEMENTS)
+	for r: SpellRecipe in SpellCaster.RECIPES:
+		if not r.is_reaction:
+			out.append(r)
+	return out
 
 
 func _apply_option() -> void:
@@ -84,9 +96,9 @@ func _open() -> void:
 	if not translated:
 		model = dir.path_join("modelo-es")
 	_phrases.clear()
-	for i: int in SpellArts.DEFS.size():
-		var said: String = SpellArts.DEFS[i].display_name
-		_phrases[spoken(tr(said) if translated else said)] = i
+	for spell: Resource in spells():
+		var said: String = str(spell.get(&"display_name"))
+		_phrases[spoken(tr(said) if translated else said)] = spell
 	# El ajuste se mira al abrir el micrófono; así no hace falta para quien no usa la voz.
 	ProjectSettings.set_setting("audio/driver/enable_input", true)
 	var mic: Error = AudioServer.set_input_device_active(true)
@@ -164,12 +176,15 @@ func hear(frames: PackedVector2Array) -> void:
 	_worker.feed(frames)
 
 
-## Arte que nombra `text` (-1: ninguna).
-func find(text: String) -> int:
+## Hechizo que nombra `text`, o null. Puede haber algo antes ("eh, bola de fuego"), menos con los
+## de una palabra: "hace mucho viento" no es un hechizo.
+func find(text: String) -> Resource:
+	if _phrases.has(text):
+		return _phrases[text]
 	for phrase: String in _phrases:
-		if text == phrase or text.ends_with(" " + phrase):
+		if phrase.contains(" ") and text.ends_with(" " + phrase):
 			return _phrases[phrase]
-	return -1
+	return null
 
 
 func _on_partial(text: String) -> void:
@@ -196,17 +211,21 @@ func _on_finished(text: String, confidence: float) -> void:
 
 
 func _try_cast(text: String) -> bool:
-	var i: int = find(text)
-	if i < 0 or _cast_done:
+	var spell: Resource = find(text)
+	if spell == null or _cast_done:
 		return false
 	_cast_done = true
 	matched = true
-	# El Arte suena entera aunque se siga apretando la tecla.
+	# El hechizo suena entero aunque se siga apretando la tecla.
 	_duck(false)
-	if not arts.is_known(SpellArts.DEFS[i]):
-		Events.hint.emit(tr("ESA AÚN NO LA HAS APRENDIDO"), SpellArts.DEFS[i].color)
+	var known: bool = true
+	if spell is ArtDef:
+		known = caster.arts.is_known(spell as ArtDef)
+		caster.arts.try_begin(SpellArts.DEFS.find(spell), true)
 	else:
-		arts.try_begin(i, true)
+		known = caster.speak(spell)
+	if not known:
+		Events.hint.emit(tr("ESE HECHIZO AÚN NO LO CONOCES"), Color("#a5dae5"))
 	changed.emit()
 	return true
 

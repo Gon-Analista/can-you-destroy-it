@@ -28,7 +28,7 @@ URLS = {
 }
 SCONS = {"windows": ["platform=windows", "use_mingw=yes"], "linux": ["platform=linux"]}
 # La copia de prueba no toca la partida del jugador (empieza con una copia de ella), no se actualiza y
-# tiene las seis Artes sin recarga ni coste.
+# tiene las seis Artes, sin recarga ni coste, y todos los elementos.
 TEST_SETTINGS = """config/use_custom_user_dir=true
 config/custom_user_dir_name="CanYouDestroyIt-PruebaVoz"
 """
@@ -49,7 +49,7 @@ def fetch(name: str) -> Path:
         print("bajando", name)
         CACHE.mkdir(parents=True, exist_ok=True)
         part = path.with_suffix(".part")
-        with urllib.request.urlopen(URLS[name]) as src, part.open("wb") as dst:
+        with urllib.request.urlopen(URLS[name], timeout=60) as src, part.open("wb") as dst:
             shutil.copyfileobj(src, dst)
         part.rename(path)
     return path
@@ -103,6 +103,7 @@ def build_game(platform: str, out: Path) -> None:
     with (game / "autoload/updates.gd").open("a", encoding="utf-8") as f:
         f.write(TEST_SAVE)
     replace(game / "spells/arts/spell_arts.gd", "free_cast: bool = false", "free_cast: bool = true")
+    replace(game / "player/spell_caster.gd", 'return el.unlock_upgrade == &"" or', "return true or")
     preset, name = {
         "windows": ("Windows Desktop", "PruebaVoz.exe"),
         "linux": ("Linux", "PruebaVoz.x86_64"),

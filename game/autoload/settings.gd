@@ -48,7 +48,7 @@ var hold_to_charge: bool = true
 ## Multiplicador de la sensibilidad del ratón (1 = la de serie).
 var mouse_sensitivity: float = 1.0
 var invert_y: bool = false
-## Artes por voz (VoiceSpells). Sólo cuenta, y sólo sale en Opciones, si está la carpeta de voz.
+## Hechizos por voz (VoiceSpells). Sólo cuenta, y sólo sale en Opciones, si está la carpeta de voz.
 var voice_cast: bool = true
 var fullscreen: bool = false
 var vsync: bool = true

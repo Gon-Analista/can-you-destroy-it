@@ -6,6 +6,9 @@ on:
     paths: ["tools/voice/**", "game/voice/**", ".github/workflows/voz.yml"]
 permissions:
   contents: read
+concurrency:
+  group: voz
+  cancel-in-progress: true
 jobs:
   carpeta:
     runs-on: ubuntu-latest

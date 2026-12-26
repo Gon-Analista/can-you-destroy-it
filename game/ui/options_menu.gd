@@ -186,7 +186,7 @@ func _build_controls(page: VBoxContainer) -> void:
 	if VoiceSpells.pack_dir() != "":
 		_switch(
 			page,
-			tr("ARTES POR VOZ (MANTÉN CTRL Y DI SU NOMBRE)"),
+			tr("HECHIZOS POR VOZ (MANTÉN CTRL Y DI SU NOMBRE)"),
 			Settings.voice_cast,
 			func(on: bool) -> void:
 				Settings.voice_cast = on
