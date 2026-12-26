@@ -3,7 +3,8 @@ extends CritterHerd
 ## La horda del modo de defensa: el rebaño de bichos (`CritterHerd`: sus materiales, voces y
 ## reventones de caricatura) puesto a marchar contra el castillo. Aquí está el pool de `Foe`, las
 ## búsquedas que usan hechizos y torretas, los golpes a puertas y torre, los escupitajos y el maná
-## que sueltan. Quién sale y cuándo lo decide `DayDirector`.
+## que sueltan. Quién sale y cuándo lo decide `DayDirector`; lo que le pasa al mago cuando le pegan,
+## `MageHurt`, y sus gruñidos y pisadas, `FoeVoices`.
 
 signal foe_killed(foe: Foe)
 signal foe_left(foe: Foe)
@@ -15,11 +16,10 @@ const GLOBS: int = 10
 const GLOB_SEC: float = 0.75
 const BOULDER: PackedScene = preload("res://defense/models/engines.glb")
 const TOON: Shader = preload("res://fx/toon.gdshader")
+const SKIN: Shader = preload("res://defense/foe_toon.gdshader")
 const HELMET_SFX: AudioStream = preload("res://audio/sfx/sfx_shard_break_02.ogg")
-const STOMP_SFX: AudioStream = preload("res://audio/sfx/sfx_stone_titan_impact_01.ogg")
 const LAUNCH_SFX: AudioStream = preload("res://audio/sfx/sfx_titan_swing_01.ogg")
 const LAND_SFX: AudioStream = preload("res://audio/sfx/sfx_titan_punch_01.ogg")
-const ROAR_SFX: AudioStream = preload("res://audio/sfx/sfx_titan_roar_01.ogg")
 const FIRE_SFX: AudioStream = preload("res://audio/sfx/sfx_titan_burst_01.ogg")
 const BOOM_SFX: AudioStream = preload("res://audio/sfx/sfx_hit_fire_02.ogg")
 ## Estallido de un bomba: a la puerta y, si lo revienta el mago lejos de ella, a los suyos (en
@@ -33,8 +33,16 @@ const ROCK_OVER: int = 3
 const SCRAPS: int = 4
 const SCRAP_SEC: float = 1.3
 ## Hasta dónde empuja al mago la caída del Rey (m).
-const SLAM_R: float = 11.0
+const SLAM_R: float = 15.0
 const BREATH_TICK: float = 0.25
+## Meterse a menos de esto (m) del chorro del dragón quema.
+const BREATH_R: float = 2.8
+## Desde qué escala tiembla el suelo al pisar, y un escupitajo que cae a menos de esto (m) da.
+const HEAVY: float = 2.0
+const SPIT_R: float = 1.7
+const BOULDER_SCALE: float = 1.6
+## Cuerpos de cada especie que se dejan hechos (uno por fotograma, sin tirones): los jefes, uno.
+const BODIES_READY: int = 5
 
 
 class Glob:
@@ -46,6 +54,9 @@ class Glob:
 	var damage: float = 0.0
 	var road: int = 0
 	var at_keep: bool = false
+	## Va a por el mago: lo que le quita y lo que lo empuja (0 = va contra el castillo).
+	var claw: float = 0.0
+	var push: float = 0.0
 	var sec: float = GLOB_SEC
 	var arc: float = 2.6
 
@@ -63,6 +74,10 @@ var fort: Fortress
 var cfg: DefenseConfig
 var run: DefenseRun
 var motes: ManaMotes
+var mage: MageHurt
+var cries: FoeVoices
+## La piel de los de la horda (`body_material` es la de los trozos que sueltan).
+var foe_material: ShaderMaterial
 var day_hp: float = 6.0
 var day_damage: float = 1.0
 ## Maná por unidad de peso (el del día entre lo que pesa su horda).
@@ -84,7 +99,9 @@ var _last_breath: float = -10.0
 var _throws: int = 0
 var _tick_i: int = 0
 var _mana_rest: float = 0.0
-var _last_thud: float = -10.0
+## Cuerpos libres de cada especie.
+var _bodies: Dictionary[CritterDef, Array] = {}
+var _to_build: Array[CritterDef] = []
 
 
 func bind(p_target: HordeTarget, p_fort: Fortress, p_cfg: DefenseConfig, p_run: DefenseRun) -> void:
@@ -102,6 +119,9 @@ func _ready() -> void:
 	_build_materials()
 	# Vienen a contraluz por el camino del sur: que se les vea la cara.
 	body_material.set_shader_parameter("self_light", 0.52)
+	foe_material = ShaderMaterial.new()
+	foe_material.shader = SKIN
+	foe_material.set_shader_parameter("self_light", 0.52)
 	voices = CritterVoices.new()
 	voices.name = "Voices"
 	add_child(voices)
@@ -120,6 +140,12 @@ func _ready() -> void:
 	motes = ManaMotes.new()
 	motes.name = "ManaMotes"
 	add_child(motes)
+	mage = MageHurt.new()
+	mage.name = "MageHurt"
+	add_child(mage)
+	cries = FoeVoices.new()
+	cries.name = "Cries"
+	add_child(cries)
 	for i: int in FOE_POOL:
 		var f := Foe.new()
 		f.name = "Foe%d" % i
@@ -136,13 +162,14 @@ func _ready() -> void:
 		g.mesh = ModelKit.add(self, BOULDER, &"Boulder", stone)
 		g.mesh.top_level = true
 		g.mesh.visible = false
+		g.mesh.scale *= BOULDER_SCALE
 		g.sec = ROCK_SEC
 		g.arc = 13.0
 		_rocks.append(g)
 	for i: int in SCRAPS:
 		var s := Scrap.new()
 		s.mesh = MeshInstance3D.new()
-		s.mesh.material_override = body_material
+		s.mesh.material_override = foe_material
 		s.mesh.top_level = true
 		s.mesh.visible = false
 		add_child(s.mesh)
@@ -161,6 +188,9 @@ func _process(delta: float) -> void:
 		_player = get_tree().get_first_node_in_group(&"player") as Node3D
 	if _player:
 		_player_pos = _player.global_position
+	mage.player = _player as Player
+	cries.listener = _cam_pos
+	_build_one()
 	_refresh()
 	_tick_i += 1
 	for i: int in _foes.size():
@@ -172,6 +202,58 @@ func _process(delta: float) -> void:
 		f.tick(delta, _cam_pos, _player_pos)
 	_tick_globs(delta)
 	_tick_scraps(delta)
+
+
+# --- Cuerpos --------------------------------------------------------------------------------
+
+
+## Los que hacen falta para el día `day`, ya hechos cuando salgan (los de los días siguientes, no).
+func _order_bodies(day: int) -> void:
+	_to_build.clear()
+	for d: FoeDef in cfg.foes:
+		if d.first_day > day:
+			continue
+		var free: Array = _bodies.get(d.critter, [])
+		var have: int = free.size()
+		for i: int in range(have, 1 if d.is_boss else BODIES_READY):
+			_to_build.append(d.critter)
+
+
+func _build_one() -> void:
+	if not _to_build.is_empty():
+		var def: CritterDef = _to_build.pop_back()
+		give_body(_new_body(def))
+
+
+func _new_body(def: CritterDef) -> FoeBody:
+	var b := FoeBody.new()
+	b.name = String(def.id).capitalize()
+	b.setup(def, foe_material)
+	return b
+
+
+## Un cuerpo de esa especie, listo para colgar.
+func take_body(def: CritterDef) -> FoeBody:
+	var free: Array = _bodies.get(def, [])
+	if free.is_empty():
+		return _new_body(def)
+	var b: FoeBody = free.pop_back()
+	return b
+
+
+func give_body(b: FoeBody) -> void:
+	b.show_bones(false)
+	if not _bodies.has(b.def):
+		_bodies[b.def] = []
+	_bodies[b.def].append(b)
+
+
+func _exit_tree() -> void:
+	super()
+	for free: Array in _bodies.values():
+		for b: FoeBody in free:
+			b.free()
+	_bodies.clear()
 
 
 func _refresh() -> void:
@@ -240,6 +322,7 @@ func start_day(day: int, plan: WavePlan) -> void:
 	execute_at = run.dream(&"execute", 0.0)
 	day_hp = cfg.foe_hp(day)
 	day_damage = pow(cfg.foe_damage_growth, float(day - 1))
+	_order_bodies(day)
 	mana_per_weight = float(cfg.day_mana(day)) / maxf(plan.total_weight, 1.0)
 	_mana_rest = 0.0
 	mage_share = 0.0
@@ -261,8 +344,7 @@ func send(def: FoeDef, road: int, at_r: float = FortLayout.SPAWN_R) -> Foe:
 	at += FortLayout.road_side(road) * (0.0 if def.is_boss else _rng.randf_range(-2.4, 2.4))
 	f.march(def, road, maxf(1.0, day_hp * def.hp), at)
 	if def.is_boss:
-		voices.play(CritterVoices.Kind.KAZOO, at, 8.0, 0.4)
-		AudioDirector.play_sfx(ROAR_SFX, -6.0, def.critter.voice_pitch * 1.6)
+		cries.play(f, FoeVoices.Kind.CALL, true)
 	return f
 
 
@@ -414,7 +496,7 @@ func _slam_down(f: Foe) -> void:
 		dust(at + Vector3(cos(a), 0.05, sin(a)) * f.body_radius() * 1.4, 1.2)
 	var d: Vector3 = _player_pos - at
 	if d.y < 1.5 and Vector2(d.x, d.z).length() < SLAM_R:
-		bump_player(f)
+		mage.hit(at, f.foe.claw_push, f.foe.claw_damage)
 
 
 ## La catapulta de la torre andante: a la puerta, y uno de cada tres por encima, a la torre.
@@ -424,7 +506,7 @@ func _hurl(f: Foe, dmg: float, at_keep: bool) -> void:
 			continue
 		_throws += 1
 		g.t = 0.0
-		g.from = f.sling_at()
+		g.from = f.shell.sling_at()
 		g.damage = dmg
 		g.road = f.road
 		g.at_keep = at_keep or _throws % ROCK_OVER == 0
@@ -446,7 +528,7 @@ func inhale(f: Foe) -> void:
 
 ## El chorro de fuego, mientras dura: repartido en mordiscos pequeños.
 func breathe(f: Foe, at_keep: bool, first: bool) -> void:
-	var from: Vector3 = f.mouth_at()
+	var from: Vector3 = f.shell.mouth_at()
 	var d: Vector3 = FortLayout.road_dir(f.road)
 	var to: Vector3 = d * FortLayout.WARD_R + Vector3.UP * 1.8
 	if at_keep:
@@ -463,14 +545,13 @@ func breathe(f: Foe, at_keep: bool, first: bool) -> void:
 	_deal(f.foe.damage * day_damage * share, f.road, at_keep, to)
 	# Meterse en el chorro es mala idea.
 	var near: Vector3 = Geometry3D.get_closest_point_to_segment(_player_pos + Vector3.UP, from, to)
-	if near.distance_to(_player_pos + Vector3.UP) < 2.2:
-		bump_player(f)
+	if near.distance_to(_player_pos + Vector3.UP) < BREATH_R:
+		mage.hit(from, f.foe.claw_push, f.foe.claw_damage)
 
 
 ## Cada cuarto de vida: bramido, torretas mudas un momento y los suyos que acuden.
 func boss_roar(f: Foe) -> void:
-	AudioDirector.play_sfx(ROAR_SFX, 0.0, f.def.voice_pitch * 1.6)
-	voices.play(CritterVoices.Kind.KAZOO, f.center(), 8.0, f.def.voice_pitch)
+	cries.play(f, FoeVoices.Kind.CALL, true)
 	ScreenDistortion.shock(f.center(), 16.0, 0.5, 0.7)
 	_shake(0.5)
 	if f.foe.roar_sec > 0.0:
@@ -494,7 +575,8 @@ func _spit(f: Foe, dmg: float, at_keep: bool) -> void:
 		if g.t >= 0.0:
 			continue
 		g.t = 0.0
-		g.from = f.center() - f.global_basis.z * f.body_radius()
+		g.claw = 0.0
+		g.from = f.shell.mouth_at()
 		if at_keep:
 			var d: Vector3 = f.global_position.normalized()
 			g.to = Vector3(d.x * 7.4, _rng.randf_range(2.0, 6.0), d.z * 7.4)
@@ -510,6 +592,22 @@ func _spit(f: Foe, dmg: float, at_keep: bool) -> void:
 		g.mesh.visible = true
 		(g.mesh.material_override as StandardMaterial3D).albedo_color = f.def.goo_color
 		voices.play(CritterVoices.Kind.SNEEZE, g.from, -4.0, f.def.voice_pitch)
+		return
+
+
+## Le escupe al mago adonde está ahora: el que se mueve, lo esquiva.
+func spit_at(f: Foe, player: Vector3) -> void:
+	for g: Glob in _globs:
+		if g.t >= 0.0:
+			continue
+		g.t = 0.0
+		g.from = f.shell.mouth_at()
+		g.to = player + Vector3.UP * 0.9
+		g.claw = f.foe.claw_damage
+		g.push = f.foe.claw_push
+		g.mesh.visible = true
+		(g.mesh.material_override as StandardMaterial3D).albedo_color = f.def.goo_color
+		voices.play(CritterVoices.Kind.SNEEZE, g.from, -2.0, f.def.voice_pitch)
 		return
 
 
@@ -555,6 +653,10 @@ func _tick_globs(delta: float) -> void:
 			g.t = -1.0
 			g.mesh.visible = false
 			voices.play(CritterVoices.Kind.SPLORCH, g.to, -8.0, 1.5)
+			if g.claw > 0.0:
+				if g.to.distance_to(_player_pos + Vector3.UP * 0.9) < SPIT_R:
+					mage.hit(g.from, g.push, g.claw)
+				continue
 			_deal(g.damage, g.road, g.at_keep, g.to)
 
 
@@ -563,32 +665,15 @@ func _fly(g: Glob, delta: float) -> void:
 	g.mesh.global_position = g.from.lerp(g.to, g.t) + Vector3.UP * sin(g.t * PI) * g.arc
 
 
-## Las pisadas de los grandes: polvo, temblor y, los gigantes, su golpazo.
+## Las pisadas: todos suenan; los grandes levantan polvo y, los gigantes, hacen temblar el suelo.
 func stomp(f: Foe, power: float = 0.35) -> void:
-	if f.foe.scale < 1.5:
-		return
-	dust(f.global_position + Vector3.UP * 0.2, f.foe.scale * 0.8)
 	var d: float = f.global_position.distance_to(_player_pos)
+	cries.step(f, d)
+	if f.foe.scale < HEAVY or d > 90.0:
+		return
+	dust(f.global_position + Vector3.UP * 0.2, minf(f.foe.scale * 0.6, 4.0))
 	if f.foe.is_boss and d < 60.0:
 		_shake(power * (1.0 - d / 60.0) * 0.5)
-		if _now - _last_thud > 0.3:
-			_last_thud = _now
-			AudioDirector.play_sfx(
-				STOMP_SFX, lerpf(-8.0, -22.0, d / 60.0), _rng.randf_range(0.6, 0.75)
-			)
-
-
-func bump_player(f: Foe) -> void:
-	var p: Player = _player as Player
-	if p == null:
-		return
-	var away: Vector3 = p.global_position - f.global_position
-	away.y = 0.0
-	away = away.normalized() if away.length_squared() > 0.001 else f.global_basis.z
-	p.knockback(away * 7.0 + Vector3.UP * 3.0)
-	GameState.reserve.value = maxf(0.0, GameState.reserve.value - cfg.player_drain)
-	voices.play(CritterVoices.Kind.BOINK, f.center(), 0.0, 1.0)
-	_shake(0.3)
 
 
 func _shake(amount: float) -> void:
@@ -606,6 +691,7 @@ func burst(c: Critter) -> void:
 	var gore_on: bool = Settings.cartoon_gore
 	gore.burst(f, gore_on)
 	var pitch: float = f.def.voice_pitch * _rng.randf_range(0.9, 1.12) / sqrt(f.foe.scale)
+	cries.play(f, FoeVoices.Kind.HURT, true)
 	voices.play(
 		CritterVoices.Kind.SPLORCH if gore_on else CritterVoices.Kind.CONFETTI, at, -1.0, pitch
 	)

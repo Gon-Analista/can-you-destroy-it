@@ -43,9 +43,6 @@ enum Attack { MELEE, SPIT, BLAST, FLY, SLAM, THROW, BREATH }
 @export var reach: float = 0.8
 ## Lo que dura el golpe entero, con su aviso (s).
 @export var swing_sec: float = 0.55
-## Giro de los brazos al coger impulso y al pegar (rad).
-@export var arm_windup: float = 0.0
-@export var arm_hit: float = 0.0
 ## Radio de su estallido (sólo BLAST).
 @export var blast_radius: float = 0.0
 
@@ -64,3 +61,16 @@ enum Attack { MELEE, SPIT, BLAST, FLY, SLAM, THROW, BREATH }
 @export var often: float = 1.0
 ## Color con el que sale en el plano y en los avisos.
 @export var icon_color: Color = Color("#7ee05a")
+
+@export_group("Contra el mago")
+## Lo que le quita de la Reserva al mago que se le arrima (0 = lo deja en paz).
+@export var claw_damage: float = 10.0
+## Desde dónde le llega (m, contando desde su cuerpo).
+@export var claw_reach: float = 1.5
+## Hasta dónde le escupe o se le lanza en picado (m; 0 = sólo pega de cerca).
+@export var claw_range: float = 0.0
+## Lo que dura el golpe, con su aviso, y lo que descansa entre uno y otro (s).
+@export var claw_sec: float = 0.8
+@export var claw_every: float = 1.6
+## Empujón (m/s).
+@export var claw_push: float = 9.0

@@ -24,6 +24,7 @@ func run() -> bool:
 	_check_king()
 	_check_snail()
 	_check_dragon()
+	_check_claws()
 	await _close()
 	return _ok
 
@@ -119,13 +120,41 @@ func _check_models() -> void:
 		var rig: CritterRig = CritterRig.for_def(f.critter)
 		_check(f.critter.model != null and rig.body != null, "%s trae su modelo" % f.id)
 		_check(f.icon != null and f.portrait != null, "%s tiene cara y retrato" % f.id)
-		_check(rig.mouth.get_blend_shape_count() == 1, "%s abre la boca" % f.id)
+		_check_body(f)
 		_check(rig.eye_pos.size() == 2 and rig.xray != null, "%s: ojos y esqueleto" % f.id)
 		_check((rig.armor != null) == (f.armor > 0.0), "%s: armadura si la lleva" % f.id)
-		if f.attack == FoeDef.Attack.FLY or f.attack == FoeDef.Attack.BREATH:
-			_check(rig.wings.size() == 2, "%s tiene alas" % f.id)
+		var tall: float = rig.height * f.scale
 		if f.is_boss:
-			_check(not rig.arms.is_empty() and CFG.foe(f.minions) != null, "%s: jefe" % f.id)
+			_check(CFG.foe(f.minions) != null, "%s: jefe" % f.id)
+			_check(tall > FortLayout.WALK_Y * 1.6, "%s pasa de la muralla (%.1f m)" % [f.id, tall])
+		else:
+			_check(tall > 1.0, "%s se ve (%.1f m)" % [f.id, tall])
+
+
+## Esqueleto, animaciones, boca y voces.
+func _check_body(f: FoeDef) -> void:
+	var b := FoeBody.new()
+	add_child(b)
+	b.setup(f.critter, null)
+	var need: Array[StringName] = [&"walk", &"idle", &"attack", &"claw", &"stun", &"flail"]
+	if f.is_boss:
+		need.append(&"roar")
+	for id: StringName in need:
+		_check(b.has(id), "%s tiene la animación %s" % [f.id, id])
+	b.act(&"walk", 0.0, true)
+	b.tick(1.0, 0.25)
+	_check(is_equal_approx(b.phase(), 0.25), "%s: un cuarto de vuelta es un cuarto" % f.id)
+	var shut: Vector3 = b.skeleton.get_bone_pose(b._jaw) * Vector3(0.0, 0.0, -0.2)
+	b.mouth(1.0)
+	var open: Vector3 = b.skeleton.get_bone_pose(b._jaw) * Vector3(0.0, 0.0, -0.2)
+	_check(open.y < shut.y - 0.01, "%s abre la boca" % f.id)
+	for kind: String in FoeVoices.NAMES:
+		for i: int in FoeVoices.TAKES:
+			_check(
+				ResourceLoader.exists(FoeVoices.PATH % [f.critter.id, kind, i + 1]),
+				"%s tiene voz (%s)" % [f.id, kind]
+			)
+	b.free()
 
 
 func _check_save() -> void:
@@ -321,7 +350,7 @@ func _check_roles() -> void:
 
 func _check_armor() -> void:
 	var f: Foe = _start(&"ariete", 70.0)
-	_check(f._armor_mi.visible and f.armor > 0.0, "el carnero sale con su armadura")
+	_check(f.shell.armor.visible and f.armor > 0.0, "el carnero sale con su armadura")
 	var hp: float = f.hp
 	_hit(f, 2.0)
 	_check(is_equal_approx(hp - f.hp, 1.0), "que se come la mitad del golpe")
@@ -330,7 +359,7 @@ func _check_armor() -> void:
 	_check(is_equal_approx(armor - f.armor, 4.0), "y la Tierra la rompe el doble")
 	f.hp = f.max_hp
 	_hit(f, f.armor * 0.5 + 0.1, &"arcane")
-	_check(f.armor <= 0.0 and not f._armor_mi.visible, "y al romperse, se le cae")
+	_check(f.armor <= 0.0 and not f.shell.armor.visible, "y al romperse, se le cae")
 
 
 func _boss_help(f: Foe) -> void:
@@ -374,6 +403,50 @@ func _check_dragon() -> void:
 	_hit(f, 1.0e9)
 	_pass(2.0)
 	_check(not f.is_alive(), "y se le puede matar")
+
+
+## El mago que se arrima, cobra: empujón y Reserva; sin Reserva, aturdido.
+func _check_claws() -> void:
+	var mage: Player = _game._player
+	var hurt: MageHurt = _game.horde.mage
+	var home: Vector3 = mage.global_position
+	for def: FoeDef in CFG.foes:
+		mage.global_position = home
+		var f: Foe = _start(def.id, 60.0)
+		GameState.reserve.fill()
+		var n: int = hurt.hits
+		_pass(2.0)
+		_check(hurt.hits == n, "%s no le pega de lejos" % def.id)
+		mage.velocity = Vector3.ZERO
+		hurt._safe_t = 0.0
+		for i: int in 120:
+			# Se queda pegado a él, esté donde esté.
+			var to: Vector3 = f.global_basis.z * -(f.body_radius() + def.claw_reach * 0.6)
+			var at: Vector3 = f.center() + to
+			mage.global_position = Vector3(at.x, maxf(at.y - 0.9, 0.1), at.z)
+			_pass(STEP)
+			if hurt.hits > n:
+				break
+		_check(hurt.hits > n, "%s le pega al mago que se arrima" % def.id)
+		_check(GameState.reserve.ratio() < 1.0, "%s le quita Reserva" % def.id)
+		_check(mage.velocity.length() > 3.0, "%s lo empuja" % def.id)
+		_check(GameState.reserve.dazed <= 0.0, "%s: con Reserva, no aturde" % def.id)
+	# Con la Reserva seca, se queda sin lanzar un momento.
+	hurt._safe_t = 0.0
+	GameState.reserve.value = 0.0
+	hurt.hit(mage.global_position + Vector3.FORWARD, 8.0, 5.0)
+	GameState.reserve.value = 50.0
+	_check(GameState.reserve.dazed > 1.0, "sin Reserva, el golpe aturde")
+	_check(not GameState.reserve.can_afford(1.0), "y aturdido no se lanza")
+	GameState.reserve.tick(MageHurt.DAZE_SEC + 0.1)
+	_check(GameState.reserve.can_afford(1.0), "hasta que se le pasa")
+	# Dentro del patio, los de fuera no llegan a través de la puerta.
+	var guard: Foe = _start(&"grumo", FortLayout.WARD_R + 1.0)
+	var inside: Vector3 = FortLayout.road_dir(0) * (FortLayout.APOTHEM - 0.5)
+	_check(not guard._reaches(inside), "la muralla protege del trasgo")
+	mage.global_position = home
+	mage.velocity = Vector3.ZERO
+	_game.horde.clear(false)
 
 
 # --- Hechizos -------------------------------------------------------------------------------

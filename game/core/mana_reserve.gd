@@ -12,6 +12,8 @@ var flow: float
 ## Segundos sin gastar tras los que se rellena `rest_mult` veces más deprisa.
 var rest_delay: float
 var rest_mult: float
+## Segundos que le quedan sin poder lanzar ni rellenarse (un golpe de la horda sin Reserva).
+var dazed: float = 0.0
 var _since_spend: float = INF
 
 
@@ -28,7 +30,7 @@ func ratio() -> float:
 
 
 func can_afford(cost: float) -> bool:
-	return value + 0.001 >= cost
+	return value + 0.001 >= cost and (dazed <= 0.0 or cost <= 0.0)
 
 
 ## Gasta `cost`. Si no llega, no gasta nada y devuelve false.
@@ -50,7 +52,22 @@ func is_resting() -> bool:
 	return _since_spend >= rest_delay
 
 
+## Aturdido: `sec` segundos sin poder gastar ni rellenarse.
+func daze(sec: float) -> void:
+	dazed = maxf(dazed, sec)
+
+
+## Lo que se lleva un golpe. Devuelve si ya estaba en las últimas (`dry` o menos).
+func drain(amount: float, dry: float) -> bool:
+	var was_dry: bool = value <= dry
+	value = maxf(0.0, value - maxf(amount, 0.0))
+	return was_dry
+
+
 func tick(delta: float) -> void:
+	if dazed > 0.0:
+		dazed -= delta
+		return
 	_since_spend += delta
 	value = minf(max_value, value + flow * (rest_mult if is_resting() else 1.0) * delta)
 
@@ -64,4 +81,5 @@ func resize(p_max: float, p_flow: float) -> void:
 
 func fill() -> void:
 	value = max_value
+	dazed = 0.0
 	_since_spend = INF
