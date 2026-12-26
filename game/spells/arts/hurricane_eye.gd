@@ -13,6 +13,8 @@ extends SpellArt
 
 enum Phase { NONE, STORM, CALM, VOLLEY, SLAM, FADE }
 
+# i18n
+const CHARM_HOW: String = "CLIC: LÁNZALE UN HECHIZO Y SERÁ DE SU ELEMENTO"
 const FUNNEL_SHADER: Shader = preload("res://spells/arts/art_funnel.gdshader")
 const GLOW_SHADER: Shader = preload("res://fx/hd/hd_glow.gdshader")
 const PILLAR_SHADER: Shader = preload("res://fx/hd/hd_pillar.gdshader")
@@ -378,7 +380,7 @@ func _look(key: String, wind: Color) -> Color:
 
 
 func guide() -> String:
-	return def.how if _charm or _laps < 1 else "CLIC: LÁNZALE UN HECHIZO Y SERÁ DE SU ELEMENTO"
+	return def.how if _charm or _laps < 1 else CHARM_HOW
 
 
 # --- El hechizo que la transforma ----------------------------------------------------------------
@@ -460,7 +462,7 @@ func _catch(at: Vector3) -> void:
 		)
 	WorldReactions.gust(_foot, 160.0, 1.0)
 	if _charm:
-		var title: String = StormLooks.ALL[_charm.id]["name"]
+		var title: String = StormLooks.NAMES[_style() - 1]
 		Events.hint.emit(tr(title), tone())
 
 

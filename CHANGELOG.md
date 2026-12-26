@@ -2,7 +2,7 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
-## 2026-12-25 · El cañón estelar ocupa el cielo entero y el sol pega el doble
+## 2026-12-26 · Constelaciones reales, un cañón estelar gigante y el sol pega el doble
 
 **Qué cambia** (pedido del equipo: "el cañón estelar me refería al cielo de verdad y es muy poco espectacular aún y el sol sigue
 pegando poco para lo grande que es").
@@ -13,8 +13,9 @@ pegando poco para lo grande que es").
   de más estrellas.
 - **Cañón estelar**: la figura ya no flota cerca del cristal. Sube a 240 m sobre el valle y ocupa el firmamento: setecientas estrellas
   la construyen trazo a trazo mientras el cielo empieza a girar alrededor como una galaxia. Del cielo baja un ánima de aros de runas,
-  todas las estrellas disparan a la vez y el haz, del ancho de una torre, cae por la cara del cristal grabando tu dibujo.
-- **Cañón estelar, el rayo**: más del triple de gordo, con el núcleo ancho, y las aristas del cristal ya no lo cortan. Suena a espacio:
+  todas las estrellas disparan a la vez y el haz, del ancho de una torre, cae por la cara del cristal grabando la figura.
+- **Cañón estelar, el rayo** ("que sea un rayo más gordo y con un sonido espacial genial"): más del triple de gordo, con el núcleo
+  ancho y tres hebras de luz girando (`star_beam.gdshader`); las aristas del cristal ya no lo cortan. Suena a espacio:
   una carga que sube tres octavas y se corta en seco, un láser gigante con ecos de cable tenso, el zumbido del rayo mientras dura y
   la cola que se aleja (`sfx_cannon_charge`, `sfx_cannon_fire`).
 - **Forja Solar**: el cráter es del tamaño del sol que se ve, no solo del centro, y quita alrededor del doble que un corte.
@@ -22,27 +23,29 @@ pegando poco para lo grande que es").
 - **El cristal pasa de 3 a 6 millones de Esencia** para que las seis ultimates no lo acaben antes de tiempo. Las partidas guardadas
   conservan su porcentaje.
 
-Esencia que quita un lanzamiento, con el cristal nuevo:
+Esencia que quita un lanzamiento (medida con 5 millones):
 
 | Nivel | Corte | Sol antes | Sol ahora | Constelación |
 | --- | --- | --- | --- | --- |
-| 1 | 150 | 149 | 227 | 133 |
-| 5 | 441 | 496 | 880 | 450 |
-| 8 | 1.723 | 2.331 | 4.886 | 2.000 |
-| 11 | 12.251 | 15.615 | 34.526 | 13.861 |
-| 13 | 136.423 | 154.310 | 306.121 | 158.457 |
-| 14 | 420.539 | 312.693 | 494.706 | 232.590 |
-| 15 | 544.400 | 504.183 | 886.992 | 467.805 |
+| 1 | 150 | 149 | 227 | 130 |
+| 5 | 441 | 496 | 880 | 453 |
+| 8 | 1.723 | 2.331 | 4.886 | 1.997 |
+| 11 | 12.251 | 15.615 | 34.526 | 13.369 |
+| 13 | 136.423 | 154.310 | 306.121 | 160.584 |
+| 14 | 420.539 | 312.693 | 494.706 | 251.118 |
+| 15 | 544.400 | 504.183 | 886.992 | 476.497 |
 
-- **Simulador** (jugador normal hasta el Núcleo, contando sólo las Artes que compensan): 163 min
-  antes con 3 millones; con las seis ultimates, 148 con 4, 157 con 5, 162 con 6 y 176 con 7.
+- **Simulador** (jugador normal hasta el Núcleo, contando sólo las Artes que compensan): 163 min antes con
+  3 millones y 163 ahora con 6 y las seis ultimates. Con 7 serían 173, con un hueco de 13 min sin comprar.
 
 ![El cañón estelar en el cielo](docs/capturas/arte_constelacion.jpg)
 
+![El rayo del cañón estelar](docs/capturas/arte_canon_estelar.jpg)
+
 ![El sol y su cráter](docs/capturas/arte_sol.jpg)
 
-**Cómo se probó:** todas las pruebas de humo, y las dos Artes grabadas en el juego completo a nivel 11.
-**Pendiente:** jugar una partida entera a mano y contar en el equilibrio las Artes nuevas de Tierra y Viento.
+**Cómo se probó:** todas las pruebas de humo, y las dos Artes grabadas en el juego completo a nivel 11 con render por software.
+**Pendiente:** jugar una partida entera a mano y mirar la fluidez en una tarjeta gráfica de verdad.
 
 ## 2026-12-25 · Artes de la Tierra y del Viento: el Titán de Piedra y el Ojo del Huracán
 
