@@ -26,7 +26,7 @@ const ELEMENTS: Array[ElementDef] = [
 	preload("res://data/elements/wind.tres"),
 ]
 ## Todas las combinaciones (una por pareja de elementos) y las reacciones (no se lanzan; se
-## descubren en el cristal). El Libro de Combinaciones las enseña en este orden.
+## descubren en el cristal). El Libro de Hechizos las enseña en este orden.
 const RECIPES: Array[SpellRecipe] = [
 	RECIPE,
 	preload("res://data/spells/recipe_thermal_shock.tres"),
@@ -91,6 +91,8 @@ const BOTH_HANDS: int = 2
 const WHEEL_STEP_MS: int = 140
 ## Cada cuánto se avisa como mucho de que la Reserva no llega (se intenta en cada fotograma).
 const STARVED_STEP_MS: int = 700
+## Lo que un hechizo dicho espera a que las manos recarguen.
+const SPOKEN_WAIT_SEC: float = 4.0
 
 @export var camera: Camera3D:
 	set(value):
@@ -113,6 +115,7 @@ var debug_recipe_level: int = -1
 var debug_no_cooldown: bool = false
 ## Las Artes: hechizos grandes con tecla propia (Z, X, C, V).
 var arts: SpellArts
+var voice: VoiceSpells
 ## El báculo: elemento de su gema y las recetas triples.
 var staff := StaffCombos.new()
 var _debug_tier: int = -1
@@ -149,6 +152,10 @@ var _resonance_left: float = 0.0
 var _resonance_lock: float = 0.0
 var _wheel_at: int = -WHEEL_STEP_MS
 var _starved_at: int = -STARVED_STEP_MS
+## Hechizo dicho en voz alta (`speak`) que espera a las manos, y si el combinado en curso es dicho.
+var _spoken: Resource
+var _spoken_wait: float = 0.0
+var _spoken_combine: bool = false
 ## Lanzamiento continuo (nodo hito): mantener un botón lanza esa mano en ráfaga.
 var _auto: AutoCast
 ## El golpe de poder en las manos al soltar un combinado.
@@ -212,6 +219,10 @@ func _ready() -> void:
 	arts.name = "Arts"
 	add_child(arts)
 	arts.setup(self)
+	voice = VoiceSpells.new()
+	voice.name = "Voice"
+	add_child(voice)
+	voice.setup(self)
 	# Menú, Grimorio o libro a media carga la deshacen (el botón se suelta fuera del juego).
 	Events.menu_opened.connect(_cancel_combine)
 	Events.grimoire_opened.connect(_cancel_combine)
@@ -256,6 +267,7 @@ func element_level(id: StringName) -> int:
 
 ## Un Arte se queda con las manos: ni carga, ni ráfaga, ni disparo pendiente.
 func hush() -> void:
+	_spoken = null
 	_cancel_combine()
 	_auto.clear()
 	_pending_side = -1
@@ -516,6 +528,66 @@ func try_release_combine() -> void:
 		_launch_combine()
 
 
+## Lanza por su nombre (VoiceSpells) una combinación o un elemento: las manos toman lo que haga
+## falta en cuanto están listas. El combinado se carga solo hasta arriba y sale; un clic lo suelta
+## antes. Devuelve false si falta por despertar algún elemento.
+func speak(spell: Resource) -> bool:
+	for el: ElementDef in _spoken_elements(spell):
+		if not is_unlocked(el):
+			return false
+	_spoken = spell
+	_spoken_wait = SPOKEN_WAIT_SEC
+	return true
+
+
+## Elementos que piden las manos: uno por mano en una combinación.
+func _spoken_elements(spell: Resource) -> Array[ElementDef]:
+	if spell is ElementDef:
+		return [spell as ElementDef]
+	var out: Array[ElementDef] = []
+	for id: StringName in (spell as SpellRecipe).elements:
+		for el: ElementDef in ELEMENTS:
+			if el.id == id:
+				out.append(el)
+	return out
+
+
+func _update_spoken(delta: float) -> void:
+	_spoken_wait -= delta
+	if _spoken_wait <= 0.0:
+		_spoken = null
+		return
+	if _combining or arts.is_channeling():
+		return
+	var els: Array[ElementDef] = _spoken_elements(_spoken)
+	if els.size() == 1:
+		var side: int = 0 if _hand_ready(0) and element_of(0) == els[0] else 1
+		if not _hand_ready(side):
+			side = 1 - side
+		if _hand_ready(side):
+			_spoken = null
+			_set_hand(side, els[0])
+			_cast_single(side)
+	elif _hand_ready(0) and _hand_ready(1):
+		_spoken = null
+		_pending_side = -1
+		# Si ya los llevan cruzados, no se cambia nada.
+		if element_of(0) != els[1] or element_of(1) != els[0]:
+			_set_hand(0, els[0])
+			_set_hand(1, els[1])
+		_begin_combine()
+		_spoken_combine = _combining
+
+
+func _set_hand(side: int, el: ElementDef) -> void:
+	if element_of(side) == el:
+		return
+	hand_element[side] = ELEMENTS.find(el)
+	_refresh_hands(false, side)
+	if hands:
+		hands.play_switch(side)
+
+
 func _on_press(side: int) -> void:
 	_auto.press(side)
 	if _combining:
@@ -597,8 +669,12 @@ func _process(delta: float) -> void:
 		# Sólo con la mano lista (sin buffer): al soltar no queda ningún disparo guardado.
 		if (auto & (1 << side)) != 0 and _pending_side < 0 and _hand_ready(side):
 			_request_single(side)
+	if _spoken:
+		_update_spoken(delta)
 	if _combining:
 		_update_combine(delta)
+		if _spoken_combine and combine_charge() >= 1.0:
+			_launch_combine()
 	_resonance_lock = maxf(0.0, _resonance_lock - delta)
 	if _resonance_left > 0.0:
 		_resonance_left -= delta
@@ -637,6 +713,25 @@ func _resonant_chance(bonus: float = 0.0) -> float:
 		GameState.stat(&"resonant_percent", GameState.BALANCE.resonant_chance * 100.0) / 100.0
 		+ bonus
 	)
+
+
+## Daño y recarga (s) de un disparo de la mano `side`, con las mejoras puestas.
+func single_damage(side: int) -> int:
+	var el: ElementDef = element_of(side)
+	var spell_size: float = GameState.stat(el.size_stat, 1.0) if el.size_stat != &"" else 1.0
+	return _sized_damage(tier_for(side).damage, spell_size)
+
+
+func single_cooldown(side: int) -> float:
+	return _cooldown_for(tier_for(side))
+
+
+## Cuántos elementos se conocen.
+func unlocked_count() -> int:
+	var n: int = 0
+	for el: ElementDef in ELEMENTS:
+		n += int(is_unlocked(el))
+	return n
 
 
 ## Lo que gasta de la Reserva un disparo de la mano `side`.
@@ -754,6 +849,7 @@ func _begin_combine(by_input: bool = true) -> void:
 		_starve(recipe_cost(_active_recipe))
 		return
 	_combining = true
+	_spoken_combine = false
 	_combine_by_input = by_input
 	_combine_time = 0.0
 	_combine_full_announced = false

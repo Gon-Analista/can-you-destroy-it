@@ -25,6 +25,7 @@ uniform float glow = 0.0;
 uniform vec4 rune_color : source_color = vec4(0.0);
 uniform float prismatic = 0.0;
 uniform float flash = 0.0;
+#include "res://player/hands/hand_burn.gdshaderinc"
 
 vec3 hue(float h) {
 	return clamp(abs(fract(h + vec3(0.0, 2.0, 1.0) / 3.0) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
@@ -96,6 +97,11 @@ void fragment() {
 	ALBEDO = col;
 	v_shade = shade / max(col, vec3(0.02));
 	EMISSION = add + col * glow;
+	float burn = hand_burn(SCREEN_UV, UV);
+	if (burn < 0.0) {
+		discard;
+	}
+	EMISSION += vec3(1.0, 0.3, 0.06) * (1.0 - smoothstep(0.0, 0.05, burn)) * 2.2 * step(0.0001, burned);
 	ROUGHNESS = 1.0;
 }
 

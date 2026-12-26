@@ -184,27 +184,22 @@ func _initialize() -> void:
 		VariantCast.to_float(storm.call(&"lock_left")) <= 0.0,
 		"pasado el cierre, se puede lanzar otra"
 	)
-	# El Libro enseña las triples en su página.
+	# El Libro enseña las triples en su índice (segundo pliego).
 	book.call(&"open")
-	# SpellBook usa los autoloads: no se puede nombrar en un test `--script` (no compilaría).
-	var book_script: Script = book.get_script()
-	var triples_page: int = book_script.get_script_constant_map()["TRIPLES_PAGE"]
-	book.call(&"open_page", triples_page)
+	book.call(&"open_page", 1)
 	await process_frame
-	var listed: Array = book.call(&"_list")
-	_check(listed.size() == 5, "el Libro tiene 5 triples")
-	var rows: Array = book.get(&"_rows")
-	var storm_row: Label = rows[0]
-	var hidden_row: Label = rows[3]
-	_check(
-		storm_row.text == TranslationServer.translate("Tormenta Elemental").to_upper(),
-		"la Tormenta descubierta, con su nombre: %s" % storm_row.text
+	var entries: Array = book.call(&"entries")
+	var triples: Array = entries.filter(
+		func(e: Object) -> bool:
+			var r: SpellRecipe = e.get(&"recipe")
+			return r != null and r.is_triple()
 	)
-	_check(hidden_row.text == "???", "lo no descubierto, con acertijo")
-	_check(
-		VariantCast.to_bool(book.call(&"state_of", listed[3]) == &"unknown"),
-		"con báculo ya no tiene candado"
-	)
+	_check(triples.size() == 5, "el Libro tiene 5 triples")
+	# BookEntry.State: 0 FOUND, 1 UNKNOWN, 2 LOCKED.
+	var storm_page: Object = triples[0]
+	var hidden_page: Object = triples[3]
+	_check(_state_of(storm_page) == 0, "la Tormenta, descubierta")
+	_check(_state_of(hidden_page) == 1, "con báculo, lo no descubierto ya no tiene candado")
 	book.call(&"close")
 	# Las dos triples que faltan, contra el cristal.
 	_set_hands(4, 4, 0)
@@ -215,6 +210,10 @@ func _initialize() -> void:
 	await _check_critters(main, player, storm_recipe)
 	print("staff_smoke: ", "OK" if _ok else "FALLO")
 	quit(0 if _ok else 1)
+
+
+func _state_of(entry: Object) -> int:
+	return VariantCast.to_int(entry.call(&"state"))
 
 
 ## Tormenta sobre la hierba con bichos debajo: descarga en el suelo y los revienta. La
@@ -427,13 +426,10 @@ func _check_disabled(gs: Node) -> void:
 	var staff: RefCounted = _caster.get(&"staff")
 	_check(VariantCast.to_int(staff.get(&"element_index")) < 0, "R no enciende ninguna gema")
 	var book: Node = main.get_node(BOOK_PATH)
-	# Sin báculo se ven los marcapáginas de antes de TRIPLES (PAREJAS y VIENTO).
-	var book_script: Script = book.get_script()
-	var triples_page: int = book_script.get_script_constant_map()["TRIPLES_PAGE"]
-	_check(
-		VariantCast.to_int(book.call(&"_tab_count")) == triples_page,
-		"el Libro no tiene TRIPLES (%d marcapáginas)" % triples_page
-	)
+	var entries: Array = book.call(&"entries")
+	for e: Object in entries:
+		var r: SpellRecipe = e.get(&"recipe")
+		_check(r == null or not r.is_triple(), "el Libro no enseña triples (%s)" % e.get(&"id"))
 	print("staff_smoke: ", "OK" if _ok else "FALLO")
 	quit(0 if _ok else 1)
 

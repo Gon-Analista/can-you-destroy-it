@@ -3,7 +3,10 @@ extends Control
 ## El ratón suelto mientras se juega (acción `free_mouse`, Alt): un toque lo deja suelto hasta otro
 ## toque o un clic en el valle; mantenida, sólo mientras se aprieta. El mago sigue andando y el HUD
 ## se puede tocar: unos botones arriba a la derecha y zonas sobre lo que ya se ve (retrato, maná y,
-## en la barra de hechizos, el elemento de cada mano y la gema). Todo Control del HUD con `MOUSE_FILTER_STOP` recibe clics así.
+## en la barra de hechizos, el elemento de cada mano y la gema). Al señalar un hechizo o cualquier
+## otra cosa del HUD sale su ficha (`HoverCard`, con lo que cuenta `HudInfo`). Todo Control del
+## HUD con `MOUSE_FILTER_STOP` recibe clics así.
+## La tecla la enseña el tutorial (`Tutorial`): mientras se apunta, nada de esto se ve.
 ##
 ## También hace que el clic derecho vuelva atrás en cualquier pantalla abierta, como Esc.
 
@@ -11,13 +14,8 @@ const TICK_SFX: AudioStream = preload("res://audio/sfx/sfx_ui_tick_01.ogg")
 ## Más corto que esto es un toque; más largo, mantenerla.
 const TAP_MS: int = 250
 const BUTTON := Vector2(106, 18)
-# i18n
-const TIPS: PackedStringArray = [
-	"VER TU ESPEJO DEL ARCHIMAGO",
-	"GASTAR MANÁ EN EL CIELO DE MEJORAS",
-	"CAMBIAR EL ELEMENTO DE ESTA MANO",
-	"CAMBIAR LA GEMA DEL BÁCULO",
-]
+## Cada cuánto (s) se rehace la ficha señalada: la recarga baja mientras se mira.
+const CARD_SEC: float = 0.2
 const C_GOLD := Color("#ffd27a")
 const C_SHADOW := Color("#14183a")
 
@@ -28,7 +26,9 @@ var _hud: Hud
 var _caster: SpellCaster
 var _buttons: Array[Button] = []
 var _spots: Array[Spot] = []
-var _tip: Label
+var _card: HoverCard
+var _card_spot: Spot
+var _card_t: float = 0.0
 var _help: Label
 var _pressed_at: int = 0
 ## Se soltó con la tecla que sigue pulsada.
@@ -58,12 +58,10 @@ func _ready() -> void:
 	_add_button(&"open_spellbook")
 	_add_button(&"ui_cancel")
 	_build_spots()
-	_tip = _label()
-	_tip.add_theme_color_override(&"font_color", C_GOLD)
-	var plate := StyleBoxFlat.new()
-	plate.bg_color = C_SHADOW
-	plate.set_content_margin_all(3)
-	_tip.add_theme_stylebox_override(&"normal", plate)
+	_card = HoverCard.new()
+	_card.name = "Card"
+	_card.visible = false
+	add_child(_card)
 	Events.locale_changed.connect(_relocalize)
 	_relocalize()
 	visible = false
@@ -114,6 +112,7 @@ func release() -> void:
 	active = true
 	_held = true
 	_pressed_at = Time.get_ticks_msec()
+	GameState.progression.learned[Lessons.FREE_MOUSE] = 1
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_refresh()
 
@@ -145,7 +144,8 @@ func send_action(action: StringName) -> void:
 		get_viewport().push_input.call_deferred(ev)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_card_t -= delta
 	# Una pantalla se queda con el ratón, y al cerrarse vuelve a la mira.
 	if active and (_hud.mouse_screen_open() or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED):
 		active = false
@@ -156,22 +156,25 @@ func _process(_delta: float) -> void:
 
 func _refresh() -> void:
 	visible = active
-	if not active:
+	var over: Spot = null
+	if active:
+		for s: Spot in _spots:
+			s.follow()
+			if s.visible and s.hot:
+				over = s
+	_show_card(over)
+
+
+func _show_card(s: Spot) -> void:
+	_card.visible = s != null
+	if s == null or (s == _card_spot and _card_t > 0.0):
+		_card_spot = s
 		return
-	_tip.visible = false
-	for s: Spot in _spots:
-		s.follow()
-		if s.visible and s.hot:
-			_show_tip(s)
-
-
-func _show_tip(s: Spot) -> void:
-	_tip.text = tr(s.tip)
-	_tip.reset_size()
-	var x: float = clampf(s.position.x, 6.0, size.x - _tip.size.x - 6.0)
-	var under: float = s.position.y + s.size.y + 3.0
-	_tip.position = Vector2(x, under if under < 330.0 else s.position.y - _tip.size.y - 2.0).round()
-	_tip.visible = true
+	_card_spot = s
+	_card_t = CARD_SEC
+	_card.clear()
+	s.info.call(_card)
+	_card.place(Rect2(s.position, s.size), size)
 
 
 func _add_button(action: StringName) -> void:
@@ -190,30 +193,51 @@ func _build_spots() -> void:
 	var hud_loop: HudLoop = _hud.get_node(^"Loop") as HudLoop
 	var bar: SpellBar = hud_loop.get_node(^"SpellBar") as SpellBar
 	_add_spot(
-		TIPS[0],
 		func() -> Rect2: return hud_loop.wizard_rect(),
+		func(c: HoverCard) -> void: HudInfo.wizard(c, _hud.mirror_screen),
 		func() -> void: _hud.mirror_screen.open()
 	)
+	_add_spot(func() -> Rect2: return hud_loop.reserve_rect(), HudInfo.reserve)
+	_add_spot(func() -> Rect2: return hud_loop.pylon_rect(), HudInfo.pylon)
 	_add_spot(
-		TIPS[1], func() -> Rect2: return hud_loop.mana_rect(), send_action.bind(&"open_grimoire")
+		func() -> Rect2: return _hud.essence_rect(),
+		func(c: HoverCard) -> void: HudInfo.crystal(c, _hud.shown_layer())
+	)
+	_add_spot(func() -> Rect2: return hud_loop.bag_rect(), HudInfo.bag)
+	_add_spot(
+		func() -> Rect2: return hud_loop.mana_rect(),
+		HudInfo.mana,
+		send_action.bind(&"open_grimoire")
 	)
 	for side: int in 2:
 		_add_spot(
-			TIPS[2],
-			func() -> Rect2: return bar.click_rect(SpellBar.CYCLE_ACTIONS[side]),
+			func() -> Rect2: return bar.slot_rect(SpellBar.CYCLE_ACTIONS[side]),
+			func(c: HoverCard) -> void: HudInfo.hand(c, _caster, side),
 			func() -> void: _caster.cycle_element(side)
 		)
 	_add_spot(
-		TIPS[3],
-		func() -> Rect2: return bar.click_rect(&"cycle_staff"),
+		func() -> Rect2: return bar.slot_rect(&"cycle_staff"),
+		func(c: HoverCard) -> void: HudInfo.gem(c, _caster),
 		send_action.bind(&"cycle_staff")
 	)
+	_add_spot(
+		func() -> Rect2: return SpellBar.book_rect(),
+		HudInfo.book,
+		send_action.bind(&"open_spellbook")
+	)
+	for i: int in SpellArts.DEFS.size():
+		_add_spot(
+			func() -> Rect2: return bar.slot_rect(SpellArts.DEFS[i].action),
+			func(c: HoverCard) -> void: HudInfo.art(c, _caster, i)
+		)
+	_add_spot(func() -> Rect2: return bar.slot_rect(HudInfo.DOOM_ACTION), HudInfo.doom)
 
 
-func _add_spot(tip: String, where: Callable, action: Callable) -> void:
+## `where` -> Rect2 en pantalla; `info(card)` rellena su ficha; `action`, el clic (si hace algo).
+func _add_spot(where: Callable, info: Callable, action: Callable = Callable()) -> void:
 	var s := Spot.new()
-	s.tip = tip
 	s.where = where
+	s.info = info
 	s.action = action
 	add_child(s)
 	_spots.append(s)
@@ -234,18 +258,19 @@ func _label() -> Label:
 	return l
 
 
-## Zona del HUD que se puede tocar: un marco dorado al pasar por encima.
+## Zona del HUD con ficha (y quizá clic): un marco dorado al pasar por encima.
 class Spot:
 	extends Control
 
-	var tip: String = ""
 	## -> Rect2 en pantalla (vacío: ahora no está).
 	var where: Callable
+	var info: Callable
 	var action: Callable
 	var hot: bool = false
 
 	func _ready() -> void:
-		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		if action.is_valid():
+			mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		mouse_entered.connect(_set_hot.bind(true))
 		mouse_exited.connect(_set_hot.bind(false))
 
@@ -266,7 +291,8 @@ class Spot:
 		var mb := event as InputEventMouseButton
 		if mb and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
 			accept_event()
-			action.call()
+			if action.is_valid():
+				action.call()
 
 	func _draw() -> void:
 		if hot:

@@ -4,6 +4,7 @@ shader_type spatial;
 render_mode unshaded, cull_back;
 
 #include "res://crystal/crystal_common.gdshaderinc"
+#include "res://ending/doom/doom_pull.gdshaderinc"
 
 instance uniform float glint_seed = 0.0;
 instance uniform float spawn_flash = 0.0;
@@ -22,6 +23,7 @@ varying vec3 world_pos;
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_nrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	VERTEX = doom_pull(VERTEX, MODEL_MATRIX);
 }
 
 void fragment() {

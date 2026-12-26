@@ -3,12 +3,11 @@ extends Control
 ## Pantalla final (GDD 9): la pregunta respondida, "Yes, you could." (en inglés en todos los
 ## idiomas, como el título; debajo, el subtítulo traducido "Sí, pudiste."), y la partida en cifras:
 ## tiempo jugado, combinaciones descubiertas, mejoras compradas, fragmentos recogidos y hechizos
-## lanzados (las cifras cuentan hacia arriba). Botones: Créditos, Seguir en el valle (se cierra y
-## el valle sigue de fiesta) y Renacer (abre el Altar del Renacer, `RebirthAltar`). El valle
+## lanzados (las cifras cuentan hacia arriba). Botones: Créditos y Seguir en el valle (se cierra y
+## el valle sigue de fiesta, con el pergamino de DOOM esperando: es él quien hace renacer). El valle
 ## sigue vivo detrás.
 
 signal continue_requested
-signal new_game_requested
 
 const ANSWER: String = "Yes, you could."
 const FANFARE_SFX: AudioStream = preload("res://audio/sfx/sfx_ending_fanfare_01.ogg")
@@ -27,6 +26,14 @@ const CREDITS: PackedStringArray = [
 	"Hecho con Godot Engine (MIT)",
 	"¡Gracias por jugar!",
 ]
+# i18n
+const ROW_NAMES: PackedStringArray = [
+	"TIEMPO JUGADO",
+	"COMBINACIONES DESCUBIERTAS",
+	"MEJORAS COMPRADAS",
+	"FRAGMENTOS RECOGIDOS",
+	"HECHIZOS LANZADOS",
+]
 
 var _t: float = -1.0
 var _title: Label
@@ -36,7 +43,6 @@ var _values: Array[Label] = []
 var _targets: Array[float] = []
 var _formats: Array[int] = []
 var _buttons: HBoxContainer
-var _new_game: Button
 var _credits: VBoxContainer
 
 
@@ -70,15 +76,13 @@ func _ready() -> void:
 	_credits.visible = false
 	add_child(_credits)
 	_buttons = HBoxContainer.new()
-	_buttons.position = Vector2(140, 246)
-	_buttons.size = Vector2(360, 20)
+	_buttons.position = Vector2(202, 246)
+	_buttons.size = Vector2(236, 20)
 	_buttons.add_theme_constant_override(&"separation", 8)
 	add_child(_buttons)
 	_button("CRÉDITOS", _toggle_credits)
 	var stay: Button = _button("SEGUIR EN EL VALLE", _continue)
 	stay.add_theme_color_override(&"font_color", GameMenu.C_GOLD_LIGHT)
-	_new_game = _button("RENACER", _ask_new_game)
-	_new_game.add_theme_color_override(&"font_color", GameMenu.C_PINK)
 	visible = false
 	Events.locale_changed.connect(_relocalize)
 	Events.menu_closed.connect(_on_menu_closed)
@@ -123,7 +127,7 @@ func _on_menu_closed() -> void:
 		_claim.call_deferred()
 
 
-## Con la pantalla abierta no se abren el Grimorio ni el Libro de Combinaciones por debajo (los
+## Con la pantalla abierta no se abren el Grimorio ni el Libro de Hechizos por debajo (los
 ## botones ya han recibido sus teclas antes; Esc sí llega a la pausa).
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or event.is_action_pressed(&"ui_cancel"):
@@ -138,16 +142,8 @@ func _focus_first() -> void:
 
 
 func _relocalize() -> void:
-	# i18n
-	var names: PackedStringArray = [
-		"TIEMPO JUGADO",
-		"COMBINACIONES DESCUBIERTAS",
-		"MEJORAS COMPRADAS",
-		"FRAGMENTOS RECOGIDOS",
-		"HECHIZOS LANZADOS",
-	]
 	for i: int in _rows.size():
-		_rows[i].text = tr(names[i])
+		_rows[i].text = tr(ROW_NAMES[i])
 	var sub: String = tr("Sí, pudiste.")
 	_subtitle.text = sub if sub != ANSWER else ""
 	for c: Node in _credits.get_children():
@@ -230,14 +226,9 @@ func _continue() -> void:
 	continue_requested.emit()
 
 
-## RENACER abre el Altar del Renacer (allí se confirma o se vuelve).
-func _ask_new_game() -> void:
-	new_game_requested.emit()
-
-
 func _refresh_buttons() -> void:
 	# i18n
-	var keys: PackedStringArray = ["CRÉDITOS", "SEGUIR EN EL VALLE", "RENACER"]
+	var keys: PackedStringArray = ["CRÉDITOS", "SEGUIR EN EL VALLE"]
 	for i: int in mini(keys.size(), _buttons.get_child_count()):
 		(_buttons.get_child(i) as Button).text = tr(keys[i])
 

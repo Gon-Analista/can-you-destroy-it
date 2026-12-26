@@ -193,7 +193,7 @@ static func percent_text(ratio: float) -> String:
 	var txt: String = String.num(pct, decimals)
 	if txt.contains("."):
 		txt = txt.rstrip("0").rstrip(".")
-	return txt.replace(".", ",") + " %"
+	return NumberText.decimal(txt) + " %"
 
 
 func _unhandled_input(event: InputEvent) -> void:

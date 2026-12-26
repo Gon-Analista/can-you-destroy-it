@@ -7,14 +7,14 @@ extends RefCounted
 ## pareja (con el daño de los tres, la Potencia del báculo y la carga acortada por el Foco).
 ##
 ## Aquí sólo el estado y las reglas (sin nodos): qué elemento lleva, si se tiene y qué triple
-## forman tres elementos. Lo usan SpellCaster, el Libro de Combinaciones y los tests.
+## forman tres elementos. Lo usan SpellCaster, el Libro de Hechizos y los tests.
 
 ## Apagado por ahora (pedido del equipo: confundía). Sin báculo no hay mejoras del báculo en el
 ## Grimorio, ni vitrina, ni tecla R, ni triples en el Libro: sólo la magia de las manos. Todo el
 ## código sigue aquí; para volver a encenderlo basta con `true` (y devolver las tres mejoras a
-## `GameState.UPGRADES` y la página a `Grimoire.PAGES`).
+## `GameState.UPGRADES` y la página a `Grimoire.PAGES`). Ojo: la R es ahora de DOOM (`cast_doom`).
 const ENABLED: bool = false
-## Todas las combinaciones triples, en el orden del Libro de Combinaciones.
+## Todas las combinaciones triples, en el orden del Libro de Hechizos.
 const TRIPLES: Array[SpellRecipe] = [
 	preload("res://data/spells/recipe_elemental_storm.tres"),
 	preload("res://data/spells/recipe_thunder_glacier.tres"),

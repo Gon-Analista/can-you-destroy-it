@@ -23,8 +23,6 @@ const C_FIRE := Color("#ff9a3a")
 const DISCOVERY_SFX: AudioStream = preload("res://audio/sfx/sfx_combo_discovered_01.ogg")
 ## Duración del aviso de combinación descubierta (s).
 const DISCOVERY_SEC: float = 2.8
-## Segundos de juego que se enseña "ESC: MENÚ" mientras no se haya abierto nunca el menú.
-const MENU_HINT_SEC: float = 40.0
 ## Cuándo deja de explicarse "[F] RECOGER" (ver `Guidance.prompt_mode`).
 const GUIDE: GuidanceDef = preload("res://data/ui/guidance.tres")
 
@@ -43,8 +41,6 @@ var rune_screen: RuneScreen
 var free_mouse: FreeMouse
 ## Muestra el HUD de juego aunque el ratón no esté capturado (modo demo).
 var force_captured_look: bool = false
-## Ayuda "ESC: MENÚ" la primera vez (el modo demo la quita salvo con `--menu-hint`).
-var show_menu_hint: bool = true
 
 ## Capa del último golpe (la que nombra el título de la esencia).
 var _shown_layer: int = 0
@@ -60,9 +56,6 @@ var _pickup_prompt: Label
 var _pickup_key: KeyHint
 var _fps: Label
 var _shown_fps: int = -1
-## Ayuda "ESC: MENÚ" abajo a la izquierda y cuánto lleva enseñándose.
-var _menu_hint: Label
-var _menu_hint_t: float = 0.0
 var _prompt: Label
 var _crosshair: Crosshair
 var _shown_essence: float = 0.0
@@ -78,6 +71,7 @@ var _loop: HudLoop
 ## Los hechizos y su recarga, abajo en el centro, y lo que se ve al canalizar un Arte.
 var _spell_bar: SpellBar
 var _art_slots: ArtSlots
+var _voice_badge: VoiceBadge
 var _grimoire: Grimoire
 var _book: SpellBook
 var _floaters: Array[Label] = []
@@ -115,11 +109,6 @@ func _ready() -> void:
 	_fps = _label("", SMALL, C_CYAN, HORIZONTAL_ALIGNMENT_RIGHT)
 	_place(_fps, Control.PRESET_TOP_RIGHT, Rect2(-70, 5, 62, UiFonts.LINE))
 	_fps.visible = false
-	_menu_hint = _label(
-		"ESC: MENÚ Y OPCIONES", SMALL, Color(C_TEXT, 0.8), HORIZONTAL_ALIGNMENT_LEFT
-	)
-	_place(_menu_hint, Control.PRESET_BOTTOM_LEFT, Rect2(8, -18, 300, UiFonts.LINE))
-	_menu_hint.visible = false
 	# Las runas inscritas giran alrededor de las llamas de las manos, por encima de la magia HD.
 	_rune_halo = RuneHalo.new()
 	_rune_halo.name = "RuneHalo"
@@ -153,6 +142,9 @@ func _ready() -> void:
 	_art_slots = ArtSlots.new()
 	_art_slots.name = "ArtSlots"
 	_loop.add_child(_art_slots)
+	_voice_badge = VoiceBadge.new()
+	_voice_badge.name = "VoiceBadge"
+	_loop.add_child(_voice_badge)
 	for i: int in FLOATERS:
 		var f: Label = _label("", SMALL, C_TEXT, HORIZONTAL_ALIGNMENT_CENTER)
 		f.size = Vector2(200, UiFonts.HEAD_LINE)
@@ -197,6 +189,7 @@ func _ready() -> void:
 	_book = SpellBook.new()
 	_book.name = "SpellBook"
 	add_child(_book)
+	_spell_bar.book = _book
 	mirror_screen = MirrorScreen.new()
 	mirror_screen.name = "MirrorScreen"
 	add_child(mirror_screen)
@@ -234,8 +227,19 @@ func bind(camera: Camera3D, caster: SpellCaster) -> void:
 	_crosshair.caster = caster
 	_spell_bar.caster = caster
 	_art_slots.arts = caster.arts if caster else null
+	if caster:
+		_voice_badge.voice = caster.voice
 	free_mouse.bind(caster)
 	_rune_halo.hands = caster.hands if caster else null
+
+
+## Dónde está la esencia del cristal y en qué capa se está golpeando (fichas del ratón suelto).
+func essence_rect() -> Rect2:
+	return Rect2(220, 4, 200, 38) if _essence.visible else Rect2()
+
+
+func shown_layer() -> CrystalLayerDef:
+	return GameState.LAYERS[_shown_layer]
 
 
 ## Hay una pantalla abierta que se maneja con el ratón: un clic es para ella, no para la mira.
@@ -277,9 +281,10 @@ func _controls_text() -> String:
 ## Textos fijos del HUD con el idioma nuevo (los que cambian solos se rehacen al actualizarse).
 func _relocalize() -> void:
 	_prompt.text = _controls_text()
-	_menu_hint.text = tr("ESC: MENÚ Y OPCIONES")
 	_discovery_title.text = tr("¡COMBINACIÓN NUEVA!")
 	_set_layer_title(GameState.LAYERS[_shown_layer])
+	# El separador de millares también cambia, y el número sólo se reescribe al bajar.
+	_essence.text = format_int(roundi(_shown_essence))
 
 
 func _show_core_title() -> void:
@@ -390,8 +395,9 @@ func _label(
 static func format_int(v: int) -> String:
 	var s: String = str(absi(v))
 	var out: String = ""
+	var dot: String = NumberText.thousands()
 	while s.length() > 3:
-		out = "." + s.substr(s.length() - 3) + out
+		out = dot + s.substr(s.length() - 3) + out
 		s = s.substr(0, s.length() - 3)
 	return ("-" if v < 0 else "") + s + out
 
@@ -566,7 +572,6 @@ func _process(delta: float) -> void:
 	)
 	_essence.visible = not hide_top
 	_essence_title.visible = not hide_top
-	_update_menu_hint(captured and not menu.is_open(), delta)
 	# Esencia: el número baja rodando y el texto da un golpe de escala y color.
 	if absf(_shown_essence - _target_essence) > 0.01:
 		_shown_essence = lerpf(_shown_essence, float(_target_essence), 1.0 - exp(-delta * 14.0))
@@ -603,21 +608,6 @@ func _process(delta: float) -> void:
 		if fps != _shown_fps:
 			_shown_fps = fps
 			_fps.text = "%d FPS" % fps
-
-
-## "ESC: MENÚ Y OPCIONES" mientras se juega, hasta que se abra el menú por primera vez (o
-## pasen MENU_HINT_SEC de juego en esta sesión). Entra y sale fundiéndose.
-func _update_menu_hint(playing: bool, delta: float) -> void:
-	if not show_menu_hint or Settings.menu_hint_seen or _menu_hint_t >= MENU_HINT_SEC:
-		_menu_hint.visible = false
-		return
-	if playing:
-		_menu_hint_t += delta
-	var a: float = (
-		clampf(_menu_hint_t / 0.6, 0.0, 1.0) * clampf(MENU_HINT_SEC - _menu_hint_t, 0.0, 1.0)
-	)
-	_menu_hint.visible = playing and a > 0.0
-	_menu_hint.modulate.a = a
 
 
 ## El nombre entra grande y con rebote, se queda y se desvanece. Tiempo real: el aviso

@@ -7,13 +7,18 @@ extends Node
 ##   llenan de luz (resplandor en pantalla).
 ## - El impacto: el Núcleo estalla (CoreBlast) con hit-stop, destello blanco y violeta, sacudida y
 ##   onda de choque; lo que quedaba del cristal llueve en fragmentos brillantes. El Pilón llega al
-##   100 % (los hitos del Pilón celebran: columna, coro, banderas), sube la columna de maná que
-##   atraviesa las nubes, el cielo se llena de auroras y la aldea celebra (ValleyCelebration).
+##   100 % (los hitos del Pilón celebran: coro, banderas), el cielo se llena de auroras y la aldea
+##   celebra (ValleyCelebration).
+## - Del Núcleo cae el pergamino prohibido (DoomScroll). Usar lo que enseña (Doom) acaba con todo y
+##   abre el Altar del Renacer.
 ## - La pantalla final (EndingScreen) y la partida terminada guardada: al volver a cargar, el valle
-##   sigue de fiesta y sin cristal.
+##   sigue de fiesta, sin cristal y con el pergamino donde quedó (o DOOM ya aprendido).
 
 const TENSION_MUSIC: AudioStream = preload("res://audio/music/mus_core_tension_loop.ogg")
 const EXPLOSION_SFX: AudioStream = preload("res://audio/sfx/sfx_core_explosion_01.ogg")
+## A cuánto del jugador cae el pergamino, hacia el Núcleo, y dónde espera en una partida cargada.
+const SCROLL_AHEAD_M: float = 9.0
+const SCROLL_REST := Vector3(0.0, 0.0, 76.0)
 const C_FLASH := Color(1.0, 0.93, 1.0)
 const C_GLOW := Color(0.95, 0.8, 1.0)
 
@@ -30,6 +35,8 @@ var _celebration: ValleyCelebration
 var _blast: CoreBlast
 var _screen: EndingScreen
 var _altar: RebirthAltar
+var _scroll: DoomScroll
+var _doom: Doom
 var _flash: ColorRect
 var _glow: TextureRect
 var _flash_k: float = 0.0
@@ -38,8 +45,8 @@ var _tension_tween: Tween
 var _finale_tween: Tween
 ## Partida terminada cargada sin haber visto la pantalla final: sale al cerrar el título.
 var _screen_pending: bool = false
-## Segundos que la mirada se va sola (suave) hacia la columna de maná si no se ve (ver
-## _look_at_column); el ratón sigue mandando encima.
+## Segundos que la mirada se va sola (suave) hacia el pergamino que cae si no se ve (ver
+## _look_at_scroll); el ratón sigue mandando encima.
 var _look_t: float = 0.0
 
 
@@ -67,10 +74,15 @@ func _ready() -> void:
 	_celebration = ValleyCelebration.new()
 	_celebration.name = "ValleyCelebration"
 	_world.add_child(_celebration)
-	var env: Environment = (_world.get_node(^"WorldEnvironment") as WorldEnvironment).environment
-	_celebration.setup(
-		_pylon.crown_position() + Vector3.UP * 0.5, env.sky.sky_material as ShaderMaterial
-	)
+	_scroll = DoomScroll.new()
+	_scroll.name = "DoomScroll"
+	_world.add_child(_scroll)
+	_doom = Doom.new()
+	_doom.name = "Doom"
+	_doom.setup(_main, _world, _player, _hud, _day_night)
+	_world.add_child(_doom)
+	_scroll.taken.connect(_doom.learn)
+	_doom.finished.connect(func() -> void: _altar.open(true))
 	_blast = CoreBlast.new()
 	_blast.name = "CoreBlast"
 	_world.add_child(_blast)
@@ -139,6 +151,7 @@ func demo_complete() -> void:
 ## Pantalla de carga: compila los efectos del estallido (sin verse).
 func warm_up(at: Vector3) -> void:
 	_blast.warm_up(at)
+	_doom.warm_up(at)
 
 
 func _build_overlay() -> void:
@@ -169,7 +182,6 @@ func _build_overlay() -> void:
 	_screen = EndingScreen.new()
 	_screen.name = "EndingScreen"
 	_screen.continue_requested.connect(_on_continue)
-	_screen.new_game_requested.connect(_on_new_game)
 	# Por debajo del Grimorio y los menús (la pausa sigue encima de todo).
 	var at: int = _hud.get_node(^"Grimoire").get_index()
 	_hud.add_child(_glow)
@@ -178,6 +190,8 @@ func _build_overlay() -> void:
 	_hud.move_child(_flash, at + 1)
 	_hud.add_child(_screen)
 	_hud.move_child(_screen, _hud.menu.get_index())
+	_hud.add_child(_doom.overlay())
+	_hud.move_child(_doom.overlay(), _hud.menu.get_index())
 	# El Altar del Renacer, encima de la pantalla final y por debajo de la pausa.
 	_altar = RebirthAltar.new()
 	_altar.name = "RebirthAltar"
@@ -225,8 +239,8 @@ func _on_struck(_at: Vector3) -> void:
 	_complete_state()
 	var tree: SceneTree = get_tree()
 	tree.create_timer(1.2, false).timeout.connect(_pylon_full)
-	tree.create_timer(1.6, false).timeout.connect(_celebration.raise_column)
-	tree.create_timer(1.9, false).timeout.connect(_look_at_column)
+	tree.create_timer(1.6, false).timeout.connect(_drop_scroll.bind(core))
+	tree.create_timer(2.0, false).timeout.connect(_look_at_scroll)
 	tree.create_timer(2.2, false).timeout.connect(
 		func() -> void:
 			_set_tension(0.0, 3.0)
@@ -243,36 +257,50 @@ func _on_struck(_at: Vector3) -> void:
 	)
 
 
-## Hacia dónde mirar para ver la columna de maná subir (su pie y el cielo).
-func _column_view_point() -> Vector3:
-	return _pylon.crown_position() + Vector3.UP * 24.0
+## Del Núcleo reventado sale el pergamino y cae delante del jugador, del lado del Núcleo.
+func _drop_scroll(core: Vector3) -> void:
+	if Doom.is_known():
+		return
+	var me: Vector3 = _player.global_position
+	var to: Vector3 = core - me
+	to.y = 0.0
+	var at: Vector3 = me + to.normalized() * minf(SCROLL_AHEAD_M, to.length())
+	at.y = Valley.surface_height(at.x, at.z)
+	_scroll.drop(core, at)
 
 
-## La columna sale del Pilón, que suele quedar a un lado o detrás del Núcleo: si no se ve, la
-## mirada gira sola y despacio hacia ella un par de segundos (el gran momento no se pierde).
-func _look_at_column() -> void:
+## Partida cargada sin haberlo cogido: espera a la salida de la casucha, camino del cristal que ya
+## no está.
+func _rest_scroll() -> void:
+	if Doom.is_known():
+		return
+	var at: Vector3 = SCROLL_REST
+	at.y = Valley.surface_height(at.x, at.z)
+	_scroll.rest(at)
+
+
+## Si el pergamino no se ve caer, la mirada gira sola y despacio hacia él un par de segundos (el
+## gran momento no se pierde).
+func _look_at_scroll() -> void:
 	var cam: Camera3D = _player.get_camera()
-	var to: Vector3 = (_column_view_point() - cam.global_position).normalized()
-	if (-cam.global_basis.z).dot(to) < 0.85:
-		_look_t = 2.2
+	var to: Vector3 = (_scroll.global_position - cam.global_position).normalized()
+	if _scroll.visible and (-cam.global_basis.z).dot(to) < 0.93:
+		_look_t = 3.6
 
 
 func _steer_view(delta: float) -> void:
-	var cam: Camera3D = _player.get_camera()
-	var head: Node3D = cam.get_parent() as Node3D
-	var to: Vector3 = _column_view_point() - cam.global_position
-	var yaw: float = atan2(-to.x, -to.z)
-	var pitch: float = atan2(to.y, Vector2(to.x, to.z).length())
 	# Arranca y acaba suave; el ratón del jugador sigue sumando encima.
-	var w: float = sin(clampf(_look_t / 2.2, 0.0, 1.0) * PI)
-	var k: float = 1.0 - exp(-delta * 3.2 * w)
-	_player.rotation.y = lerp_angle(_player.rotation.y, yaw, k)
-	if head:
-		head.rotation.x = lerpf(head.rotation.x, clampf(pitch, -1.2, 1.2), k)
+	var w: float = sin(clampf(_look_t / 3.6, 0.0, 1.0) * PI)
+	_player.turn_to(_scroll.global_position, 1.0 - exp(-delta * 3.2 * w))
 
 
 ## La pantalla final, sin las manos delante (vuelven al seguir en el valle).
 func show_final_screen() -> void:
+	# Con DOOM en las manos no se interrumpe: si se arrepiente, sale después.
+	if _doom.is_busy():
+		if _doom.state == Doom.State.HOLD:
+			get_tree().create_timer(1.0, false).timeout.connect(show_final_screen)
+		return
 	var hands: WizardHands = _player.get_caster().hands
 	hands.visible = false
 	hands.orb_enabled = false
@@ -310,7 +338,7 @@ func _restore_complete() -> void:
 	GameState.emit_all()
 	_day_night.finale = 1.0
 	_day_night.tension = 0.0
-	_celebration.raise_column(true)
+	_rest_scroll()
 	_celebration.start(true)
 	AudioDirector.set_music_layers(5, 0.1)
 	_suppress_guide.call_deferred()
@@ -358,8 +386,13 @@ func _on_continue() -> void:
 	Events.hint.emit(tr("EL VALLE ES TUYO"), Color("#ffd27a"))
 
 
-func _on_new_game() -> void:
-	_altar.open()
+## El pergamino y el hechizo (para tests, demo y depuración).
+func scroll() -> DoomScroll:
+	return _scroll
+
+
+func doom() -> Doom:
+	return _doom
 
 
 ## El Altar del Renacer (para tests y depuración).

@@ -21,5 +21,5 @@ color = Color(0.5608, 0.8902, 0.4196, 1)
 color_hot = Color(1.4, 2.4, 1.0, 1)
 damage_values = PackedFloat32Array(1, 0.92, 0.9, 0.88)
 combo_scale = 1.0
-combo_note = "Cambia todos tus hechizos, también los combinados."
+combo_note = "Vale también para los combinados."
 sfx = Array[AudioStream]([ExtResource("s0"), ExtResource("s1")])

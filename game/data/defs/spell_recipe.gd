@@ -23,7 +23,7 @@ enum Delivery {
 
 @export var id: StringName
 @export var display_name: String
-## Qué hace (Libro de Combinaciones, cuando ya se ha descubierto).
+## Qué hace (Libro de Hechizos, cuando ya se ha descubierto).
 @export_multiline var description: String
 ## Pista antes de descubrirla (un acertijo).
 @export var riddle: String
@@ -203,7 +203,7 @@ static func split_damage(total: int, weights: PackedFloat32Array) -> PackedInt32
 	return out
 
 
-## True si sale mejor de toque que cargado (lo dice el Libro de Combinaciones).
+## True si sale mejor de toque que cargado (lo dice el Libro de Hechizos).
 func is_tap_spell() -> bool:
 	return charge_payoff < 0.5 and min_power >= 0.75
 

@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="SkyVisitorDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/sky_visitor_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://sky_life/models/manta.glb" id="2_model"]
+[ext_resource type="AudioStream" path="res://audio/sfx/amb_sky_manta_01.ogg" id="3_voice"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"manta"
+model = ExtResource("2_model")
+scale = 18.0
+weight_day = 1.1
+weight_dusk = 1.0
+weight_night = 0.4
+count_min = 5
+count_max = 7
+follower_scale = Vector2(0.6, 0.95)
+spacing = Vector3(29, 8, 25)
+height = Vector2(60, 105)
+distance = Vector2(105, 160)
+speed = 12.0
+reach = 320.0
+weave = 14.0
+bob = 5.0
+wave = Vector2(0, 0.03)
+wave_length = 2.4
+wave_from = 0.2
+wave_to = 1.6
+flap_deg = 27.0
+flap_hz = 0.27
+flap_lag = 1.7
+wing_root = 0.08
+glide = 0.5
+glow_day = 0.5
+glow_night = 2.0
+motes = 14
+mote_color = Color(1.2, 0.7, 1.15, 1)
+mote_size = 1.8
+mote_fall = 0.8
+voice_db = -7.0
+voice_every = Vector2(9, 16)
+voice = ExtResource("3_voice")

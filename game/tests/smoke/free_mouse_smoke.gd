@@ -74,9 +74,18 @@ func _screens() -> void:
 
 func _playing() -> void:
 	_check(not _loose() and not _bar.visible, "jugando, el ratón es la mira")
+	# El paso del tutorial que enseña Alt se cumple al volver a la mira.
+	var tut: Control = _hud.get_node(^"Tutorial")
+	var alt_step: int = (tut.get(&"Step") as Dictionary)["FREE_MOUSE"]
+	var before: int = tut.get(&"step")
+	tut.call(&"jump_to", alt_step)
 	await _tap_alt()
 	_check(_loose() and _bar.visible, "un toque de Alt lo suelta")
+	_check(tut.visible and tut.get(&"step") == alt_step, "el tutorial espera mientras se mira")
 	await _tap_alt()
+	await process_frame
+	_check(tut.get(&"step") != alt_step, "y al volver sigue con lo suyo")
+	tut.call(&"_set_step", before)
 	_check(not _loose() and not _bar.visible, "otro toque vuelve a la mira")
 	# Mantenida: sólo mientras se aprieta.
 	_key(KEY_ALT, true)
@@ -135,10 +144,11 @@ func _playing() -> void:
 func _spell_bar() -> void:
 	var bar: Control = _hud.get_node(^"Loop/SpellBar")
 	var caster: Node = bar.get(&"caster")
-	_check(not _slot(bar, &"cycle_element_left").has_area(), "con un elemento, nada que tocar")
 	var prog: Progression = root.get_node(^"GameState").get(&"progression")
 	prog.upgrade_levels[&"awaken_frost"] = 1
+	prog.upgrade_levels[&"art_solar_forge"] = 1
 	await _tap_alt()
+	await _cards(bar)
 	for action: StringName in [&"cycle_element_left", &"cycle_element_right"]:
 		var side: int = int(action == &"cycle_element_right")
 		var were: Resource = caster.call(&"element_of", side)
@@ -152,9 +162,44 @@ func _spell_bar() -> void:
 	await _tap_alt()
 
 
+## Señalar algo del HUD saca su ficha; apartar el ratón la quita.
+func _cards(bar: Control) -> void:
+	var card: Control = _bar.get_node(^"Card")
+	bar.call(&"layout")
+	await process_frame
+	var spots: Array = _bar.get(&"_spots")
+	var seen: Dictionary[String, bool] = {}
+	for s: Control in spots:
+		if not s.visible:
+			continue
+		await _move(s.get_global_rect().get_center())
+		await process_frame
+		var title: String = card.get(&"title")
+		_check(
+			card.visible and title != "" and not seen.has(title + str(card.get(&"click"))),
+			"ficha: %s" % title
+		)
+		seen[title + str(card.get(&"click"))] = true
+		var box := Rect2(Vector2.ZERO, _hud.size)
+		_check(box.encloses(card.get_rect()), "la ficha cabe en pantalla: %s" % title)
+	_check(
+		seen.size() >= 9,
+		"manos, Arte, retrato, Reserva, Pilón, cristal, maná y bolsa: %d" % seen.size()
+	)
+	var art: Rect2 = _slot(bar, &"art_solar")
+	await _move(art.get_center())
+	await process_frame
+	_check(
+		card.call(&"value_of", TranslationServer.translate("Daño")) != "", "el Arte dice su daño"
+	)
+	await _move(Vector2(320, 180))
+	await process_frame
+	_check(not card.visible, "sin señalar nada no hay ficha")
+
+
 func _slot(bar: Control, action: StringName) -> Rect2:
 	bar.call(&"layout")
-	var r: Rect2 = bar.call(&"click_rect", action)
+	var r: Rect2 = bar.call(&"slot_rect", action)
 	return r
 
 
@@ -201,12 +246,16 @@ func _key(code: Key, pressed: bool, alt: bool = false) -> void:
 	root.push_input(ev)
 
 
-func _click(at: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+func _move(at: Vector2) -> void:
 	var move := InputEventMouseMotion.new()
 	move.position = at * _scale
 	move.global_position = move.position
 	root.push_input(move)
 	await process_frame
+
+
+func _click(at: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+	await _move(at)
 	for pressed: bool in [true, false]:
 		var ev := InputEventMouseButton.new()
 		ev.button_index = button

@@ -3,8 +3,9 @@ extends Control
 ## Pantalla de título: ligera (sin mundo 3D) para que el juego arranque al instante. Fondo
 ## pintado del valle (`title_backdrop.png`, una captura del propio juego) con motas de maná que
 ## suben y destellos en el cristal, el logo (`TitleLogo`) y el menú CONTINUAR / NUEVA PARTIDA /
-## OPCIONES / SALIR. Mientras se ve, el juego se carga en otro hilo (`SceneFlow.preload_game`).
-## Tema, marco y opciones son los del menú del juego (`GameMenu`, `OptionsMenu`).
+## OPCIONES / SALIR y los idiomas (`LanguagePicker`). Mientras se ve, el juego se
+## carga en otro hilo (`SceneFlow.preload_game`). Tema, marco y opciones son los del menú del
+## juego (`GameMenu`, `OptionsMenu`).
 
 const BACKDROP_PATH: String = "res://title/title_backdrop.png"
 ## Zona del cristal en el fondo donde brillan los destellos.
@@ -154,6 +155,9 @@ func _rebuild() -> void:
 		_button("NUEVA PARTIDA", _ask_new_game, not save)
 		_button("OPCIONES", _show_options)
 		_button("SALIR", get_tree().quit)
+		var languages := LanguagePicker.new()
+		_main_box.add_child(languages)
+		languages.picked.connect(_pick_language)
 	_focus_first.call_deferred()
 
 
@@ -231,6 +235,7 @@ func _show_options() -> void:
 	_main_box.visible = false
 	_logo.visible = false
 	_options_box.visible = true
+	_version.visible = false
 	_options_box.focus_first()
 
 
@@ -238,7 +243,14 @@ func _show_main() -> void:
 	Settings.save_settings()
 	_options_box.visible = false
 	_main_box.visible = true
+	_version.visible = true
 	_rebuild()
+
+
+## (Con el juego a punto de entrar ya no se rehace el menú.)
+func _pick_language() -> void:
+	if not _leaving:
+		_relocalize()
 
 
 func _relocalize() -> void:

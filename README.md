@@ -21,7 +21,7 @@ Abre `game/project.godot` con Godot 4.7 y pulsa F5.
 | Mejoras (el cielo de constelaciones) | Tab |
 | Cambiar el elemento de la mano izq. / der. | Q / E |
 | Artes, según se aprenden | Z, X, C, V, T, G |
-| Libro de Combinaciones | B |
+| Libro de Hechizos | B |
 | Soltar el ratón | Esc |
 | Nivel de chispa (sólo debug) | 1 a 5 |
 

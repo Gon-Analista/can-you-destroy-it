@@ -47,6 +47,7 @@ Tecnologías ya previstas (validar la versión al integrarlas):
 | Arte pixel | Aseprite (fuentes `.aseprite`) + exportación PNG | Importar con filtro nearest. |
 | Mallas del prototipo | `core/mesh_kit.gd` (prismas, conos, cajas con normales planas y color por vértice) | Corrige el orden de vértices solo. |
 | Bichos y familiares | **Blender** por código (`pip install bpy`): `tools/blender/{kit,critters,owls}.py` -> `critters/models/*.glb`, `familiars/models/*.glb` | Colores, tamaño y ojos salen de los `.tres`: si cambian, volver a ejecutarlo. UV.x = vaivén, UV.y = brillo (`critter_toon.gdshader`). |
+| Lo que cruza el cielo | **Blender** por código: `tools/blender/sky_creatures.py [id] [--preview DIR]` -> `sky_life/models/*.glb`; en el juego, `SkyLife` y `SkyVisitor` | Una malla sin huesos: la mueve `sky_life/sky_creature.gdshader` (UV.x = aleteo, UV.y = luz propia). Cuándo, por dónde y cómo se mueve cada uno, en `data/sky_life/*.tres`. Uno nuevo: función en el script, `.tres` y a la lista de `sky_life_config.tres`. Para verlo: `tests/tools/sky_life_shots.gd` o `-- --sky-life=whale`. |
 | Mapa (casas, muebles, estaciones, paisaje, cristales sueltos) | **Blender** por código: `tools/blender/{hut,sanctum,machines,glutton,land,crystals}.py` (taller común: `forge.py`) -> `*/models/*.glb` | En el juego se cogen por pieza con `ModelKit.add/mesh`. Alfa del color = dibujo de `terrain.gdshader`; UV.y = brillo (`gloss_map` = 1). `plants.glb` y `crystals.glb` se importan sin LOD. Las medidas de los fragmentos salen de `data/shards/*.tres`. Para verlo: `tests/tools/map_shots.gd` y `model_gallery.gd`. |
 | Contorno pixel art | `fx/outline.gdshader`: post-proceso de profundidad + normales | Técnica estándar de "3D pixel art" en Godot 4. |
 | Efectos de sonido (todos) | `tools/sfx/sources.py` (baja las grabaciones CC0) y `tools/sfx/build.py [--only regex] [--out DIR]` -> `game/audio/sfx/*.ogg` | Mezclas de grabaciones reales con semilla fija. `spells.py`: los sonidos de cada combinación; `world.py`: el resto; `elements.py`: fuego, hielo, rayo, roca...; `kit.py`: el taller; `levels.json`: la sonoridad de cada uno. Todo lo que tiene nota, en La mayor. |
@@ -58,6 +59,7 @@ Tecnologías ya previstas (validar la versión al integrarlas):
 | Música | `tools/music_synth.py` (valle por capas) y `tools/music_title.py` (vals del título) | Mismos instrumentos sintetizados; bucles sin costura. |
 | Cielo (nubes y noche) | `tools/sky_clouds.py` (numpy + scipy) -> `game/world/sky/{clouds_a,clouds_b,night_sky}.webp`; en el juego, `world/sky.gdshader` y `CrystalClouds` | Cada nube guarda la luz desde seis lados; los colores los reparte `DayNight`. `night_sky.webp` sale de la nebulosa del Grimorio (`--nebula`). Para verlo: `tests/tools/sky_shots.gd`. |
 | Cristal destructible | `tools/crystal_volume.py` (numpy + scipy) -> `game/crystal/data/crystal_volume.bin`; en el juego `CrystalVolume` + `CrystalChunks` | La forma, las capas, las geodas y las densidades se cambian en el script y se vuelve a hornear. |
+| DOOM | `tools/make_doom_scroll.py` -> `ending/doom/doom_sheet.png`; sonidos `sfx_doom*` en `tools/sfx/world.py` | Los tiempos de `sfx_doom` son las constantes de `Doom`. Vídeo: `tests/tools/doom_shots.gd`; prueba: `doom_smoke.gd`. |
 | Textos e idiomas | `tools/extract_strings.py` -> `game/localization/strings.csv` | Conserva las traducciones; prueba: `localization_smoke.gd`. |
 | Avisos de GDScript | `tools/gd_warnings.py [--summary] [filtros]` | Los del Depurador del editor (vía su LSP); deben ser 0. |
 | Estelas de hechizos | `spells/vfx/spell_trail.gd` (`ImmediateMesh` orientada a cámara + `spell_trail.gdshader`) | Píxeles sólidos con bandas; se estrecha cerca de la cámara. |
@@ -361,8 +363,11 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   con ratón y Tab (con ventana);
   `tests/smoke/hud_smoke.gd`, la barra de hechizos, la recarga por mano, la barra del Pilón y los iconos de las estaciones
   (para verlo: `tests/tools/hud_shots.gd`);
-  `tests/smoke/free_mouse_smoke.gd`, el ratón en cada pantalla, Alt y el HUD que se toca (con ventana; ~70 s);
+  `tests/smoke/free_mouse_smoke.gd`, el ratón en cada pantalla, Alt, el HUD que se toca y sus fichas (con ventana; ~70 s);
   `tests/smoke/arts_smoke.gd`, las seis Artes de principio a fin (y que sin Reserva no salen);
+  `tests/smoke/voice_smoke.gd`, los hechizos por voz con grabaciones (`-- --wavs=…`, con la carpeta de voz), y
+  `tests/smoke/voice_pack_smoke.gd`, su descarga (`-- --net`, la de verdad);
+  `tests/smoke/sky_life_smoke.gd`, lo que cruza el cielo: a toda hora hay quien pase, ninguno atraviesa el cristal y todos se van;
   `tests/smoke/sounds_smoke.gd`, que cada combinación tiene sonidos propios y que las tomas no se repiten;
   `tests/smoke/hut_smoke.gd`, que los colliders de la casucha cubren muebles y trastos (al mover uno en `hut.py`, moverlo también
   en `apprentice_hut.gd`), que el caldero no toca la cama y que se sale andando;
@@ -382,6 +387,8 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   `tests/smoke/core_tears_smoke.gd`, las Lágrimas (sólo en el Corazón, piedad, contador, nodos que cuestan Lágrimas);
   `tests/smoke/ending_smoke.gd`, el final (Núcleo expuesto e inmune, Gran Convergencia, pantalla final, guardado);
   `tests/smoke/staff_smoke.gd`, el Báculo y las triples (gema, recetas, Tormenta, Supernova, libro, bichos);
+  `tests/smoke/book_smoke.gd`, el Libro de Hechizos (índice, páginas, ratón, teclado, página de DOOM); se mira con
+  `tests/tools/book_shots.gd` (`--film`, `--only=`, `--back=`), que tarda segundos porque no carga el valle;
   `tests/smoke/ranks_smoke.gd`, los rangos (umbrales, ceremonia una vez, capas de música, cifras, Espejo);
   `tests/smoke/critters_smoke.gd`, los bichos: zonas de aparición, tope, reventón por el camino real de la mira,
   que no roban golpes al cristal, el coscorrón sin daño, el Rayo encadenado y la opción sin sangre;
@@ -444,7 +451,7 @@ gdlint game && gdformat --check game
 
 | Addon | Versión | Licencia | Para qué |
 |---|---|---|---|
-| *(ninguno todavía)* | | | |
+| `VoiceEar` + Vosk | 0.3.45 | Apache-2.0 | Hechizos por voz. No va en `addons/`: se baja aparte (`docs/voz.md`). |
 
 Recursos de terceros (fuentes) en `CREDITS.md`.
 

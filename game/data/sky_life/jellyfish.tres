@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="SkyVisitorDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/sky_visitor_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://sky_life/models/jellyfish.glb" id="2_model"]
+[ext_resource type="AudioStream" path="res://audio/sfx/amb_sky_jelly_01.ogg" id="3_voice"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"jellyfish"
+model = ExtResource("2_model")
+scale = 16.0
+weight_day = 0.0
+weight_dusk = 0.4
+weight_night = 2.2
+count_min = 7
+count_max = 9
+follower_scale = Vector2(0.4, 0.95)
+spacing = Vector3(24, 16, 22)
+loose = true
+height = Vector2(60, 95)
+distance = Vector2(95, 140)
+speed = 5.0
+reach = 190.0
+fade_distance = 60.0
+weave = 8.0
+bob = 5.0
+upright = true
+flap_hz = 0.28
+sway = 0.16
+pulse = 0.09
+glow_day = 0.6
+glow_night = 1.5
+opacity = 0.86
+motes = 10
+mote_color = Color(0.6, 0.95, 1.4, 1)
+mote_size = 1.8
+mote_fall = 0.9
+voice_db = -7.0
+voice_every = Vector2(8, 14)
+voice = ExtResource("3_voice")

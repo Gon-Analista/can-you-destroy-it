@@ -32,6 +32,8 @@ var _pages: Array[VBoxContainer] = []
 func _ready() -> void:
 	add_theme_constant_override(&"separation", 6)
 	_build()
+	# El idioma también se cambia desde el título y la pausa (LanguagePicker).
+	Events.locale_changed.connect(_build)
 
 
 ## Abre la pestaña `index` (0 vídeo, 1 audio, 2 controles, 3 accesibilidad).
@@ -183,6 +185,20 @@ func _build_controls(page: VBoxContainer) -> void:
 		Settings.invert_y,
 		func(on: bool) -> void: Settings.invert_y = on
 	)
+	if VoicePack.available():
+		var size: int = roundi(float(VoicePack.SIZE) / 1000000.0)
+		_switch(
+			page,
+			(
+				tr("HECHIZOS POR VOZ (DI SU NOMBRE)")
+				if VoicePack.dir() != ""
+				else tr("HECHIZOS POR VOZ (BAJA %d MB)") % size
+			),
+			Settings.voice_cast,
+			func(on: bool) -> void:
+				Settings.voice_cast = on
+				Settings.changed.emit()
+		)
 	_key_list(page)
 
 
@@ -232,9 +248,13 @@ func _key_list(page: VBoxContainer) -> void:
 	)
 	items.append_array(second.split("  ·  "))
 	items.append(tr("Q / E: ELEMENTO DE CADA MANO"))
-	items.append(tr("R / RUEDA: ELEMENTO DEL BÁCULO"))
-	items.append(tr("B: LIBRO DE COMBINACIONES"))
-	items.append(tr("Z / X / C / V / T / G: ARTES, CUANDO LAS APRENDAS"))
+	if StaffCombos.ENABLED:
+		items.append(tr("R / RUEDA: ELEMENTO DEL BÁCULO"))
+	# DOOM no se cuenta hasta que se tiene.
+	if Doom.is_known():
+		items.append(tr("R (MANTENER): DOOM"))
+	items.append(tr("B: LIBRO DE HECHIZOS"))
+	items.append(tr("Z / X / C / V / T / G: ARTES"))
 	items.append(tr("ESC: MENÚ Y OPCIONES"))
 	items.append(tr("ALT: SOLTAR EL RATÓN"))
 	var grid := GridContainer.new()
@@ -543,7 +563,6 @@ func _language_button(parent: HBoxContainer) -> void:
 		func() -> void:
 			var i: int = codes.find(Settings.current_locale())
 			Settings.set_locale(codes[wrapi(i + 1, 0, codes.size())])
-			_build()
 			locale_switched.emit()
 			focus_first()
 	)

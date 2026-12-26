@@ -1,0 +1,11 @@
+[configuration]
+entry_symbol = "voice_ear_init"
+compatibility_minimum = "4.7"
+
+[libraries]
+linux.x86_64 = "voice_ear.so"
+windows.x86_64 = "voice_ear.dll"
+
+[dependencies]
+linux.x86_64 = {"libvosk.so": ""}
+windows.x86_64 = {"libvosk.dll": ""}

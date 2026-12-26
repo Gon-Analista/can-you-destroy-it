@@ -21,5 +21,5 @@ color = Color(1.0000, 0.7686, 0.4196, 1)
 color_hot = Color(2.4, 1.9, 1.0, 1)
 damage_values = PackedFloat32Array(0, 0.5, 0.5, 0.5)
 combo_scale = 0.35
-combo_note = "En los combinados que salen de las manos, las chispas de más pegan menos."
+combo_note = "En combinados, las de más pegan menos."
 sfx = Array[AudioStream]([ExtResource("s0"), ExtResource("s1")])
