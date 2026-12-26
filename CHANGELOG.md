@@ -32,7 +32,7 @@ que se entiende con verlo (Plants vs. Zombies). Lo propio: es el mismo mago, con
 
 **Cómo se probó:** `defense_smoke` (reglas, oleadas, guardado, sueños, enemigos y jefes) y `defense_spells_smoke` (cada elemento,
 combinación y Arte contra la horda), nuevas; el resto de pruebas, y partidas enteras que se juegan solas para medir el equilibrio
-(@@BOT@@).
+(el bot gana los quince días con las puertas ya tocadas en los días 8 y 9, y con el Rey y Caracolosa rompiéndole una).
 **Pendiente:** jugarlo de verdad con ratón y en una tarjeta gráfica (aquí sólo hay dibujado por software); el equilibrio está medido
 con un bot que dispara bien y no usa Artes, trampas ni combinados largos.
 

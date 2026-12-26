@@ -11,6 +11,9 @@ extends MotherCrystal
 const CORRIDOR_HALF: float = 2.2
 const FIZZLE: AudioStream = preload("res://audio/sfx/sfx_spark_fizzle_01.ogg")
 const BOLT_COLOR := Color(1.8, 1.7, 0.9)
+## Tamaño de los impactos respecto al que tienen contra el cristal.
+const FX_SINGLE: float = 0.5
+const FX_COMBO: float = 0.7
 ## Gravedad: hasta dónde atrae (m), a qué velocidad y cuánto duele al cerrarse (golpes de mano).
 const WELL_R: float = 11.0
 const WELL_SPEED: float = 9.0
@@ -265,7 +268,8 @@ func _echo_lands(foe: Foe, life: int, full: int) -> void:
 
 
 func _show(hit: SpellHit, missed: bool) -> void:
-	var size: float = hit.size * hit.fx_scale
+	# Más pequeños que contra el cristal: aquí taparían al bicho.
+	var size: float = hit.size * hit.fx_scale * (FX_COMBO if hit.recipe else FX_SINGLE)
 	_fx.play(hit.position, hit.normal, hit.tier, hit.resonant, size)
 	if hit.resonant or hit.recipe != null or _now - _last_hd >= 0.12:
 		_last_hd = _now

@@ -60,12 +60,12 @@ def rampart(rng, x0, x1, inner=True):
         for z, dz in ((-0.62, 1.3), (0.68, 1.26)):
             p.append(box((x, WALK - 0.13, z), (w / k - 0.05, 0.28, dz), vary(rng, STONE_2, 0.06), 0.03))
     # Antepecho y almenas, bajas: desde el adarve hay que ver el camino por encima.
-    p.append(box((m, WALK + 0.25, FRONT + 0.12), (w, 0.6, 0.42), STONE_1, 0.05))
+    p.append(box((m, WALK - 0.1, FRONT + 0.12), (w, 0.6, 0.42), STONE_1, 0.05))
     k = max(1, round(w / 1.9))
     for i in range(k):
         x = x0 + w * (i + 0.5) / k
-        p.append(box((x, WALK + 0.76, FRONT + 0.12), (1.05, 0.5, 0.46), vary(rng, STONE_1, 0.04), 0.07))
-        p.append(box((x, WALK + 1.05, FRONT + 0.12), (1.17, 0.14, 0.58), SLATE_BL, 0.04))
+        p.append(box((x, WALK + 0.41, FRONT + 0.12), (1.05, 0.5, 0.46), vary(rng, STONE_1, 0.04), 0.07))
+        p.append(box((x, WALK + 0.7, FRONT + 0.12), (1.17, 0.14, 0.58), SLATE_BL, 0.04))
     p += ashlars(rng, x0, x1, 1.0, WALK - 1.2, FRONT - 0.12)
     if inner:
         p += ashlars(rng, x0, x1, 1.0, WALK - 1.0, BACK + 0.12)
@@ -110,10 +110,10 @@ def wall_gate(root, rng):
         x = -g - 0.6 + (GATE_W + 1.2) * (i + 0.5) / k
         for z, dz in ((-0.62, 1.3), (0.68, 1.26)):
             p.append(box((x, WALK - 0.13, z), ((GATE_W + 1.2) / k - 0.05, 0.28, dz), vary(rng, STONE_2, 0.06), 0.03))
-    p.append(box((0, WALK + 0.25, FRONT + 0.12), (GATE_W + 1.2, 0.6, 0.42), STONE_1, 0.05))
+    p.append(box((0, WALK - 0.1, FRONT + 0.12), (GATE_W + 1.2, 0.6, 0.42), STONE_1, 0.05))
     for x in (-2.7, -0.9, 0.9, 2.7):
-        p.append(box((x, WALK + 0.76, FRONT + 0.12), (1.0, 0.5, 0.46), STONE_1, 0.07))
-        p.append(box((x, WALK + 1.05, FRONT + 0.12), (1.12, 0.14, 0.58), SLATE_BL, 0.04))
+        p.append(box((x, WALK + 0.41, FRONT + 0.12), (1.0, 0.5, 0.46), STONE_1, 0.07))
+        p.append(box((x, WALK + 0.7, FRONT + 0.12), (1.12, 0.14, 0.58), SLATE_BL, 0.04))
     # Escudo de la luna sobre la clave.
     p.append(lathe([(0.0, 0.0), (0.85, 0.02), (0.95, 0.12), (0.8, 0.22), (0.0, 0.26)], 18, PLUM, (0, WALK - 0.3, FRONT + 0.3), Z, gloss=0.3))
     p.append(hoop(0.9, 0.1, GOLD, (0, WALK - 0.3, FRONT + 0.42), Z, 20, 6, GOLD_GLOSS))
@@ -143,10 +143,10 @@ def corner_tower(root, rng):
     for k in range(n):
         a = math.radians(-12 + 204 * (k + 0.5) / n)
         w = math.radians(204 / n)
-        p.append(_arc_block(r, a, w, WALK - 0.02, WALK + 0.55, STONE_1))
+        p.append(_arc_block(r, a, w, WALK - 0.4, WALK + 0.2, STONE_1))
         if k % 2 == 0:
-            p.append(_arc_block(r, a, w * 0.9, WALK + 0.53, WALK + 1.0, STONE_1))
-            p.append(_arc_block(r + 0.02, a, w, WALK + 0.98, WALK + 1.11, SLATE_BL))
+            p.append(_arc_block(r, a, w * 0.9, WALK + 0.18, WALK + 0.65, STONE_1))
+            p.append(_arc_block(r + 0.02, a, w, WALK + 0.63, WALK + 0.76, SLATE_BL))
     for k in range(3):
         a = math.radians(35 + 55 * k)
         d = np.array([math.cos(a), 0, math.sin(a)])

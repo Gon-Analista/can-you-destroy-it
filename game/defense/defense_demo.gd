@@ -29,6 +29,8 @@ var _go: bool = false
 var _fixed: bool = false
 var _day_t: float = 0.0
 var _shots: Array[Vector2] = []
+var _stand := Vector3.ZERO
+var _yaw: float = 0.0
 var _line: String = ""
 var _line_at: float = 34.0
 var _film_dir: String = ""
@@ -111,9 +113,11 @@ func _ready() -> void:
 		elif a.begins_with("--warp="):
 			var p: PackedStringArray = v.split(",")
 			_fixed = true
-			player.global_position = Vector3(float(p[0]), float(p[1]), float(p[2]))
+			_stand = Vector3(float(p[0]), float(p[1]), float(p[2]))
+			player.global_position = _stand
 		elif a.begins_with("--yaw="):
-			player.rotation.y = deg_to_rad(float(v))
+			_yaw = deg_to_rad(float(v))
+			player.rotation.y = _yaw
 		elif a.begins_with("--pitch="):
 			(player.get_node(^"Head") as Node3D).rotation.x = deg_to_rad(float(v))
 		elif a.begins_with("--time="):
@@ -208,6 +212,10 @@ func _changed() -> void:
 	var run: DefenseRun = game.run
 	if game.phase == Defense.Phase.DAY:
 		_day_t = 0.0
+		if _fixed:
+			# Al dormir se vuelve a la alcoba.
+			player.global_position = _stand
+			player.rotation.y = _yaw
 		if _line != "":
 			_line_up(_line, _line_at)
 		_leaks = 1.0

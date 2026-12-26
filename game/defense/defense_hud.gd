@@ -72,6 +72,7 @@ func _ready() -> void:
 	_big = _label(UiFonts.TITLE, UiFonts.BIG, C_GOLD, Rect2(0, 92, 640, 28), 1)
 	_big.pivot_offset = Vector2(320, 14)
 	_big_sub = _label(UiFonts.BOLD, UiFonts.SMALL, C_TEXT, Rect2(60, 122, 520, 26), 1)
+	_big_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_prompt = _label(UiFonts.BOLD, UiFonts.SMALL, C_GOLD, Rect2(40, 214, 560, 12), 1)
 	_detail = _label(UiFonts.BOLD, UiFonts.SMALL, C_CYAN, Rect2(40, 228, 560, 12), 1)
 	_lesson = _label(UiFonts.BOLD, UiFonts.SMALL, C_TEXT, Rect2(60, 284, 520, 12), 1)
@@ -122,6 +123,10 @@ func announce(
 	_big.text = title
 	_big.add_theme_color_override(&"font_color", col)
 	_big_sub.text = sub
+	# Con retrato, la explicación va a su lado.
+	var left: float = 100.0 if face else 60.0
+	_big_sub.position.x = left
+	_big_sub.size = Vector2(520.0 if face == null else 512.0, 26.0)
 	_big_t = sec
 	_big_len = sec
 
