@@ -115,6 +115,19 @@ func _add_hand(side: int) -> void:
 	var mesh := model.find_children("*", "MeshInstance3D")[0] as MeshInstance3D
 	# El esqueleto saca los dedos de la caja de la pose de reposo.
 	mesh.custom_aabb = AABB(Vector3.ONE * -1.0, Vector3.ONE * 2.0)
+	_mats[side].append_array(dress(mesh))
+	var player := model.find_children("*", "AnimationPlayer")[0] as AnimationPlayer
+	_free_sleeve(player, skeleton)
+	animators.append(HandAnimator.new(player, side))
+	var fx := HandChargeFx.new(skeleton)
+	_viewport.add_child(fx)
+	_charge_fx.append(fx)
+
+
+## Pinta la malla de una mano (también las que sujetan el libro, `TomeView`) y devuelve sus
+## materiales.
+static func dress(mesh: MeshInstance3D) -> Array[ShaderMaterial]:
+	var out: Array[ShaderMaterial] = []
 	var outline := ShaderMaterial.new()
 	outline.shader = OUTLINE
 	for i: int in mesh.mesh.get_surface_count():
@@ -130,13 +143,8 @@ func _add_hand(side: int) -> void:
 		if part != &"Una":
 			mat.next_pass = outline
 		mesh.set_surface_override_material(i, mat)
-		_mats[side].append(mat)
-	var player := model.find_children("*", "AnimationPlayer")[0] as AnimationPlayer
-	_free_sleeve(player, skeleton)
-	animators.append(HandAnimator.new(player, side))
-	var fx := HandChargeFx.new(skeleton)
-	_viewport.add_child(fx)
-	_charge_fx.append(fx)
+		out.append(mat)
+	return out
 
 
 ## La manga la mece este script: se quita de las animaciones (que comparten las dos manos).
@@ -152,23 +160,28 @@ func _free_sleeve(player: AnimationPlayer, skeleton: Skeleton3D) -> void:
 ## Aspecto del rango: gema, ribete, runas y tela (ver HandRankStyle).
 func set_rank(def: RankDef) -> void:
 	for mats: Array in _mats:
-		for m: ShaderMaterial in mats:
-			match m.get_meta(&"part"):
-				&"Gema":
-					_tint(m, def.hand_gem, 0.5)
-					m.set_shader_parameter(&"prismatic", 1.0 if def.hand_prismatic else 0.0)
-				&"Tela":
-					var plain: bool = def.hand_sleeve.is_equal_approx(Color.WHITE)
-					var look: Array = LOOK[&"Tela"]
-					var plain_color: Color = look[1]
-					_tint(m, plain_color if plain else def.hand_sleeve.lightened(0.12), 0.42)
-					m.set_shader_parameter(&"rune_color", def.hand_runes)
-				&"Ribete":
-					var gold: Color = LOOK[&"Ribete"][1]
-					_tint(m, def.hand_trim if def.hand_trim.a > 0.0 else gold, 0.5)
+		paint_rank(mats, def)
 
 
-func _tint(m: ShaderMaterial, color: Color, dark: float) -> void:
+## Pone a unos materiales de `dress` el aspecto del rango.
+static func paint_rank(mats: Array, def: RankDef) -> void:
+	for m: ShaderMaterial in mats:
+		match m.get_meta(&"part"):
+			&"Gema":
+				_tint(m, def.hand_gem, 0.5)
+				m.set_shader_parameter(&"prismatic", 1.0 if def.hand_prismatic else 0.0)
+			&"Tela":
+				var plain: bool = def.hand_sleeve.is_equal_approx(Color.WHITE)
+				var look: Array = LOOK[&"Tela"]
+				var plain_color: Color = look[1]
+				_tint(m, plain_color if plain else def.hand_sleeve.lightened(0.12), 0.42)
+				m.set_shader_parameter(&"rune_color", def.hand_runes)
+			&"Ribete":
+				var gold: Color = LOOK[&"Ribete"][1]
+				_tint(m, def.hand_trim if def.hand_trim.a > 0.0 else gold, 0.5)
+
+
+static func _tint(m: ShaderMaterial, color: Color, dark: float) -> void:
 	m.set_shader_parameter(&"base_color", color)
 	m.set_shader_parameter(&"shade_color", color.darkened(1.0 - dark))
 

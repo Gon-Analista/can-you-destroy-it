@@ -319,11 +319,11 @@ func _setup_autoplay() -> void:
 			# --spell-level=N: todos los hechizos a nivel N (1..15), con sus efectos.
 			_player.get_caster().set_debug_level(int(a.get_slice("=", 1)))
 		elif a.begins_with("--discover="):
-			# --discover=fireball,meteor: combinaciones ya descubiertas (Libro de Combinaciones).
+			# --discover=fireball,meteor: combinaciones ya descubiertas (Libro de Hechizos).
 			for id: String in a.get_slice("=", 1).split(","):
 				GameState.progression.discover_recipe(StringName(id))
 		elif a == "--book" or a == "--book-triples":
-			# --book-triples: el Libro abierto por la página de las triples.
+			# --book-triples: el Libro abierto por el índice de las triples (sólo con báculo).
 			var page: int = 1 if a == "--book-triples" else 0
 			get_tree().create_timer(0.8).timeout.connect(
 				func() -> void:
@@ -711,6 +711,7 @@ func _warm_up() -> void:
 	_critters.warm_up(cam.global_position.lerp(front, 0.2))
 	_ending.warm_up(front + Vector3.BACK * 6.0)
 	(_hud.get_node(^"Grimoire") as Grimoire).warm_up()
+	(_hud.get_node(^"SpellBook") as SpellBook).warm_up()
 	step.call(0.3)
 	await _frames(24)
 	step.call(0.5)

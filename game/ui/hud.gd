@@ -118,7 +118,7 @@ func _ready() -> void:
 	_menu_hint = _label(
 		"ESC: MENÚ Y OPCIONES", SMALL, Color(C_TEXT, 0.8), HORIZONTAL_ALIGNMENT_LEFT
 	)
-	_place(_menu_hint, Control.PRESET_BOTTOM_LEFT, Rect2(8, -18, 300, UiFonts.LINE))
+	_place(_menu_hint, Control.PRESET_BOTTOM_LEFT, Rect2(42, -18, 300, UiFonts.LINE))
 	_menu_hint.visible = false
 	# Las runas inscritas giran alrededor de las llamas de las manos, por encima de la magia HD.
 	_rune_halo = RuneHalo.new()
@@ -197,6 +197,7 @@ func _ready() -> void:
 	_book = SpellBook.new()
 	_book.name = "SpellBook"
 	add_child(_book)
+	_spell_bar.book = _book
 	mirror_screen = MirrorScreen.new()
 	mirror_screen.name = "MirrorScreen"
 	add_child(mirror_screen)
