@@ -222,15 +222,17 @@ func load_dict(d: Dictionary) -> void:
 	won = d.get("won", false) == true
 	var saved: Variant = d.get("dreams", {})
 	if saved is Dictionary:
-		for id: Variant in saved as Dictionary:
+		var kept: Dictionary = saved
+		for id: Variant in kept:
 			var def_id := StringName(str(id))
 			for def: DreamDef in config.dreams:
 				if def.id == def_id:
-					var lvl: int = VariantCast.to_int((saved as Dictionary)[id])
+					var lvl: int = VariantCast.to_int(kept[id])
 					dreams[def_id] = clampi(lvl, 0, def.values.size())
 	var lessons: Variant = d.get("taught", [])
 	if lessons is Array:
-		for id: Variant in lessons as Array:
+		var list: Array = lessons
+		for id: Variant in list:
 			taught[StringName(str(id))] = true
 
 

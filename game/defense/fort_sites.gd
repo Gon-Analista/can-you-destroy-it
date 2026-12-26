@@ -114,7 +114,8 @@ func affordable(s: Site) -> bool:
 
 ## Qué hace F aquí, en una línea.
 func prompt() -> String:
-	if current == null:
+	# Lo último que se compró aquí puede haberlo dejado al máximo.
+	if current == null or not usable(current):
 		return ""
 	var s: Site = current
 	var price: String = tr("%d DE PIEDRA") % cost(s)

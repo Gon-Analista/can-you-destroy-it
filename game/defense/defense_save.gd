@@ -155,5 +155,6 @@ static func saved_day() -> int:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not parsed is Dictionary:
 		return 0
-	var saved_run: Dictionary = (parsed as Dictionary).get("run", {})
+	var file: Dictionary = parsed
+	var saved_run: Dictionary = file.get("run", {})
 	return maxi(1, VariantCast.to_int(saved_run.get("day", 1)))

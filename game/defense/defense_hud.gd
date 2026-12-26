@@ -351,8 +351,8 @@ func _draw_portrait() -> void:
 		return
 	var age: float = _big_len - _big_t
 	var slide: float = 1.0 - pow(1.0 - clampf(age / 0.35, 0.0, 1.0), 3.0)
-	var size: Vector2 = portrait.get_size()
-	var at := Vector2(lerpf(-size.x, 14.0, slide), 118.0 - size.y * 0.5).round()
+	var face: Vector2 = portrait.get_size()
+	var at := Vector2(lerpf(-face.x, 14.0, slide), 118.0 - face.y * 0.5).round()
 	draw_texture(portrait, at, Color(1, 1, 1, _big.modulate.a))
 
 
@@ -459,12 +459,16 @@ func _draw_arrow(at: Vector3, col: Color, text: String) -> void:
 			C_BG if grow > 0.0 else col
 		)
 	var words: String = tr(text)
-	var w: float = UiFonts.BOLD.get_string_size(words, 0, -1, UiFonts.SMALL).x
+	var w: float = (
+		UiFonts.BOLD.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFonts.SMALL).x
+	)
 	var tp := Vector2(
 		clampf(edge.x - dir.x * 14.0 - (w if dir.x > 0.0 else 0.0), 6.0, 634.0 - w), edge.y + 18.0
 	)
-	draw_string_outline(UiFonts.BOLD, tp, words, 0, -1, UiFonts.SMALL, 4, C_BG)
-	draw_string(UiFonts.BOLD, tp, words, 0, -1, UiFonts.SMALL, col)
+	draw_string_outline(
+		UiFonts.BOLD, tp, words, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFonts.SMALL, 4, C_BG
+	)
+	draw_string(UiFonts.BOLD, tp, words, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFonts.SMALL, col)
 
 
 ## Etiquetas de precio de noche sobre lo que se puede levantar o mejorar.
@@ -487,12 +491,21 @@ func _draw_tags() -> void:
 		var ok: bool = sites.affordable(s)
 		var col: Color = C_GOLD if ok else Color("#8d86a8")
 		var text: String = str(sites.cost(s))
-		var w: float = 15.0 + UiFonts.BOLD.get_string_size(text, 0, -1, UiFonts.SMALL).x
+		var w: float = (
+			15.0
+			+ UiFonts.BOLD.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFonts.SMALL).x
+		)
 		var r := Rect2(p - Vector2(roundf(w * 0.5) + 2.0, 7), Vector2(w + 4.0, 14))
 		draw_rect(r, Color(C_BG, 0.8 * a))
 		DreamIcons.draw(self, &"stone", r.position + Vector2(1, 1), 1.0, Color(C_STONE, a))
 		draw_string(
-			UiFonts.BOLD, r.position + Vector2(16, 11), text, 0, -1, UiFonts.SMALL, Color(col, a)
+			UiFonts.BOLD,
+			r.position + Vector2(16, 11),
+			text,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1,
+			UiFonts.SMALL,
+			Color(col, a)
 		)
 
 

@@ -5,6 +5,7 @@ extends Node3D
 ## suelo), con un remolino de motas que caen hacia él. Todos los fragmentos sueltos del valle
 ## giran en espiral hasta el centro (`ShardPool.gravity_pull`) y, al llegar, van a la bolsa si
 ## caben; si no, a la boca del Tragón. Al cerrarse, implosión con destello.
+## En el modo de defensa atrae a la horda (`MotherCrystal.well_pull`, `HordeTarget`).
 ## Todo se crea una vez (capa de magia HD); el pozo se reutiliza.
 
 ## Tamaño del agujero (escala del orbe) y de los círculos (m).
@@ -99,12 +100,17 @@ func open(center: Vector3, facing: Vector3, recipe: SpellRecipe, circles: MagicC
 	)
 	var ground := Vector3(center.x, center.y - 1.9, center.z)
 	_circles.stamp(ground, Vector3.DOWN, GROUND_CIRCLE_SIZE, col, hot, life, 1.2, SEAL_FLASH)
+	var target := get_tree().get_first_node_in_group(&"mother_crystal") as MotherCrystal
+	var prey: int = target.well_pull(center, _sec) if target else -1
 	_shards = get_tree().get_first_node_in_group(&"shard_pool") as ShardPool
-	if _shards:
+	if _shards and prey < 0:
 		if not _shards.swallowed.is_connected(_on_swallowed):
 			_shards.swallowed.connect(_on_swallowed)
 		_caught = _shards.gravity_pull(center, _sec)
-	if _caught == 0:
+	if prey >= 0:
+		if prey > 0:
+			Events.hint.emit(tr("GRAVEDAD: %d ATRAPADOS") % prey, Color("#c79bff"))
+	elif _caught == 0:
 		Events.hint.emit(tr("NO HAY FRAGMENTOS SUELTOS EN EL VALLE"), Color("#c79bff"))
 	else:
 		Events.hint.emit(tr("GRAVEDAD: %d FRAGMENTOS") % _caught, Color("#c79bff"))

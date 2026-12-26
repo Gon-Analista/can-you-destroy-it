@@ -667,6 +667,16 @@ func guide_art(_hit: SpellHit) -> void:
 	pass
 
 
+## Dónde se abre el pozo de Gravedad (en el modo de defensa, entre la horda que se mira).
+func well_center(ahead: Vector3, _aim_at: Vector3) -> Vector3:
+	return ahead
+
+
+## A cuántos bichos atrapa un pozo de Gravedad (-1: aquí lo que atrae son fragmentos).
+func well_pull(_center: Vector3, _sec: float) -> int:
+	return -1
+
+
 ## Se le pueden arrancar bloques enteros (Corte Dimensional). En el modo de defensa, no.
 func cleaves() -> bool:
 	return true

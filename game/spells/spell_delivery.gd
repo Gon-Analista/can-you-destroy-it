@@ -155,6 +155,10 @@ func deliver(recipe: SpellRecipe, hit: SpellHit, charge: float) -> void:
 			flat.y = 0.0
 			flat = flat.normalized() if flat.length() > 0.1 else Vector3.FORWARD
 			var center: Vector3 = camera.global_position + flat * 6.0 + Vector3.UP * 0.6
+			var target: MotherCrystal = crystal()
+			if target:
+				var looked: Vector3 = _aim.call()["position"]
+				center = target.well_center(center, looked)
 			_gravity.open(center, (camera.global_position - center).normalized(), recipe, _circles)
 			shake(0.3)
 		SpellRecipe.Delivery.STORM:

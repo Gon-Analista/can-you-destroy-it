@@ -11,6 +11,10 @@ extends MotherCrystal
 const CORRIDOR_HALF: float = 2.2
 const FIZZLE: AudioStream = preload("res://audio/sfx/sfx_spark_fizzle_01.ogg")
 const BOLT_COLOR := Color(1.8, 1.7, 0.9)
+## Gravedad: hasta dónde atrae (m), a qué velocidad y cuánto duele al cerrarse (golpes de mano).
+const WELL_R: float = 11.0
+const WELL_SPEED: float = 9.0
+const WELL_POWER: float = 5.0
 
 var horde: Horde
 var config: DefenseConfig
@@ -18,6 +22,8 @@ var config: DefenseConfig
 var dealt: float = 0.0
 
 var _echo_left: int = 0
+var _well := Vector3.ZERO
+var _well_t: float = 0.0
 ## A quién le tocó el último golpe de Arte que iba a caer en vacío.
 var _guided: int = 0
 
@@ -79,6 +85,8 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	_now += delta
+	if _well_t > 0.0:
+		_tick_well(delta)
 	if _streak.expire(_now):
 		Events.streak_broken.emit(_streak.streak)
 
@@ -386,6 +394,34 @@ func guide_art(hit: SpellHit) -> void:
 
 
 ## El Corte Dimensional no arranca bloques: cada corte es un golpe a lo que cruza.
+## Gravedad: el pozo se abre a la altura del pecho de la horda, donde se mira.
+func well_center(_ahead: Vector3, aim_at: Vector3) -> Vector3:
+	var foe: Foe = horde.nearest(aim_at, WELL_R)
+	var at: Vector3 = foe.center() if foe else aim_at
+	return Vector3(at.x, maxf(aim_at.y, 0.0) + 2.4, at.z)
+
+
+func well_pull(center: Vector3, sec: float) -> int:
+	_well = center
+	_well_t = sec
+	return horde.foes_near(center, WELL_R).size()
+
+
+## El pozo junta a la horda y, al cerrarse, la estruja.
+func _tick_well(delta: float) -> void:
+	_well_t -= delta
+	var closed: bool = _well_t <= 0.0
+	for foe: Foe in horde.foes_near(_well, WELL_R):
+		var to: Vector3 = _well - foe.global_position
+		to.y = 0.0
+		if closed:
+			var hurt: float = horde.fort.hand_damage * WELL_POWER
+			horde.fort.smite(foe, hurt, Critter.Flavor.ARCANE, &"arcane", to)
+		elif to.length() > 1.0:
+			foe.shove(to.limit_length(WELL_SPEED) * delta)
+			foe.stun(0.15)
+
+
 func cleaves() -> bool:
 	return false
 

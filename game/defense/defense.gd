@@ -12,7 +12,7 @@ extends Node3D
 enum Phase { NIGHT, DREAM, DAY, DUSK, FALLEN }
 
 const MUSIC_LAYERS: Array[AudioStream] = Main.MUSIC_LAYERS
-const DAWN_TIME: float = 0.29
+const DAWN_TIME: float = 0.31
 const DUSK_TIME: float = 0.735
 const NIGHT_TIME: float = 0.93
 const DAWN_SFX: AudioStream = preload("res://audio/sfx/sfx_bells_peal_01.ogg")
@@ -140,7 +140,7 @@ func _build_fx() -> void:
 	move_child(cinema, $HUDLayer.get_index())
 	var distortion := ScreenDistortion.new()
 	distortion.name = "ScreenDistortion"
-	distortion.setup($WorldView, _player.get_camera())
+	distortion.setup($WorldView as CanvasItem, _player.get_camera())
 	add_child(distortion)
 	var reactions := WorldReactions.new()
 	reactions.name = "WorldReactions"

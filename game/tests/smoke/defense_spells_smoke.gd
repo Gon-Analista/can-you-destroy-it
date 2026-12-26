@@ -1,7 +1,7 @@
 extends SceneTree
 ## Los hechizos en el modo de defensa: cada combinación y cada Arte, lanzadas de verdad desde
-## fuera de la muralla, le quitan vida a la horda (salvo Gravedad, que sólo atrae). godot
-## --headless --path game --fixed-fps 60 --script res://tests/smoke/defense_spells_smoke.gd
+## fuera de la muralla, le quitan vida a la horda.
+## godot --headless --path game --fixed-fps 60 --script res://tests/smoke/defense_spells_smoke.gd
 
 
 func _initialize() -> void:

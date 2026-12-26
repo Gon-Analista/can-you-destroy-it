@@ -83,7 +83,8 @@ func _check_run() -> void:
 	_check(r.turret_levels[0] == CFG.turret_costs.size(), "las torretas tienen tope")
 	_check(r.gate_max_hp(1) > r.gate_max_hp(0), "la puerta reforzada aguanta más")
 	var copy := DefenseRun.new(CFG)
-	copy.load_dict(JSON.parse_string(JSON.stringify(r.to_dict())))
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(r.to_dict()))
+	copy.load_dict(saved)
 	_check(copy.to_dict() == r.to_dict(), "la partida se guarda y se carga igual")
 	var day: int = r.day
 	var gain: int = r.finish_day(3, true)
@@ -359,9 +360,6 @@ func _check_recipes() -> void:
 		_check(caster.try_begin_combine(), "%s: se juntan las manos" % r.id)
 		await get_tree().create_timer(r.charge_sec + 0.2).timeout
 		caster.try_release_combine()
-		if r.delivery == SpellRecipe.Delivery.GRAVITY:
-			await get_tree().create_timer(2.0).timeout
-			continue
 		await _until(func() -> bool: return _lost(foes) > 0.0, 9.0)
 		_check(_lost(foes) > 0.0, "%s hace daño a la horda" % r.id)
 		await get_tree().create_timer(0.8 + r.beam_sec).timeout

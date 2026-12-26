@@ -6,8 +6,8 @@ extends Node
 ## niveles; --dreams=id:nivel,...; --go duerme y elige solo; --bot juega solo (compra,
 ## construye, dispara) y escribe cómo va cada día; --bot-weak=x dispara x veces más despacio;
 ## --days=N sale tras N días; --speed=N acelera; --warp=x,y,z --yaw= --pitch= cámara fija;
-## --time=0..1 la hora; --foes=id:n,... saca esos bichos a --foes-at m del centro;
-## --shot=ruta:s guarda la pantalla a los s segundos (se puede repetir); --blind sólo dibuja
+## --time=0..1 la hora; --foes=id:n,... saca esos bichos a --foes-at m del centro (con --go, al
+## empezar el día); --shot=ruta:s guarda la pantalla a los s segundos (se puede repetir); --blind sólo dibuja
 ## para esas capturas; --film=carpeta:de:a graba en JPG cada fotograma entre esos segundos (con
 ## --fixed-fps); --quit=s sale; --hold=s carga y suelta combinados; --dream-open enseña
 ## los sueños.
@@ -29,6 +29,8 @@ var _go: bool = false
 var _fixed: bool = false
 var _day_t: float = 0.0
 var _shots: Array[Vector2] = []
+var _line: String = ""
+var _line_at: float = 34.0
 var _film_dir: String = ""
 var _film: Vector2 = Vector2(INF, INF)
 var _filmed: int = 0
@@ -120,7 +122,13 @@ func _ready() -> void:
 		elif a == "--blind":
 			_blind = true
 		elif a.begins_with("--foes="):
-			_line_up.call_deferred(v, foes_at)
+			_line = v
+			_line_at = foes_at
+			if not OS.get_cmdline_user_args().has("--go"):
+				game.horde.start_day.call_deferred(
+					game.run.day, WavePlan.build(game.cfg, game.run.day)
+				)
+				_line_up.call_deferred(v, foes_at)
 		elif a.begins_with("--shot="):
 			_paths.append(v.get_slice(":", 0))
 			_shots.append(Vector2(float(v.get_slice(":", 1)), 0.0))
@@ -138,7 +146,6 @@ func _ready() -> void:
 ## Los bichos pedidos, en fila por el camino del sur.
 func _line_up(spec: String, at_r: float) -> void:
 	var k: int = 0
-	game.horde.start_day(game.run.day, WavePlan.build(game.cfg, game.run.day))
 	for part: String in spec.split(","):
 		var def: FoeDef = game.cfg.foe(StringName(part.get_slice(":", 0)))
 		for i: int in int(part.get_slice(":", 1)):
@@ -201,6 +208,8 @@ func _changed() -> void:
 	var run: DefenseRun = game.run
 	if game.phase == Defense.Phase.DAY:
 		_day_t = 0.0
+		if _line != "":
+			_line_up(_line, _line_at)
 		_leaks = 1.0
 	if _was == Defense.Phase.DAY:
 		print(
@@ -253,16 +262,18 @@ func _shop() -> void:
 	var run: DefenseRun = game.run
 	var roads: int = game.cfg.roads(run.day)
 	var order: Array[int] = [0, 5, 1, 2, 3, 4]
+	var roads_of: Array[int] = [0, 1, 1, 2, 2, 0]
+	var types: Array[int] = [0, 2, 1, 3, 2, 1]
 	for guard: int in 60:
 		var spent: int = run.stone
 		for i: int in order:
-			@warning_ignore("integer_division")
-			var road: int = [0, 1, 1, 2, 2, 0][i]
-			if road < roads and run.turret_levels[i] <= guard / 2:
-				run.upgrade_turret(i, [0, 2, 1, 3, 2, 1][i])
+			if roads_of[i] < roads and run.turret_levels[i] * 2 <= guard:
+				run.upgrade_turret(i, types[i])
 		for r: int in roads:
-			if run.gate_levels[r] <= guard / 2:
+			if run.gate_levels[r] * 2 <= guard:
 				run.upgrade_gate(r)
+		if run.keep_level * 3 <= guard:
+			run.upgrade_keep()
 		if run.stone == spent and guard > 8:
 			break
 	game.fort.refresh()
