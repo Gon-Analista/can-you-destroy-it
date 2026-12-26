@@ -17,7 +17,6 @@ stat = &"rune_bounce"
 values = PackedFloat32Array(0, 1, 2, 3)
 value_format = "%d rebotes"
 kind = 1
-glyph = PackedStringArray("+.......", ".#....+.", "..#..#..", "...##...", "...##...", "........", "########", ".#.#.#.#")
 color = Color(1, 0.3529, 0.8157, 1)
 color_hot = Color(2.6, 1.1, 2.2, 1)
 damage_values = PackedFloat32Array(0, 0.6, 0.65, 0.7)

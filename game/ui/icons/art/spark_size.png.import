@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://7cvk31sp8wia"
+path="res://.godot/imported/spark_size.png-04c1a8e697ecacf1c43a3e00a3d448e8.image"
+
+[deps]
+
+source_file="res://ui/icons/art/spark_size.png"
+dest_files=["res://.godot/imported/spark_size.png-04c1a8e697ecacf1c43a3e00a3d448e8.image"]
+
+[params]
+

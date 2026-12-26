@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://eiko0dbcc316"
+path="res://.godot/imported/legacy_owl.png-94a36be6d653003f192f31efe4f0be57.image"
+
+[deps]
+
+source_file="res://ui/icons/art/legacy_owl.png"
+dest_files=["res://.godot/imported/legacy_owl.png-94a36be6d653003f192f31efe4f0be57.image"]
+
+[params]
+

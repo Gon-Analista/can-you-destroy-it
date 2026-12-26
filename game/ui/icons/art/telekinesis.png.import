@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://wdnlaeic8cqw"
+path="res://.godot/imported/telekinesis.png-3c087a97fdd3f800c9abd58d8bbbfbff.image"
+
+[deps]
+
+source_file="res://ui/icons/art/telekinesis.png"
+dest_files=["res://.godot/imported/telekinesis.png-3c087a97fdd3f800c9abd58d8bbbfbff.image"]
+
+[params]
+

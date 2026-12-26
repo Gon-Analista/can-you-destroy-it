@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cbpsa3wn323gd"
+path="res://.godot/imported/double_jump.png-baa9d38453ac48cc631fc1e17cbcc410.image"
+
+[deps]
+
+source_file="res://ui/icons/art/double_jump.png"
+dest_files=["res://.godot/imported/double_jump.png-baa9d38453ac48cc631fc1e17cbcc410.image"]
+
+[params]
+

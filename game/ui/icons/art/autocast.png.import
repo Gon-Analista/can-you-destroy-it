@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dgxyvkow0bcbg"
+path="res://.godot/imported/autocast.png-b5033f76945e10f2dedec4d291aa1d58.image"
+
+[deps]
+
+source_file="res://ui/icons/art/autocast.png"
+dest_files=["res://.godot/imported/autocast.png-b5033f76945e10f2dedec4d291aa1d58.image"]
+
+[params]
+

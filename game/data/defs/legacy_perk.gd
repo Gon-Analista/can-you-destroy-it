@@ -35,8 +35,6 @@ enum Group { GIFT, HERITAGE }
 ## Color de su gema en el Altar.
 @export var color: Color = Color("#c79bff")
 @export var group: Group = Group.HERITAGE
-## Icono 8x8 en el Altar ('#' color, '+' brillo, '.' vacío; ver RuneGlyphs).
-@export var glyph: PackedStringArray = PackedStringArray()
 
 
 func get_max_level() -> int:

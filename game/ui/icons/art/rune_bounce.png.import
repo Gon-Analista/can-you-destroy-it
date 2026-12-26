@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bjihki0721c6t"
+path="res://.godot/imported/rune_bounce.png-14d701875eda4b0c7e7498e23b9138d5.image"
+
+[deps]
+
+source_file="res://ui/icons/art/rune_bounce.png"
+dest_files=["res://.godot/imported/rune_bounce.png-14d701875eda4b0c7e7498e23b9138d5.image"]
+
+[params]
+

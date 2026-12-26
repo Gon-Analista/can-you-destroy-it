@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dvy0oam37ovye"
+path="res://.godot/imported/mouse_idle.png-3632be1c20504ded945af6230e91b38b.image"
+
+[deps]
+
+source_file="res://ui/icons/art/mouse_idle.png"
+dest_files=["res://.godot/imported/mouse_idle.png-3632be1c20504ded945af6230e91b38b.image"]
+
+[params]
+

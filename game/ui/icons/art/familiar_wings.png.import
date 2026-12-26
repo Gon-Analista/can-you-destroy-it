@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://d4d0fnl0ysbdm"
+path="res://.godot/imported/familiar_wings.png-ebcf9e06d6dbb1e5ad01094ab00be24e.image"
+
+[deps]
+
+source_file="res://ui/icons/art/familiar_wings.png"
+dest_files=["res://.godot/imported/familiar_wings.png-ebcf9e06d6dbb1e5ad01094ab00be24e.image"]
+
+[params]
+

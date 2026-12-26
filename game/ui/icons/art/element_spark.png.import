@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cv4djjeosedbi"
+path="res://.godot/imported/element_spark.png-f274d70addbc00fcd554c029e4c221e9.image"
+
+[deps]
+
+source_file="res://ui/icons/art/element_spark.png"
+dest_files=["res://.godot/imported/element_spark.png-f274d70addbc00fcd554c029e4c221e9.image"]
+
+[params]
+

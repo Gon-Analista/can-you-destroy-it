@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c4aqqu1cnas7i"
+path="res://.godot/imported/glutton.png-47008d3e18c69974284f0b44eea5eefd.image"
+
+[deps]
+
+source_file="res://ui/icons/art/glutton.png"
+dest_files=["res://.godot/imported/glutton.png-47008d3e18c69974284f0b44eea5eefd.image"]
+
+[params]
+

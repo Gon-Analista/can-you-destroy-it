@@ -15,4 +15,3 @@ value_format = "%s"
 level_names = PackedStringArray("Ninguna", "una cada 2:30", "una cada 1:50", "una cada 1:15")
 color = Color(1, 0.8627, 0.4196, 1)
 group = 0
-glyph = PackedStringArray("......#.", ".....###", "......#.", "....+...", "...+....", "..#.....", ".#......", "#.......")

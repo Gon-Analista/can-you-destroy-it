@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bso7jiiqk5vbr"
+path="res://.godot/imported/book.png-ae34ca9175dc9422dd865a0e5cfbffa3.image"
+
+[deps]
+
+source_file="res://ui/icons/art/book.png"
+dest_files=["res://.godot/imported/book.png-ae34ca9175dc9422dd865a0e5cfbffa3.image"]
+
+[params]
+

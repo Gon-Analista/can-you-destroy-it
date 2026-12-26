@@ -44,16 +44,6 @@ const C_PINK := Color("#ff7ad9")
 const C_BG := Color("#14183a")
 const C_PANEL := Color("#2a1d4a")
 const C_CYAN := Color("#a5dae5")
-## Icono de cada paso (pixel art, '#' color, '+' brillo, 2 px por punto).
-const SHARD_ICON: PackedStringArray = [
-	"...#....", "..#+#...", "..#+#...", ".#+##...", ".#+###..", ".####...", "..##....", "........"
-]
-const MANA_ICON: PackedStringArray = [
-	"...#....", "..###...", "..###...", ".##+##..", ".#+####.", ".#+####.", "..####..", "........"
-]
-const BOOK_ICON: PackedStringArray = [
-	"........", "##.##...", "#+#+#...", "#+#+#...", "#+#+#...", "#+#+#...", "#####...", "........"
-]
 ## Se da por llegado al cristal a esta distancia de su eje (m), por el camino desde la casucha.
 const APPROACH_RADIUS: float = WorldLayout.CRYSTAL_FOOTPRINT + 14.0
 ## Panel centrado arriba; el ancho se ajusta al texto (`_box`).
@@ -601,19 +591,19 @@ func _draw() -> void:
 		Step.COMBINE:
 			_mouse(icon_at, blink, blink)
 		Step.APPROACH, Step.PICKUP, Step.CRUSH:
-			_icon(SHARD_ICON, icon_at + Vector2(1, 4 - (1 if blink else 0)), C_CYAN)
+			_icon(&"shard", icon_at, blink)
 		Step.FREE_MOUSE:
 			_key_cap(icon_at + Vector2(-2, 4 - (1 if blink else 0)), "ALT", C_GOLD)
 		Step.EARN, Step.EARN_FIREBALL:
-			_icon(MANA_ICON, icon_at + Vector2(1, 4 - (1 if blink else 0)), C_PINK)
+			_icon(&"mana", icon_at, blink)
 		_:
-			_icon(BOOK_ICON, icon_at + Vector2(1, 4 - (1 if blink else 0)), C_GOLD)
+			_icon(&"book", icon_at, blink)
 
 
 func _draw_lesson_icon(key: StringName, at: Vector2, blink: bool) -> void:
 	match key:
 		Lessons.HARD_LAYER:
-			_icon(BOOK_ICON, at + Vector2(1, 4 - (1 if blink else 0)), C_GOLD)
+			_icon(&"book", at, blink)
 		Lessons.ELEMENT:
 			var side: StringName = &"cycle_element_left" if blink else &"cycle_element_right"
 			_key_cap(at + Vector2(0, 4 - (1 if blink else 0)), SpellBar.key_of(side), C_GOLD)
@@ -645,27 +635,11 @@ func _key_cap(at: Vector2, text: String, col: Color) -> void:
 	draw_string(font, pen, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, C_BG)
 
 
-## Ratón pixel art con el botón izquierdo / derecho encendido.
+## Ratón con el botón izquierdo / derecho encendido.
 func _mouse(at: Vector2, left: bool, right: bool) -> void:
-	draw_rect(Rect2(at, Vector2(18, 26)), C_BG)
-	draw_rect(Rect2(at + Vector2(1, 1), Vector2(16, 24)), C_TEXT)
-	draw_rect(Rect2(at + Vector2(1, 1), Vector2(7, 10)), C_GOLD if left else C_TEXT.darkened(0.1))
-	draw_rect(Rect2(at + Vector2(10, 1), Vector2(7, 10)), C_GOLD if right else C_TEXT.darkened(0.1))
-	draw_rect(Rect2(at + Vector2(8, 1), Vector2(2, 10)), C_BG)
-	draw_rect(Rect2(at + Vector2(1, 11), Vector2(16, 1)), C_BG)
+	GameIcons.draw(self, GameIcons.mouse(left, right), at + Vector2(-5.0, -1.0), 28.0)
 
 
-func _icon(rows: PackedStringArray, at: Vector2, col: Color) -> void:
-	var hi: Color = col.lightened(0.5)
-	for pass_i: int in 2:
-		for y: int in rows.size():
-			var row: String = rows[y]
-			for x: int in row.length():
-				var ch: String = row[x]
-				if ch == ".":
-					continue
-				var r := Rect2(at + Vector2(x * 2, y * 2), Vector2(2, 2))
-				if pass_i == 0:
-					draw_rect(r.grow(1), C_BG)
-				else:
-					draw_rect(r, hi if ch == "+" else col)
+## El dibujo del paso, que da un saltito.
+func _icon(id: StringName, at: Vector2, blink: bool) -> void:
+	GameIcons.draw(self, id, at + Vector2(-3.0, 1.0 - float(blink)), 24.0)

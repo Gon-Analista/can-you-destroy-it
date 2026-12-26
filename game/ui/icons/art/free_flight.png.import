@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dquc288k3s6qc"
+path="res://.godot/imported/free_flight.png-f1bf0a334516666e42874680ca9e614f.image"
+
+[deps]
+
+source_file="res://ui/icons/art/free_flight.png"
+dest_files=["res://.godot/imported/free_flight.png-f1bf0a334516666e42874680ca9e614f.image"]
+
+[params]
+

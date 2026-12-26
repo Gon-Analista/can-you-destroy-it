@@ -16,7 +16,6 @@ stat = &"rune_multishot"
 values = PackedFloat32Array(0, 1, 2, 3)
 value_format = "+%d proyectiles"
 kind = 0
-glyph = PackedStringArray("#..#..#.", "#..#..#.", ".#.#.#..", ".#+#+#..", "..+++...", "...+....", "...#....", "..###...")
 color = Color(1.0000, 0.7686, 0.4196, 1)
 color_hot = Color(2.4, 1.9, 1.0, 1)
 damage_values = PackedFloat32Array(0, 0.5, 0.5, 0.5)

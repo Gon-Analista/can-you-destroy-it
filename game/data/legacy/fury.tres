@@ -15,4 +15,3 @@ value_format = "%s"
 level_names = PackedStringArray("Apagada", "hasta +30 % de daño", "hasta +60 % de daño", "hasta +100 % de daño")
 color = Color(1, 0.4824, 0.2588, 1)
 group = 0
-glyph = PackedStringArray("...#....", "...##...", "..#+#...", ".#++#.#.", ".#++##+#", "#+++++#.", "#+++++#.", ".#####..")

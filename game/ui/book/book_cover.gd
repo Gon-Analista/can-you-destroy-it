@@ -67,8 +67,7 @@ func _draw_sun(c: Vector2) -> void:
 		var at: Vector2 = c + Vector2.from_angle(TAU * float(i) / 6.0 - PI * 0.5) * 82.0
 		draw_circle(at, 14.0, C_GOLD_DARK)
 		draw_circle(at, 12.0, C_LEATHER_DARK)
-		var col := Color(str(Grimoire.PAGES[i + 1][2]))
-		_icon(GrimoireIcons.PAGE_ICONS[i + 1], at - Vector2(8, 8), col)
+		GameIcons.draw(self, GrimoireIcons.PAGE_ICONS[i + 1], at - Vector2(10, 10), 20.0)
 	var gem: PackedVector2Array = [
 		c + Vector2(0, -24), c + Vector2(17, 0), c + Vector2(0, 24), c + Vector2(-17, 0)
 	]
@@ -76,11 +75,3 @@ func _draw_sun(c: Vector2) -> void:
 	draw_colored_polygon([gem[0], gem[1], c], C_GEM.lightened(0.55))
 	draw_colored_polygon([gem[2], gem[3], c], C_GEM.darkened(0.35))
 	draw_colored_polygon([gem[1], gem[2], c], C_GEM.darkened(0.15))
-
-
-func _icon(rows: PackedStringArray, at: Vector2, col: Color) -> void:
-	for y: int in rows.size():
-		for x: int in rows[y].length():
-			if rows[y][x] != ".":
-				var ink: Color = col.lightened(0.4) if rows[y][x] == "+" else col
-				draw_rect(Rect2(at + Vector2(x, y) * 2.0, Vector2(2, 2)), ink)

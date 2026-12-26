@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://1dhjyo56furd"
+path="res://.godot/imported/fireball_power.png-5f52a61729fa462aee1dd137a7641ad4.image"
+
+[deps]
+
+source_file="res://ui/icons/art/fireball_power.png"
+dest_files=["res://.godot/imported/fireball_power.png-5f52a61729fa462aee1dd137a7641ad4.image"]
+
+[params]
+

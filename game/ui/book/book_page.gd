@@ -9,8 +9,6 @@ const MARGIN: float = 15.0
 ## Lado del lomo: ahí la hoja se curva y no se escribe.
 const GUTTER: float = 21.0
 const ROW: float = 11.0
-## Lado de los iconos de `GrimoireIcons`.
-const ICON: float = 8.0
 const C_PAPER := Color("#f3e6c8")
 const C_PAPER_DARK := Color("#dcc596")
 const C_INK := Color("#33204d")
@@ -202,21 +200,15 @@ func _draw_link(l: Link) -> void:
 	if e.recipe:
 		for k: int in e.elements.size():
 			var page: int = BookEntry.ELEMENT_PAGE[e.elements[k]]
-			var ink: Color = _ink(e, k)
 			var at := Vector2(x + 11.0 * float(k), roundf(mid - 4.0))
 			if known:
-				_icon(GrimoireIcons.PAGE_ICONS[page], at, ink)
+				_icon(GrimoireIcons.PAGE_ICONS[page], at - Vector2(1, 2), 12.0)
 			else:
 				# Sin descubrir: el nombre se sabe, la receta no.
 				_text(UiFonts.BOLD, UiFonts.SMALL, "?", at + Vector2(2, -2), C_FAINT)
 		x += 11.0 * float(e.elements.size()) + 4.0
 	else:
-		var rows: PackedStringArray = GrimoireIcons.PAGE_ICONS[BookEntry.ELEMENT_PAGE[
-			e.elements[0]
-		]]
-		if e.is_doom():
-			rows = SpellBar.DOOM_ICON
-		_icon(rows, Vector2(x, roundf(mid - 4.0)), _ink(e, 0) if known else C_FAINT)
+		_icon(_icon_of(e, 0), Vector2(x - 1.0, roundf(mid - 6.0)), 13.0, known)
 		x += 14.0
 	var col: Color = C_INK if known else C_SOFT
 	if l.entry == hot or e.is_doom():
@@ -336,17 +328,11 @@ func _draw_sigil(e: BookEntry, known: bool, c: Vector2) -> void:
 		_text(UiFonts.TITLE, UiFonts.BIG, "?", c - Vector2(roundf(w * 0.5), 14.0), C_SOFT)
 		return
 	var n: int = e.elements.size()
-	var px: int = 3 if n == 1 else 2
+	var side: float = 34.0 if n == 1 else 22.0
 	for k: int in n:
-		var rows: PackedStringArray = GrimoireIcons.PAGE_ICONS[BookEntry.ELEMENT_PAGE[
-			e.elements[k]
-		]]
-		if e.kind == BookEntry.Kind.ART:
-			rows = GrimoireIcons.ICONS.get(e.unlock, SpellBar.DOOM_ICON)
-		var step: float = 19.0 if n == 2 else 14.0
+		var step: float = 21.0 if n == 2 else 14.0
 		var at := c + Vector2((float(k) - float(n - 1) * 0.5) * step, 0.0)
-		at -= Vector2.ONE * ICON * float(px) * 0.5
-		_icon(rows, at.round(), _ink(e, k) if known else C_FAINT, px)
+		_icon(_icon_of(e, k), at - Vector2.ONE * side * 0.5, side, known)
 
 
 ## Última página, sin escribir todavía.
@@ -396,12 +382,18 @@ func _paragraph(text: String, y: float, col: Color) -> float:
 	return y
 
 
-func _icon(rows: PackedStringArray, at: Vector2, col: Color, px: int = 1) -> void:
-	for y: int in rows.size():
-		for x: int in rows[y].length():
-			if rows[y][x] != ".":
-				var ink: Color = col.lightened(0.35) if rows[y][x] == "+" else col
-				draw_rect(Rect2(at + Vector2(x, y) * px, Vector2(px, px)), ink)
+## El icono `k` de un hechizo: el suyo si es un Arte; si no, el de su elemento.
+static func _icon_of(e: BookEntry, k: int) -> StringName:
+	if e.is_doom():
+		return &"doom"
+	if e.kind == BookEntry.Kind.ART and e.unlock != &"":
+		return e.unlock
+	return GrimoireIcons.ELEMENTS[e.elements[k]]
+
+
+## Icono pintado en la página; lo que aún no se sabe, desvaído.
+func _icon(id: StringName, at: Vector2, side: float, known: bool = true) -> void:
+	GameIcons.draw(self, id, at, side, Color.WHITE if known else Color(1, 1, 1, 0.4), not known)
 
 
 func _star(c: Vector2, col: Color) -> void:

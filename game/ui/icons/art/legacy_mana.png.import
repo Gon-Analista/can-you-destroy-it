@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://csaxu40nqpmm3"
+path="res://.godot/imported/legacy_mana.png-b2e2e6ae6a4c35871d01a4efac04cd15.image"
+
+[deps]
+
+source_file="res://ui/icons/art/legacy_mana.png"
+dest_files=["res://.godot/imported/legacy_mana.png-b2e2e6ae6a4c35871d01a4efac04cd15.image"]
+
+[params]
+
