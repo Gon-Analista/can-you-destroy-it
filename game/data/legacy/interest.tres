@@ -15,4 +15,3 @@ value_format = "%s"
 level_names = PackedStringArray("Vacía", "+3 % por minuto", "+5 % por minuto", "+8 % por minuto")
 color = Color(1, 0.4784, 0.851, 1)
 group = 0
-glyph = PackedStringArray("...##...", "..#..#..", "...##...", ".#++++#.", "#++##++#", "#+#++#+#", "#++++++#", ".######.")

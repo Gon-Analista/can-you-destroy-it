@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://d4gbuw3b64k00"
+path="res://.godot/imported/direct_send.png-80425eaa3e5f893176a3e6f04083cc69.image"
+
+[deps]
+
+source_file="res://ui/icons/art/direct_send.png"
+dest_files=["res://.godot/imported/direct_send.png-80425eaa3e5f893176a3e6f04083cc69.image"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://d214l6g44ss48"
+path="res://.godot/imported/mouse_both.png-b2389d3fe3df031552f44699a8107e0c.image"
+
+[deps]
+
+source_file="res://ui/icons/art/mouse_both.png"
+dest_files=["res://.godot/imported/mouse_both.png-b2389d3fe3df031552f44699a8107e0c.image"]
+
+[params]
+

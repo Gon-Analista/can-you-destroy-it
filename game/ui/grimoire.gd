@@ -531,11 +531,10 @@ func _draw_funds() -> void:
 	var w: float = StarCard._width(UiFonts.TITLE, text, UiFonts.HEAD)
 	var x: float = CARD_AT.x + StarCard.W - w
 	_print(UiFonts.TITLE, UiFonts.HEAD, text, Vector2(x, 18), C_TEXT)
-	var icon: PackedStringArray = GrimoireIcons.TEAR_ICON if tears else GrimoireIcons.MANA_ICON
-	StarCard.draw_icon(_over, icon, Vector2(x - 13, 21), 1, C_TEAR if tears else C_PINK)
+	GameIcons.draw(_over, &"tear" if tears else &"mana", Vector2(x - 17, 17), 15.0)
 	var label: String = tr("LÁGRIMAS") if tears else tr("MANÁ")
 	var lw: float = StarCard._width(UiFonts.BOLD, label)
-	_print(UiFonts.BOLD, SMALL, label, Vector2(x - 19 - lw, 20), C_SOFT)
+	_print(UiFonts.BOLD, SMALL, label, Vector2(x - 21 - lw, 20), C_SOFT)
 
 
 ## Nombres junto a sus estrellas: las mejoras de las ramas siempre; del tronco, sólo la que toca
@@ -602,10 +601,9 @@ func _draw_nav() -> void:
 		_over.draw_arc(c, 9.0, 0.0, TAU, 28, Color(col, 1.0 if here else 0.3), 1.0)
 		if here:
 			_over.draw_arc(c, 11.0, 0.0, TAU, 32, Color(col, 0.45), 1.0)
-		var icon: PackedStringArray = (
-			GrimoireIcons.LOCK_ICON if sealed else GrimoireIcons.PAGE_ICONS[i]
-		)
-		StarCard.draw_icon(_over, icon, c - Vector2(4, 4), 1, col if here else Color(col, 0.65))
+		var icon: StringName = &"lock" if sealed else GrimoireIcons.PAGE_ICONS[i]
+		var tint: Color = Color.WHITE if here else Color(0.78, 0.78, 0.86)
+		GameIcons.draw(_over, icon, c - Vector2(7, 7), 14.0, tint)
 		if _ready_count[i] > 0:
 			# Cuántas estrellas esperan ahí.
 			var b: Vector2 = c + Vector2(6, -9)

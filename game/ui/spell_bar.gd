@@ -16,8 +16,7 @@ const C_TEXT := Color("#f2f6ff")
 const C_DIM := Color("#6a78b8")
 const C_GOLD := Color("#ffd27a")
 const C_DENY := Color("#ff5a6a")
-## El botón del ratón de cada mano.
-const C_CLICK := Color("#ff8a2a")
+const C_NO_RESERVE := Color("#8fa4ff")
 const SLOT: float = 22.0
 const GAP: float = 5.0
 ## Separación entre las manos, la gema y las Artes.
@@ -25,39 +24,14 @@ const GROUP_GAP: float = 13.0
 const TOP_Y: float = 322.0
 ## Sitio de la tecla de cambio entre la mano derecha y lo siguiente.
 const KEY_W: float = 8.0
-const ICON_PX: float = 2.0
+## Lado del icono dentro del hueco.
+const ICON: float = 20.0
 ## Los números sólo salen en recargas que da tiempo a leer (s).
 const COUNT_FROM_SEC: float = 1.0
-## Dibujo de cada elemento: el de su constelación (`GrimoireIcons.PAGE_ICONS`).
-const ELEMENT_PAGE: Dictionary[StringName, int] = {
-	&"spark": 1, &"frost": 2, &"bolt": 3, &"wind": 4, &"earth": 5
-}
 ## El Libro de Hechizos, en su esquina mientras el ratón está suelto (ver `book_rect`).
 const BOOK_RECT := Rect2(10.0, TOP_Y, SLOT, SLOT)
-const BOOK_ICON: PackedStringArray = [
-	"........", "###..###", "#++##++#", "#++##++#", "#++##++#", "#++##++#", "########", "...##..."
-]
 const C_BOOK := Color("#b98aff")
-## DOOM (`Doom`): una calavera, y nada de recarga.
-const DOOM_ICON: PackedStringArray = [
-	".######.", "########", "#..##..#", "#+.##+.#", "###..###", ".######.", ".#.##.#.", ".#.##.#."
-]
 const C_DOOM := Color("#ff2a22")
-const DROP: PackedStringArray = ["..#..", ".###.", "#####", "#####", ".###."]
-## Ratón de 9x11: '#' cuerpo, 'L' y 'R' sus botones.
-const MOUSE: PackedStringArray = [
-	"..LL.RR..",
-	".LLL.RRR.",
-	"LLLL.RRRR",
-	"LLLL.RRRR",
-	"LLLL.RRRR",
-	".........",
-	"#########",
-	"#########",
-	"#########",
-	".#######.",
-	"..#####.."
-]
 const HANDS: int = 2
 const CYCLE_ACTIONS: Array[StringName] = [&"cycle_element_left", &"cycle_element_right"]
 
@@ -199,7 +173,7 @@ func _draw_book() -> void:
 	draw_rect(BOOK_RECT.grow(1.0 + roundf(news)), C_BACK.lerp(C_GOLD, news))
 	draw_rect(BOOK_RECT, col)
 	draw_rect(BOOK_RECT.grow(-1.0), C_BACK.lerp(col, 0.22))
-	_draw_icon(BOOK_ICON, BOOK_RECT.position + Vector2(3.0, 3.0), ICON_PX, col, C_TEXT)
+	GameIcons.draw(self, &"book", BOOK_RECT.position + Vector2.ONE, ICON)
 	_draw_key(key_of(&"open_spellbook"), BOOK_RECT.position, true)
 
 
@@ -208,7 +182,7 @@ func _draw_hand(side: int, at: Vector2) -> void:
 	var usable: bool = GameState.reserve.can_afford(caster.single_cost(side))
 	at.x += _jolt(side)
 	var ready_now: bool = _draw_slot(
-		side, at, el.color, _element_icon(el), 1.0 - caster.charge_ratio(side), usable, false
+		side, at, el.color, element_icon(el), 1.0 - caster.charge_ratio(side), usable, false
 	)
 	_draw_mouse(at + Vector2(SLOT * 0.5 - 4.0, SLOT - 3.0), side == 0, ready_now)
 
@@ -217,12 +191,9 @@ func _draw_art(i: int, at: Vector2) -> void:
 	var d: ArtDef = SpellArts.DEFS[i]
 	var on: bool = caster.arts.active() != null and caster.arts.active().def == d
 	var usable: bool = GameState.reserve.can_afford(caster.arts.cost_of(d))
-	var icon: PackedStringArray = GrimoireIcons.ICONS.get(
-		d.unlock_upgrade, GrimoireIcons.POWER_ICON
-	)
 	at.x += _jolt(HANDS + i)
 	var ready_now: bool = _draw_slot(
-		HANDS + i, at, d.color, icon, caster.arts.cooldown_ratio(i), usable, on
+		HANDS + i, at, d.color, d.unlock_upgrade, caster.arts.cooldown_ratio(i), usable, on
 	)
 	_draw_key(key_of(d.action), at, ready_now)
 
@@ -243,7 +214,7 @@ func _draw_doom(at: Vector2) -> void:
 	draw_rect(
 		Rect2(at + Vector2(1.0, SLOT - 1.0 - h), Vector2(SLOT - 2.0, h)), C_DOOM.darkened(0.3)
 	)
-	_draw_icon(DOOM_ICON, at + Vector2(3.0, 3.0), ICON_PX, Color("#e8cfa6"), C_DOOM)
+	GameIcons.draw(self, &"doom", at + Vector2.ONE, ICON)
 	_draw_key(key_of(Doom.ACTION), at, true)
 
 
@@ -260,13 +231,13 @@ func _draw_gem(el: ElementDef, at: Vector2) -> void:
 		for y: int in range(-r, r + 1):
 			var half: float = float(r - absi(y))
 			draw_rect(Rect2(c.x - half, c.y + y, half * 2.0, 1.0), col)
-	_draw_icon(_element_icon(el), c - Vector2(4.0, 4.0), 1.0, el.color, el.color.lightened(0.5))
+	GameIcons.draw(self, element_icon(el), c - Vector2(7.0, 7.0), 14.0)
 	_draw_key(key_of(&"cycle_staff"), at, true)
 
 
 ## Un hueco con su recarga `k` (1 = recién lanzado). Devuelve si está listo para lanzar.
 func _draw_slot(
-	i: int, at: Vector2, color: Color, icon: PackedStringArray, k: float, usable: bool, on: bool
+	i: int, at: Vector2, color: Color, icon: StringName, k: float, usable: bool, on: bool
 ) -> bool:
 	var ready_now: bool = k <= 0.0 and usable
 	var lit: bool = ready_now or on
@@ -276,13 +247,9 @@ func _draw_slot(
 	draw_rect(box.grow(1.0), C_BACK)
 	draw_rect(box, frame)
 	draw_rect(box.grow(-1.0), C_BACK.lerp(color, 0.22 if lit else 0.06))
-	var main_c: Color = color
-	var hot_c: Color = color.lightened(0.55)
-	if not lit:
-		var off: Color = C_BACK if usable else C_FRAME
-		main_c = main_c.lerp(off, 0.6)
-		hot_c = hot_c.lerp(off, 0.6)
-	_draw_icon(icon, at + Vector2(3.0, 3.0), ICON_PX, main_c, hot_c)
+	# Sin Reserva, apagado y azulado.
+	var tint: Color = Color.WHITE if lit or usable else C_NO_RESERVE
+	GameIcons.draw(self, icon, at + Vector2.ONE, ICON, tint, not lit)
 	if k > 0.0:
 		# La cortina: lo que falta tapa el icono y su borde, encendido, baja hasta destaparlo.
 		var inner: float = SLOT - 2.0
@@ -306,47 +273,19 @@ func _jolt(i: int) -> float:
 	return roundf(sin(_t * 55.0) * 2.0 * _deny[i])
 
 
-static func _element_icon(el: ElementDef) -> PackedStringArray:
-	if ELEMENT_PAGE.has(el.id):
-		return GrimoireIcons.PAGE_ICONS[ELEMENT_PAGE[el.id]]
-	return GrimoireIcons.ICONS[el.unlock_upgrade]
-
-
-func _draw_icon(
-	icon: PackedStringArray, at: Vector2, px: float, main_c: Color, hot_c: Color
-) -> void:
-	for y: int in icon.size():
-		var row: String = icon[y]
-		for x: int in row.length():
-			var ch: String = row[x]
-			if ch != ".":
-				draw_rect(
-					Rect2(at + Vector2(x, y) * px, Vector2.ONE * px), hot_c if ch == "+" else main_c
-				)
+static func element_icon(el: ElementDef) -> StringName:
+	return GrimoireIcons.ELEMENTS[el.id]
 
 
 ## Gota roja: no llega la Reserva.
 func _draw_drop(at: Vector2) -> void:
-	draw_rect(Rect2(at - Vector2.ONE, Vector2(7.0, 7.0)), C_BACK)
-	_draw_icon(DROP, at, 1.0, C_DENY, C_DENY)
+	GameIcons.draw(self, &"no_reserve", at - Vector2(3.0, 3.0), 11.0)
 
 
 ## Ratón pequeño con su botón encendido, colgando del borde de abajo del hueco.
 func _draw_mouse(at: Vector2, left: bool, lit: bool) -> void:
-	draw_rect(Rect2(at + Vector2(0, -1), Vector2(9, 13)), C_BACK)
-	draw_rect(Rect2(at + Vector2(-1, 1), Vector2(11, 9)), C_BACK)
-	var body: Color = C_TEXT if lit else C_DIM
-	var mine: Color = C_CLICK if lit else C_FRAME
-	for y: int in MOUSE.size():
-		var row: String = MOUSE[y]
-		for x: int in row.length():
-			var ch: String = row[x]
-			if ch == ".":
-				continue
-			var col: Color = body
-			if ch != "#":
-				col = mine if (ch == "L") == left else body
-			draw_rect(Rect2(at + Vector2(x, y), Vector2.ONE), col)
+	var icon: StringName = &"mouse_left" if left else &"mouse_right"
+	GameIcons.draw(self, icon, at + Vector2(-2.5, -1.5), 14.0, Color.WHITE, not lit)
 
 
 ## La tecla, colgando del borde de abajo.

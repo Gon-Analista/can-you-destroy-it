@@ -20,12 +20,6 @@ const SMALL: int = UiFonts.SMALL
 const LINE: int = UiFonts.LINE
 ## Altura de la línea del maná (y de su gota).
 const MANA_Y: int = 336
-const MANA_ICON: PackedStringArray = [
-	"...#....", "..###...", "..###...", ".##+##..", ".#+####.", ".#+####.", "..####..", "........"
-]
-const SHARD_ICON: PackedStringArray = [
-	"...#....", "..#+#...", "..#+#...", ".#+##...", ".#+###..", ".####...", "..##....", "........"
-]
 const HINT_SEC: float = 2.4
 ## Segundos que se enseña lo que vale la bolsa tras recoger algo.
 const WORTH_SEC: float = 2.5
@@ -370,7 +364,7 @@ func _show_prompt(text: String, icon: bool) -> void:
 
 func _draw() -> void:
 	_draw_levitation()
-	_draw_icon(MANA_ICON, Vector2(452 + 176 - _mana_text_width() - 22, MANA_Y), 2, C_PINK)
+	GameIcons.draw(self, &"mana", Vector2(628 - _mana_text_width() - 22, MANA_Y - 2), 19.0)
 	if not defense:
 		_draw_bag()
 
@@ -422,27 +416,7 @@ func _draw_bag() -> void:
 		var w: float = 100.0
 		draw_rect(Rect2(right - w - 1, y - 1, w + 2, 5), C_SHADOW)
 		draw_rect(Rect2(right - w, y, w * float(count) / float(cap), 3), C_CYAN)
-	_draw_icon(SHARD_ICON, Vector2(right - 200 - 2 + 200 - _text_w(_bag) - 12, 317), 1, C_CYAN)
-
-
-func _draw_icon(rows: PackedStringArray, at: Vector2, px: int, col: Color) -> void:
-	var hi: Color = col.lightened(0.5)
-	for y: int in rows.size():
-		var row: String = rows[y]
-		for x: int in row.length():
-			var ch: String = row[x]
-			if ch == ".":
-				continue
-			draw_rect(Rect2(at + Vector2(x * px + 1, y * px + 1), Vector2(px, px)), C_SHADOW)
-	for y: int in rows.size():
-		var row: String = rows[y]
-		for x: int in row.length():
-			var ch: String = row[x]
-			if ch == ".":
-				continue
-			draw_rect(
-				Rect2(at + Vector2(x * px, y * px), Vector2(px, px)), hi if ch == "+" else col
-			)
+	GameIcons.draw(self, &"shard", Vector2(right - _text_w(_bag) - 16, 314), 13.0)
 
 
 func _mana_text_width() -> float:

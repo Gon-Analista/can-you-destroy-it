@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bumkwganmmuwl"
+path="res://.godot/imported/frost_size.png-72f92672f985d33ac39edaccb8a35f65.image"
+
+[deps]
+
+source_file="res://ui/icons/art/frost_size.png"
+dest_files=["res://.godot/imported/frost_size.png-72f92672f985d33ac39edaccb8a35f65.image"]
+
+[params]
+

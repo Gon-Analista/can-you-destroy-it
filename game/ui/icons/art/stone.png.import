@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cud7bk3bl1af3"
+path="res://.godot/imported/stone.png-305bdb93928f5305437cfbf8a47a6c82.image"
+
+[deps]
+
+source_file="res://ui/icons/art/stone.png"
+dest_files=["res://.godot/imported/stone.png-305bdb93928f5305437cfbf8a47a6c82.image"]
+
+[params]
+

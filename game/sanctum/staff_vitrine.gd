@@ -279,14 +279,14 @@ func _build_staff() -> void:
 	# Candado encima mientras no se tiene (el mismo de las ranuras de la Mesa de Runas).
 	_lock = Sprite3D.new()
 	_lock.name = "Lock"
-	_lock.pixel_size = 0.03
+	_lock.pixel_size = 0.3 / GameIcons.WORLD_PX
 	_lock.shaded = false
 	_lock.double_sided = true
-	_lock.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	_lock.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	_lock.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_lock.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
 	_lock.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_lock.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	_lock.texture = RuneGlyphs.texture(RuneGlyphs.LOCK, C_DIM)
+	_lock.texture = GameIcons.world_texture(&"lock")
 	_lock.position = Vector3(0.0, TOP_Y + 0.9, 0.0)
 	add_child(_lock)
 

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dr20nf5bhncwd"
+path="res://.godot/imported/wizard_hat_2.png-ca81e4b8962226e48ed979d68025f7dd.image"
+
+[deps]
+
+source_file="res://ui/icons/art/wizard_hat_2.png"
+dest_files=["res://.godot/imported/wizard_hat_2.png-ca81e4b8962226e48ed979d68025f7dd.image"]
+
+[params]
+

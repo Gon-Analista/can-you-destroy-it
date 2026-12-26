@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cy0dijifulmb8"
+path="res://.godot/imported/frost_power.png-a228b1d639debe79c6909ca4f82017b9.image"
+
+[deps]
+
+source_file="res://ui/icons/art/frost_power.png"
+dest_files=["res://.godot/imported/frost_power.png-a228b1d639debe79c6909ca4f82017b9.image"]
+
+[params]
+

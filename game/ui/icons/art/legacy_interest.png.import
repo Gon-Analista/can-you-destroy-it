@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dklc1owngbbmv"
+path="res://.godot/imported/legacy_interest.png-1c58d564bf444fd903e86bab88b8f943.image"
+
+[deps]
+
+source_file="res://ui/icons/art/legacy_interest.png"
+dest_files=["res://.godot/imported/legacy_interest.png-1c58d564bf444fd903e86bab88b8f943.image"]
+
+[params]
+

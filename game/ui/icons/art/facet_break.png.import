@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://hl1dpujg1oah"
+path="res://.godot/imported/facet_break.png-10cc9b79e557901b39d7f9bd4d4db782.image"
+
+[deps]
+
+source_file="res://ui/icons/art/facet_break.png"
+dest_files=["res://.godot/imported/facet_break.png-10cc9b79e557901b39d7f9bd4d4db782.image"]
+
+[params]
+

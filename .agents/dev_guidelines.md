@@ -53,7 +53,8 @@ Tecnologías ya previstas (validar la versión al integrarlas):
 | Efectos de sonido (todos) | `tools/sfx/sources.py` (baja las grabaciones CC0) y `tools/sfx/build.py [--only regex] [--out DIR]` -> `game/audio/sfx/*.ogg` | Mezclas de grabaciones reales con semilla fija. `spells.py`: los sonidos de cada combinación; `world.py`: el resto; `elements.py`: fuego, hielo, rayo, roca...; `kit.py`: el taller; `levels.json`: la sonoridad de cada uno. Todo lo que tiene nota, en La mayor. |
 | Elementos y combinaciones | `tools/gen_spells.py` -> `game/data/elements/{bolt,earth,arcane}.tres`, `game/data/spells/{vfx_*,recipe_*}.tres` | Números, textos, colores y sonidos de Rayo, Tierra, Arcano y sus combinaciones; Chispa, Escarcha, Bola de Fuego y Choque Térmico siguen a mano. |
 | Balance | `tools/balance_sim.py` | Simula la partida con los datos reales; ver sección 8. |
-| Retrato del mago (HUD) | `tools/make_wizard_portrait.py` | Pixel art procedural; claves de material y tono que `WizardPortrait` pinta por rango. |
+| Iconos (hechizos, Artes, mejoras, runas, sueños, recursos, rangos, mago del HUD) | `python3 tools/icons/build.py [nombres] [--sheet hoja.png]` -> `game/ui/icons/art/*.png` | Esculturas 3D pequeñas en numpy (`art.py`, piezas en `pieces.py`, motor en `kit.py`), 192 px. En el juego, sólo con `GameIcons.draw(self, &"id", sitio, lado)`: reduce al tamaño exacto de pantalla. Una mejora, runa o sueño nuevos necesitan su `@icon`; prueba: `icons_smoke.gd`. |
+| Retratos y caras de la horda | `tools/blender/horde.py --portraits` -> `game/defense/icons/` | Repetir al cambiar un modelo. |
 | Sprite del báculo | `tools/make_staff_sprite.py` | Pixel art procedural. |
 | Cielo del Grimorio | `tools/sky_art.py [--only nebula\|figures\|<figura>] [--preview DIR]` -> `game/ui/sky/*.webp` | Las figuras se esculpen en 3D en `tools/sky_sculpt.py` (una función por figura) y van en un lienzo de 440x300, el mismo de `UpgradeNode.star_pos` y `StarChart.TRUNKS`. Capturas: `tests/tools/grimoire_shots.gd`. |
 | Música | `tools/music_synth.py` (valle por capas) y `tools/music_title.py` (vals del título) | Mismos instrumentos sintetizados; bucles sin costura. |
@@ -348,6 +349,7 @@ godot --path game --write-movie /tmp/captura/f.png --fixed-fps 60 --quit-after 1
 godot --headless --path game --script res://tests/smoke/progression_smoke.gd
 ```
 
+- `tests/smoke/icons_smoke.gd`, que cada mejora, runa, don, sueño, elemento y rango tiene icono propio;
 - `tests/smoke/progression_smoke.gd` cubre `Progression`, `SpellRecipe` y `StreakTracker`; `tests/smoke/hit_stop_smoke.gd`,
   que el tiempo siempre vuelve a la normalidad tras un hit-stop; `tests/smoke/combine_input_smoke.gd`, la combinación
   con las dos manos (carga la escena principal); `tests/smoke/loop_smoke.gd`, el bucle bolsa -> Pilón -> Grimorio;
@@ -460,7 +462,7 @@ Recursos de terceros (fuentes) en `CREDITS.md`.
 
 ## 15. Arte 2D con Sprite AI
 
-No hay artista: el arte 2D a mano (manos del mago, efectos, iconos) se genera con **Sprite AI**. Guía completa,
+No hay artista: el arte 2D a mano (manos del mago, efectos) se genera con **Sprite AI**. Guía completa,
 costes y registro de todo lo generado en `docs/sprite_ai.md`. Lo esencial:
 
 - **La clave nunca va al repo.** En local, variable de entorno `SPRITE_AI_API_KEY` (la lee `.mcp.json`). En la

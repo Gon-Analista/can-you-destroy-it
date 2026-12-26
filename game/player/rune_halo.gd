@@ -1,10 +1,10 @@
 class_name RuneHalo
 extends Node2D
-## Las runas inscritas se ven en las manos (GDD: "cada mejora se ve y se oye"): sus glifos pixel
-## art giran alrededor de la llama de cada palma en una órbita inclinada (los de atrás, más
+## Las runas inscritas se ven en las manos (GDD: "cada mejora se ve y se oye"): sus signos
+## giran alrededor de la llama de cada palma en una órbita inclinada (los de atrás, más
 ## oscuros) y, con las manos juntas, alrededor del orbe combinado. Al lanzar con una mano sus
 ## glifos destellan y se abren un momento; al inscribir una runa nueva entran girando deprisa.
-## A píxel entero y sin escalar los sprites (texturas de RuneGlyphs). Vive en el HUD, por encima de
+## Los signos sueltos son iconos (`rune_*_sign`). Vive en el HUD, por encima de
 ## la capa de magia HD (en las manos, el resplandor de las llamas lo tapaba).
 
 ## Órbita alrededor de cada llama (px de la pantalla de 640x360) y la del orbe combinado.
@@ -12,12 +12,12 @@ const ORBIT := Vector2(25.0, 7.0)
 const ORBIT_COMBO := Vector2(36.0, 10.0)
 ## Vueltas por segundo (y más rápido tras lanzar o inscribir).
 const SPIN: float = 0.32
+const SIDE: float = 12.0
 const C_BACK := Color(0.55, 0.5, 0.7, 0.75)
 
 var hands: WizardHands
 var _runes: Array[RuneDef] = []
-var _tex: Array[Texture2D] = []
-var _tex_hot: Array[Texture2D] = []
+var _signs: Array[StringName] = []
 var _angle: float = 0.0
 var _flash: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
 var _burst: float = 0.0
@@ -40,11 +40,9 @@ func _ready() -> void:
 ## Vuelve a leer las runas inscritas (al inscribir, comprar o cargar).
 func refresh() -> void:
 	_runes = RuneBook.inscribed(GameState.progression)
-	_tex.clear()
-	_tex_hot.clear()
+	_signs.clear()
 	for def: RuneDef in _runes:
-		_tex.append(RuneGlyphs.texture(def.glyph, def.color))
-		_tex_hot.append(RuneGlyphs.texture(def.glyph, Color.WHITE, def.color.darkened(0.2)))
+		_signs.append(StringName(def.id + "_sign"))
 	visible = not _runes.is_empty()
 	set_process(visible)
 	queue_redraw()
@@ -96,7 +94,8 @@ func _draw_orbit(center: Vector2, radius: Vector2, dir: float, side: int) -> voi
 		var a: float = spin + TAU * float(i) / float(n) + (0.0 if side == 0 else PI * 0.5)
 		var front: bool = sin(a) > 0.0
 		var pos: Vector2 = center + Vector2(cos(a) * radius.x, sin(a) * radius.y - 2.0)
-		pos = (pos - Vector2(5, 5)).round()
 		var hot: bool = _flash[side] > 0.5 or _burst > 0.6
-		var tex: Texture2D = _tex_hot[i] if hot else _tex[i]
-		draw_texture(tex, pos, Color.WHITE if front else C_BACK)
+		var tint: Color = Color.WHITE if front else C_BACK
+		GameIcons.draw(
+			self, _signs[i], pos - Vector2.ONE * SIDE * 0.5, SIDE, tint * 1.8 if hot else tint
+		)

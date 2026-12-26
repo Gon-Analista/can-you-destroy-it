@@ -6,6 +6,8 @@ extends Control
 
 signal chosen(dream: DreamDef)
 
+## Lado del dibujo del sueño en su carta.
+const ICON: float = 64.0
 const CARD := Vector2(158, 176)
 const GAP: float = 18.0
 const TOP: float = 104.0
@@ -199,17 +201,8 @@ func _draw_card(i: int) -> void:
 	for k: int in 3:
 		var g: float = 34.0 - 8.0 * float(k)
 		draw_circle(r.position + Vector2(CARD.x * 0.5, 40.0), g, Color(d.color, glow * a * 0.5))
-	var px: float = 4.0
-	DreamIcons.draw(
-		self,
-		d.icon,
-		(
-			r.position
-			+ Vector2(roundf(CARD.x * 0.5 - 6.5 * px), 14.0 + roundf(sin(_t * 2.0 + i) * 2.0))
-		),
-		px,
-		Color(d.color, a)
-	)
+	var at_icon := r.position + Vector2((CARD.x - ICON) * 0.5, 8.0 + sin(_t * 2.0 + i) * 2.0)
+	GameIcons.draw(self, d.icon, at_icon, ICON, Color(1, 1, 1, a))
 	# Un rombo por cada vez que se puede soñar.
 	var n: int = d.values.size()
 	var have: int = _run.dream_level(d.id)

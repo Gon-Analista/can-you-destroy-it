@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cmejrtv1ghjns"
+path="res://.godot/imported/page_core.png-d5c65a3593d2085d7a2eb1ec1a4d8045.image"
+
+[deps]
+
+source_file="res://ui/icons/art/page_core.png"
+dest_files=["res://.godot/imported/page_core.png-d5c65a3593d2085d7a2eb1ec1a4d8045.image"]
+
+[params]
+

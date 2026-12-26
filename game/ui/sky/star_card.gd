@@ -22,9 +22,6 @@ const C_RED := Color("#ff8a80")
 const C_GREEN := Color("#9ff0b0")
 # i18n
 const SEALED_TEXT: String = "Late muy dentro del Cristal Madre: excava hasta el Corazón Cristalino."
-const CHECK: PackedStringArray = [
-	"........", ".......#", "......##", "#....##.", "##..##..", ".####...", "..##....", "........"
-]
 ## Los tres últimos niveles de cada Potencia (13, 14 y 15).
 # i18n
 const NUKE_NAMES: PackedStringArray = ["CATACLISMO", "EXTINCIÓN", "FIN DEL MUNDO"]
@@ -289,7 +286,7 @@ func _layout(paint: bool) -> float:
 		if paint:
 			draw_rect(Rect2(PAD, y, 20, 20), Color(accent, 0.18))
 			draw_rect(Rect2(PAD, y, 20, 20), Color(accent, 0.7), false, 1.0)
-			_icon(GrimoireIcons.icon_for(_star.node), Vector2(PAD + 2, y + 2), 2, accent)
+			GameIcons.draw(self, GrimoireIcons.of(_star.node.id), Vector2(PAD, y), 20.0)
 	y += _text(
 		UiFonts.BOLD, UiFonts.SMALL, _kicker, Vector2(tx, y - 2), W - tx - PAD, accent, paint
 	)
@@ -307,10 +304,7 @@ func _layout(paint: bool) -> float:
 		y += _text(UiFonts.BOLD, UiFonts.SMALL, tr("NECESITA"), Vector2(PAD, y), IW, C_FAINT, paint)
 		for n: Need in _needs:
 			if paint:
-				if n.met:
-					_icon(CHECK, Vector2(PAD, y + 2), 1, C_GREEN)
-				else:
-					_icon(GrimoireIcons.LOCK_ICON, Vector2(PAD, y + 2), 1, C_RED)
+				GameIcons.draw(self, &"check" if n.met else &"lock", Vector2(PAD - 2, y + 1), 11.0)
 			var col: Color = C_GREEN if n.met else C_RED
 			y += _text(
 				UiFonts.BODY, UiFonts.SMALL, n.text, Vector2(PAD + 12, y), IW - 12, col, paint
@@ -380,9 +374,8 @@ func _paint_cost(y: float, paint: bool) -> void:
 	if not paint:
 		return
 	var enough: bool = _pay >= 1.0
-	var icon: PackedStringArray = GrimoireIcons.TEAR_ICON if _tears else GrimoireIcons.MANA_ICON
 	var shake: float = roundf(sin(_deny * 40.0) * 3.0 * _deny)
-	_icon(icon, Vector2(PAD + shake, y + 3), 1, C_TEAR if _tears else C_PINK)
+	GameIcons.draw(self, &"tear" if _tears else &"mana", Vector2(PAD - 3 + shake, y), 14.0)
 	var col: Color = C_TEXT if enough else C_RED
 	var text: String = Hud.format_int(_cost)
 	_text(UiFonts.TITLE, UiFonts.HEAD, text, Vector2(PAD + 12 + shake, y), 110, col, true)
@@ -429,21 +422,3 @@ func _text(
 		var base := at + Vector2(0, font.get_ascent(px))
 		draw_multiline_string(font, base, text, HORIZONTAL_ALIGNMENT_LEFT, width, px, -1, col)
 	return h
-
-
-func _icon(rows: PackedStringArray, at: Vector2, px: int, col: Color) -> void:
-	draw_icon(self, rows, at, px, col)
-
-
-## Dibuja un icono de `GrimoireIcons` en `on`.
-static func draw_icon(
-	on: CanvasItem, rows: PackedStringArray, at: Vector2, px: int, col: Color
-) -> void:
-	var hi: Color = col.lightened(0.5)
-	for y: int in rows.size():
-		var row: String = rows[y]
-		for x: int in row.length():
-			if row[x] == ".":
-				continue
-			var spot := Rect2(at + Vector2(x * px, y * px), Vector2(px, px))
-			on.draw_rect(spot, hi if row[x] == "+" else col)

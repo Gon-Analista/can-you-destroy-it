@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://f4q6icqvue0r"
+path="res://.godot/imported/sanctum.png-6bd4dfaf8ff4673390e22849477dc674.image"
+
+[deps]
+
+source_file="res://ui/icons/art/sanctum.png"
+dest_files=["res://.godot/imported/sanctum.png-6bd4dfaf8ff4673390e22849477dc674.image"]
+
+[params]
+

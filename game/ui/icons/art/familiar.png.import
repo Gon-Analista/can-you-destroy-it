@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cayynrbqhr82y"
+path="res://.godot/imported/familiar.png-3a124515bac5b77f72be763b82be3cdb.image"
+
+[deps]
+
+source_file="res://ui/icons/art/familiar.png"
+dest_files=["res://.godot/imported/familiar.png-3a124515bac5b77f72be763b82be3cdb.image"]
+
+[params]
+

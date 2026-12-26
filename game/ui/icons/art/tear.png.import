@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cel2pqyccak8g"
+path="res://.godot/imported/tear.png-4a29d31e5d426f7bd09ce83afc260ee5.image"
+
+[deps]
+
+source_file="res://ui/icons/art/tear.png"
+dest_files=["res://.godot/imported/tear.png-4a29d31e5d426f7bd09ce83afc260ee5.image"]
+
+[params]
+

@@ -122,8 +122,8 @@ func refresh() -> void:
 	for i: int in RuneBook.RUNES.size():
 		var def: RuneDef = RuneBook.RUNES[i]
 		var owned: bool = prog.get_level(def.id) > 0
-		_glyphs[i].texture = RuneGlyphs.texture(def.glyph, def.color if owned else C_DIM)
-		_glyphs[i].modulate = Color(1.6, 1.6, 1.6) if owned else Color(0.8, 0.8, 0.85)
+		_glyphs[i].texture = _sign(StringName(def.id + "_sign"), not owned)
+		_glyphs[i].modulate = Color(1.3, 1.3, 1.3) if owned else Color(0.8, 0.8, 0.85)
 
 
 func _process(delta: float) -> void:
@@ -198,13 +198,19 @@ func _toon(rim: float, glow: float) -> ShaderMaterial:
 	return m
 
 
-func _sprite(parent: Node3D, pixel: float) -> Sprite3D:
+## Un icono para el mundo 3D.
+static func _sign(id: StringName, dim: bool = false) -> Texture2D:
+	return GameIcons.world_texture(id, dim)
+
+
+## Cartel de `side` metros.
+func _sprite(parent: Node3D, side: float) -> Sprite3D:
 	var s := Sprite3D.new()
-	s.pixel_size = pixel
+	s.pixel_size = side / GameIcons.WORLD_PX
 	s.shaded = false
 	s.double_sided = true
-	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	s.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
 	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(s)
 	return s
@@ -215,8 +221,8 @@ func _build_table() -> void:
 	ModelKit.add(self, MODEL, &"RuneTable", _toon(0.35, 0.12))
 	# Candado sobre cada ranura que aún no se tiene.
 	for x: float in SOCKETS:
-		var lock: Sprite3D = _sprite(self, 0.022)
-		lock.texture = RuneGlyphs.texture(RuneGlyphs.LOCK, C_DIM)
+		var lock: Sprite3D = _sprite(self, 0.26)
+		lock.texture = _sign(&"lock")
 		lock.position = Vector3(x, SLAB_Y + 0.2, 0.12)
 		lock.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 		_locks.append(lock)
@@ -224,8 +230,8 @@ func _build_table() -> void:
 	_chains.name = "Chains"
 	add_child(_chains)
 	ModelKit.add(_chains, MODEL, &"Chains", _toon(0.2, 0.0))
-	_seal = _sprite(self, 0.05)
-	_seal.texture = RuneGlyphs.texture(RuneGlyphs.SEAL, Color("#9a90b0"))
+	_seal = _sprite(self, 0.5)
+	_seal.texture = _sign(&"rune_seal_sign")
 	_seal.position = Vector3(0.0, SLAB_Y + 0.6, 0.0)
 	_seal.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	var sb := StaticBody3D.new()
@@ -248,7 +254,7 @@ func _build_stones() -> void:
 		stone.name = "Stone%d" % i
 		add_child(stone)
 		ModelKit.add(stone, MODEL, &"RuneStone", _toon(0.4, 0.15))
-		var g: Sprite3D = _sprite(stone, 0.026)
+		var g: Sprite3D = _sprite(stone, 0.24)
 		g.position = Vector3(0.0, 0.0, 0.045)
 		_glyphs.append(g)
 		stone.position = Vector3(-0.72 + 0.36 * i, SLAB_Y + 0.11, 0.1)
@@ -312,7 +318,7 @@ func _particles(node_name: String, amount: int, life: float, burst: bool) -> GPU
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	m.vertex_color_use_as_albedo = true
 	m.albedo_texture = PixelTextures.star()
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	quad.material = m
 	p.draw_pass_1 = quad
 	add_child(p)

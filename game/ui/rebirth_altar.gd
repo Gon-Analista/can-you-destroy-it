@@ -367,40 +367,14 @@ func _draw() -> void:
 		draw_rect(Rect2(0, 0, 640, 360), Color(0.95, 0.85, 1.0, k * k))
 
 
-## Icono de la mejora (glifo 8x8 a x2) sobre su piedrecita; apagado si aún no tiene nivel.
+## Icono de la mejora sobre su piedrecita; apagado si aún no tiene nivel.
 func _draw_icon(at: Vector2, perk: LegacyPerk, lit: bool, flash: float) -> void:
-	if perk.glyph.is_empty():
-		_draw_gem(at + Vector2(8, 8), perk.color, lit, flash)
-		return
 	var box := Rect2(at - Vector2(1, 1), Vector2(18, 18))
 	draw_rect(box.grow(1), GameMenu.C_BG)
 	draw_rect(box, perk.color.darkened(0.65) if lit else Color(GameMenu.C_PANEL_LIGHT, 1.0))
-	var col: Color = perk.color if lit else perk.color.darkened(0.35).lerp(C_DIM, 0.5)
-	RuneGlyphs.draw(self, perk.glyph, at, 2, col.lerp(Color.WHITE, flash))
-
-
-## Gema en rombo, encendida si ya tiene algún nivel.
-func _draw_gem(c: Vector2, col: Color, lit: bool, flash: float) -> void:
-	var r: float = 6.0 + 2.0 * flash
-	var pts := PackedVector2Array(
-		[c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)]
+	GameIcons.draw(
+		self, perk.id, at - Vector2.ONE, 18.0, Color.WHITE.lerp(Color(2, 2, 2), flash), not lit
 	)
-	draw_colored_polygon(pts, GameMenu.C_BG)
-	var inner: float = r - 1.5
-	var body: Color = col if lit else col.darkened(0.6)
-	draw_colored_polygon(
-		PackedVector2Array(
-			[
-				c + Vector2(0, -inner),
-				c + Vector2(inner, 0),
-				c + Vector2(0, inner),
-				c + Vector2(-inner, 0)
-			]
-		),
-		body
-	)
-	if lit:
-		draw_rect(Rect2(c + Vector2(-2, -3), Vector2(2, 2)), Color(1, 1, 1, 0.85))
 
 
 func _bottom_button(at: Vector2, action: Callable) -> Button:

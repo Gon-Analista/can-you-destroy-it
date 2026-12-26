@@ -1159,10 +1159,11 @@ SPECIES = {f.__name__: f for f in (grumo, carcoma, sapo, ariete, calabomba, murc
 
 
 def portrait(path: Path, extra, size):
-    """El bicho de tres cuartos sobre transparente, reducido a pixel art para el marcador."""
+    """El bicho de tres cuartos sobre transparente: entero (el aviso) y su cara (el marcador)."""
     import bpy
     from mathutils import Vector
     from PIL import Image
+    from scipy import ndimage as ndi
 
     sc = bpy.context.scene
     turn = bpy.data.objects.new("turn", None)
@@ -1186,29 +1187,25 @@ def portrait(path: Path, extra, size):
     im = Image.open(raw).convert("RGBA")
     im = im.crop(im.getbbox())
     raw.unlink()
-    for px, tag, head in ((72, "", 1.0), (20, "_small", 0.72)):
-        # En pequeño, sólo de medio cuerpo para arriba: lo que importa es la cara.
+    for px, tag, head in ((256, "", 1.0), (128, "_small", 0.72)):
+        # En pequeño, sólo de medio cuerpo para arriba: lo que importa es la cara. El juego los reduce al
+        # tamaño justo de pantalla (`GameIcons.fit`).
         cut = im.crop((0, 0, im.width, int(im.height * head)))
         if tag:
             wide = min(cut.width, int(cut.height * 1.3))
             x0 = (cut.width - wide) // 2
             cut = cut.crop((x0, 0, x0 + wide, cut.height))
-        k = (px - 2) / (cut.height if tag else max(cut.size))
+        ink = max(2, round(px * 0.028))
+        k = (px - 2 * ink) / max(cut.size)
         cut = cut.resize((max(1, round(cut.width * k)), max(1, round(cut.height * k))), Image.LANCZOS)
-        a = np.asarray(cut).astype(float)
-        on = a[..., 3] > 120
-        out = np.zeros((a.shape[0] + 2, a.shape[1] + 2, 4), np.uint8)
-        body = np.zeros(out.shape[:2], bool)
-        body[1:-1, 1:-1] = on
-        ring = body.copy()
-        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-            ring |= np.roll(body, (dy, dx), (0, 1))
-        out[ring] = (22, 16, 44, 255)
+        a = np.pad(np.asarray(cut).astype(float), ((ink, ink), (ink, ink), (0, 0)))
+        body = a[..., 3:] / 255
+        # Borde oscuro como el de los iconos (`tools/icons`): la silueta engordada.
+        ring = np.clip(ink + 0.5 - ndi.distance_transform_edt(a[..., 3] < 128), 0, 1)[..., None]
         col = np.clip((a[..., :3] - 128) * 1.12 + 138, 0, 255)
-        col = np.round(col / 12) * 12
-        out[1:-1, 1:-1][on] = np.column_stack([np.clip(col[on], 0, 255), np.full(on.sum(), 255)]).astype(np.uint8)
+        out = np.concatenate([col * body + np.array([20, 14, 42]) * (1 - body), np.maximum(body, ring) * 255], -1)
         ICONS.mkdir(parents=True, exist_ok=True)
-        Image.fromarray(out).save(ICONS / f"{path.stem}{tag}.png")
+        Image.fromarray((out + 0.5).astype(np.uint8)).save(ICONS / f"{path.stem}{tag}.png")
 
 
 if __name__ == "__main__":

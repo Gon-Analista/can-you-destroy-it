@@ -14,4 +14,3 @@ values = PackedFloat32Array(0, 20, 80, 300, 1200)
 value_format = "%d maná"
 color = Color(0.3725, 0.8275, 1, 1)
 group = 1
-glyph = PackedStringArray("...#....", "...#....", "..#+#...", ".#+++#..", "#++#++#.", "#+###+#.", ".#+++#..", "..###...")
