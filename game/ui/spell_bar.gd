@@ -32,7 +32,7 @@ const COUNT_FROM_SEC: float = 1.0
 const ELEMENT_PAGE: Dictionary[StringName, int] = {
 	&"spark": 1, &"frost": 2, &"bolt": 3, &"wind": 4, &"earth": 5
 }
-## El Libro de Hechizos: siempre en la misma esquina, para dar con él sin buscarlo.
+## El Libro de Hechizos, en su esquina mientras el ratón está suelto (ver `book_rect`).
 const BOOK_RECT := Rect2(10.0, TOP_Y, SLOT, SLOT)
 const BOOK_ICON: PackedStringArray = [
 	"........", "###..###", "#++##++#", "#++##++#", "#++##++#", "#++##++#", "########", "...##..."
@@ -163,11 +163,17 @@ func slot_rect(action: StringName) -> Rect2:
 	return rects.get(action, Rect2())
 
 
+## Sitio del icono del libro (vacío: no se ve). Sale con el resto de botones, al pulsar Alt.
+static func book_rect() -> Rect2:
+	return BOOK_RECT if FreeMouse.active else Rect2()
+
+
 func _draw() -> void:
 	if caster == null:
 		return
 	layout()
-	_draw_book()
+	if book_rect().has_area():
+		_draw_book()
 	for side: int in HANDS:
 		var at: Vector2 = rects[CYCLE_ACTIONS[side]].position
 		_draw_hand(side, at)
