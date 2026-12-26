@@ -79,7 +79,9 @@ func layout() -> void:
 				var at := Vector2(x + half * float(i % 2), 76.0 + 15.0 * floorf(float(i) * 0.5))
 				links.append(Link.new(Rect2(at, Vector2(half, 14.0)), k))
 				i += 1
-			_column(_of_kind(BookEntry.Kind.ART), 144.0, 15.0)
+			var arts: PackedInt32Array = _of_kind(BookEntry.Kind.ART)
+			# Con DOOM son siete: más juntas, para que quepan.
+			_column(arts, 144.0, 15.0 if arts.size() <= 6 else 13.0)
 			_column(_of_kind(BookEntry.Kind.REACTION), 256.0, 13.0)
 		1:
 			_column(_combos(false), 34.0, ROW + 0.6)
@@ -200,7 +202,7 @@ func _draw_link(l: Link) -> void:
 	if e.recipe:
 		for k: int in e.elements.size():
 			var page: int = BookEntry.ELEMENT_PAGE[e.elements[k]]
-			var ink: Color = _ink_of(e.elements[k])
+			var ink: Color = _ink(e, k)
 			var at := Vector2(x + 11.0 * float(k), roundf(mid - 4.0))
 			if known:
 				_icon(GrimoireIcons.PAGE_ICONS[page], at, ink)
@@ -212,10 +214,12 @@ func _draw_link(l: Link) -> void:
 		var rows: PackedStringArray = GrimoireIcons.PAGE_ICONS[BookEntry.ELEMENT_PAGE[
 			e.elements[0]
 		]]
-		_icon(rows, Vector2(x, roundf(mid - 4.0)), _ink_of(e.elements[0]) if known else C_FAINT)
+		if e.is_doom():
+			rows = SpellBar.DOOM_ICON
+		_icon(rows, Vector2(x, roundf(mid - 4.0)), _ink(e, 0) if known else C_FAINT)
 		x += 14.0
 	var col: Color = C_INK if known else C_SOFT
-	if l.entry == hot:
+	if l.entry == hot or e.is_doom():
 		col = C_RED
 	var name_at := Vector2(x, roundf(mid - 6.0))
 	var label: String = tr(e.title).to_upper()
@@ -304,8 +308,8 @@ func _draw_formula(e: BookEntry, known: bool, y: float) -> void:
 func _draw_sigil(e: BookEntry, known: bool, c: Vector2) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = String(e.id).hash()
-	var ink: Color = _ink_of(e.elements[0]) if known else C_FAINT
-	var other: Color = _ink_of(e.elements[-1]) if known else C_FAINT
+	var ink: Color = _ink(e, 0) if known else C_FAINT
+	var other: Color = _ink(e, -1) if known else C_FAINT
 	if known:
 		for i: int in 5:
 			draw_circle(c, 50.0 - 9.0 * float(i), Color(ink.lightened(0.25), 0.06))
@@ -338,11 +342,11 @@ func _draw_sigil(e: BookEntry, known: bool, c: Vector2) -> void:
 			e.elements[k]
 		]]
 		if e.kind == BookEntry.Kind.ART:
-			rows = GrimoireIcons.ICONS.get(e.unlock, rows)
+			rows = GrimoireIcons.ICONS.get(e.unlock, SpellBar.DOOM_ICON)
 		var step: float = 19.0 if n == 2 else 14.0
 		var at := c + Vector2((float(k) - float(n - 1) * 0.5) * step, 0.0)
 		at -= Vector2.ONE * ICON * float(px) * 0.5
-		_icon(rows, at.round(), _ink_of(e.elements[k]) if known else C_FAINT, px)
+		_icon(rows, at.round(), _ink(e, k) if known else C_FAINT, px)
 
 
 ## Última página, sin escribir todavía.
@@ -357,7 +361,10 @@ func _draw_blank() -> void:
 
 
 ## El color de un elemento, oscurecido hasta leerse como tinta sobre el pergamino.
-func _ink_of(id: StringName) -> Color:
+func _ink(e: BookEntry, k: int) -> Color:
+	if e.is_doom():
+		return C_RED
+	var id: StringName = e.elements[k]
 	var col := Color(str(Grimoire.PAGES[BookEntry.ELEMENT_PAGE[id]][2]))
 	return Color.from_hsv(col.h, clampf(col.s * 1.5, 0.55, 0.9), minf(col.v, 0.62))
 

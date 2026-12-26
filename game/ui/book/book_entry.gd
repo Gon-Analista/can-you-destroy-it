@@ -40,6 +40,10 @@ const HOW_ELEMENT: String = "Un clic lo lanza con esa mano. Q y E cambian el ele
 # i18n
 const SPARK_TEXT: String = "Tu primera magia: una chispa de fuego en la palma. Sola es poca cosa; con otra al lado, ya veremos."
 # i18n
+const DOOM_HOW: String = "Mantén su tecla. O mejor, no."
+# i18n
+const DOOM_TEXT: String = "Esta página no estaba aquí. Alguien la ha escrito con prisa, y se acaba a mitad de la frase: «si lees esto, no lo»"
+# i18n
 const LOCKED_ELEMENT: String = "Aún duerme. Despiértalo en el cielo de mejoras (TAB)."
 # i18n
 const LOCKED_ART: String = "Aún no la sabes. Se aprende en el cielo de mejoras (TAB)."
@@ -75,7 +79,14 @@ static func all() -> Array[BookEntry]:
 				out.append(_of_recipe(r))
 	for r: SpellRecipe in StaffCombos.triples():
 		out.append(_of_recipe(r))
+	# La última página está en blanco hasta que se coge el pergamino.
+	if Doom.is_known():
+		out.append(_doom())
 	return out
+
+
+func is_doom() -> bool:
+	return id == Doom.LEARNED
 
 
 static func element(element_id: StringName) -> ElementDef:
@@ -160,6 +171,18 @@ static func _of_art(d: ArtDef) -> BookEntry:
 	e.action = d.action
 	e.unlock = d.unlock_upgrade
 	e._text = _upgrade_text(d.unlock_upgrade)
+	return e
+
+
+static func _doom() -> BookEntry:
+	var e := BookEntry.new()
+	e.kind = Kind.ART
+	e.id = Doom.LEARNED
+	e.title = "DOOM"
+	e.elements = [&"spark"]
+	e.action = Doom.ACTION
+	e._how = DOOM_HOW
+	e._text = DOOM_TEXT
 	return e
 
 

@@ -18,6 +18,7 @@ uniform vec3 interior_max = vec3(2.35, 2.75, 2.15);
 global uniform vec4 world_tint;
 #include "res://fx/art_style/art_style.gdshaderinc"
 #include "res://fx/gloss.gdshaderinc"
+#include "res://ending/doom/doom_pull.gdshaderinc"
 
 varying vec3 local_pos;
 varying vec3 local_nrm;
@@ -29,6 +30,7 @@ void vertex() {
 	local_nrm = NORMAL;
 	v_wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	VERTEX = doom_pull(VERTEX, MODEL_MATRIX);
 }
 
 void fragment() {
@@ -46,7 +48,8 @@ void fragment() {
 	vec3 q = local_pos + local_nrm * 0.05;
 	bool inside = all(greaterThan(q, interior_min)) && all(lessThan(q, interior_max));
 	vec3 amb = inside ? interior_ambient.rgb : exterior_ambient.rgb * world_tint.rgb;
-	EMISSION = c * amb;
+	EMISSION = c * amb + doom_ember(v_wpos, c);
+	ALBEDO *= doom_char(v_wpos);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

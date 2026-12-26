@@ -5,9 +5,11 @@ extends TextureRect
 ## manos (`HandsView3D`). Aquí sólo se ve y se mueve; qué hay en cada página lo decide `SpellBook`
 ## por `paint`, y las escribe `BookPage` en texturas que se pegan en las hojas (`TomeShape`).
 
-## Las cuatro caras que pueden verse a la vez.
-enum Face { LEFT, RIGHT, LEAF_FRONT, LEAF_BACK }
+## Las caras que pueden verse a la vez. INNER: las hojas de en medio cuando pasan varias.
+enum Face { LEFT, RIGHT, LEAF_FRONT, LEAF_BACK, INNER }
 
+## Número de una página que no existe: sale en blanco.
+const NO_PAGE: int = 9999
 const PAPER: Shader = preload("res://ui/book/tome_paper.gdshader")
 const SOLID: Shader = preload("res://ui/book/tome_solid.gdshader")
 const DUST: Shader = preload("res://ui/book/tome_dust.gdshader")
@@ -128,7 +130,7 @@ func _ready() -> void:
 
 
 func _build_pages() -> void:
-	for i: int in 4:
+	for i: int in Face.size():
 		var page := BookPage.new()
 		_ports.append(_canvas(page, BookPage.PAGE))
 		_pages.append(page)
@@ -170,7 +172,6 @@ func _build_book() -> void:
 		var tex: Texture2D = _ports[face_of].get_texture()
 		_stills.append(_dynamic(_paper(tex, tex)))
 	for i: int in LEAVES:
-		# La primera lleva delante la página que se deja; la última, detrás, la que llega.
 		var leaf: MeshInstance3D = _dynamic(
 			_paper(_ports[Face.LEAF_FRONT].get_texture(), _ports[Face.LEAF_BACK].get_texture())
 		)
@@ -273,6 +274,7 @@ func begin(spread: int, night: float) -> void:
 		mat.set_shader_parameter(&"tint", Color.WHITE.lerp(NIGHT, night * 0.6))
 	_key.light_color = Color(1.0, 0.95, 0.86).lerp(NIGHT, night)
 	repaint()
+	_write(Face.INNER, NO_PAGE)
 	for leaf: MeshInstance3D in _leaves:
 		leaf.visible = false
 
@@ -316,6 +318,14 @@ func turn_to(to: int) -> void:
 	_to = to
 	_turn_t = 0.0
 	_flying = mini(absi(to - _spread), LEAVES)
+	# La primera lleva delante lo que se deja; la última, detrás, lo que llega.
+	for i: int in _flying:
+		var first: int = 0 if _dir > 0 else _flying - 1
+		var front: Face = Face.LEAF_FRONT if i == first else Face.INNER
+		var back: Face = Face.LEAF_BACK if i == _flying - 1 - first else Face.INNER
+		var mat: ShaderMaterial = _leaves[i].material_override
+		mat.set_shader_parameter(&"front_tex", _ports[front].get_texture())
+		mat.set_shader_parameter(&"back_tex", _ports[back].get_texture())
 	# Bajo las hojas que vuelan ya está lo que van a destapar.
 	var ahead: bool = _dir > 0
 	_write(Face.LEAF_FRONT, (_spread if ahead else to) * 2 + 1)

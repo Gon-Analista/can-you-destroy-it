@@ -42,6 +42,7 @@ func _run() -> void:
 	_check_clicks(entries)
 	_check_keys()
 	_check_close()
+	_check_doom()
 	print("book_smoke: %s" % ("OK" if _failures == 0 else "%d fallos" % _failures))
 	quit(1 if _failures > 0 else 0)
 
@@ -86,7 +87,7 @@ func _check_index(entries: Array, lang: String) -> void:
 				UiFonts.BOLD.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFonts.SMALL).x
 			)
 			_check(w + 26.0 <= rect.size.x, "%s: '%s' cabe en su línea" % [lang, text])
-	_check(seen.size() == mini(entries.size(), TOTAL), "%s: el índice los tiene todos" % lang)
+	_check(seen.size() == entries.size(), "%s: el índice los tiene todos" % lang)
 
 
 ## Pulsar un nombre (en su sitio de la pantalla) lleva al pliego de su página.
@@ -145,6 +146,23 @@ func _check_close() -> void:
 	_action(&"open_spellbook")
 	_settle()
 	_check(not VariantCast.to_bool(_book.get(&"is_open")), "y la B lo cierra")
+
+
+## DOOM no sale hasta que se tiene; entonces ocupa la última página, que estaba en blanco.
+func _check_doom() -> void:
+	var before: Array = _book.call(&"entries")
+	_check(not before.any(_is_doom), "DOOM no se cuenta antes de tiempo")
+	_prog.game_complete = true
+	_prog.learn(&"doom")
+	_book.call(&"open")
+	_settle()
+	var after: Array = _book.call(&"entries")
+	_check(after.size() == before.size() + 1 and _is_doom(after[-1]), "con el pergamino, sale")
+	_check_index(after, "DOOM")
+
+
+func _is_doom(e: Object) -> bool:
+	return VariantCast.to_bool(e.call(&"is_doom"))
 
 
 func _links(side: int) -> Array:

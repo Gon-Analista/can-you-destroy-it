@@ -19,6 +19,7 @@ uniform float shrink_far = 0.0;
 uniform float bend = 0.0;
 
 #include "res://fx/world_shock.gdshaderinc"
+#include "res://ending/doom/doom_pull.gdshaderinc"
 #include "res://fx/art_style/art_style.gdshaderinc"
 #include "res://fx/gloss.gdshaderinc"
 
@@ -37,6 +38,7 @@ void vertex() {
 		float d = distance(origin, CAMERA_POSITION_WORLD);
 		VERTEX *= 1.0 - smoothstep(shrink_far * 0.4, shrink_far, d);
 	}
+	VERTEX = doom_pull(VERTEX, MODEL_MATRIX);
 }
 
 void fragment() {
@@ -51,7 +53,8 @@ void fragment() {
 	c = gloss_tint(c, NORMAL, VIEW, INV_VIEW_MATRIX, UV.y);
 	v_gloss = UV.y * gloss_map;
 	ALBEDO = c;
-	EMISSION = c * self_light;
+	EMISSION = c * self_light + doom_ember(v_wpos, c);
+	ALBEDO *= doom_char(v_wpos);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

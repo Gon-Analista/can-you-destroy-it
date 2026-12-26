@@ -70,6 +70,7 @@ func open() -> void:
 	if is_open:
 		return
 	is_open = true
+	_entries = BookEntry.all()
 	_closing = false
 	visible = true
 	_open_t = 0.0
@@ -147,7 +148,7 @@ func entries() -> Array[BookEntry]:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_open:
-		if event.is_action_pressed(&"open_spellbook") and not _grimoire_open():
+		if event.is_action_pressed(&"open_spellbook") and _can_open():
 			open()
 			get_viewport().set_input_as_handled()
 		return
@@ -300,6 +301,8 @@ func _night() -> float:
 	return day.night if day else 0.0
 
 
-func _grimoire_open() -> bool:
+## Ni con el Grimorio abierto ni mientras manda DOOM.
+func _can_open() -> bool:
 	var g: Grimoire = get_parent().get_node_or_null(^"Grimoire") as Grimoire
-	return g != null and g.is_open
+	var doom: Doom = get_tree().get_first_node_in_group(&"doom") as Doom
+	return not (g and g.is_open) and not (doom and doom.is_busy())

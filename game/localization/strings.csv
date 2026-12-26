@@ -24,6 +24,14 @@ NUEVA CAPA: %s,NUEVA CAPA: %s,NEW LAYER: %s
 ROMPE LOS SELLOS DEL NÚCLEO,ROMPE LOS SELLOS DEL NÚCLEO,BREAK THE CORE SEALS
 EL NÚCLEO NO CEDE,EL NÚCLEO NO CEDE,THE CORE WON'T GIVE
 EL NÚCLEO QUEDA EXPUESTO,EL NÚCLEO QUEDA EXPUESTO,THE CORE LIES EXPOSED
+GRACIAS.,GRACIAS.,THANK YOU.
+NO USAR,NO USAR,DO NOT USE
+MANTÉN %s SI QUIERES QUE SE ACABE TODO,MANTÉN %s SI QUIERES QUE SE ACABE TODO,HOLD %s IF YOU WANT EVERYTHING TO END
+HE DICHO QUE NO,HE DICHO QUE NO,I SAID NO
+¡SUELTA LA R!,¡SUELTA LA R!,LET GO OF R!
+NO QUEDA NADA.,NO QUEDA NADA.,NOTHING IS LEFT.
+SALVO UN ECO.,SALVO UN ECO.,EXCEPT AN ECHO.
+[F] COGER EL PERGAMINO PROHIBIDO,[F] COGER EL PERGAMINO PROHIBIDO,[F] TAKE THE FORBIDDEN SCROLL
 EL VALLE ES TUYO,EL VALLE ES TUYO,THE VALLEY IS YOURS
 MIRA AL NÚCLEO Y JUNTA LAS MANOS,MIRA AL NÚCLEO Y JUNTA LAS MANOS,LOOK AT THE CORE AND JOIN YOUR HANDS
 LA CONVERGENCIA SE DESHACE: CARGA LOS CINCO ELEMENTOS,LA CONVERGENCIA SE DESHACE: CARGA LOS CINCO ELEMENTOS,THE CONVERGENCE UNRAVELS: CHARGE ALL FIVE ELEMENTS
@@ -104,6 +112,8 @@ Carga y suelta: sale el hechizo y sus ecos fantasma lo repiten.,Carga y suelta: 
 Reacción: no se lanza. Pasa en el cristal cuando un elemento toca la huella de otro.,Reacción: no se lanza. Pasa en el cristal cuando un elemento toca la huella de otro.,Reaction: it isn't cast. It happens on the crystal when one element touches another's mark.
 Un clic lo lanza con esa mano. Q y E cambian el elemento de cada una.,Un clic lo lanza con esa mano. Q y E cambian el elemento de cada una.,One click casts it with that hand. Q and E change each hand's element.
 "Tu primera magia: una chispa de fuego en la palma. Sola es poca cosa; con otra al lado, ya veremos.","Tu primera magia: una chispa de fuego en la palma. Sola es poca cosa; con otra al lado, ya veremos.","Your first magic: a spark of fire in your palm. Alone it isn't much; with another beside it, we'll see."
+"Mantén su tecla. O mejor, no.","Mantén su tecla. O mejor, no.","Hold its key. Or better, don't."
+"Esta página no estaba aquí. Alguien la ha escrito con prisa, y se acaba a mitad de la frase: «si lees esto, no lo»","Esta página no estaba aquí. Alguien la ha escrito con prisa, y se acaba a mitad de la frase: «si lees esto, no lo»","This page wasn't here before. Someone wrote it in a hurry, and it stops mid-sentence: ""if you are reading this, do not"""
 Aún duerme. Despiértalo en el cielo de mejoras (TAB).,Aún duerme. Despiértalo en el cielo de mejoras (TAB).,It still sleeps. Awaken it in the sky of upgrades (TAB).
 Aún no la sabes. Se aprende en el cielo de mejoras (TAB).,Aún no la sabes. Se aprende en el cielo de mejoras (TAB).,You don't know it yet. Learn it in the sky of upgrades (TAB).
 Pide un elemento que aún duerme. Despiértalo en el cielo de mejoras (TAB).,Pide un elemento que aún duerme. Despiértalo en el cielo de mejoras (TAB).,It needs an element that still sleeps. Awaken it in the sky of upgrades (TAB).
@@ -195,7 +205,6 @@ NO SE GUARDA EN MODO DEMO,NO SE GUARDA EN MODO DEMO,NOT SAVED IN DEMO MODE
 PULSA OTRA VEZ PARA BORRAR LA PARTIDA,PULSA OTRA VEZ PARA BORRAR LA PARTIDA,PRESS AGAIN TO ERASE THE SAVE
 CRÉDITOS,CRÉDITOS,CREDITS
 SEGUIR EN EL VALLE,SEGUIR EN EL VALLE,STAY IN THE VALLEY
-RENACER,RENACER,REBIRTH
 "Sí, pudiste.","Sí, pudiste.","Yes, you could."
 CAN YOU DESTROY IT?,CAN YOU DESTROY IT?,CAN YOU DESTROY IT?
 "Diseño, programación, arte 3D, música y sonido: el equipo del juego","Diseño, programación, arte 3D, música y sonido: el equipo del juego","Design, programming, 3D art, music and sound: the game team"
@@ -214,6 +223,7 @@ CAMBIAR LA GEMA DEL BÁCULO,CAMBIAR LA GEMA DEL BÁCULO,CHANGE THE STAFF'S GEM
 ABRIR EL LIBRO DE HECHIZOS,ABRIR EL LIBRO DE HECHIZOS,OPEN THE SPELL BOOK
 PAUSA,PAUSA,PAUSED
 REANUDAR,REANUDAR,RESUME
+RENACER,RENACER,REBIRTH
 MENÚ PRINCIPAL,MENÚ PRINCIPAL,MAIN MENU
 GUARDAR Y SALIR,GUARDAR Y SALIR,SAVE AND QUIT
 ¡%s!,¡%s!,%s!
@@ -289,6 +299,7 @@ NÚMEROS DE DAÑO,NÚMEROS DE DAÑO,DAMAGE NUMBERS
 SANGRE DE CARICATURA,SANGRE DE CARICATURA,CARTOON GORE
 Q / E: ELEMENTO DE CADA MANO,Q / E: ELEMENTO DE CADA MANO,Q / E: EACH HAND'S ELEMENT
 R / RUEDA: ELEMENTO DEL BÁCULO,R / RUEDA: ELEMENTO DEL BÁCULO,R / WHEEL: STAFF ELEMENT
+R (MANTENER): DOOM. NO USAR,R (MANTENER): DOOM. NO USAR,R (HOLD): DOOM. DO NOT USE
 B: LIBRO DE HECHIZOS,B: LIBRO DE HECHIZOS,B: SPELL BOOK
 "Z / X / C / V / T / G: ARTES, CUANDO LAS APRENDAS","Z / X / C / V / T / G: ARTES, CUANDO LAS APRENDAS","Z / X / C / V / T / G: ARTS, ONCE LEARNED"
 ALT: SOLTAR EL RATÓN,ALT: SOLTAR EL RATÓN,ALT: FREE THE MOUSE

@@ -72,6 +72,14 @@ func _run() -> void:
 	_book.call(&"open_entry", 17)
 	await _settle()
 	await _shot("sin_descubrir")
+	_book.call(&"open_page", 0)
+	await _settle()
+	# Con el Núcleo roto y el pergamino cogido, DOOM escribe la última página.
+	prog.game_complete = true
+	prog.learn(&"doom")
+	_book.set(&"_entries", (load("res://ui/book/book_entry.gd") as GDScript).call(&"all"))
+	_book.call(&"_refresh")
+	await _shot("indice_doom")
 	_book.call(&"open_page", 99)
 	await _settle()
 	await _shot("final")

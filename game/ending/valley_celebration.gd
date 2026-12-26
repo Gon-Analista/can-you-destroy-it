@@ -1,17 +1,13 @@
 class_name ValleyCelebration
 extends Node3D
-## El valle celebra el final (GDD 9): "el Pilón llega al 100 % y libera una columna de maná que
-## atraviesa las nubes; el cielo entero se llena de auroras y la aldea celebra".
-## - Columna de maná: el haz de los hitos del Pilón (pylon_pillar.gdshader), mucho más alto y
-##   ancho, que sube y abre un agujero con un anillo de luz en las nubes (sky.gdshader).
+## El valle celebra el final (GDD 9): el cielo entero se llena de auroras y la aldea celebra. (La
+## columna de maná que subía del Pilón se cambió por el pergamino de DOOM, ver `DoomScroll`.)
 ## - Fuegos artificiales sobre los barrios de la aldea y el castillo (cohete con estela, palmera de
 ##   chispas de colores, destello, estallido y crepitar), en un pool.
 ## - Farolillos que suben al cielo desde la aldea, campanas que repican, coro y bichos que bailan.
 ## Se queda encendido para siempre (también al volver a cargar la partida terminada).
 
-const PILLAR_SHADER: Shader = preload("res://pylon/pylon_pillar.gdshader")
 const GLOW_SHADER: Shader = preload("res://fx/hd/hd_glow.gdshader")
-const COLUMN_SFX: AudioStream = preload("res://audio/sfx/sfx_mana_column_01.ogg")
 const LAUNCH_SFX: AudioStream = preload("res://audio/sfx/sfx_firework_launch_01.ogg")
 const POP_SFX: Array[AudioStream] = [
 	preload("res://audio/sfx/sfx_firework_pop_01.ogg"),
@@ -20,8 +16,6 @@ const POP_SFX: Array[AudioStream] = [
 ]
 const BELLS_SFX: AudioStream = preload("res://audio/sfx/sfx_bells_peal_01.ogg")
 const CHOIR_SFX: AudioStream = preload("res://audio/sfx/sfx_choir_celebrate_01.ogg")
-const COLUMN_HEIGHT: float = 900.0
-const CLOUD_HOLE_HEIGHT: float = 95.0
 const FIREWORKS: int = 8
 const ROCKET_SEC: float = 1.5
 ## Colores de las palmeras (los de la magia del juego).
@@ -44,12 +38,6 @@ const CLEARING_SITES: Array[Vector3] = [
 
 var started: bool = false
 
-var _column: MeshInstance3D
-var _column_mat: ShaderMaterial
-var _crown: MeshInstance3D
-var _crown_mat: ShaderMaterial
-var _column_t: float = -1.0
-var _sky: ShaderMaterial
 var _rockets: Array[MeshInstance3D] = []
 var _rocket_trails: Array[SpellTrail] = []
 var _bursts: Array[GPUParticles3D] = []
@@ -66,35 +54,15 @@ var _lanterns: Array[GPUParticles3D] = []
 var _launch_player: AudioStreamPlayer3D
 var _pop_players: Array[AudioStreamPlayer3D] = []
 var _bell_players: Array[AudioStreamPlayer3D] = []
-var _pylon_at: Vector3 = Vector3.ZERO
 var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
 	_rng.randomize()
-	_build_column()
 	_build_fireworks()
 	_build_lanterns()
 	_build_audio()
 	set_process(false)
-
-
-## `pylon_top`: lo alto del Pilón (de ahí sale la columna); `sky`: material del cielo.
-func setup(pylon_top: Vector3, sky: ShaderMaterial) -> void:
-	_pylon_at = pylon_top
-	_sky = sky
-	_column.global_position = pylon_top + Vector3.UP * COLUMN_HEIGHT * 0.5
-	_crown.global_position = pylon_top + Vector3.UP * 1.0
-
-
-## La columna sube del Pilón al cielo. `instant`: ya está (partida cargada).
-func raise_column(instant: bool = false) -> void:
-	_column.visible = true
-	_crown.visible = true
-	_column_t = 10.0 if instant else 0.0
-	if not instant:
-		AudioDirector.play_sfx(COLUMN_SFX, 0.0)
-	set_process(true)
 
 
 ## Empieza la fiesta: fuegos, farolillos, campanas, coro. `instant`: sin la primera traca.
@@ -110,42 +78,6 @@ func start(instant: bool = false) -> void:
 	if not instant:
 		AudioDirector.play_sfx(CHOIR_SFX, -3.0)
 	set_process(true)
-
-
-func _build_column() -> void:
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 16.0
-	cyl.bottom_radius = 3.6
-	cyl.height = COLUMN_HEIGHT
-	cyl.radial_segments = 20
-	cyl.rings = 1
-	cyl.cap_top = false
-	cyl.cap_bottom = false
-	_column = MeshInstance3D.new()
-	_column.name = "ManaColumn"
-	_column.mesh = cyl
-	_column_mat = ShaderMaterial.new()
-	_column_mat.shader = PILLAR_SHADER
-	_column_mat.render_priority = 3
-	_column_mat.set_shader_parameter("height", COLUMN_HEIGHT)
-	_column_mat.set_shader_parameter("color_core", Color(1.0, 0.88, 1.0))
-	_column.material_override = _column_mat
-	_column.layers = MagicLayer.MAGIC_LAYER
-	_column.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_column.extra_cull_margin = 100.0
-	_column.top_level = true
-	_column.visible = false
-	add_child(_column)
-	_crown = HdFx.quad(GLOW_SHADER, 16.0, 4)
-	_crown.name = "ColumnBase"
-	_crown_mat = _crown.material_override
-	_crown_mat.set_shader_parameter("color", Color(0.85, 0.65, 1.0))
-	_crown_mat.set_shader_parameter("rays", 1.0)
-	_crown_mat.set_shader_parameter("ray_count", 10.0)
-	_crown_mat.set_shader_parameter("cover", 0.1)
-	_crown.top_level = true
-	_crown.visible = false
-	add_child(_crown)
 
 
 func _build_fireworks() -> void:
@@ -277,7 +209,6 @@ func _build_audio() -> void:
 
 
 func _process(delta: float) -> void:
-	_update_column(delta)
 	if not started:
 		return
 	_update_fireworks(delta)
@@ -295,28 +226,6 @@ func _process(delta: float) -> void:
 			var list: Array[Critter] = herd.critters()
 			if not list.is_empty():
 				list[_rng.randi() % list.size()].force_emote(Critter.Emote.DANCE)
-
-
-func _update_column(delta: float) -> void:
-	if _column_t < 0.0:
-		return
-	_column_t += delta
-	var rise: float = smoothstep(0.0, 1.6, _column_t)
-	_column_mat.set_shader_parameter("reach", rise)
-	var shimmer: float = 0.9 + 0.1 * sin(_column_t * 3.0)
-	_column_mat.set_shader_parameter(
-		"intensity", lerpf(1.4, 0.85, smoothstep(0.0, 4.0, _column_t)) * shimmer
-	)
-	_crown_mat.set_shader_parameter("intensity", (1.2 + 0.3 * sin(_column_t * 2.0)) * rise)
-	# El agujero en las nubes, en la dirección en la que se ve la columna desde la cámara.
-	var cam: Camera3D = get_viewport().get_camera_3d()
-	if _sky and cam:
-		# Las nubes del cielo están "en el infinito": el agujero va donde la columna se ve a la
-		# altura de las nubes bajas.
-		var top: Vector3 = _pylon_at + Vector3.UP * CLOUD_HOLE_HEIGHT
-		_sky.set_shader_parameter("hole_dir", (top - cam.global_position).normalized())
-		var open: float = smoothstep(1.0, 2.4, _column_t)
-		_sky.set_shader_parameter("hole_size", lerpf(1.0, 0.982, open) if open > 0.0 else 0.0)
 
 
 func _update_fireworks(delta: float) -> void:

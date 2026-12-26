@@ -12,7 +12,7 @@ extends RefCounted
 ## Apagado por ahora (pedido del equipo: confundía). Sin báculo no hay mejoras del báculo en el
 ## Grimorio, ni vitrina, ni tecla R, ni triples en el Libro: sólo la magia de las manos. Todo el
 ## código sigue aquí; para volver a encenderlo basta con `true` (y devolver las tres mejoras a
-## `GameState.UPGRADES` y la página a `Grimoire.PAGES`).
+## `GameState.UPGRADES` y la página a `Grimoire.PAGES`). Ojo: la R es ahora de DOOM (`cast_doom`).
 const ENABLED: bool = false
 ## Todas las combinaciones triples, en el orden del Libro de Combinaciones.
 const TRIPLES: Array[SpellRecipe] = [
