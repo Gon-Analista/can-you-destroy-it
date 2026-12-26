@@ -75,6 +75,18 @@ que salieron solos en 17 minutos de charla (`docs/voz.md`). El equipo lo probó 
   está suelto. Si un clic hace algo, la ficha lo dice.
 - `HoverCard` dibuja la ficha y `HudInfo` la rellena. Captura: `docs/capturas/ficha_hechizo.png`.
 
+## 2026-12-26 · El efecto de los hechizos en las manos ya no tapa la vista
+
+**Qué cambia** (pedido del equipo: "el efecto de las manos a nivel máximo está demasiado grande, es medio molesto").
+
+- A nivel 15 ocupa **más o menos la mitad de ancho** y cabe en la palma. El resplandor es mucho más pequeño en todos los niveles.
+- Orbitan 5 piezas como mucho (antes 7). Los aros, el dibujo de cada elemento y los colores siguen igual.
+
+![Antes y ahora a nivel 15](docs/capturas/manos_nivel15.jpg)
+
+**Cómo se probó:** `hand_levels_smoke` y las pruebas de niveles, manos y arranque; capturas en el juego a nivel 15.
+**Pendiente:** nada.
+
 ## 2026-12-26 · Constelaciones reales, un cañón estelar gigante y el sol pega el doble
 
 **Qué cambia** (pedido del equipo: "el cañón estelar me refería al cielo de verdad y es muy poco espectacular aún y el sol sigue
@@ -282,7 +294,6 @@ espectacular, lo mismo para los demás hechizos, en las manos me refiero").
 - Rayo, Viento, Tierra y Arcano se veían igual a todos los niveles; ahora la mano también lo celebra al mejorarlos.
 
 ![Antes y ahora](docs/capturas/manos_por_nivel.jpg)
-![En el juego](docs/capturas/manos_nivel15.jpg)
 
 **Cómo se probó:** nueva `hand_levels_smoke` (color constante y aura que crece) y las pruebas de niveles, combinaciones, bucle,
 arranque, báculo, Artes y final; capturas en el juego a nivel 7 y 15 de los seis elementos.
