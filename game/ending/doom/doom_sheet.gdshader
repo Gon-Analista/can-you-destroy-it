@@ -25,6 +25,7 @@ void fragment() {
 	float red = smoothstep(0.25, 0.5, c.r - max(c.g, c.b) * 1.6);
 	// Sin sombreado: de noche y con la luz roja encima no se leería.
 	float rim = smoothstep(0.34, 0.5, abs(UV.x - 0.5));
-	vec3 paper = c.rgb * mix(1.0, 0.62, rim) * (0.92 + 0.08 * sin(UV.y * 9.0 + clock * 1.7));
+	// El doble de claro: el color de la noche lo apaga.
+	vec3 paper = c.rgb * 2.1 * mix(1.0, 0.62, rim) * (0.92 + 0.08 * sin(UV.y * 9.0 + clock * 1.7));
 	ALBEDO = paper + vec3(1.0, 0.03, 0.03) * red * (0.9 + 0.8 * sin(clock * 3.2));
 }

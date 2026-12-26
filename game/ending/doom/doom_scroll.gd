@@ -202,13 +202,13 @@ func _build() -> void:
 	_halo.position = Vector3(0.0, -0.95, -0.4)
 	_body.add_child(_halo)
 	_embers = HdFx.embers(
-		60,
-		0.09,
+		36,
+		0.07,
 		PackedColorArray([Color(2.4, 0.9, 0.4), Color(2.0, 0.2, 0.1), Color(0.5, 0.0, 0.1)])
 	)
 	_embers.lifetime = 1.8
 	_embers.local_coords = false
-	_embers.position.y = -0.9
+	_embers.position = Vector3(0.0, -1.1, -0.5)
 	(_embers.process_material as ParticleProcessMaterial).emission_sphere_radius = 0.8
 	_embers.emitting = false
 	add_child(_embers)
@@ -217,7 +217,7 @@ func _build() -> void:
 	_smoke.explosiveness = 0.0
 	_smoke.lifetime = 2.2
 	_smoke.local_coords = false
-	_smoke.position.y = -1.6
+	_smoke.position = Vector3(0.0, -1.7, -0.9)
 	_smoke.emitting = false
 	add_child(_smoke)
 

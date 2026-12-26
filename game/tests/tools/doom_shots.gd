@@ -30,6 +30,8 @@ func _run() -> void:
 	var settings: Node = root.get_node(^"Settings")
 	settings.set(&"fog_quality", 0)
 	settings.set(&"world_detail", 0)
+	settings.set(&"locale", _arg("locale", "es"))
+	settings.call(&"apply_locale")
 	var prog: Progression = root.get_node(^"GameState").get(&"progression")
 	prog.essence = 0
 	prog.game_complete = true
