@@ -2,7 +2,7 @@ extends SceneTree
 ## Graba DOOM entero en partida: el pergamino que cae, cogerlo, mantener la R y el final.
 ## xvfb-run godot --path game --resolution 1280x720 --fixed-fps 30 --script
 ##   res://tests/tools/doom_shots.gd -- --autoplay --no-cast --out=/tmp/doom
-##   [--every=3] [--from=0] [--to=31] [--parts=scroll,hold,doom] [--wait=260] [--calm]
+##   [--every=3] [--from=0] [--to=31] [--parts=scroll,hold,doom] [--wait=260] [--lang es]
 ## `--scroll`, `--learn`: fotogramas de la caída y del rótulo al cogerlo.
 ## `--from` y `--to`: segundos de DOOM que se dibujan (el resto se simula sin dibujar).
 ## No toca la partida guardada (SaveSystem no guarda con --script).
@@ -30,8 +30,6 @@ func _run() -> void:
 	var settings: Node = root.get_node(^"Settings")
 	settings.set(&"fog_quality", 0)
 	settings.set(&"world_detail", 0)
-	settings.set(&"locale", _arg("locale", "es"))
-	settings.call(&"apply_locale")
 	var prog: Progression = root.get_node(^"GameState").get(&"progression")
 	prog.essence = 0
 	prog.game_complete = true
