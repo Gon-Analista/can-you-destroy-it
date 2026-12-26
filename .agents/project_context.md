@@ -102,6 +102,7 @@ Todos estos números viven en recursos de datos (`.tres`), nunca hardcodeados (v
 | `tools/godot/make_spark_element.gd` | Volcado inicial de `data/elements/spark.tres`. |
 | `tools/blender/` | Manos 3D del mago: modelo, huesos, piel, poses y animaciones con Blender (`make_hands.py`). El modelo editable queda en `art_source/blender/wizard_hand.blend`. También los bichos y todo el mapa (`hut`, `sanctum`, `machines`, `land`, `crystals`). |
 | `docs/capturas/` | Capturas y GIF del prototipo. |
+| `docs/voz.md`, `tools/voice/` | Hechizos por voz: cómo funcionan, mediciones y la carpeta que se baja aparte (`build.py` la compila). |
 | `docs/sprite_ai.md` | Cómo usar Sprite AI, costes y registro de sprites generados. |
 | `tools/sprite_ai/sai.py` | Cliente mínimo del MCP de Sprite AI. |
 | `art_source/sprite_ai/` | Sprites descartados o fuentes de Sprite AI. |
@@ -408,6 +409,7 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-25 | **La Constelación usa constelaciones reales** (`StarFigures`): ascensión recta, declinación y magnitud de cada estrella, proyectadas al plano. El trazo es abierto y puede volver a pasar por una estrella. | Pedido del equipo: "que en vez de hacer una estrella hagas constelaciones reales". Una figura nueva se añade con sus coordenadas, no dibujada a ojo. |
 | 2026-12-26 | **El Libro de Hechizos es un libro 3D** (`game/ui/book/`): `SpellBook` lleva la entrada y el estado, `TomeView` el tomo con sus hojas y las manos del mago, `BookPage` pinta cada página en 2D y `BookEntry` reúne los datos. Enseña el nombre de todos los hechizos aunque no estén descubiertos; la receta no. La página de DOOM sale con `Doom.is_known()`. | Pedido del equipo: un compendio con todos los nombres, a mano y diegético. Un hechizo nuevo entra solo en el índice por su `.tres`. |
 | 2026-12-26 | **Con el ratón suelto, todo lo del HUD tiene ficha** (`HoverCard` la dibuja, `HudInfo` la rellena) y la tecla Alt se anuncia siempre en pantalla (`FreeMouseHint`). Algo nuevo en el HUD se añade con su zona en `FreeMouse._build_spots` y su función en `HudInfo`. | Pedido del equipo: Alt ya existía, pero nadie lo veía. |
+| 2026-12-26 | **Hechizos por voz** (`game/voice/`, `docs/voz.md`): se dice el nombre y sale, sin tecla. Apagados de serie. El reconocedor (Vosk, sin internet) no va en el proyecto: se baja de una versión `voz-N` de GitHub al encender la opción. DOOM hay que decirlo dos veces. | Pedido del equipo. Dentro del proyecto, Parzel tendría que admitir una GDExtension y todos bajarían 54 MB aunque no la usen. Whisper acertó 6 de 36 nombres; Vosk, 324 de 324. |
 
 ## 10. Preguntas abiertas
 

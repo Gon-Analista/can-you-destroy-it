@@ -46,3 +46,9 @@ No hay voces ni sonidos generados con IA. La música es propia (`tools/music_*.p
 El resto del arte es propio, generado por código en este repo (`game/core/mesh_kit.gd`, `game/world/`, `game/crystal/`).
 
 `docs/referencias/` contiene imágenes de referencia, no se usan como recursos del juego.
+
+## Voz (sólo en la carpeta `voz/`, ver docs/voz.md)
+
+- [Vosk](https://github.com/alphacep/vosk-api) y su modelo `vosk-model-small-es-0.42`: Apache 2.0.
+- [godot-cpp](https://github.com/godotengine/godot-cpp): MIT.
+- `tools/voice/muestras/`: voz sintética de Piper `es_ES-davefx-medium` (CC0).

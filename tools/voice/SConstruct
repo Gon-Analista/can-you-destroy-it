@@ -1,0 +1,17 @@
+# Compila VoiceEar. Lo llama tools/voice/build.py, que baja godot-cpp y Vosk.
+import os
+
+cpp, vosk = ARGUMENTS.pop("godot_cpp"), ARGUMENTS.pop("vosk")
+out = ARGUMENTS.pop("out")
+env = SConscript(os.path.join(cpp, "SConstruct"))
+env.Append(CPPPATH=[vosk])
+if env["platform"] == "windows":
+    env.Append(LINKFLAGS=["-static"], LIBS=[File(os.path.join(vosk, "libvosk.dll"))])
+else:
+    env.Append(LIBPATH=[vosk], LIBS=["vosk"], LINKFLAGS=["-Wl,-rpath,'$$ORIGIN'"])
+VariantDir("/tmp/voice_obj_" + env["platform"], "src", duplicate=False)
+Default(env.SharedLibrary(
+    os.path.join(out, "voice_ear" + env["SHLIBSUFFIX"]),
+    ["/tmp/voice_obj_" + env["platform"] + "/voice_ear.cpp"],
+    SHLIBPREFIX="",
+))

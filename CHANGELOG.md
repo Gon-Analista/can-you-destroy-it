@@ -23,6 +23,21 @@ Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev
 `tests/tools/book_shots.gd` lo graba. Mirado también dentro de la partida completa.
 **Pendiente:** verlo en una tarjeta gráfica de verdad (aquí sólo hay dibujado por software).
 
+## 2026-12-26 · Hechizos por voz
+
+**Qué cambia** (pedido del equipo: "podríamos hacer hechizos por voz", "hay que hacer que siempre esté activo", "que también
+puedas decir DOOM para el hechizo final").
+
+- **Se dice el nombre y sale**: las seis Artes, las 21 combinaciones ("¡Bola de Fuego!") y los seis elementos, sin tocar ninguna
+  tecla. Las combinaciones toman los elementos y se cargan solas; un clic las suelta antes.
+- **DOOM, dos veces**: la primera avisa y la segunda, antes de 6 segundos, acaba con todo.
+- **Viene apagado**: se enciende en Opciones, Controles. La primera vez baja 54 MB (se ve cuánto lleva). Sólo en Windows.
+- **Todo en el PC del jugador**: el sonido no se envía ni se guarda, y sólo se escucha mientras se juega.
+
+**Cómo se probó:** `voice_smoke` y `voice_pack_smoke` (nuevas), también en Windows. Escuchando seguido, 583 de 600 hechizos y dos
+que salieron solos en 17 minutos de charla (`docs/voz.md`). El equipo lo probó con su voz y reconoció todos los nombres.
+**Pendiente:** DOOM con voces de verdad; las sintéticas lo dicen raro y se entendió 41 de 72 veces.
+
 ## 2026-12-26 · DOOM, el hechizo que no hay que usar
 
 **Qué cambia** (pedido del equipo: "que al romper el núcleo en vez de ese pilar que sale caiga un pergamino del hechizo DOOM",
