@@ -370,7 +370,7 @@ func _on_gate_broken(road: int) -> void:
 	_warned[road] = _t
 	marker.announce(
 		tr("¡CAE LA %s!") % tr(FortSites.GATE_NAMES[road]),
-		tr("LEVÁNTALA CON F Y %d DE PIEDRA, O PÁRALOS DENTRO") % cfg.rebuild_cost,
+		tr("VE Y PULSA F PARA REPARARLA (%d DE PIEDRA)") % cfg.rebuild_cost,
 		C_WARN,
 		3.6
 	)
@@ -407,7 +407,7 @@ func _win_day() -> void:
 		AudioDirector.play_sfx(TRIUMPH_SFX, 0.0)
 		marker.announce(
 			tr("¡EL CASTILLO RESISTE!"),
-			tr("QUINCE DÍAS EN PIE. LA HORDA SEGUIRÁ VINIENDO: ¿HASTA DÓNDE LLEGAS?"),
+			tr("HAS AGUANTADO 15 DÍAS. PUEDES SEGUIR JUGANDO"),
 			DefenseHud.C_GOLD,
 			8.0
 		)
@@ -444,7 +444,7 @@ func _lose_day() -> void:
 	marker.announce(
 		tr("LA TORRE HA CAÍDO"),
 		(
-			tr("ERA UNA PESADILLA. DESPIERTAS CON %s DE MANÁ Y %d DE PIEDRA MÁS")
+			tr("REPITES EL DÍA CON +%s DE MANÁ Y +%d DE PIEDRA")
 			% [Hud.format_int(kept), cfg.stone_fall]
 		),
 		DefenseHud.C_RED,
@@ -568,13 +568,6 @@ func _warm_up() -> void:
 			p.emitting = false
 	await _frames(2)
 	cover.finish()
-	if run.day == 1 and phase == Phase.NIGHT and not run.built_any():
-		marker.announce(
-			tr("DEFIENDE EL CASTILLO"),
-			tr("DE DÍA PARAS A LA HORDA CON TUS HECHIZOS. DE NOCHE PREPARAS LO QUE TE AYUDA."),
-			DefenseHud.C_GOLD,
-			6.0
-		)
 	AudioDirector.stop_theme(2.0)
 	if from_flow and not _hud.menu.is_open():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

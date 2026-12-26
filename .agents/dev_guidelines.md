@@ -444,6 +444,9 @@ gdlint game && gdformat --check game
   es parte de la tarea. Antes del push, `python3 tools/check_parzel.py`: si falla, el .exe de itch.io no se compila (Parzel no
   admite plugins del editor). Si el cambio obliga a descargar el juego entero otra vez, avisar.
 - Al terminar, comentar el push al equipo con un resumen (el mismo de la entrada del changelog).
+- **Lo que tienen los jugadores es el paquete, no el proyecto**: un modo nuevo o datos nuevos se prueban también exportados
+  (`tests/tools/pack_check.gd`, ver `docs/actualizaciones.md`). Un `@export` de lista compacta se escribe con su constructor
+  (`= PackedInt32Array()`), nunca `= []`: con el literal, el paquete la lee vacía. Lo vigila `check_parzel.py`.
 - No subir `game/.godot/` ni builds (`.gitignore`).
 - Mantener al día `project_context.md` (estado del repo, registro de decisiones) en el mismo commit que el cambio.
 

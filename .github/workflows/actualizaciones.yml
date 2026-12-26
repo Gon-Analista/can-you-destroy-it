@@ -60,6 +60,18 @@ jobs:
         run: |
           mkdir -p build
           godot --headless --path game --export-pack Linux "$PWD/build/juego.zip"
+
+      # El paquete es lo que tienen los jugadores, y al exportar se pueden perder datos: se compara
+      # con el proyecto y se juega con él la primera noche del castillo.
+      - name: Probar el paquete
+        run: |
+          check="$PWD/game/tests/tools/pack_check.gd"
+          timeout 120 godot --headless --path game --script res://tests/tools/pack_check.gd -- "--save=$PWD/build/datos.json"
+          cd build
+          timeout 300 godot --headless --fixed-fps 60 --main-pack juego.zip --script "$check" -- "--compare=$PWD/datos.json"
+
+      - name: Repartir en archivos
+        run: |
           python3 tools/publish_update.py build/juego.zip build/updates
 
       - name: Subir a Cloudflare Pages

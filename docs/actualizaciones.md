@@ -9,6 +9,10 @@ Al abrir el juego, el título pregunta a Cloudflare si hay algo más nuevo. Si l
 Cada push a `main` que toque `game/` lanza `.github/workflows/actualizaciones.yml`: importa el proyecto, pasa unas pruebas
 rápidas, exporta y sube el resultado a **Cloudflare Pages**. Si una prueba falla, no se publica nada.
 
+Antes de subirlo **prueba el paquete exportado** (`tests/tools/pack_check.gd`), que no es igual que el proyecto: al exportar, los
+`.tres` se convierten y pueden perder datos. Compara todos con los del proyecto y juega la primera noche del castillo. En local,
+borrar antes `game/.godot/exported`: guarda los recursos ya convertidos aunque cambie su script.
+
 Al final comprueba lo publicado con el código del juego (`tests/tools/updates_live.gd`).
 
 Se instala una vez (hecho el 2026-12-25 en `https://can-you-destroy-it.pages.dev`):

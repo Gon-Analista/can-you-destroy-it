@@ -130,13 +130,13 @@ func affordable(s: Site) -> bool:
 func prompt() -> String:
 	# Lo último que se compró aquí puede haberlo dejado al máximo.
 	if current == null or not usable(current):
-		return tr("AQUÍ SE CONSTRUYE DE NOCHE, CUANDO LA HORDA DESCANSA") if asleep else ""
+		return tr("AQUÍ SÓLO SE CONSTRUYE DE NOCHE") if asleep else ""
 	var s: Site = current
 	var price: String = tr("%d DE PIEDRA") % cost(s)
 	match s.kind:
 		Kind.BED:
 			if bed_waits:
-				return tr("ANTES DE DORMIR, LEVANTA TU PRIMERA TORRETA")
+				return tr("CONSTRUYE UNA TORRETA ANTES DE DORMIR")
 			return tr("[F] DORMIR HASTA EL DÍA %d") % run.day
 		Kind.TURRET:
 			if run.turret_types[s.index] < 0:
@@ -179,7 +179,7 @@ func prompt() -> String:
 func detail() -> String:
 	if current != null and usable(current) and not affordable(current):
 		var missing: int = cost(current) - run.stone
-		return tr("TE FALTAN %d DE PIEDRA: GANAS MÁS CADA DÍA QUE AGUANTAS") % missing
+		return tr("TE FALTAN %d DE PIEDRA") % missing
 	if current == null or current.kind != Kind.TURRET or run.turret_types[current.index] >= 0:
 		return ""
 	return "%s  ·  %s" % [tr("[Q] [E] OTRA"), tr(cfg.turrets[choice].tip)]
@@ -213,7 +213,7 @@ func act(s: Site) -> bool:
 	if s.kind == Kind.BED:
 		if bed_waits:
 			AudioDirector.play_sfx(DENY_SFX, -4.0)
-			refused.emit(tr("ANTES DE DORMIR, LEVANTA TU PRIMERA TORRETA"))
+			refused.emit(tr("CONSTRUYE UNA TORRETA ANTES DE DORMIR"))
 			return false
 		sleep_asked.emit()
 		return true

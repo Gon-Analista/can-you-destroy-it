@@ -9,7 +9,7 @@
 script = ExtResource("4_uw0oc")
 id = &"sapo"
 display_name = "Sapo escupidor"
-tip = "Escupe a la puerta desde lejos: sal a por él o ponle una torreta."
+tip = "Escupe a la puerta desde lejos. Sal a por él o ponle una torreta."
 critter = ExtResource("1_dgmii")
 attack = 1
 icon = ExtResource("2_3rwg6")

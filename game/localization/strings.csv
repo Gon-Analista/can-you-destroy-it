@@ -27,10 +27,10 @@ DÍA %d,DÍA %d,DAY %d
 ¡YA VIENEN!,¡YA VIENEN!,HERE THEY COME!
 ¡ATACAN LA %s!,¡ATACAN LA %s!,%s UNDER ATTACK!
 ¡CAE LA %s!,¡CAE LA %s!,%s HAS FALLEN!
-"LEVÁNTALA CON F Y %d DE PIEDRA, O PÁRALOS DENTRO","LEVÁNTALA CON F Y %d DE PIEDRA, O PÁRALOS DENTRO","REBUILD IT WITH F AND %d STONE, OR STOP THEM INSIDE"
+VE Y PULSA F PARA REPARARLA (%d DE PIEDRA),VE Y PULSA F PARA REPARARLA (%d DE PIEDRA),GO THERE AND PRESS F TO REPAIR IT (%d STONE)
 ¡ATACAN LA TORRE!,¡ATACAN LA TORRE!,THE TOWER IS UNDER ATTACK!
 ¡EL CASTILLO RESISTE!,¡EL CASTILLO RESISTE!,THE CASTLE STANDS!
-QUINCE DÍAS EN PIE. LA HORDA SEGUIRÁ VINIENDO: ¿HASTA DÓNDE LLEGAS?,QUINCE DÍAS EN PIE. LA HORDA SEGUIRÁ VINIENDO: ¿HASTA DÓNDE LLEGAS?,FIFTEEN DAYS STANDING. THE HORDE WILL KEEP COMING: HOW FAR CAN YOU GO?
+HAS AGUANTADO 15 DÍAS. PUEDES SEGUIR JUGANDO,HAS AGUANTADO 15 DÍAS. PUEDES SEGUIR JUGANDO,YOU HELD FOR 15 DAYS. YOU CAN KEEP PLAYING
 DÍA %d SUPERADO,DÍA %d SUPERADO,DAY %d SURVIVED
 BICHOS REVENTADOS: %d,BICHOS REVENTADOS: %d,CRITTERS POPPED: %d
 MANÁ: +%s,MANÁ: +%s,MANA: +%s
@@ -39,9 +39,7 @@ PUERTAS EN PIE: %d DE %d,PUERTAS EN PIE: %d DE %d,GATES STANDING: %d OF %d
 DAÑO: TÚ %d %%  ·  EL CASTILLO %d %%,DAÑO: TÚ %d %%  ·  EL CASTILLO %d %%,DAMAGE: YOU %d%%  ·  THE CASTLE %d%%
 ¡NI UN RASGUÑO EN LA TORRE! +%d,¡NI UN RASGUÑO EN LA TORRE! +%d,NOT A SCRATCH ON THE TOWER! +%d
 LA TORRE HA CAÍDO,LA TORRE HA CAÍDO,THE TOWER HAS FALLEN
-ERA UNA PESADILLA. DESPIERTAS CON %s DE MANÁ Y %d DE PIEDRA MÁS,ERA UNA PESADILLA. DESPIERTAS CON %s DE MANÁ Y %d DE PIEDRA MÁS,IT WAS A NIGHTMARE. YOU WAKE WITH %s MORE MANA AND %d MORE STONE
-DEFIENDE EL CASTILLO,DEFIENDE EL CASTILLO,DEFEND THE CASTLE
-DE DÍA PARAS A LA HORDA CON TUS HECHIZOS. DE NOCHE PREPARAS LO QUE TE AYUDA.,DE DÍA PARAS A LA HORDA CON TUS HECHIZOS. DE NOCHE PREPARAS LO QUE TE AYUDA.,BY DAY YOU STOP THE HORDE WITH YOUR SPELLS. BY NIGHT YOU SET UP WHAT HELPS YOU.
+REPITES EL DÍA CON +%s DE MANÁ Y +%d DE PIEDRA,REPITES EL DÍA CON +%s DE MANÁ Y +%d DE PIEDRA,YOU REPLAY THE DAY WITH +%s MANA AND +%d STONE
 +%d DE PIEDRA,+%d DE PIEDRA,+%d STONE
 TORRE  %d,TORRE  %d,TOWER  %d
 "NOCHE  ·  MAÑANA, DÍA %d","NOCHE  ·  MAÑANA, DÍA %d","NIGHT  ·  TOMORROW, DAY %d"
@@ -50,16 +48,16 @@ OLEADA %d DE %d  ·  LA SIGUIENTE EN %d,OLEADA %d DE %d  ·  LA SIGUIENTE EN %d,
 OLEADA %d DE %d  ·  QUEDAN %d,OLEADA %d DE %d  ·  QUEDAN %d,WAVE %d OF %d  ·  %d LEFT
 %d M,%d M,%d M
 ELIGE QUÉ SOÑAR,ELIGE QUÉ SOÑAR,CHOOSE YOUR DREAM
-EL SUEÑO SE QUEDA CONTIGO TODA LA PARTIDA,EL SUEÑO SE QUEDA CONTIGO TODA LA PARTIDA,THE DREAM STAYS WITH YOU FOR THE WHOLE RUN
-PULSA F: LEVANTA TU PRIMERA TORRETA,PULSA F: LEVANTA TU PRIMERA TORRETA,PRESS F: BUILD YOUR FIRST TURRET
+TE DURA TODA LA PARTIDA,TE DURA TODA LA PARTIDA,IT LASTS THE WHOLE RUN
+PULSA F PARA CONSTRUIR UNA TORRETA,PULSA F PARA CONSTRUIR UNA TORRETA,PRESS F TO BUILD A TURRET
 VE A LA TORRE DEL HAZ DE LUZ,VE A LA TORRE DEL HAZ DE LUZ,GO TO THE TOWER WITH THE BEAM OF LIGHT
-PULSA TAB: GASTA EL MANÁ EN LAS ESTRELLAS,PULSA TAB: GASTA EL MANÁ EN LAS ESTRELLAS,PRESS TAB: SPEND YOUR MANA ON THE STARS
-VUELVE A LA CAMA Y DUERME CON F: AL ALBA VIENE LA HORDA,VUELVE A LA CAMA Y DUERME CON F: AL ALBA VIENE LA HORDA,GO BACK TO BED AND SLEEP WITH F: THE HORDE COMES AT DAWN
-SUBE A LA MURALLA DEL SUR: LA HORDA VIENE POR AHÍ,SUBE A LA MURALLA DEL SUR: LA HORDA VIENE POR AHÍ,CLIMB THE SOUTH WALL: THE HORDE IS COMING THAT WAY
-¡DISPÁRALES! LA DEFENSA ERES TÚ: LAS TORRETAS SÓLO AYUDAN,¡DISPÁRALES! LA DEFENSA ERES TÚ: LAS TORRETAS SÓLO AYUDAN,SHOOT THEM! YOU ARE THE DEFENSE: TURRETS ONLY HELP
-"AQUÍ SE CONSTRUYE DE NOCHE, CUANDO LA HORDA DESCANSA","AQUÍ SE CONSTRUYE DE NOCHE, CUANDO LA HORDA DESCANSA","YOU BUILD HERE AT NIGHT, WHILE THE HORDE RESTS"
+PULSA TAB Y GASTA TU MANÁ,PULSA TAB Y GASTA TU MANÁ,PRESS TAB AND SPEND YOUR MANA
+VUELVE A LA CAMA Y PULSA F PARA DORMIR,VUELVE A LA CAMA Y PULSA F PARA DORMIR,GO BACK TO BED AND PRESS F TO SLEEP
+"SUBE A LA MURALLA SUR, QUE VIENEN POR AHÍ","SUBE A LA MURALLA SUR, QUE VIENEN POR AHÍ","GET UP ON THE SOUTH WALL, THEY'RE COMING THAT WAY"
+¡DISPÁRALES!,¡DISPÁRALES!,SHOOT THEM!
+AQUÍ SÓLO SE CONSTRUYE DE NOCHE,AQUÍ SÓLO SE CONSTRUYE DE NOCHE,YOU CAN ONLY BUILD HERE AT NIGHT
 %d DE PIEDRA,%d DE PIEDRA,%d STONE
-"ANTES DE DORMIR, LEVANTA TU PRIMERA TORRETA","ANTES DE DORMIR, LEVANTA TU PRIMERA TORRETA","BEFORE SLEEPING, BUILD YOUR FIRST TURRET"
+CONSTRUYE UNA TORRETA ANTES DE DORMIR,CONSTRUYE UNA TORRETA ANTES DE DORMIR,BUILD A TURRET BEFORE YOU SLEEP
 [F] DORMIR HASTA EL DÍA %d,[F] DORMIR HASTA EL DÍA %d,[F] SLEEP UNTIL DAY %d
 [F] LEVANTAR TORRETA DE %s  ·  %s,[F] LEVANTAR TORRETA DE %s  ·  %s,[F] BUILD %s TURRET  ·  %s
 [F] MEJORAR %s A NIVEL %d  ·  %s,[F] MEJORAR %s A NIVEL %d  ·  %s,[F] UPGRADE %s TO LEVEL %d  ·  %s
@@ -68,9 +66,8 @@ SUBE A LA MURALLA DEL SUR: LA HORDA VIENE POR AHÍ,SUBE A LA MURALLA DEL SUR: LA
 [F] REFORZAR LA TORRE: %d > %d  ·  %s,[F] REFORZAR LA TORRE: %d > %d  ·  %s,[F] REINFORCE THE TOWER: %d > %d  ·  %s
 [F] GRABAR UNA RUNA EN EL CAMINO  ·  %s,[F] GRABAR UNA RUNA EN EL CAMINO  ·  %s,[F] CARVE A RUNE ON THE ROAD  ·  %s
 [F] MEJORAR LA RUNA A NIVEL %d  ·  %s,[F] MEJORAR LA RUNA A NIVEL %d  ·  %s,[F] UPGRADE THE RUNE TO LEVEL %d  ·  %s
-TE FALTAN %d DE PIEDRA: GANAS MÁS CADA DÍA QUE AGUANTAS,TE FALTAN %d DE PIEDRA: GANAS MÁS CADA DÍA QUE AGUANTAS,YOU NEED %d MORE STONE: YOU EARN SOME EVERY DAY YOU HOLD
-[Q] [E] OTRA,[Q] [E] OTRA,[Q] [E] ANOTHER
 TE FALTAN %d DE PIEDRA,TE FALTAN %d DE PIEDRA,YOU NEED %d MORE STONE
+[Q] [E] OTRA,[Q] [E] OTRA,[Q] [E] ANOTHER
 PUERTA SUR,PUERTA SUR,SOUTH GATE
 PUERTA ESTE,PUERTA ESTE,EAST GATE
 PUERTA OESTE,PUERTA OESTE,WEST GATE
@@ -665,7 +662,7 @@ Sueño lúcido,Sueño lúcido,Lucid Dream
 Todos tus hechizos hacen %s más de daño.,Todos tus hechizos hacen %s más de daño.,All your spells deal %s more damage.
 Lluvia de maná,Lluvia de maná,Mana Rain
 La horda suelta %s más de maná.,La horda suelta %s más de maná.,The horde drops %s more mana.
-Muro que respira,Muro que respira,Breathing Wall
+Muros vivos,Muros vivos,Living Walls
 Las puertas en pie recuperan %s de su aguante cada segundo.,Las puertas en pie recuperan %s de su aguante cada segundo.,Standing gates recover %s of their health every second.
 Piedra antigua,Piedra antigua,Ancient Stone
 Puertas y torre aguantan %s más.,Puertas y torre aguantan %s más.,Gates and tower have %s more health.
@@ -677,7 +674,7 @@ Centinelas,Centinelas,Sentinels
 Las torretas pegan %s más fuerte.,Las torretas pegan %s más fuerte.,Turrets hit %s harder.
 Puertas con espinas,Puertas con espinas,Thorned Gates
 Quien golpea una puerta se hace %s del daño de tu mano.,Quien golpea una puerta se hace %s del daño de tu mano.,Whoever hits a gate takes %s of your hand's damage.
-"Dos manos, un sueño","Dos manos, un sueño","Two Hands, One Dream"
+A dos manos,A dos manos,Two-Handed
 Los combinados hacen %s más de daño.,Los combinados hacen %s más de daño.,Combined spells deal %s more damage.
 Su armadura se come la mitad del golpe. La Tierra y el Arcano la parten.,Su armadura se come la mitad del golpe. La Tierra y el Arcano la parten.,Its armor eats half of every hit. Earth and Arcane crack it.
 "Revienta contra la puerta. Si la haces estallar lejos, se lleva a los suyos.","Revienta contra la puerta. Si la haces estallar lejos, se lleva a los suyos.",Blows up against the gate. Set it off far away and it takes its friends along.
@@ -690,8 +687,8 @@ Su fuego derrite puertas y su bramido apaga las torretas. Rómpele la coraza pri
 "Salta y cae a plomo sobre la puerta. Al herirlo, escupe a los trasgos que se tragó.","Salta y cae a plomo sobre la puerta. Al herirlo, escupe a los trasgos que se tragó.",Leaps and slams down on the gate. Hurt him and he spits out the goblins he swallowed.
 Van a por la puerta a garrotazos. Con cualquier hechizo basta.,Van a por la puerta a garrotazos. Con cualquier hechizo basta.,They club the gate down. Any spell will do.
 Pasa por encima de la muralla y va derecho a la torre.,Pasa por encima de la muralla y va derecho a la torre.,Flies over the wall straight to the tower.
-Escupe a la puerta desde lejos: sal a por él o ponle una torreta.,Escupe a la puerta desde lejos: sal a por él o ponle una torreta.,Spits at the gate from afar: go after it or give it a turret.
-Lento y durísimo. Congelarlo o aturdirlo gana tiempo.,Lento y durísimo. Congelarlo o aturdirlo gana tiempo.,Slow and very tough. Freeze or stun it to buy time.
+Escupe a la puerta desde lejos. Sal a por él o ponle una torreta.,Escupe a la puerta desde lejos. Sal a por él o ponle una torreta.,Spits at the gate from afar. Go after it or put a turret nearby.
+Va lento y aguanta muchísimo. Congélalo o atúrdelo.,Va lento y aguanta muchísimo. Congélalo o atúrdelo.,Slow and very tough. Freeze it or stun it.
 Brasas,Brasas,Embers
 Dispara rápido y deja ardiendo.,Dispara rápido y deja ardiendo.,Fires fast and sets foes ablaze.
 Frena a todo un grupo.,Frena a todo un grupo.,Slows a whole group.
