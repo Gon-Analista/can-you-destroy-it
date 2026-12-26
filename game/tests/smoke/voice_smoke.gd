@@ -7,6 +7,7 @@ extends SceneTree
 var _ok: bool = true
 var _progression: Progression
 var _reserve: ManaReserve
+var _heard: Array[Resource] = []
 
 
 func _initialize() -> void:
@@ -27,8 +28,7 @@ func _run() -> void:
 	var states: Dictionary = script.get_script_constant_map()["State"]
 	if str(script.call(&"pack_dir")) == "":
 		_check(voice.get(&"state") == states["OFF"], "sin carpeta de voz, apagado")
-		voice.call(&"listen")
-		_check(voice.get(&"state") == states["OFF"], "y la tecla no hace nada")
+		_check(not VariantCast.to_bool(voice.call(&"is_listening")), "y no escucha")
 	else:
 		var game: Node = root.get_node(^"GameState")
 		_progression = game.get(&"progression")
@@ -51,6 +51,10 @@ func _with_pack(voice: Node, arts: Node, states: Dictionary) -> void:
 	# En headless no hay micrófono: el sonido lo pone la prueba.
 	_check(voice.get(&"state") != states["OFF"], "el modelo carga")
 	voice.set(&"state", states["READY"])
+	voice.connect(&"heard", func(spell: Resource, _known: bool) -> void: _heard.append(spell))
+	_check(not VariantCast.to_bool(voice.call(&"is_listening")), "sin jugar no escucha")
+	voice.set(&"always_listen", true)
+	await process_frame
 	var dir: String = ""
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--wavs="):
@@ -61,7 +65,7 @@ func _with_pack(voice: Node, arts: Node, states: Dictionary) -> void:
 		var want: String = file.get_slice("__", 0)
 		_reserve.fill()
 		var casts: int = _progression.spells_cast
-		var got: Dictionary = await _say(voice, arts, states, _frames(dir.path_join(file)))
+		var got: Dictionary = await _say(voice, arts, _frames(dir.path_join(file)))
 		var spell: Resource = got["spell"]
 		var id: String = str(spell.get(&"id")) if spell else ""
 		_check(
@@ -77,31 +81,27 @@ func _with_pack(voice: Node, arts: Node, states: Dictionary) -> void:
 
 
 ## Dice una grabación a tiempo real. Devuelve el hechizo que salió y cuánto después de callarse.
-func _say(voice: Node, arts: Node, states: Dictionary, sound: PackedVector2Array) -> Dictionary:
+func _say(voice: Node, arts: Node, sound: PackedVector2Array) -> Dictionary:
 	var rate: float = AudioServer.get_input_mix_rate()
 	var silence := PackedVector2Array()
-	silence.resize(int(rate * 0.5))
+	silence.resize(int(rate * 1.5))
 	var all: PackedVector2Array = sound + silence
-	voice.call(&"listen")
+	_heard.clear()
 	var start: int = Time.get_ticks_msec()
 	var sent: int = 0
 	var out: Dictionary = {"spell": null, "delay": 0.0}
-	while voice.get(&"state") != states["READY"]:
+	while sent < all.size():
 		await process_frame
 		var spent: float = float(Time.get_ticks_msec() - start) / 1000.0
 		var until: int = mini(int(spent * rate), all.size())
-		if until > sent:
-			voice.call(&"hear", all.slice(sent, until))
-			sent = until
-		if out["spell"] == null and voice.get(&"matched"):
-			out["spell"] = voice.call(&"find", voice.get(&"heard"))
+		voice.call(&"hear", all.slice(sent, until))
+		sent = until
+		if out["spell"] == null and not _heard.is_empty():
+			out["spell"] = _heard[0]
 			out["delay"] = spent - float(sound.size()) / rate
 			if arts.call(&"is_channeling"):
 				arts.call(&"cancel")
-		if sent >= all.size():
-			voice.call(&"release")
-		if spent > 10.0:
-			break
+	_check(_heard.size() < 2, "  sin repetirse")
 	return out
 
 

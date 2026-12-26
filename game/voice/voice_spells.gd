@@ -1,29 +1,33 @@
 class_name VoiceSpells
 extends Node
-## Hechizos por voz: se mantiene `ACTION`, se dice el nombre de un hechizo y sale: un Arte, una
-## combinación (Bola de Fuego) o un elemento (Rayo). Sólo existe si está la carpeta de voz
-## (`pack_dir`) y la opción encendida; las teclas de siempre siguen valiendo. Hijo de
-## `SpellCaster`. El sonido no sale del ordenador ni se guarda.
+## Hechizos por voz: se dice el nombre de un hechizo y sale, sin tecla: un Arte, una combinación
+## (Bola de Fuego) o un elemento (Rayo). Escucha mientras se juega, no en los menús ni con otra
+## ventana delante. Sólo existe si está la carpeta de voz (`pack_dir`) y la opción encendida; las
+## teclas de siempre siguen valiendo. Hijo de `SpellCaster`. El sonido no sale del ordenador ni se
+## guarda.
 
-## Cambia lo que se enseña en `VoiceBadge`.
-signal changed
+## Se ha dicho el nombre de un hechizo (`known`: y se puede lanzar).
+signal heard(spell: Resource, known: bool)
 
-enum State { OFF, LOADING, READY, LISTENING, THINKING, NO_MIC }
+enum State { OFF, LOADING, READY, NO_MIC }
 
-const ACTION: StringName = &"voice_cast"
 const PACK_NAME: String = "voz"
-const DENY_SFX: AudioStream = preload("res://audio/sfx/sfx_spark_fizzle_01.ogg")
-const LISTEN_SFX: AudioStream = preload("res://audio/sfx/sfx_ui_tick_01.ogg")
-## Por debajo, no se fía de lo que ha entendido.
-const MIN_CONFIDENCE: float = 0.4
-## El juego baja mientras se habla, para que no se cuele por los altavoces.
-const DUCK_DB: float = -14.0
+## Otras formas de entender un nombre, en español.
+const ALIASES: Dictionary[String, String] = {"arcana": "arcano"}
+## Las palabras más corrientes (las que suenan a un hechizo, como "hace" con "haz", no están).
+const FILLERS_ES: String = (
+	"el la los las un una unos y o a en con por para que no sí se me te lo le es era hay mucho muy "
+	+ "más ya como pero si mi tu su este esta ese esa eso esto todo todos nada algo aquí ahí ahora "
+	+ "hoy ayer mañana después luego bueno vale pues dale mira espera voy vamos tengo tiene quiero "
+	+ "puedo creo sé ver ir hacer vez tiempo día noche juego cristal mago bicho maná gracias favor "
+	+ "cómo qué cuándo dónde quién porque cuando fue estaba está están son he ha al del de tres dos "
+	+ "uno"
+)
 
 var caster: SpellCaster
 var state: State = State.OFF
-## Lo último entendido y si valió, para enseñarlo.
-var heard: String = ""
-var matched: bool = false
+## Las pruebas no tienen ratón que capturar.
+var always_listen: bool = false
 ## Volumen del micrófono (0..1).
 var level: float:
 	get:
@@ -32,7 +36,7 @@ var level: float:
 var _worker: VoiceEarWorker
 ## Frase -> lo que lanza: ArtDef, SpellRecipe o ElementDef.
 var _phrases: Dictionary[String, Resource] = {}
-var _cast_done: bool = false
+var _focused: bool = true
 
 
 func setup(p_caster: SpellCaster) -> void:
@@ -45,6 +49,23 @@ func setup(p_caster: SpellCaster) -> void:
 
 func _exit_tree() -> void:
 	_close()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_focused = false
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_focused = true
+
+
+func _process(_delta: float) -> void:
+	if _worker:
+		_worker.active = is_listening()
+
+
+## Lo que se diga ahora puede lanzar un hechizo.
+func is_listening() -> bool:
+	return state == State.READY and (always_listen or (_focused and FreeMouse.playing()))
 
 
 ## Carpeta con el reconocedor y los modelos: junto al ejecutable, o la bajada ("" = no hay).
@@ -92,83 +113,44 @@ func _open() -> void:
 	# Sin modelo del idioma del juego, los nombres se dicen en español.
 	var locale: String = TranslationServer.get_locale().get_slice("_", 0)
 	var model: String = dir.path_join("modelo-" + locale)
-	var translated: bool = DirAccess.dir_exists_absolute(model)
+	var translated: bool = locale != "es" and DirAccess.dir_exists_absolute(model)
 	if not translated:
 		model = dir.path_join("modelo-es")
 	_phrases.clear()
 	for spell: Resource in spells():
 		var said: String = str(spell.get(&"display_name"))
 		_phrases[spoken(tr(said) if translated else said)] = spell
+	var fillers := PackedStringArray()
+	if not translated:
+		fillers = FILLERS_ES.split(" ")
+		for alias: String in ALIASES:
+			_phrases[alias] = _phrases[ALIASES[alias]]
 	# El ajuste se mira al abrir el micrófono; así no hace falta para quien no usa la voz.
 	ProjectSettings.set_setting("audio/driver/enable_input", true)
 	var mic: Error = AudioServer.set_input_device_active(true)
 	_worker = VoiceEarWorker.new()
 	_worker.opened.connect(_on_opened.bind(mic == OK))
-	_worker.partial.connect(_on_partial)
-	_worker.settled.connect(_on_settled)
-	_worker.finished.connect(_on_finished)
+	_worker.said.connect(_on_said)
 	var words := PackedStringArray(_phrases.keys())
-	if _worker.start(dir, model, words, AudioServer.get_input_mix_rate()):
-		_set_state(State.LOADING)
+	if _worker.start(dir, model, words, fillers, AudioServer.get_input_mix_rate()):
+		state = State.LOADING
 	else:
 		_close()
 
 
 func _close() -> void:
-	if state == State.LISTENING:
-		_duck(false)
 	if _worker:
 		_worker.stop()
 		_worker = null
 		AudioServer.set_input_device_active(false)
-	_set_state(State.OFF)
+	state = State.OFF
 
 
 func _on_opened(ok: bool, mic: bool) -> void:
 	if not ok:
 		_close()
 	elif state == State.LOADING:
-		_set_state(State.READY if mic else State.NO_MIC)
-
-
-func _set_state(value: State) -> void:
-	state = value
-	changed.emit()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(ACTION) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		if state == State.NO_MIC:
-			Events.hint.emit(tr("NO HAY MICRÓFONO"), Color("#ff5a4a"))
-		listen()
-	elif event.is_action_released(ACTION):
-		release()
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		release()
-
-
-## Empieza a escuchar.
-func listen() -> void:
-	if state != State.READY:
-		return
-	heard = ""
-	matched = false
-	_cast_done = false
-	AudioDirector.play_sfx(LISTEN_SFX, -12.0, 1.5)
-	_duck(true)
-	_worker.begin_phrase()
-	_set_state(State.LISTENING)
-
-
-## Se suelta la tecla: un momento más de sonido y se decide.
-func release() -> void:
-	if state == State.LISTENING:
-		_duck(false)
-		_worker.end_phrase()
-		_set_state(State.THINKING)
+		state = State.READY if mic else State.NO_MIC
 
 
 ## Sonido que no viene del micrófono (pruebas).
@@ -176,48 +158,10 @@ func hear(frames: PackedVector2Array) -> void:
 	_worker.feed(frames)
 
 
-## Hechizo que nombra `text`, o null. Puede haber algo antes ("eh, bola de fuego"), menos con los
-## de una palabra: "hace mucho viento" no es un hechizo.
-func find(text: String) -> Resource:
-	if _phrases.has(text):
-		return _phrases[text]
-	for phrase: String in _phrases:
-		if phrase.contains(" ") and text.ends_with(" " + phrase):
-			return _phrases[phrase]
-	return null
-
-
-func _on_partial(text: String) -> void:
-	if state != State.LISTENING and state != State.THINKING:
+func _on_said(phrase: String) -> void:
+	if not is_listening():
 		return
-	heard = text.replace("[unk]", "").strip_edges()
-	changed.emit()
-
-
-## Con el nombre entero no se espera a que suelte la tecla.
-func _on_settled(text: String) -> void:
-	if state == State.LISTENING:
-		_try_cast(text)
-
-
-func _on_finished(text: String, confidence: float) -> void:
-	if state != State.THINKING:
-		return
-	if not _cast_done:
-		heard = text.replace("[unk]", "").strip_edges()
-		if confidence < MIN_CONFIDENCE or not _try_cast(text):
-			AudioDirector.play_sfx(DENY_SFX, -10.0, 0.9)
-	_set_state(State.READY)
-
-
-func _try_cast(text: String) -> bool:
-	var spell: Resource = find(text)
-	if spell == null or _cast_done:
-		return false
-	_cast_done = true
-	matched = true
-	# El hechizo suena entero aunque se siga apretando la tecla.
-	_duck(false)
+	var spell: Resource = _phrases[phrase]
 	var known: bool = true
 	if spell is ArtDef:
 		known = caster.arts.is_known(spell as ArtDef)
@@ -226,11 +170,4 @@ func _try_cast(text: String) -> bool:
 		known = caster.speak(spell)
 	if not known:
 		Events.hint.emit(tr("ESE HECHIZO AÚN NO LO CONOCES"), Color("#a5dae5"))
-	changed.emit()
-	return true
-
-
-func _duck(on: bool) -> void:
-	var bus: int = AudioServer.get_bus_index(&"Master")
-	var volume: float = linear_to_db(Settings.bus_volumes["Master"])
-	AudioServer.set_bus_volume_db(bus, volume + (DUCK_DB if on else 0.0))
+	heard.emit(spell, known)
