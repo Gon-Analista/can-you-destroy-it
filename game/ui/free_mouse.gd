@@ -17,6 +17,7 @@ const TIPS: PackedStringArray = [
 	"GASTAR MANÁ EN EL CIELO DE MEJORAS",
 	"CAMBIAR EL ELEMENTO DE ESTA MANO",
 	"CAMBIAR LA GEMA DEL BÁCULO",
+	"ABRIR EL LIBRO DE HECHIZOS",
 ]
 const C_GOLD := Color("#ffd27a")
 const C_SHADOW := Color("#14183a")
@@ -207,6 +208,9 @@ func _build_spots() -> void:
 		TIPS[3],
 		func() -> Rect2: return bar.click_rect(&"cycle_staff"),
 		send_action.bind(&"cycle_staff")
+	)
+	_add_spot(
+		TIPS[4], func() -> Rect2: return SpellBar.BOOK_RECT, send_action.bind(&"open_spellbook")
 	)
 
 

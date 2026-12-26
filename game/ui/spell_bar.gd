@@ -32,6 +32,12 @@ const COUNT_FROM_SEC: float = 1.0
 const ELEMENT_PAGE: Dictionary[StringName, int] = {
 	&"spark": 1, &"frost": 2, &"bolt": 3, &"wind": 4, &"earth": 5
 }
+## El Libro de Hechizos: siempre en la misma esquina, para dar con él sin buscarlo.
+const BOOK_RECT := Rect2(10.0, TOP_Y, SLOT, SLOT)
+const BOOK_ICON: PackedStringArray = [
+	"........", "###..###", "#++##++#", "#++##++#", "#++##++#", "#++##++#", "########", "...##..."
+]
+const C_BOOK := Color("#b98aff")
 ## DOOM (`Doom`): una calavera, y nada de recarga.
 const DOOM_ICON: PackedStringArray = [
 	".######.", "########", "#..##..#", "#+.##+.#", "###..###", ".######.", ".#.##.#.", ".#.##.#."
@@ -56,6 +62,7 @@ const HANDS: int = 2
 const CYCLE_ACTIONS: Array[StringName] = [&"cycle_element_left", &"cycle_element_right"]
 
 var caster: SpellCaster
+var book: SpellBook
 ## Dónde está ahora cada hueco, por su acción (`cycle_element_left/right`, `cycle_staff` y la de
 ## cada Arte). Los que no se ven no están. Con el ratón suelto se tocan: ver `click_rect`.
 var rects: Dictionary[StringName, Rect2] = {}
@@ -162,6 +169,7 @@ func _draw() -> void:
 	if caster == null:
 		return
 	layout()
+	_draw_book()
 	for side: int in HANDS:
 		var at: Vector2 = rects[CYCLE_ACTIONS[side]].position
 		_draw_hand(side, at)
@@ -176,6 +184,19 @@ func _draw() -> void:
 			_draw_art(i, rects[action].position)
 	if rects.has(Doom.ACTION):
 		_draw_doom(rects[Doom.ACTION].position)
+
+
+## El libro y su tecla. Con algo recién descubierto dentro, late en dorado hasta que se lee.
+func _draw_book() -> void:
+	var news: float = 0.0
+	if book and not book.fresh.is_empty():
+		news = 0.5 + 0.5 * sin(_t * 5.0)
+	var col: Color = C_BOOK.lerp(C_GOLD, news)
+	draw_rect(BOOK_RECT.grow(1.0 + roundf(news)), C_BACK.lerp(C_GOLD, news))
+	draw_rect(BOOK_RECT, col)
+	draw_rect(BOOK_RECT.grow(-1.0), C_BACK.lerp(col, 0.22))
+	_draw_icon(BOOK_ICON, BOOK_RECT.position + Vector2(3.0, 3.0), ICON_PX, col, C_TEXT)
+	_draw_key(key_of(&"open_spellbook"), BOOK_RECT.position, true)
 
 
 func _draw_hand(side: int, at: Vector2) -> void:

@@ -55,6 +55,11 @@ CATCH = pose(62, 24, 8, 8, 0, (84, 108, 72, 0), (86, 108, 72, 0), (88, 108, 72, 
 SHOW = pose(168, 22, 8, -10, 4, (6, 12, 6, 8), (10, 16, 8, 2), (18, 22, 12, -4), (26, 28, 14, -12),
             (6, 14, 4, 8), 0.2, (1, 0, 3))
 
+# Sujetar el Libro de Hechizos: los dedos estirados por detrás de la tapa y el pulgar delante,
+# sobre el margen de la página (`game/ui/book/tome_view.gd`).
+BOOK = pose(12, 14, 12, -14, 4, (4, 14, 8, 8), (4, 14, 8, 2), (6, 15, 8, -4), (8, 16, 8, -10),
+            (44, 4, 14, 16), 0.2)
+
 
 def smooth(u):
     return u * u * (3 - 2 * u)
@@ -221,5 +226,6 @@ CLIPS = {
     "idle_circle": (circle(), False),
     "idle_show": (path(HOLD, (SHOW, 14, smooth), (tense(SHOW, 0.5), 12, smooth), (SHOW, 12, smooth), (FIST, 9, smooth, -0.4),
                        (FIST, 4, smooth), (HOLD, 14, back, -0.5)), False),
+    "book": (breathe(BOOK, 72, 1.5, 1.0, 0.1), True),
 }
 assert all(len(p) == SIZE for clip, _ in CLIPS.values() for p in clip)

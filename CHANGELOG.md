@@ -2,6 +2,27 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-26 · El Libro de Hechizos es un libro de verdad
+
+**Qué cambia** (pedido del equipo: "hay que hacer un libro o compendio que muestre el nombre de todos los hechizos",
+"con un botón de fácil accesibilidad y que te abra un libro de verdad, diegético el menú").
+
+- **Un libro en las manos**: con la B (o pulsando su icono, siempre abajo a la izquierda) el mago saca un tomo 3D, lo abre y le
+  pasa las hojas. Sustituye al panel plano de antes.
+- **Índice con todos los nombres**: los 6 elementos, las 6 Artes con su tecla, las 2 reacciones y las 21 combinaciones, con
+  cuántas llevas descubiertas.
+- **Una página por hechizo**: receta, círculo mágico, cómo se lanza y qué hace. Lo que no has descubierto enseña el nombre y una
+  pista, pero no la receta.
+- **Se usa como un libro**: pulsar un nombre lleva a su página; A/D, la rueda o el borde de la hoja la pasan; B, ESC o pulsar
+  fuera lo cierran. También entero con teclado (W/S y F). El icono late en dorado cuando hay algo nuevo.
+- **DOOM no se destripa**: la última página está en blanco hasta que tienes el pergamino. El libro no se abre mientras se lanza.
+
+![Libro de Hechizos](docs/capturas/libro_hechizos.gif)
+
+**Cómo se probó:** `tests/smoke/book_smoke.gd` (nueva) recorre índice, páginas, ratón, teclado y la página de DOOM;
+`tests/tools/book_shots.gd` lo graba. Mirado también dentro de la partida completa.
+**Pendiente:** verlo en una tarjeta gráfica de verdad (aquí sólo hay dibujado por software).
+
 ## 2026-12-26 · DOOM, el hechizo que no hay que usar
 
 **Qué cambia** (pedido del equipo: "que al romper el núcleo en vez de ese pilar que sale caiga un pergamino del hechizo DOOM",
