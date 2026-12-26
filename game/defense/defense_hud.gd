@@ -16,6 +16,8 @@ const C_GREEN := Color("#7ee05a")
 const C_NIGHT := Color("#c7b6ff")
 const MAP_C := Vector2(590, 50)
 const MAP_R: float = 40.0
+## Altura del cartel de la lección.
+const LESSON_Y: float = 66.0
 ## Metros por píxel del plano fuera de la muralla.
 const MAP_M: float = 2.55
 
@@ -30,8 +32,8 @@ var camera: Camera3D
 var player: Node3D
 ## 0..1: negro delante (dormir, caer).
 var black: float = 0.0
-## Frase de lo que hay que hacer (la primera noche).
-var lesson: String = ""
+## Lo que toca hacer la primera noche.
+var lesson: FirstNight
 
 ## El que se presenta con el aviso grande (null = nadie).
 var portrait: Texture2D
@@ -75,7 +77,7 @@ func _ready() -> void:
 	_big_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_prompt = _label(UiFonts.BOLD, UiFonts.SMALL, C_GOLD, Rect2(40, 214, 560, 12), 1)
 	_detail = _label(UiFonts.BOLD, UiFonts.SMALL, C_CYAN, Rect2(40, 228, 560, 12), 1)
-	_lesson = _label(UiFonts.BOLD, UiFonts.SMALL, C_TEXT, Rect2(60, 284, 520, 12), 1)
+	_lesson = _label(UiFonts.BOLD, UiFonts.SMALL, C_TEXT, Rect2(60, LESSON_Y, 520, 12), 1)
 	_boss = _label(UiFonts.BOLD, UiFonts.SMALL, C_GOLD, Rect2(170, 46, 300, 12), 1)
 	for i: int in 6:
 		_sheet.append(
@@ -180,10 +182,15 @@ func _process(delta: float) -> void:
 		_prompt.add_theme_color_override(
 			&"font_color", C_GOLD if sites.affordable(sites.current) else Color("#b49a9a")
 		)
-	_lesson.text = lesson if free else ""
-	_lesson.modulate.a = 0.75 + 0.25 * sin(_t * 4.0)
+	_lesson.text = _lesson_line() if free and _big_t <= 0.0 else ""
 	_tick_census()
 	queue_redraw()
+
+
+func _lesson_line() -> String:
+	if lesson == null or lesson.text == "":
+		return ""
+	return lesson.text if lesson.count == "" else "%s   %s" % [lesson.count, lesson.text]
 
 
 func _tick_titles() -> void:
@@ -261,6 +268,7 @@ func _draw() -> void:
 	if fort == null:
 		return
 	if black < 1.0:
+		_draw_lesson()
 		_draw_tags()
 		if run.night:
 			_draw_census()
@@ -426,6 +434,45 @@ func _draw_map_gate(r: int) -> void:
 
 
 ## Lo que pide atención fuera de la pantalla: una flecha en el borde con el color de lo que pasa.
+## El cartel de lo que toca y la marca de adónde ir (o la flecha del borde, si no se ve).
+func _draw_lesson() -> void:
+	if _lesson.text == "":
+		return
+	var font: Font = UiFonts.BOLD
+	var w: float = (
+		font.get_string_size(_lesson.text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFonts.SMALL).x + 20.0
+	)
+	var box := Rect2(roundf(320.0 - w * 0.5), LESSON_Y - 4.0, roundf(w), 19.0)
+	draw_rect(box, Color(C_BG, 0.86))
+	draw_rect(box, C_GOLD if fmod(_t, 1.0) < 0.6 else C_GOLD.darkened(0.35), false, 1.0)
+	if camera == null or lesson.spot == Vector3.INF:
+		return
+	var at: Vector3 = lesson.spot + Vector3.UP * 1.6
+	var p: Vector2 = camera.unproject_position(at)
+	if camera.is_position_behind(at) or not Rect2(40, 0, 560, 280).has_point(p):
+		_draw_arrow(at, C_GOLD, "")
+		return
+	# Nunca encima del cartel.
+	p.y = maxf(p.y, LESSON_Y + 48.0)
+	p = (p + Vector2(0, -10.0 + 3.0 * sin(_t * 5.0))).round()
+	for grow: float in [2.0, 0.0]:
+		draw_colored_polygon(
+			PackedVector2Array(
+				[
+					p + Vector2(0, 7 + grow * 1.5),
+					p + Vector2(-7 - grow, -4 - grow),
+					p + Vector2(7 + grow, -4 - grow)
+				]
+			),
+			C_BG if grow > 0.0 else C_GOLD
+		)
+	var far: String = tr("%d M") % roundi(camera.global_position.distance_to(at))
+	var fw: float = font.get_string_size(far, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFonts.SMALL).x
+	var tp := Vector2(roundf(p.x - fw * 0.5), p.y - 9.0)
+	draw_string_outline(font, tp, far, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFonts.SMALL, 4, C_BG)
+	draw_string(font, tp, far, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFonts.SMALL, C_GOLD)
+
+
 func _draw_arrows() -> void:
 	if camera == null or run.night:
 		return
@@ -441,7 +488,7 @@ func _draw_arrow(at: Vector3, col: Color, text: String) -> void:
 	var p: Vector2
 	var behind: bool = camera.is_position_behind(at)
 	p = camera.unproject_position(at)
-	if not behind and Rect2(40, 60, 560, 220).has_point(p):
+	if not behind and Rect2(40, 60, 560, 220).has_point(p) and text != "":
 		return
 	var dir: Vector2 = (p - c).normalized() * (-1.0 if behind else 1.0)
 	if absf(dir.x) < 0.2:
@@ -463,6 +510,8 @@ func _draw_arrow(at: Vector3, col: Color, text: String) -> void:
 			),
 			C_BG if grow > 0.0 else col
 		)
+	if text == "":
+		return
 	var words: String = tr(text)
 	var w: float = (
 		UiFonts.BOLD.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFonts.SMALL).x

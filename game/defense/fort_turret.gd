@@ -210,7 +210,7 @@ func _fire(foe: Foe) -> void:
 		var col: Color = def.color * 1.8
 		fort.target.draw_bolt(muzzle(), foe.center(), 0.14, col, ARC_LIFE)
 		fort.smite(foe, power(), Critter.Flavor.BOLT, &"bolt", Vector3.UP)
-		fort.target.shock_chain(foe, def.jumps + int(level >= 3), power() * 0.7, col, [foe])
+		fort.target.shock_chain(foe, def.jumps + int(level >= 3), power() * 0.7, col, [foe], true)
 		return
 	for s: Shot in _shots:
 		if s.t >= 0.0:
@@ -262,7 +262,7 @@ func _land(s: Shot) -> void:
 		if def.kind == TurretDef.Kind.FROST:
 			f.chill(def.slow, def.slow_sec)
 		elif def.kind == TurretDef.Kind.EMBER:
-			f.burn(power() * 0.3, 2.0)
+			f.burn(power() * 0.3, 2.0, true)
 		else:
 			f.stun(0.35)
 		fort.smite(f, power(), flavor, element, s.to - s.from)

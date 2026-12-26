@@ -47,8 +47,7 @@ var _kills_at_dawn: int = 0
 var _warned: PackedFloat32Array = [-99.0, -99.0, -99.0]
 var _keep_warned: float = -99.0
 var _t: float = 0.0
-var _built_any: bool = false
-var _looked_up: bool = false
+var _lesson: FirstNight
 
 @onready var _world: SubViewport = $WorldView/WorldViewport
 @onready var _sun: DirectionalLight3D = $WorldView/WorldViewport/Sun
@@ -178,6 +177,10 @@ func _build_castle() -> void:
 	sites.name = "FortSites"
 	sites.setup(run, cfg, fort, _player)
 	add_child(sites)
+	_lesson = FirstNight.new()
+	_lesson.name = "FirstNight"
+	_lesson.setup(self, _player)
+	_world.add_child(_lesson)
 
 
 func _build_sky() -> void:
@@ -212,6 +215,7 @@ func _build_hud() -> void:
 	marker.horde = horde
 	marker.director = director
 	marker.sites = sites
+	marker.lesson = _lesson
 	marker.camera = _player.get_camera()
 	marker.player = _player
 	$HUDLayer.add_child(marker)
@@ -234,11 +238,6 @@ func _connect_all() -> void:
 	fort.keep_changed.connect(_on_keep_hurt)
 	fort.keep_fallen.connect(_lose_day)
 	Events.upgrade_bought.connect(func(_id: StringName, _l: int) -> void: _refresh_hand())
-	Events.grimoire_opened.connect(
-		func() -> void:
-			_looked_up = true
-			_teach()
-	)
 	# Con el cielo del Grimorio delante, ni el valle ni la magia se dibujan.
 	Events.sky_covered.connect(
 		func(on: bool) -> void:
@@ -267,27 +266,11 @@ func _go_night(first: bool = false) -> void:
 	AudioDirector.set_music_layers(1, 4.0)
 	if not first:
 		DefenseSave.mark_night()
-	_teach()
-
-
-## La primera noche se explica haciendo: qué toca ahora, en una línea.
-func _teach() -> void:
-	marker.lesson = ""
-	if run.day > 2 or phase != Phase.NIGHT:
-		return
-	if not _built_any and run.turret_types.count(-1) == DefenseRun.TURRETS:
-		marker.lesson = tr("ACÉRCATE A UNA TORRE DE ESQUINA Y LEVANTA UNA TORRETA CON F")
-	elif not _looked_up and GameState.cheapest_affordable() != null:
-		marker.lesson = tr("PULSA TAB: GASTA EL MANÁ EN LAS ESTRELLAS")
-	elif run.day == 1:
-		marker.lesson = tr("VUELVE A LA ALCOBA Y DUERME: AL ALBA VIENE LA HORDA")
 
 
 func _on_built(_s: FortSites.Site) -> void:
-	_built_any = true
 	if run.night:
 		DefenseSave.save()
-	_teach()
 
 
 ## A la cama: negro, un sueño y el alba.
@@ -295,7 +278,6 @@ func sleep() -> void:
 	if phase != Phase.NIGHT:
 		return
 	phase = Phase.DREAM
-	marker.lesson = ""
 	sites.enabled = false
 	DefenseSave.mark_dawn()
 	Events.menu_opened.emit()
@@ -436,6 +418,10 @@ func _win_day() -> void:
 		tr("MANÁ: +%s") % Hud.format_int(mana),
 		tr("PIEDRA: +%d") % stone,
 		tr("PUERTAS EN PIE: %d DE %d") % [up, FortLayout.GATES],
+		(
+			tr("DAÑO: TÚ %d %%  ·  EL CASTILLO %d %%")
+			% [roundi(horde.mage_ratio() * 100.0), 100 - roundi(horde.mage_ratio() * 100.0)]
+		),
 	]
 	if clean:
 		lines.append(tr("¡NI UN RASGUÑO EN LA TORRE! +%d") % cfg.stone_untouched)
@@ -582,6 +568,13 @@ func _warm_up() -> void:
 			p.emitting = false
 	await _frames(2)
 	cover.finish()
+	if run.day == 1 and phase == Phase.NIGHT and not run.built_any():
+		marker.announce(
+			tr("DEFIENDE EL CASTILLO"),
+			tr("DE DÍA PARAS A LA HORDA CON TUS HECHIZOS. DE NOCHE PREPARAS LO QUE TE AYUDA."),
+			DefenseHud.C_GOLD,
+			6.0
+		)
 	AudioDirector.stop_theme(2.0)
 	if from_flow and not _hud.menu.is_open():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

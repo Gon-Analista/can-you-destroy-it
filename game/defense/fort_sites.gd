@@ -35,6 +35,10 @@ var fort: Fortress
 var enabled: bool = true
 ## Tipo de torreta que se levantaría en el próximo solar.
 var choice: int = 0
+## La primera noche, la cama espera a que se levante algo (ver `FirstNight`).
+var bed_waits: bool = false
+## De día: el sitio por construir que se tiene delante, para decir que eso es de noche.
+var asleep: Site
 
 var _player: Player
 
@@ -51,7 +55,7 @@ func setup(p_run: DefenseRun, p_cfg: DefenseConfig, p_fort: Fortress, player: Pl
 		_add(Kind.GATE, r, FortLayout.road_dir(r) * FortLayout.APOTHEM + Vector3.UP * 2.2, 5.5)
 		_add(Kind.TRAP, r, FortLayout.trap_at(r) + Vector3.UP * 0.8, 5.0)
 	_add(Kind.KEEP, 0, Vector3(5.6, 1.8, 7.6), 3.6)
-	_add(Kind.BED, 0, FortLayout.BED + Vector3.UP * 0.8, 2.9)
+	_add(Kind.BED, 0, FortLayout.BED + Vector3.UP * 0.8, 2.3)
 
 
 func _add(kind: Kind, index: int, at: Vector3, reach: float) -> void:
@@ -64,16 +68,26 @@ func _add(kind: Kind, index: int, at: Vector3, reach: float) -> void:
 
 
 func _process(_delta: float) -> void:
-	current = _find() if enabled else null
+	current = _find(usable) if enabled else null
+	asleep = _find(_empty_by_day) if enabled and current == null and not run.night else null
 
 
-func _find() -> Site:
+func _empty_by_day(s: Site) -> bool:
+	match s.kind:
+		Kind.TURRET:
+			return run.turret_types[s.index] < 0
+		Kind.TRAP:
+			return run.trap_levels[s.index] == 0
+	return false
+
+
+func _find(fits: Callable) -> Site:
 	var p: Vector3 = _player.global_position
 	var fwd: Vector3 = -_player.global_basis.z
 	var best: Site = null
 	var best_k: float = INF
 	for s: Site in sites:
-		if not usable(s):
+		if not fits.call(s):
 			continue
 		var d := Vector3(s.at.x - p.x, 0.0, s.at.z - p.z)
 		var l: float = d.length()
@@ -116,11 +130,13 @@ func affordable(s: Site) -> bool:
 func prompt() -> String:
 	# Lo último que se compró aquí puede haberlo dejado al máximo.
 	if current == null or not usable(current):
-		return ""
+		return tr("AQUÍ SE CONSTRUYE DE NOCHE, CUANDO LA HORDA DESCANSA") if asleep else ""
 	var s: Site = current
 	var price: String = tr("%d DE PIEDRA") % cost(s)
 	match s.kind:
 		Kind.BED:
+			if bed_waits:
+				return tr("ANTES DE DORMIR, LEVANTA TU PRIMERA TORRETA")
 			return tr("[F] DORMIR HASTA EL DÍA %d") % run.day
 		Kind.TURRET:
 			if run.turret_types[s.index] < 0:
@@ -159,8 +175,11 @@ func prompt() -> String:
 	return tr("[F] MEJORAR LA RUNA A NIVEL %d  ·  %s") % [run.trap_levels[s.index] + 1, price]
 
 
-## La segunda línea: qué hace la torreta que se va a levantar y cómo cambiarla.
+## La segunda línea: qué hace la torreta que se va a levantar y cómo cambiarla, o que falta piedra.
 func detail() -> String:
+	if current != null and usable(current) and not affordable(current):
+		var missing: int = cost(current) - run.stone
+		return tr("TE FALTAN %d DE PIEDRA: GANAS MÁS CADA DÍA QUE AGUANTAS") % missing
 	if current == null or current.kind != Kind.TURRET or run.turret_types[current.index] >= 0:
 		return ""
 	return "%s  ·  %s" % [tr("[Q] [E] OTRA"), tr(cfg.turrets[choice].tip)]
@@ -192,6 +211,10 @@ func _input(event: InputEvent) -> void:
 ## Hace lo que toque en `s`. True si se hizo.
 func act(s: Site) -> bool:
 	if s.kind == Kind.BED:
+		if bed_waits:
+			AudioDirector.play_sfx(DENY_SFX, -4.0)
+			refused.emit(tr("ANTES DE DORMIR, LEVANTA TU PRIMERA TORRETA"))
+			return false
 		sleep_asked.emit()
 		return true
 	if not affordable(s):

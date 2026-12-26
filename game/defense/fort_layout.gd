@@ -13,6 +13,10 @@ const WALL_HALF: float = 11.156
 const WALL_FRONT: float = 1.3
 const GATE_HALF: float = 3.0
 const GATE_TOP: float = 3.8
+## La barrera sale por delante de la muralla, entre los dos torreones: así quien la golpea queda a
+## la vista (y a tiro) del mago asomado al adarve. Distancia al centro y media anchura.
+const WARD_R: float = APOTHEM + 2.7
+const WARD_HALF: float = 3.5
 ## Escaleras: centro (en el paño, desde su mitad), largo y ancho.
 const STAIR_X: float = 4.2
 const STAIR_RUN: float = 8.4

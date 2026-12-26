@@ -102,6 +102,14 @@ func pay(cost: int) -> bool:
 	return true
 
 
+## Se ha levantado o mejorado algo alguna vez.
+func built_any() -> bool:
+	for levels: PackedInt32Array in [turret_levels, gate_levels, trap_levels]:
+		if levels.count(0) < levels.size():
+			return true
+	return keep_level > 0
+
+
 func upgrade_gate(i: int) -> bool:
 	if not pay(gate_cost(i)):
 		return false

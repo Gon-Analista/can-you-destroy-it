@@ -46,6 +46,8 @@ var life_id: int = 0
 ## Reventó contra la puerta (no lo mató nadie): no suelta maná.
 var spent: bool = false
 
+## El último golpe se lo dio el castillo.
+var by_castle: bool = false
 var _horde: Horde
 var _lane: float = 0.0
 var _hit_t: float = 0.0
@@ -57,6 +59,8 @@ var _stun_t: float = 0.0
 var _burn_t: float = 0.0
 var _burn_dps: float = 0.0
 var _burn_acc: float = 0.0
+## La quemadura la puso el castillo (torreta de Brasas), no un hechizo.
+var _burn_castle: bool = false
 var _shove := Vector3.ZERO
 var _spread := Vector3.ZERO
 var _hurt_t: float = 0.0
@@ -217,8 +221,14 @@ func left_to_go() -> float:
 
 
 ## Le quita `amount` de vida (la mitad mientras lleve la armadura) y devuelve lo que ha perdido.
+## `castle`: lo hacen las torretas, las runas o los sueños, no los hechizos del mago.
 func hurt(
-	amount: float, p_flavor: Flavor, element: StringName, p_by_player: bool, p_push: Vector3
+	amount: float,
+	p_flavor: Flavor,
+	element: StringName,
+	p_by_player: bool,
+	p_push: Vector3,
+	castle: bool = false
 ) -> int:
 	if not is_alive() or amount <= 0.0:
 		return 0
@@ -232,10 +242,14 @@ func hurt(
 			armor = 0.0
 			_armor_mi.visible = false
 			_horde.armor_off(self, _armor_mi)
-	took = maxf(took, 1.0)
-	hp -= took
+	if not castle:
+		took = maxf(took, 1.0)
+	var had: float = hp
+	hp = maxf(0.0, hp - took)
 	if hp < max_hp * _horde.execute_at and not foe.is_boss:
 		hp = 0.0
+	by_castle = castle
+	_horde.tally(had - hp, castle)
 	_hurt_t = 0.16
 	_jig_v -= clampf(took / max_hp * 14.0, 1.2, 6.0)
 	_kick_pupils(0.7)
@@ -277,7 +291,9 @@ func _release_look() -> void:
 	_set_tint(Color(1, 1, 1, 0), 0.0)
 
 
-func burn(dps: float, sec: float) -> void:
+func burn(dps: float, sec: float, castle: bool = false) -> void:
+	if _burn_t <= 0.0 or dps >= _burn_dps:
+		_burn_castle = castle
 	_burn_dps = maxf(_burn_dps if _burn_t > 0.0 else 0.0, dps)
 	_burn_t = maxf(_burn_t, sec)
 
@@ -366,9 +382,12 @@ func _tick_afflictions(delta: float) -> void:
 		_burn_acc += delta
 		if _burn_acc >= 0.5:
 			_burn_acc = 0.0
-			var got: int = hurt(_burn_dps * 0.5, Flavor.FIRE, &"spark", true, Vector3.UP)
+			var got: int = hurt(
+				_burn_dps * 0.5, Flavor.FIRE, &"spark", true, Vector3.UP, _burn_castle
+			)
 			_horde.count_damage(got)
-			Events.crystal_burned.emit(got, center() + Vector3.UP * 0.4)
+			if got > 0:
+				Events.crystal_burned.emit(got, center() + Vector3.UP * 0.4)
 
 
 ## Quieto del todo si está congelado; si no, su color dice qué le pasa.
@@ -423,7 +442,7 @@ func _goal() -> Vector3:
 		var edge: float = FortLayout.KEEP_HALF + KEEP_GAP + r
 		var k: float = edge / maxf(maxf(absf(d.x), absf(d.z)), 0.1)
 		return d * k + flat
-	var stand: float = FortLayout.APOTHEM + FortLayout.WALL_FRONT + foe.reach + r
+	var stand: float = FortLayout.WARD_R + foe.reach + r
 	if foe.attack == FoeDef.Attack.SPIT:
 		return d * (FortLayout.APOTHEM + SPIT_STAND) + side * _lane * 1.7
 	if _far_stand() > 0.0:
@@ -442,8 +461,8 @@ func _in_reach() -> bool:
 			return Vector2(global_position.x, global_position.z).length() < 20.0
 		var gap: float = maxf(absf(global_position.x), absf(global_position.z))
 		return gap < FortLayout.KEEP_HALF + KEEP_GAP + r + foe.reach
-	var along: float = global_position.dot(d) - FortLayout.APOTHEM - FortLayout.WALL_FRONT
-	return along < (_far_stand() if _far_stand() > 0.0 else foe.reach + r + 0.7)
+	var along: float = global_position.dot(d) - FortLayout.WARD_R
+	return along < (_far_stand() - 1.4 if _far_stand() > 0.0 else foe.reach + r + 0.7)
 
 
 ## A cuánto de la muralla se planta quien ataca de lejos (0 = se arrima).
@@ -665,7 +684,7 @@ func _slide(delta: float) -> void:
 	var p: Vector3 = global_position + by
 	var d: Vector3 = FortLayout.road_dir(road)
 	if not _inside and not flying():
-		var floor_at: float = FortLayout.APOTHEM + FortLayout.WALL_FRONT + body_radius()
+		var floor_at: float = FortLayout.WARD_R + body_radius()
 		if p.dot(d) < floor_at:
 			by += d * (floor_at - p.dot(d))
 	_move(by)

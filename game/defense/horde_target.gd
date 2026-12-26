@@ -109,7 +109,7 @@ func receive_hit(hit: SpellHit) -> void:
 		AudioDirector.play_sfx(FIZZLE, -14.0, 1.4)
 		return
 	hit.streak = _streak.register_hit(_now) if hit.by_player else 0
-	var dreamt: float = horde.run.dream(&"power")
+	var dreamt: float = horde.run.dream(&"power") * config.mage_power
 	if hit.recipe != null:
 		dreamt *= horde.run.dream(&"combo")
 	hit.damage = maxi(1, roundi(float(hit.damage) * dreamt))
@@ -224,7 +224,9 @@ func _chain(hit: SpellHit, full: int, caught: Array[Foe]) -> void:
 
 
 ## Una descarga que salta de `from` a `jumps` más (también la usa la torreta de Trueno).
-func shock_chain(from: Foe, jumps: int, damage: float, col: Color, seen: Array[Foe]) -> void:
+func shock_chain(
+	from: Foe, jumps: int, damage: float, col: Color, seen: Array[Foe], castle: bool = false
+) -> void:
 	var at: Vector3 = from.center()
 	for k: int in jumps:
 		var next: Foe = null
@@ -239,9 +241,10 @@ func shock_chain(from: Foe, jumps: int, damage: float, col: Color, seen: Array[F
 		seen.append(next)
 		draw_bolt(at, next.center(), 0.1, col, 0.3)
 		at = next.center()
-		var got: int = next.hurt(damage, Critter.Flavor.BOLT, &"bolt", true, Vector3.UP)
+		var got: int = next.hurt(damage, Critter.Flavor.BOLT, &"bolt", true, Vector3.UP, castle)
 		dealt += got
-		Events.crystal_burned.emit(got, at + Vector3.UP * 0.4)
+		if got > 0:
+			Events.crystal_burned.emit(got, at + Vector3.UP * 0.4)
 
 
 ## Arcano: un eco vuelve a golpear al mismo.
@@ -434,7 +437,7 @@ func _tick_well(delta: float) -> void:
 		to.y = 0.0
 		if closed:
 			var hurt: float = horde.fort.hand_damage * WELL_POWER
-			horde.fort.smite(foe, hurt, Critter.Flavor.ARCANE, &"arcane", to)
+			horde.fort.smite(foe, hurt, Critter.Flavor.ARCANE, &"arcane", to, false)
 		elif to.length() > 1.0:
 			foe.shove(to.limit_length(WELL_SPEED) * delta)
 			foe.stun(0.15)
