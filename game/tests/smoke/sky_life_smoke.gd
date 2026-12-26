@@ -100,10 +100,7 @@ func _initialize() -> void:
 	day.set(&"tension", 1.0)
 	sky.call(&"_process", 0.1)
 	var whale: Node = sky.get_node(^"Whale")
-	_check(
-		VariantCast.to_bool(whale.call(&"is_leaving")),
-		"se va con el Núcleo"
-	)
+	_check(VariantCast.to_bool(whale.call(&"is_leaving")), "se va con el Núcleo")
 	print("sky_life_smoke: ", "OK" if _ok else "FALLO")
 	quit(0 if _ok else 1)
 
