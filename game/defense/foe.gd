@@ -4,23 +4,24 @@ extends Critter
 ## (`FoeDef`) y malas intenciones. Marcha por su camino hasta la puerta, la golpea (o le escupe, o
 ## revienta contra ella, o la pasa volando) y, cuando cae, sigue hasta la torre. Los hechizos le
 ## hacen daño y algo más: quemarse, frenarse, congelarse, aturdirse o salir empujado. Al quedarse
-## sin vida, el final cómico de siempre. Lo maneja la `Horde`.
+## sin vida, el final cómico de siempre. Si el mago se le arrima, se vuelve y le pega (`_claw`).
+##
+## Su cuerpo es un `FoeBody` (modelo con esqueleto y animaciones) que le presta la `Horde` según la
+## especie; aquí se decide qué animación toca y por dónde va. Lo maneja la `Horde`.
 
 const BAR_SHADER: Shader = preload("res://defense/foe_bar.gdshader")
-const GLOW_SHADER: Shader = preload("res://defense/foe_glow.gdshader")
-const FLY_Y: float = 6.8
+const FLY_Y: float = 7.6
 const FLY_RING: float = 9.4
 ## Los que escupen se paran a esta distancia (m) de la muralla.
-const SPIT_STAND: float = 13.0
+const SPIT_STAND: float = 14.0
 const KEEP_GAP: float = 0.5
 ## Sitios para golpear la puerta, uno al lado del otro.
 const LANE_MAX: float = 2.1
-const BUMP_SEC: float = 1.3
 ## La catapulta tira desde lejos; el dragón echa fuego desde más cerca.
-const THROW_STAND: float = 27.0
-const BREATH_STAND: float = 8.5
+const THROW_STAND: float = 33.0
+const BREATH_STAND: float = 15.0
 ## Lo que salta el que cae a plomo (m).
-const LEAP: float = 5.0
+const LEAP: float = 9.0
 const C_HURT := Color("#ff4a4a")
 const C_CHILL := Color("#8fd8ff")
 const C_BURN := Color("#ff8a2a")
@@ -28,10 +29,21 @@ const SP_HP: StringName = &"hp"
 const SP_ARMOR: StringName = &"armor"
 const SP_LAG: StringName = &"lag"
 const SP_POWER: StringName = &"power"
-## Las piezas pequeñas no se dibujan más allá (m): son muchos.
+## Más allá (m) no se le mueven los ojos: son muchos.
 const DETAIL_END: float = 52.0
+## A partir de estas distancias (m), el cuerpo se anima a saltos de tantos segundos.
+const FAR_FROM: PackedFloat32Array = [15.0, 32.0]
+const FAR_EVERY: PackedFloat32Array = [0.03, 0.055]
+## Momento de la animación en que pega (los golpes de siempre y el que le da al mago).
+const HIT_AT: float = 0.55
+## Un saltito: entre estas partes de la vuelta va por el aire; en el suelo avanza `HOP_DRAG` veces
+## la media.
+const HOP_UP: float = 0.2
+const HOP_DOWN: float = 0.9
+const HOP_DRAG: float = 0.25
+## Lo alto (m) que salta la muralla un jefe que entra en el patio.
+const WALL_HOP: float = 7.5
 
-static var _glow_mat: ShaderMaterial
 static var _bar_mat: ShaderMaterial
 static var _bar_mesh: QuadMesh
 
@@ -46,6 +58,8 @@ var life_id: int = 0
 ## Reventó contra la puerta (no lo mató nadie): no suelta maná.
 var spent: bool = false
 
+## El cuerpo que lleva puesto.
+var shell: FoeBody
 ## El último golpe se lo dio el castillo.
 var by_castle: bool = false
 var _horde: Horde
@@ -65,23 +79,29 @@ var _shove := Vector3.ZERO
 var _spread := Vector3.ZERO
 var _hurt_t: float = 0.0
 var _swing_t: float = -1.0
-var _bump_t: float = 0.0
 var _lag: float = 1.0
 var _was_tinted: bool = false
-var _flap: float = 0.0
 ## Cuartos de vida que ya ha perdido (los jefes llaman a los suyos en cada uno).
 var _quarters: int = 0
 var _roar_t: float = 0.0
-var _arm_rot: float = 0.0
-var _arm_to: float = 0.0
-var _wing_open: float = 0.0
 var _glow_power: float = 1.0
-## Todas las piezas propias de su modelo cuelgan de aquí.
-var _kit: Node3D
-var _armor_mi: MeshInstance3D
-var _glow_mi: MeshInstance3D
-var _wings: Array[MeshInstance3D] = []
-var _arms: Array[MeshInstance3D] = []
+var _power_was: float = -1.0
+## Animación que toca en este fotograma y las vueltas que da.
+var _act: StringName = &"idle"
+var _turns: float = 0.0
+## Lo que lleva sin animarse (los de lejos van a saltos).
+var _far_dt: float = 0.0
+var _far_turns: float = 0.0
+## El golpe al mago: por dónde va (-1 = no está pegando), cuándo puede repetir, desde dónde se
+## lanzó y si le escupe en vez de tocarlo.
+var _claw_t: float = -1.0
+var _claw_cool: float = 0.0
+var _claw_from := Vector3.ZERO
+var _claw_far: bool = false
+var _step_foot: int = 0
+var _call_t: float = 0.0
+var _tint_was := Color(-1, 0, 0, 0)
+var _flash_was: float = -1.0
 var _bar: MeshInstance3D
 
 
@@ -90,23 +110,11 @@ func setup(herd: CritterHerd, index: int) -> void:
 	_horde = herd as Horde
 	_hitbox.set_meta(&"foe", self)
 	_hitbox.set_meta(&"mother_crystal", _horde.target)
-	if _glow_mat == null:
-		_glow_mat = ShaderMaterial.new()
-		_glow_mat.shader = GLOW_SHADER
+	if _bar_mat == null:
 		_bar_mat = ShaderMaterial.new()
 		_bar_mat.shader = BAR_SHADER
 		_bar_mesh = QuadMesh.new()
 		_bar_mesh.size = Vector2(1.0, 0.16)
-	_kit = Node3D.new()
-	_kit.name = "Kit"
-	_model.add_child(_kit)
-	_armor_mi = _mesh_child(_kit, "Armor", herd.body_material)
-	_glow_mi = _mesh_child(_kit, "Glow", _glow_mat)
-	_glow_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for side: String in ["R", "L"]:
-		_wings.append(_mesh_child(_kit, "Wing" + side, herd.body_material))
-		_arms.append(_mesh_child(_kit, "Arm" + side, herd.body_material))
-	_tintables.append_array([_armor_mi] + _wings + _arms)
 	_bar = MeshInstance3D.new()
 	_bar.name = "Bar"
 	_bar.mesh = _bar_mesh
@@ -114,10 +122,11 @@ func setup(herd: CritterHerd, index: int) -> void:
 	_bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_bar.custom_aabb = AABB(Vector3(-1.5, -1, -1.5), Vector3(3, 2, 3))
 	add_child(_bar)
-	for m: MeshInstance3D in _pupils + _glints + _lids + _stalks:
-		m.visibility_range_end = DETAIL_END
-	for m: MeshInstance3D in _leg_mis + _scleras + _stalks:
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Su cuerpo se lo presta la horda al salir.
+func _build_body(_herd_ref: CritterHerd) -> void:
+	pass
 
 
 ## Sale por el camino `p_road` con `p_hp` de vida.
@@ -142,16 +151,21 @@ func march(p_foe: FoeDef, p_road: int, p_hp: float, at: Vector3) -> void:
 	_lag = 1.0
 	_quarters = 0
 	_roar_t = 0.0
-	_arm_rot = 0.0
-	_wing_open = 0.0
 	_glow_power = 1.0
+	_power_was = -1.0
+	_claw_t = -1.0
+	_claw_cool = _rng.randf_range(0.2, 0.8)
+	_call_t = _rng.randf_range(1.0, 7.0)
+	_wear(foe.critter)
 	_lane = 0.0 if foe.is_boss else _rng.randf_range(-LANE_MAX, LANE_MAX)
 	spawn(foe.critter, at, false, Vector3.ZERO)
+	# Un gigante suelta trozos de gigante.
+	gore_size = foe.critter.size * minf(foe.scale, 4.0)
 	_hitbox.collision_layer = LAYER | (1 << 1)
 	_shape.radius = rig.hit_radius * foe.scale
 	(_hitbox.get_child(0) as Node3D).position = rig.hit_center * foe.scale
-	_kit.visible = true
-	_armor_mi.visible = rig.armor != null and armor > 0.0
+	if shell.armor:
+		shell.armor.visible = armor > 0.0
 	_set_state(State.MOVE, 1.0e9)
 	if flying():
 		global_position.y += FLY_Y
@@ -159,24 +173,33 @@ func march(p_foe: FoeDef, p_road: int, p_hp: float, at: Vector3) -> void:
 	_apply_pose(0.0)
 
 
-## Las piezas propias de su modelo: armadura, brasas, alas y brazos.
+## Se pone el cuerpo de la especie (y devuelve el que llevara puesto).
+func _wear(p_def: CritterDef) -> void:
+	_undress()
+	shell = _horde.take_body(p_def)
+	_tint_was = Color(-1, 0, 0, 0)
+	_model.add_child(shell)
+	shell.act(&"walk", 0.0, true)
+	shell.tick(0.01, _rng.randf())
+
+
+func _undress() -> void:
+	if shell:
+		_model.remove_child(shell)
+		_horde.give_body(shell)
+		shell = null
+
+
+func hide_now() -> void:
+	super()
+	_undress()
+
+
 func _set_species(p_def: CritterDef) -> void:
-	super(p_def)
-	_armor_mi.mesh = rig.armor
-	_glow_mi.mesh = rig.glow
-	_glow_mi.visible = rig.glow != null
-	_fit(_wings, rig.wings, rig.wing_pos)
-	_fit(_arms, rig.arms, rig.arm_pos)
-
-
-## `at.x` dice de qué lado es la pieza: hay quien sólo trae un brazo suelto.
-func _fit(nodes: Array[MeshInstance3D], meshes: Array[ArrayMesh], at: PackedVector3Array) -> void:
-	for i: int in nodes.size():
-		nodes[i].visible = i < meshes.size()
-		nodes[i].rotation = Vector3.ZERO
-		if nodes[i].visible:
-			nodes[i].mesh = meshes[i]
-			nodes[i].position = at[i]
+	def = p_def
+	rig = CritterRig.for_def(def)
+	_eye_count = mini(rig.eye_pos.size(), MAX_EYES)
+	_fit_hitbox()
 
 
 func flying() -> bool:
@@ -188,14 +211,12 @@ func ranged() -> bool:
 	return foe.attack in [FoeDef.Attack.SPIT, FoeDef.Attack.THROW, FoeDef.Attack.BREATH]
 
 
-## De dónde le sale lo que echa por la boca.
-func mouth_at() -> Vector3:
-	return _mouth.global_position
+func eye_position(i: int) -> Vector3:
+	return shell.eye_at(i)
 
 
-## La cuchara de la catapulta.
-func sling_at() -> Vector3:
-	return _arms[0].global_transform * Vector3(0.0, 0.1, 0.36) if _arms[0].visible else center()
+func _eye_basis(i: int) -> Basis:
+	return shell.eye_basis(i)
 
 
 func body_radius() -> float:
@@ -240,8 +261,9 @@ func hurt(
 		took = amount * 0.5
 		if armor <= 0.0:
 			armor = 0.0
-			_armor_mi.visible = false
-			_horde.armor_off(self, _armor_mi)
+			if shell.armor:
+				_horde.armor_off(self, shell.armor)
+				shell.armor.visible = false
 	if not castle:
 		took = maxf(took, 1.0)
 	var had: float = hp
@@ -253,6 +275,8 @@ func hurt(
 	_hurt_t = 0.16
 	_jig_v -= clampf(took / max_hp * 14.0, 1.2, 6.0)
 	_kick_pupils(0.7)
+	if hp > 0.0 and (not foe.is_boss or took > max_hp * 0.02):
+		_horde.cries.play(self, FoeVoices.Kind.HURT)
 	_show_bar()
 	if foe.is_boss and hp > 0.0:
 		_call_help()
@@ -273,6 +297,7 @@ func _call_help() -> void:
 	_quarters = q
 	_roar_t = 1.1
 	_swing_t = -1.0
+	_claw_t = -1.0
 	_hit_t = maxf(_hit_t, 1.2)
 	_horde.boss_roar(self)
 
@@ -327,12 +352,13 @@ func tick(delta: float, cam: Vector3, player: Vector3) -> void:
 	_t += delta
 	_state_t += delta
 	_reset_pose()
+	_do(&"idle", delta)
 	if state == State.DOOMED:
 		_tick_doomed()
-		_kit.visible = _body.visible
 		if _state_t >= _dur:
 			_horde.burst(self)
 			return
+		_do(&"flail", delta)
 		_tick_blink(delta)
 		_tick_eyes(delta, cam)
 		_apply_pose(delta)
@@ -340,36 +366,57 @@ func tick(delta: float, cam: Vector3, player: Vector3) -> void:
 	_tick_afflictions(delta)
 	if not is_alive():
 		return
-	var near: bool = global_position.distance_squared_to(cam) < DETAIL_END * DETAIL_END
 	if _freeze_t <= 0.0:
-		if _stun_t > 0.0:
-			_roll = sin(_t * 9.0) * 0.2
-			_cross_eyed = 1.0
-			_mouth_open = 1.8
-		else:
-			if _roar_t > 0.0:
-				_tick_roar(delta)
-			else:
-				_think(delta)
-			_bump(delta, player)
+		_act_out(delta, player)
+		if not is_alive():
+			return
 		_yaw = lerp_angle(_yaw, _target_yaw, minf(delta * 6.0, 1.0))
 		rotation.y = _yaw
-		if near:
+		# Un gigante se ve de cerca desde más lejos.
+		var far2: float = global_position.distance_squared_to(cam) / (foe.scale * foe.scale)
+		if far2 < DETAIL_END * DETAIL_END:
 			_tick_blink(delta)
 			_look_player = global_position.distance_squared_to(player) < 400.0
 			_tick_eyes(delta, cam)
-		_apply_pose(delta)
+		_animate(delta, far2)
 	_slide(delta)
 	_paint()
 	_lag = maxf(hp / max_hp, _lag - delta * 0.5)
 	if _bar.visible:
 		_bar.set_instance_shader_parameter(SP_LAG, _lag)
-	if _glow_mi.visible:
-		var p: float = _glow_power
-		if foe.attack == FoeDef.Attack.BLAST:
-			# La mecha parpadea más deprisa cuanto más cerca está de reventar.
-			p = 1.5 + 0.9 * sin(_t * (34.0 if _swing_t >= 0.0 else 14.0))
-		_glow_mi.set_instance_shader_parameter(SP_POWER, p)
+
+
+## Lo que hace ahora: dar vueltas aturdido, bramar, pegarle al mago o ir a lo suyo.
+func _act_out(delta: float, player: Vector3) -> void:
+	if _stun_t > 0.0:
+		_claw_t = -1.0
+		_do(&"stun", delta)
+		_cross_eyed = 1.0
+		_mouth_open = 1.8
+		if flying():
+			_move(Vector3.ZERO)
+	elif _roar_t > 0.0:
+		_tick_roar(delta)
+	elif not _claw(delta, player):
+		_think(delta)
+		_chatter(delta)
+
+
+## La animación `id`, a su ritmo (los pasos y los golpes ponen el suyo).
+func _do(id: StringName, delta: float) -> void:
+	_act = id if shell.has(id) else &"idle"
+	_turns = delta / shell.clip_sec(_act)
+
+
+## Lo que brilla solo: la mecha parpadea más deprisa cuanto más cerca está de reventar.
+func _glow(delta: float) -> void:
+	_glow_power = lerpf(_glow_power, 1.0, minf(delta * 3.0, 1.0))
+	var p: float = _glow_power
+	if foe.attack == FoeDef.Attack.BLAST:
+		p = 1.5 + 0.9 * sin(_t * (34.0 if _swing_t >= 0.0 else 14.0))
+	if absf(p - _power_was) > 0.05:
+		_power_was = p
+		shell.paint(SP_POWER, p)
 
 
 func _tick_afflictions(delta: float) -> void:
@@ -419,6 +466,14 @@ func _think(delta: float) -> void:
 		_attack_or_wait()
 		return
 	_walk(to, delta)
+
+
+## De vez en cuando suelta su gruñido (la horda sólo deja sonar a los más cercanos).
+func _chatter(delta: float) -> void:
+	_call_t -= delta
+	if _call_t <= 0.0:
+		_call_t = _rng.randf_range(4.0, 11.0)
+		_horde.cries.play(self, FoeVoices.Kind.CALL)
 
 
 ## Adónde va ahora: a su sitio delante de la puerta; con la puerta rota, por dentro hasta la torre.
@@ -478,7 +533,8 @@ func _far_stand() -> float:
 
 
 func _attack_or_wait() -> void:
-	_breathe()
+	if flying():
+		_move(Vector3.ZERO)
 	var face: Vector3 = -global_position
 	if not _inside and not flying():
 		face = -FortLayout.road_dir(road)
@@ -486,12 +542,19 @@ func _attack_or_wait() -> void:
 	if _hit_t <= 0.0:
 		_swing_t = 0.0
 		_marks = 0
+		shell.act(&"attack", 0.12, true)
+		_horde.cries.play(self, FoeVoices.Kind.ATTACK)
 
 
 ## El golpe: coge aire, se lanza y rebota. Los jefes, cada uno a su manera.
 func _swing(delta: float) -> void:
-	_swing_t += delta * (0.6 if _slow_t > 0.0 else 1.0)
+	var dt: float = delta * (0.6 if _slow_t > 0.0 else 1.0)
+	_swing_t += dt
 	var k: float = _swing_t / foe.swing_sec
+	_act = &"attack"
+	_turns = dt / foe.swing_sec
+	if flying():
+		_move(Vector3.ZERO)
 	match foe.attack:
 		FoeDef.Attack.SLAM:
 			_pose_slam(k)
@@ -509,92 +572,61 @@ func _swing(delta: float) -> void:
 
 
 func _pose_hit(k: float) -> void:
-	if k < 0.55:
-		var u: float = k / 0.55
-		_lean_z = 0.3 * u
-		_pitch = 0.3 * u
-		_sy = 1.0 - 0.18 * u
-		_sx = 1.0 + 0.1 * u
+	if k < HIT_AT:
 		_bulge_to = 1.2
-		_arm_to = foe.arm_windup
+		_mouth_open = 1.0 + 0.8 * k / HIT_AT
 		return
-	_arm_to = foe.arm_hit
+	_mouth_open = lerpf(2.6, 1.0, clampf((k - HIT_AT) / (1.0 - HIT_AT), 0.0, 1.0))
 	if _once(1):
-		_arm_rot = foe.arm_hit
 		_strike()
-		if not is_alive():
-			return
-	var v: float = clampf((k - 0.55) / 0.45, 0.0, 1.0)
-	_lean_z = lerpf(-0.55, 0.0, v)
-	_pitch = lerpf(-0.4, 0.0, v)
-	_sy = lerpf(1.12, 1.0, v)
-	_mouth_open = lerpf(2.2, 1.0, v)
 
 
 ## Se aplasta, salta hasta tapar el sol y cae a plomo.
 func _pose_slam(k: float) -> void:
 	if k < 0.38:
 		var u: float = smoothstep(0.0, 0.38, k)
-		_sy = 1.0 - 0.34 * u
-		_sx = 1.0 + 0.2 * u
-		_sz = _sx
+		_sy = 1.0 - 0.22 * u
+		_sx = 1.0 + 0.14 * u
 		_roll = sin(_t * 40.0) * 0.02 * u
-		_bulge_to = 1.35
-		_arm_to = foe.arm_windup
+		_bulge_to = 1.2
 	elif k < 0.72:
 		var u: float = (k - 0.38) / 0.34
 		_py = LEAP / foe.scale * sin(PI * u)
-		_sy = 1.2 - 0.1 * u
-		_sx = 0.9
-		_sz = 0.9
+		_sy = 1.14 - 0.08 * u
+		_sx = 0.93
 		_mouth_open = 2.9
-		_arm_to = foe.arm_windup
 		if _once(1):
 			_horde.voices.play(CritterVoices.Kind.BOING, center(), 4.0, 0.45)
 	else:
 		if _once(2):
-			_jig_v = -9.0
-			_arm_rot = foe.arm_hit
+			_jig_v = -7.0
 			_strike()
-		_arm_to = foe.arm_hit
-		_sy = lerpf(0.72, 1.0, (k - 0.72) / 0.28)
-		_sx = lerpf(1.18, 1.0, (k - 0.72) / 0.28)
-		_sz = _sx
+		var u: float = (k - 0.72) / 0.28
+		_sy = lerpf(0.8, 1.0, u)
+		_sx = lerpf(1.12, 1.0, u)
+	_sz = _sx
 
 
 ## Tensa la catapulta de la torre, esconde los ojos y la suelta.
 func _pose_throw(k: float) -> void:
-	if k < 0.55:
-		_arm_to = foe.arm_windup
-		_pitch = -0.05 * k
+	if k < HIT_AT:
 		_blink_force = 0.6
-		return
-	_arm_to = foe.arm_hit if k < 0.8 else 0.0
-	if k > 0.6 and _once(1):
-		_arm_rot = foe.arm_hit
-		_jig_v = -3.0
+	elif k > 0.6 and _once(1):
+		_jig_v = -2.0
 		_strike()
 
 
 ## Se yergue con las alas abiertas y el pecho encendido, y suelta el chorro.
 func _pose_breath(k: float) -> void:
-	_wing_open = minf(_wing_open + 0.05, 1.0)
 	if k < 0.34:
-		var u: float = smoothstep(0.0, 0.34, k)
-		_pitch = 0.16 * u
-		_lean_z = 0.5 * u
-		_sy = 1.0 + 0.06 * u
-		_glow_power = 1.0 + 4.0 * u
-		_arm_to = foe.arm_windup
+		_glow_power = 1.0 + 4.0 * smoothstep(0.0, 0.34, k)
+		_mouth_open = 1.6
 		if _once(1):
 			_horde.inhale(self)
 		return
-	_arm_to = foe.arm_hit
-	_pitch = -0.12 + 0.02 * sin(_t * 31.0)
-	_lean_z = -0.4
-	_mouth_open = 2.9
 	_glow_power = 4.0
 	if k < 0.92:
+		_mouth_open = 2.9
 		_horde.breathe(self, _at_keep(), _once(2))
 
 
@@ -605,13 +637,9 @@ func _at_keep() -> bool:
 ## El bramido: brazos arriba, alas abiertas y a temblar.
 func _tick_roar(delta: float) -> void:
 	_roar_t -= delta
+	_do(&"roar", delta)
 	_mouth_open = 2.9
-	_sy = 1.08 + 0.03 * sin(_t * 44.0)
-	_roll = sin(_t * 38.0) * 0.03
-	_pitch = 0.14
-	_bulge_to = 1.4
-	_arm_to = foe.arm_windup
-	_wing_open = minf(_wing_open + delta * 6.0, 1.0)
+	_bulge_to = 1.2
 	_glow_power = 3.0
 
 
@@ -627,42 +655,48 @@ func _walk(to: Vector3, delta: float) -> void:
 	var dist: float = to.length()
 	var dir: Vector3 = to / maxf(dist, 0.001)
 	_target_yaw = atan2(-dir.x, -dir.z)
-	var speed: float = foe.speed * (_slow if _slow_t > 0.0 else 1.0)
-	var step: float = speed * delta
-	# El paso se ve a la velocidad a la que va, sin patinar.
-	var beat: float = delta * speed / maxf(foe.scale, 0.6)
-	if flying():
-		_py = 0.0
-		_pitch = -0.22
-	elif def.gait == CritterDef.Gait.HOP:
-		_cycle += beat * 0.55
-		var c: float = fmod(_cycle, 1.0)
-		if c < 0.22:
-			_sy = 1.0 - 0.22 * sin(PI * c / 0.22)
-			_sx = 1.0 + 0.11 * sin(PI * c / 0.22)
-			step *= 0.35
-		else:
-			var u: float = (c - 0.22) / 0.78
-			_py = def.hop_height * sin(PI * u)
-			_sy = 1.0 + 0.14 * cos(PI * u)
-			_sx = 1.0 - 0.06 * cos(PI * u)
-			_legs_swing = -0.5 * cos(PI * u)
-			step *= 1.18
-		_sz = _sx
-		if c < 0.1 and fmod(_cycle - beat * 0.55, 1.0) > 0.5:
+	var step: float = foe.speed * (_slow if _slow_t > 0.0 else 1.0) * delta
+	_do(&"walk", delta)
+	if not flying():
+		# Las patas van a lo que avanza: los pies no patinan.
+		_turns = step / (shell.stride * foe.scale)
+	if def.gait == CritterDef.Gait.HOP:
+		step *= _hop(dist)
+	elif not flying():
+		_footsteps()
+	_move(dir * minf(step, dist) + _spread * delta)
+
+
+## A saltos: apenas avanza mientras toca el suelo. Devuelve cuánto corre en este fotograma.
+func _hop(dist: float) -> float:
+	var c: float = shell.phase() if shell.action == &"walk" else 0.0
+	if c < HOP_UP or c > HOP_DOWN:
+		if _step_foot == 1:
+			_step_foot = 0
 			_jig_v -= 3.0
 			_horde.stomp(self)
-	else:
-		_phase += beat * (9.0 if def.gait == CritterDef.Gait.WADDLE else 7.0)
-		_roll = sin(_phase) * (0.15 if def.gait == CritterDef.Gait.WADDLE else 0.05)
-		_py = absf(sin(_phase)) * 0.06
-		_legs_swing = sin(_phase) * 0.8
-		if def.gait == CritterDef.Gait.SLIDE:
-			_sz = 1.0 + 0.14 * sin(_phase)
-			_sy = 1.0 - 0.07 * sin(_phase)
-		if foe.is_boss and signf(sin(_phase)) != signf(sin(_phase - beat * 9.0)):
-			_horde.stomp(self)
-	_move(dir * minf(step, dist) + _spread * delta)
+		return HOP_DRAG
+	_step_foot = 1
+	var high: float = def.hop_height
+	if foe.is_boss:
+		# Un jefe que entra en el patio pasa por encima de la muralla, no a través.
+		var out: float = Vector2(global_position.x, global_position.z).length()
+		if absf(out - FortLayout.APOTHEM) < body_radius() + 2.0:
+			high = maxf(high, WALL_HOP / foe.scale)
+	_py = high * sin(PI * (c - HOP_UP) / (HOP_DOWN - HOP_UP)) * minf(dist, 1.0)
+	var on_floor: float = 1.0 - (HOP_DOWN - HOP_UP)
+	return (1.0 - HOP_DRAG * on_floor) / (1.0 - on_floor)
+
+
+## Una pisada cada vez que apoya un pie (la babosa, cada vez que le pasa la onda).
+func _footsteps() -> void:
+	if shell.action != &"walk":
+		return
+	var feet: float = 1.0 if def.gait == CritterDef.Gait.SLIDE else 2.0
+	var foot: int = floori(shell.phase() * feet)
+	if foot != _step_foot:
+		_step_foot = foot
+		_horde.stomp(self)
 
 
 func _move(by: Vector3) -> void:
@@ -695,49 +729,159 @@ func set_spread(v: Vector3) -> void:
 	_spread = v
 
 
-## Pegado al mago: empujón y Reserva que se escapa.
-func _bump(delta: float, player: Vector3) -> void:
-	_bump_t -= delta
-	if _bump_t > 0.0 or flying():
+# --- Contra el mago -------------------------------------------------------------------------
+
+
+## Si el mago se le arrima, se vuelve, avisa con un gesto y un gruñido, y le pega. Devuelve si está
+## en ello (mientras tanto no marcha ni golpea la puerta).
+func _claw(delta: float, player: Vector3) -> bool:
+	_claw_cool -= delta
+	if _claw_t < 0.0:
+		if _claw_cool > 0.0 or _swing_t >= 0.0 or not _reaches(player):
+			return false
+		_claw_t = 0.0
+		_marks = 0
+		_claw_from = global_position
+		_claw_far = foe.claw_range > 0.0 and _gap(player) > foe.claw_reach
+		shell.act(&"claw", 0.1, true)
+		_horde.cries.play(self, FoeVoices.Kind.ATTACK, true)
+	var dt: float = delta * (0.6 if _slow_t > 0.0 else 1.0)
+	_claw_t += dt
+	var k: float = _claw_t / foe.claw_sec
+	_act = &"claw"
+	_turns = dt / foe.claw_sec
+	if k < HIT_AT:
+		var to: Vector3 = player - global_position
+		_target_yaw = atan2(-to.x, -to.z)
+		_bulge_to = 1.25
+	_mouth_open = 1.0 + 1.9 * sin(PI * clampf(k, 0.0, 1.0))
+	if flying():
+		_dive(k, player)
+	if k >= HIT_AT and _once(1):
+		_claw_hit(player)
+	if k >= 1.0:
+		_claw_t = -1.0
+		_claw_cool = foe.claw_every
+	return true
+
+
+## Lo que le falta (m) para tocar al mago.
+func _gap(player: Vector3) -> float:
+	return (player + Vector3.UP * 0.9).distance_to(center()) - body_radius()
+
+
+## Lo tiene a tiro y no hay muralla de por medio.
+func _reaches(player: Vector3) -> bool:
+	if foe.claw_damage <= 0.0 or _gap(player) > maxf(foe.claw_reach, foe.claw_range):
+		return false
+	if foe.is_boss or flying():
+		return true
+	# Con el mago en el patio y él fuera, la puerta y la muralla lo tapan.
+	var hidden: bool = player.y < FortLayout.WALK_Y - 1.0 and FortLayout.inside_by(player) > 0.0
+	return not hidden or FortLayout.inside_by(global_position) > 0.0
+
+
+## El que vuela se lanza en picado a por él y vuelve a su altura.
+func _dive(k: float, player: Vector3) -> void:
+	var u: float = smoothstep(0.15, HIT_AT, k) * (1.0 - smoothstep(HIT_AT, 1.0, k))
+	var low: Vector3 = player + Vector3.UP * 0.4
+	low += (_claw_from - low).normalized() * (body_radius() + 0.4)
+	global_position = _claw_from.lerp(low, u)
+
+
+func _claw_hit(player: Vector3) -> void:
+	_kick_pupils(1.0)
+	if foe.attack == FoeDef.Attack.BLAST:
+		# La bomba se lleva por delante al mago y a los suyos.
+		_horde.mage.hit(center(), foe.claw_push, foe.claw_damage)
+		expire(Flavor.FIRE)
 		return
-	var d: Vector3 = player - global_position
-	if absf(d.y) < 1.6 and Vector2(d.x, d.z).length() < body_radius() + 0.75:
-		_bump_t = BUMP_SEC
-		_jig_v += 5.0
-		_horde.bump_player(self)
+	if _claw_far and not flying():
+		_horde.spit_at(self, player)
+		return
+	# El que se aparta a tiempo se libra.
+	if _gap(player) <= foe.claw_reach * 1.25 + 0.3:
+		_horde.mage.hit(center(), foe.claw_push, foe.claw_damage)
+	if foe.is_boss:
+		_horde.stomp(self, 0.8)
 
 
-## Alas y brazos: los que vuelan aletean; el dragón las lleva plegadas y las abre para impresionar.
-func _tick_limbs(delta: float) -> void:
-	if not rig.wings.is_empty():
-		var fold: float = 0.0
-		var beat: float = 0.75
-		if flying():
-			_flap += delta * (18.0 if _swing_t < 0.0 else 9.0)
-		else:
-			_flap += delta * lerpf(1.6, 7.0, _wing_open)
-			fold = lerpf(1.05, 0.1, smoothstep(0.0, 1.0, _wing_open))
-			beat = lerpf(0.06, 0.4, _wing_open)
-			_wing_open = maxf(0.0, _wing_open - delta * 0.8)
-		var a: float = sin(_flap) * beat
-		_wings[0].rotation = Vector3(0.0, -fold, a)
-		_wings[1].rotation = Vector3(0.0, fold, -a)
-	if not rig.arms.is_empty():
-		_arm_rot = lerpf(_arm_rot, _arm_to, minf(delta * 13.0, 1.0))
-		var walk: float = 0.0 if foe.attack == FoeDef.Attack.THROW else _legs_swing * 0.4
-		_arms[0].rotation.x = _arm_rot + walk
-		_arms[1].rotation.x = _arm_rot - walk
-	_arm_to = 0.0
-	_glow_power = lerpf(_glow_power, 1.0, minf(delta * 3.0, 1.0))
+# --- El cuerpo ------------------------------------------------------------------------------
+
+
+## Los de cerca, en cada fotograma; los de lejos, a saltos: a esa distancia no se nota.
+func _animate(delta: float, far2: float) -> void:
+	_far_dt += delta
+	_far_turns += _turns
+	var wait: float = 0.0
+	for i: int in FAR_FROM.size():
+		if far2 > FAR_FROM[i] * FAR_FROM[i]:
+			wait = FAR_EVERY[i]
+	if _far_dt < wait and _act == shell.action:
+		_place()
+		return
+	_apply_pose(_far_dt)
 
 
 func _apply_pose(delta: float) -> void:
-	super(delta)
-	if foe == null or _frozen:
+	if shell == null:
 		return
-	_tick_limbs(delta)
-	_model.scale *= foe.scale
-	_model.position *= foe.scale
+	if state == State.DOOMED:
+		_far_turns = _turns
+	_glow(delta)
+	if _frozen:
+		_model.position.x = _lean_z
+		return
+	# Muelle de gelatina encima de la animación (pasos cortos: los de lejos van a saltos).
+	var dt: float = minf(delta, 0.04)
+	_jig_v += (-_jig * JIG_K - _jig_v * JIG_DAMP) * dt
+	_jig += _jig_v * dt
+	_place()
+	shell.act(_act, 0.18)
+	shell.tick(delta, _far_turns)
+	_far_dt = 0.0
+	_far_turns = 0.0
+	shell.mouth((_mouth_open - 1.0) / 1.9)
+	_tick_drag(delta)
+
+
+func _place() -> void:
+	var j: float = clampf(_jig, -0.3, 0.4) * (0.4 if foe.is_boss else 0.7)
+	var k: float = foe.scale
+	_model.position = Vector3(0.0, _py, _lean_z) * k
+	_model.rotation = Vector3(_pitch, 0.0, _roll)
+	_model.scale = Vector3(_sx * (1.0 - j * 0.5), _sy * (1.0 + j), _sz * (1.0 - j * 0.5)) * k
+
+
+func _paint_body(param: StringName, value: Variant) -> void:
+	if shell:
+		shell.paint(param, value)
+
+
+func _show_bones(on: bool) -> void:
+	if shell:
+		shell.show_bones(on)
+
+
+func _set_tint(c: Color, flash: float) -> void:
+	if shell == null or (c == _tint_was and is_equal_approx(flash, _flash_was)):
+		return
+	_tint_was = c
+	_flash_was = flash
+	shell.paint(SP_TINT, c)
+	shell.paint(SP_FLASH, flash)
+
+
+func _pose_lids(closed: float) -> void:
+	# Con los ojos fuera, los párpados se retiran; si no, siguen un poco a la pupila.
+	var fear: float = clampf((_bulge - 1.0) / 0.4, 0.0, 1.0)
+	for i: int in _eye_count:
+		var open: float = lerpf(def.lid_open_deg + _pupil[i].y * 22.0, 88.0, fear)
+		shell.eye(i, _pupil[i], _bulge, _pupil_scale, open, closed)
+
+
+func _place_pupil(_i: int) -> void:
+	pass
 
 
 func _show_bar() -> void:
@@ -746,6 +890,6 @@ func _show_bar() -> void:
 	if not on:
 		return
 	_bar.position = Vector3(0.0, (rig.height + 0.45) * foe.scale, 0.0)
-	_bar.scale = Vector3.ONE * (2.4 if foe.is_boss else clampf(foe.scale, 0.9, 1.6))
+	_bar.scale = Vector3.ONE * (5.0 if foe.is_boss else clampf(foe.scale, 1.0, 2.0))
 	_bar.set_instance_shader_parameter(SP_HP, clampf(hp / max_hp, 0.0, 1.0))
 	_bar.set_instance_shader_parameter(SP_ARMOR, armor / armor_max if armor_max > 0.0 else 0.0)

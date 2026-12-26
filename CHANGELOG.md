@@ -2,6 +2,31 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-26 · La horda, rehecha: más grande, con voz y con ganas de pegarte
+
+**Qué cambia** (pedido del equipo: "una pasada de calidad a los monstruos, que tengan sonidos, te puedan atacar si te acercas
+demasiado, tengan mejor animación de movimiento", "los bosses en especial deben ser enormes").
+
+- **Los diez modelos son nuevos**, con esqueleto: una sola piel que se dobla, en vez de piezas sueltas. Cada especie tiene su forma
+  de andar, atacar, marearse y salir por los aires, y el paso va a la par de lo que avanza: no patinan.
+- **Más grandes**: los normales, entre 1,4 y 1,65 veces el tamaño de su modelo; el trol, 2,7. **Los tres jefes sobresalen por encima
+  de la muralla**, hacen temblar el suelo al pisar y rugen al llegar.
+- **Tienen voz**: cada especie gruñe al andar, grita al atacar y se queja al recibir. Son 78 sonidos, todos de grabaciones CC0.
+  Sólo suenan los más cercanos.
+- **Si te arrimas, te pegan**: se vuelven, avisan con un gesto y un grito, y sueltan el golpe. Apartarse a tiempo lo evita. Empuja y
+  quita Reserva; sin Reserva, deja aturdido un momento sin poder lanzar. El sapo te escupe desde más lejos, el murciélago se tira en
+  picado y la calabomba revienta. Detrás de la muralla, los de a pie no te alcanzan.
+
+![Los tres jefes ante el castillo](docs/capturas/horda_jefes.jpg)
+![La horda por el camino](docs/capturas/horda_camino.jpg)
+
+**Cuánto cuesta**, con cincuenta a la vez, comparado con lo anterior: 169 llamadas de dibujo (antes 189), 584.000 triángulos (antes
+641.000) y 2,3 ms de código por fotograma (antes 2,4). Se mide con `tests/tools/horde_bench.gd`.
+
+**Cómo se probó:** `defense_smoke` (con casos nuevos del golpe al mago y del tamaño), `defense_spells_smoke`, `critters_smoke`,
+`hardness_reserve_smoke`, el paquete exportado y capturas dentro del castillo.
+**Pendiente:** los FPS del equipo no se pueden medir aquí, sin tarjeta gráfica. Falta jugar los días altos para ver si el tamaño nuevo cambia la dificultad.
+
 ## 2026-12-26 · La primera torreta ya se puede construir en el juego publicado
 
 **Qué cambia** (pedido del equipo: "estoy aquí pero no pasa nada", al lado del haz de luz; y "demasiado IA el texto que sale al

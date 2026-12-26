@@ -1,4 +1,12 @@
 {
+"foe_attack": -13.0,
+"foe_boss": -9.0,
+"foe_call": -15.0,
+"foe_daze": -15.0,
+"foe_hurt": -15.0,
+"foe_mage": -12.0,
+"foe_step": -24.0,
+"foe_stomp": -13.0,
 "amb_arcane_charge_loop": -10.9,
 "amb_autocast_crackle_loop": -21.7,
 "amb_bird_trill_01": -17.8,

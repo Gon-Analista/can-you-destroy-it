@@ -60,6 +60,8 @@ var flavor: Flavor = Flavor.GOO
 var by_player: bool = true
 var explosive: bool = false
 var push := Vector3.ZERO
+## Tamaño de lo que suelta al reventar.
+var gore_size: float = 1.0
 ## Gestos y sustos que ha hecho (para los tests y la demo).
 var emotes_done: int = 0
 var startles: int = 0
@@ -152,6 +154,22 @@ func setup(herd: CritterHerd, index: int) -> void:
 	_model = Node3D.new()
 	_model.name = "Model"
 	add_child(_model)
+	_build_body(herd)
+	_hitbox = StaticBody3D.new()
+	_hitbox.name = "Hitbox"
+	_hitbox.collision_layer = 0
+	_hitbox.collision_mask = 0
+	_hitbox.set_meta(&"critter", self)
+	var col := CollisionShape3D.new()
+	_shape = SphereShape3D.new()
+	col.shape = _shape
+	_hitbox.add_child(col)
+	add_child(_hitbox)
+	hide_now()
+
+
+## Las piezas del cuerpo, los ojos y las patas (los de la horda traen un cuerpo entero: `Foe`).
+func _build_body(herd: CritterHerd) -> void:
 	_body = _mesh_child(_model, "Body", herd.body_material)
 	_xray = _mesh_child(_model, "Xray", herd.body_material)
 	_xray.visible = false
@@ -196,17 +214,6 @@ func setup(herd: CritterHerd, index: int) -> void:
 		_leg_mis.append(_mesh_child(hip, "Mesh", herd.body_material))
 	_tintables = [_body, _stalks[0], _stalks[1], _teeth, _lids[0], _lids[1]]
 	_tintables.append_array(_leg_mis)
-	_hitbox = StaticBody3D.new()
-	_hitbox.name = "Hitbox"
-	_hitbox.collision_layer = 0
-	_hitbox.collision_mask = 0
-	_hitbox.set_meta(&"critter", self)
-	var col := CollisionShape3D.new()
-	_shape = SphereShape3D.new()
-	col.shape = _shape
-	_hitbox.add_child(col)
-	add_child(_hitbox)
-	hide_now()
 
 
 func _mesh_child(parent: Node3D, node_name: String, mat: Material) -> MeshInstance3D:
@@ -230,10 +237,9 @@ func spawn(p_def: CritterDef, at: Vector3, emerge: bool, face: Vector3) -> void:
 	visible = true
 	_hitbox.collision_layer = LAYER
 	_set_tint(Color(1, 1, 1, 0), 0.0)
-	_body.visible = true
-	_xray.visible = false
+	_show_bones(false)
 	_frozen = false
-	_body.set_instance_shader_parameter(SP_BREEZE, 1.0)
+	_paint_body(SP_BREEZE, 1.0)
 	_drag = Vector3.ZERO
 	_drag_v = Vector3.ZERO
 	_last_pos = global_position
@@ -247,7 +253,6 @@ func spawn(p_def: CritterDef, at: Vector3, emerge: bool, face: Vector3) -> void:
 	for i: int in MAX_EYES:
 		_pupil[i] = Vector2.ZERO
 		_pupil_v[i] = Vector2.ZERO
-		_eyes[i].visible = i < _eye_count
 	_set_state(State.EMERGE if emerge else State.IDLE, 0.75 if emerge else _idle_time())
 	_apply_pose(0.0)
 
@@ -580,7 +585,7 @@ func _tick_doomed() -> void:
 		Flavor.FROST:
 			# Congelado al instante: sin moverse (ni los ojos), tiritando al final.
 			_frozen = true
-			_body.set_instance_shader_parameter(SP_BREEZE, 0.0)
+			_paint_body(SP_BREEZE, 0.0)
 			_set_tint(Color(C_ICE, 0.78), 0.04 + 0.12 * k)
 			_lean_z = sin(_t * 70.0) * 0.012 * k
 			if k > 0.5 and _once(2):
@@ -588,11 +593,8 @@ func _tick_doomed() -> void:
 		Flavor.BOLT:
 			# Rayo: parpadea entre el bicho y su esqueleto (rayos X de dibujos animados).
 			var on: bool = int(_state_t * 22.0) % 2 == 0
-			_body.visible = not on
-			_xray.visible = on
+			_show_bones(on)
 			_set_tint(Color(C_CHAR, 0.6 * k), 0.9 if on else 0.0)
-			for i: int in _eye_count:
-				_eyes[i].visible = not on
 			_lean_z = sin(_t * 90.0) * 0.03
 			_bulge_to = 1.5
 			_pupil_to = 0.35
@@ -716,7 +718,19 @@ func _tick_drag(delta: float) -> void:
 	var dt: float = minf(delta, 0.04)
 	_drag_v += ((want - _drag) * DRAG_K - _drag_v * DRAG_DAMP) * dt
 	_drag = (_drag + _drag_v * dt).limit_length(DRAG_MAX * 1.5)
-	_body.set_instance_shader_parameter(SP_DRAG, _drag)
+	_paint_body(SP_DRAG, _drag)
+
+
+func _paint_body(param: StringName, value: Variant) -> void:
+	_body.set_instance_shader_parameter(param, value)
+
+
+## Rayos X: se le ve el esqueleto en vez de la piel y los ojos.
+func _show_bones(on: bool) -> void:
+	_body.visible = not on
+	_xray.visible = on
+	for i: int in _eye_count:
+		_eyes[i].visible = not on
 
 
 func _tick_blink(delta: float) -> void:
@@ -729,6 +743,10 @@ func _tick_blink(delta: float) -> void:
 	var k: float = minf(delta * 12.0, 1.0)
 	_bulge = lerpf(_bulge, _bulge_to, k)
 	_pupil_scale = lerpf(_pupil_scale, _pupil_to, k)
+	_pose_lids(closed)
+
+
+func _pose_lids(closed: float) -> void:
 	# Los párpados: con los ojos fuera se retiran, siguen un poco a la pupila y se cierran.
 	var fear: float = clampf((_bulge - 1.0) / 0.4, 0.0, 1.0)
 	for i: int in _eye_count:
@@ -749,11 +767,9 @@ func _tick_eyes(delta: float, cam: Vector3) -> void:
 			_gaze = Vector2(_rng.randf_range(-0.55, 0.55), _rng.randf_range(-0.35, 0.4))
 	var wob: float = def.eye_wobble
 	for i: int in _eye_count:
-		var eye: Node3D = _eyes[i]
 		var target: Vector2 = _gaze
 		if _look_player:
-			var gb: Basis = eye.global_basis.orthonormalized()
-			var local: Vector3 = ((cam - eye.global_position) * gb).normalized()
+			var local: Vector3 = ((cam - eye_position(i)) * _eye_basis(i)).normalized()
 			target = Vector2(local.x, local.y)
 		if _cross_eyed > 0.0:
 			var inward: float = 0.5 if i == 0 else -0.5
@@ -765,6 +781,10 @@ func _tick_eyes(delta: float, cam: Vector3) -> void:
 		_pupil_v[i] += acc * delta
 		_pupil[i] = (_pupil[i] + _pupil_v[i] * delta).limit_length(PUPIL_MAX + 0.08)
 		_place_pupil(i)
+
+
+func _eye_basis(i: int) -> Basis:
+	return _eyes[i].global_basis.orthonormalized()
 
 
 func _place_pupil(i: int) -> void:
@@ -811,6 +831,7 @@ func _on_ground(p: Vector3) -> Vector3:
 ## Pone las mallas y los anclajes de otra especie (al reciclarlo del pool).
 func _set_species(p_def: CritterDef) -> void:
 	def = p_def
+	gore_size = def.size
 	rig = CritterRig.for_def(def)
 	_body.mesh = rig.body
 	_xray.mesh = rig.xray
@@ -842,5 +863,9 @@ func _set_species(p_def: CritterDef) -> void:
 		if on:
 			_legs[i].position = rig.leg_pos[i]
 			_leg_mis[i].mesh = rig.leg
+	_fit_hitbox()
+
+
+func _fit_hitbox() -> void:
 	_shape.radius = rig.hit_radius
 	(_hitbox.get_child(0) as CollisionShape3D).position = rig.hit_center
