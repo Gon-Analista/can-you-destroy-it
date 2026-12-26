@@ -31,11 +31,12 @@ puedas decir DOOM para el hechizo final").
 
 - **Se dice el nombre y sale**: las seis Artes, las 21 combinaciones ("¡Bola de Fuego!") y los seis elementos, sin tocar ninguna
   tecla. Las combinaciones toman los elementos y se cargan solas; un clic las suelta antes.
+- **En español o en inglés**, según el idioma del juego ("Fireball!"), y al cambiarlo cambia también la voz (pedido del equipo).
 - **DOOM, dos veces**: la primera avisa y la segunda, antes de 6 segundos, acaba con todo.
-- **Viene apagado**: se enciende en Opciones, Controles. La primera vez baja 54 MB (se ve cuánto lleva). Sólo en Windows.
+- **Viene apagado**: se enciende en Opciones, Controles. La primera vez baja 91 MB (se ve cuánto lleva). Sólo en Windows.
 - **Todo en el PC del jugador**: el sonido no se envía ni se guarda, y sólo se escucha mientras se juega.
 
-**Cómo se probó:** `voice_smoke` y `voice_pack_smoke` (nuevas), también en Windows. Escuchando seguido, 583 de 600 hechizos y dos
+**Cómo se probó:** `voice_smoke` y `voice_pack_smoke` (nuevas), también en Windows. Escuchando seguido, 581 de 600 hechizos en español y el 95 % en inglés, y dos
 que salieron solos en 17 minutos de charla (`docs/voz.md`). El equipo lo probó con su voz y reconoció todos los nombres.
 **Pendiente:** DOOM con voces de verdad; las sintéticas lo dicen raro y se entendió 41 de 72 veces.
 
