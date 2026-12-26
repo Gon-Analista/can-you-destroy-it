@@ -14,6 +14,7 @@ signal landed
 
 const STARS_SHADER: Shader = preload("res://spells/arts/art_stars.gdshader")
 const GLOW_SHADER: Shader = preload("res://fx/hd/hd_glow.gdshader")
+const BEAM_SHADER: Shader = preload("res://spells/arts/star_beam.gdshader")
 const CIRCLE_SHADER: Shader = preload("res://fx/hd/hd_magic_circle.gdshader")
 const RISE_SFX: AudioStream = preload("res://audio/sfx/sfx_star_collapse_01.ogg")
 const NOTE_SFX: AudioStream = preload("res://audio/sfx/sfx_star_place_01.ogg")
@@ -104,7 +105,8 @@ func _ready() -> void:
 	_orb = _glow(0.9, 6.0, 12)
 	_hit = _glow(1.4, 8.0, 12)
 	_aura = _ribbon(2, 8)
-	_beam = _ribbon(4, 11)
+	_beam = _ribbon(2, 11)
+	SpellArt.mat(_beam).shader = BEAM_SHADER
 	_scar = _ribbon(1, 6)
 	var cols := PackedColorArray([Color(2.6, 2.4, 1.6), Color(2.0, 1.4, 0.4), Color(0.4, 0.4, 1.4)])
 	_sparks = HdFx.embers(150, 0.7, cols)
@@ -493,7 +495,7 @@ func _draw_beam(charge: float, fire: float, gone: float) -> void:
 	open *= 1.0 - smoothstep(END_AT, END_AT + 0.25, _t)
 	open *= 1.0 + 0.5 * exp(-(_t - FIRE_AT) * 7.0) + 0.05 * sin(_clock * 47.0)
 	# Al final se hincha: el último empujón antes del estallido.
-	open *= 1.0 + 1.1 * smoothstep(END_AT - 0.4, END_AT, _t)
+	open *= 1.0 + 0.6 * smoothstep(END_AT - 0.4, END_AT, _t)
 	var half: float = _width * BEAM_SHOW * open
 	var pts := PackedVector3Array()
 	for k: int in 17:
@@ -503,12 +505,14 @@ func _draw_beam(charge: float, fire: float, gone: float) -> void:
 	SpellArt.mat(_beam).set_shader_parameter(&"energy", lerpf(0.65, 0.82, flash))
 	SpellArt.draw_ribbon(_aura, pts, half * 1.9, eye, false)
 	SpellArt.mat(_aura).set_shader_parameter(&"clock", _clock)
-	SpellArt.mat(_aura).set_shader_parameter(&"energy", 0.28 * flash)
-	FireGlow.put(self, _tip + (eye - _tip).normalized() * 12.0, 170.0, def.color, 0.55 * open)
+	SpellArt.mat(_aura).set_shader_parameter(&"energy", 0.14 * flash)
+	FireGlow.put(
+		self, _tip + (eye - _tip).normalized() * 12.0, 170.0, def.color, minf(0.55 * open, 0.7)
+	)
 	# Hacia el ojo no se mueve en pantalla, y así la cara del cristal no lo corta.
-	_hit.global_position = _tip.move_toward(eye, minf(half * 1.4, _tip.distance_to(eye) * 0.45))
-	_hit.scale = Vector3.ONE * half * 2.8 * beat
-	(_hit.material_override as ShaderMaterial).set_shader_parameter(&"intensity", 1.8 * flash)
+	_hit.global_position = _tip.move_toward(eye, minf(half * 2.0, _tip.distance_to(eye) * 0.6))
+	_hit.scale = Vector3.ONE * half * 2.2 * beat
+	(_hit.material_override as ShaderMaterial).set_shader_parameter(&"intensity", 1.2 * flash)
 	_sparks.global_position = _hit.global_position
 	if not _sparks.emitting:
 		_sparks.restart()
