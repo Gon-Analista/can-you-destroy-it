@@ -10,7 +10,9 @@ signal foe_left(foe: Foe)
 
 const FROST: ElementDef = preload("res://data/elements/frost.tres")
 const EARTH: ElementDef = preload("res://data/elements/earth.tres")
-const FOE_POOL: int = 46
+const FOE_POOL: int = 56
+## De dónde salen los sueltos (m del centro): el borde del bosque.
+const STRAY_R := Vector2(72.0, 84.0)
 const GLOBS: int = 10
 const GLOB_SEC: float = 0.75
 const BOULDER: PackedScene = preload("res://defense/models/engines.glb")
@@ -266,6 +268,16 @@ func send(def: FoeDef, road: int, at_r: float = FortLayout.SPAWN_R) -> Foe:
 	return f
 
 
+## Sale suelto, de entre los árboles, mirando al castillo desde `angle`.
+func send_stray(def: FoeDef, road: int, angle: float) -> Foe:
+	var f: Foe = _free_foe()
+	if f == null:
+		return null
+	var at := Vector3(sin(angle), 0.0, cos(angle)) * _rng.randf_range(STRAY_R.x, STRAY_R.y)
+	f.march(def, road, maxf(1.0, day_hp * def.hp), at, true)
+	return f
+
+
 ## Se acabó el día (o el castillo): los que quedan revientan solos o se esconden.
 func clear(loud: bool) -> void:
 	for f: Foe in _foes:
@@ -296,6 +308,8 @@ func _push_apart(f: Foe) -> Vector3:
 			d = Vector3(_rng.randf_range(-1, 1), 0.0, _rng.randf_range(-1, 1))
 			l = maxf(d.length(), 0.1)
 		out += d / l * (gap - l) * 3.0
+	if f.stray and StrayPath.loose(p, f.road):
+		return out.limit_length(2.5)
 	# Sobre todo hacia los lados: empujar hacia delante aceleraba a los de cabeza.
 	var side: Vector3 = FortLayout.road_side(f.road)
 	return (side * out.dot(side) + out * 0.25).limit_length(2.5)

@@ -2,6 +2,40 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-26 · El castillo se construye a la vista y la horda llega por todas partes
+
+**Qué cambia** (pedido del equipo: "se necesita una animación al construir", "que [el resumen] quede por encima de tu cursor hasta
+que se vaya y que lo puedas quitar con un clic", "yo no pondría 3 caminos, sino solo 2, más enemigos que no vayan solo por el
+camino, sino sueltos por ahí, que tengas un vuelo por defecto pero mejorable", "para ambos modos de juego pon todos los elementos
+para comprar al mismo precio de nivel 1").
+
+- **Construir se ve**: un sello se dibuja en el suelo, las piedras suben en espiral, la pieza baja y se clava con un golpe de luz,
+  polvo y chispas. Lo tienen las torretas, las runas, las puertas y la torre, también al mejorarlas.
+- **El resumen del día** sale por encima de la mira, con las cuentas una a una y una barra con tu parte del daño. Un clic lo quita y
+  no lanza nada; los clics del primer medio segundo no cuentan, porque son del último hechizo.
+- **Dos caminos en vez de tres** (sur y este). El tercer lado ahora es muralla con su escalera. A una partida empezada se le devuelve
+  la piedra gastada en la puerta y la runa que ya no están.
+- **Más enemigos y muchos sueltos**: del 20 % el primer día a la mitad el último salen de cualquier parte del bosque, rodean
+  la muralla y buscan una puerta. Si te ven en el prado, van a por ti. Caben 50 a la vez.
+- **En la defensa se vuela desde el primer día** (salta dos veces y mantén Espacio); la carga y la velocidad se mejoran en el
+  Grimorio, como antes. En el modo del cristal, volar sigue siendo una estrella que se compra.
+- **Los cinco elementos cuestan 100 de maná en los dos modos** y ninguno pide otro antes.
+- Los quince días están reequilibrados para dos caminos. Fuera el anillo de baldosas de tierra sueltas que rodeaba el castillo: era
+  del claro del cristal.
+
+![Levantando una torreta](docs/capturas/defensa_construir.jpg)
+![El resumen del día](docs/capturas/defensa_resumen.jpg)
+![Enemigos sueltos](docs/capturas/defensa_sueltos.jpg)
+
+**Cómo se probó:** `defense_smoke` comprueba además que todos los días traen sueltos, que ninguno atraviesa la muralla, que llegan a las
+dos puertas y persiguen al mago si no vuela, que el resumen se quita con un clic, la devolución de piedra y los precios. Las 55
+pruebas de humo y `pack_check` sobre el paquete exportado. Partidas que se juegan solas: a ritmo normal gana los quince días
+sin perder ninguno y los hechizos hacen entre el 61 y el 94 % del daño (el día 13, el 42 %); disparando tres veces más despacio
+repite el día 13. En el modo del cristal, `balance_sim` a ritmo normal acaba en 155
+minutos (antes 167); el rato más largo sin poder comprar nada pasa de 364 a 464 s, y en la primera hora baja de 200 a 166 s.
+**Pendiente:** los sueltos persiguen al mago pero aún no le pegan: el ataque llega con la mejora de los monstruos. Que lo juegue una
+persona.
+
 ## 2026-12-26 · La primera torreta ya se puede construir en el juego publicado
 
 **Qué cambia** (pedido del equipo: "estoy aquí pero no pasa nada", al lado del haz de luz; y "demasiado IA el texto que sale al

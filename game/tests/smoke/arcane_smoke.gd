@@ -60,7 +60,7 @@ func _initialize() -> void:
 		_check(VariantCast.to_bool(power.get(&"element") == &"arcane"), "en la página del Arcano")
 		var wake: Resource = ups[&"awaken_arcane"]
 		var prerequisites: Array = wake.get(&"prerequisites")
-		_check(prerequisites.has(&"awaken_earth"), "pide la Tierra")
+		_check(prerequisites.is_empty(), "no pide otro elemento")
 	await _scene_checks(gs)
 	print("arcane_smoke: ", "OK" if _ok else "FALLO")
 	quit(0 if _ok else 1)

@@ -1,7 +1,7 @@
 class_name FortLayout
 extends RefCounted
 ## Las medidas del castillo (m), las mismas que en `tools/blender/fortress.py`: un hexágono de
-## murallas con la torre del homenaje en el centro. Los paños pares (0, 2 y 4) tienen puerta; por
+## murallas con la torre del homenaje en el centro. Los paños de `GATE_SIDES` tienen puerta; por
 ## cada una entra un camino. Todo sale de aquí: modelos, colisiones, la horda y los solares.
 
 const SIDES: int = 6
@@ -33,7 +33,9 @@ const WAKE := Vector3(0.0, 0.2, 3.4)
 const SPAWN_R: float = 98.0
 ## Runas de los caminos: a esta distancia del centro.
 const TRAP_R: float = 41.0
-const GATES: int = 3
+const GATES: int = 2
+## El sur (donde mira la alcoba) y el este: desde la esquina de en medio se ven las dos.
+const GATE_SIDES: PackedInt32Array = [0, 2]
 
 
 ## Hacia fuera del paño `side`.
@@ -55,7 +57,7 @@ static func corner_frame(i: int) -> Transform3D:
 
 
 static func gate_side(road: int) -> int:
-	return road * 2
+	return GATE_SIDES[road]
 
 
 static func road_dir(road: int) -> Vector3:
@@ -82,6 +84,11 @@ static func road_near(p: Vector3) -> int:
 			best_dot = k
 			best = r
 	return best
+
+
+## El paño al que mira `p`.
+static func side_near(p: Vector3) -> int:
+	return posmod(roundi(atan2(p.x, p.z) / TAU * float(SIDES)), SIDES)
 
 
 ## Distancia de `p` a la muralla por dentro (positiva: dentro del hexágono).

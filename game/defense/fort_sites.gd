@@ -1,6 +1,6 @@
 class_name FortSites
 extends Node
-## Los sitios del castillo donde se puede hacer algo con F: los seis solares, las tres puertas, la
+## Los sitios del castillo donde se puede hacer algo con F: los seis solares, las dos puertas, la
 ## torre, las runas de los caminos y la cama. De noche se construye (y se duerme); de día, sólo
 ## levantar una puerta caída. Sabe cuál tiene el mago delante, qué cuesta y qué frase enseñar.
 
@@ -13,9 +13,8 @@ enum Kind { TURRET, GATE, KEEP, TRAP, BED }
 const BUILD_SFX: AudioStream = preload("res://audio/sfx/sfx_upgrade_buy_01.ogg")
 const DENY_SFX: AudioStream = preload("res://audio/sfx/sfx_ui_deny_01.ogg")
 const TICK_SFX: AudioStream = preload("res://audio/sfx/sfx_ui_tick_01.ogg")
-const HAMMER_SFX: AudioStream = preload("res://audio/sfx/sfx_hit_rock_01.ogg")
 # i18n
-const GATE_NAMES: Array[String] = ["PUERTA SUR", "PUERTA ESTE", "PUERTA OESTE"]
+const GATE_NAMES: Array[String] = ["PUERTA SUR", "PUERTA ESTE"]
 
 
 class Site:
@@ -131,6 +130,8 @@ func prompt() -> String:
 	# Lo último que se compró aquí puede haberlo dejado al máximo.
 	if current == null or not usable(current):
 		return tr("AQUÍ SÓLO SE CONSTRUYE DE NOCHE") if asleep else ""
+	if fort.works.busy():
+		return ""
 	var s: Site = current
 	var price: String = tr("%d DE PIEDRA") % cost(s)
 	match s.kind:
@@ -180,7 +181,12 @@ func detail() -> String:
 	if current != null and usable(current) and not affordable(current):
 		var missing: int = cost(current) - run.stone
 		return tr("TE FALTAN %d DE PIEDRA") % missing
-	if current == null or current.kind != Kind.TURRET or run.turret_types[current.index] >= 0:
+	if (
+		fort.works.busy()
+		or current == null
+		or current.kind != Kind.TURRET
+		or run.turret_types[current.index] >= 0
+	):
 		return ""
 	return "%s  ·  %s" % [tr("[Q] [E] OTRA"), tr(cfg.turrets[choice].tip)]
 
@@ -236,9 +242,9 @@ func act(s: Site) -> bool:
 		Kind.TRAP:
 			done = run.upgrade_trap(s.index)
 	if done:
-		AudioDirector.play_sfx(HAMMER_SFX, -8.0, 0.8)
 		AudioDirector.play_sfx(BUILD_SFX, -6.0)
 		if run.night:
 			fort.refresh()
+		fort.show_work(s.kind, s.index)
 		built.emit(s)
 	return done

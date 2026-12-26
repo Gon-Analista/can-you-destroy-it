@@ -20,6 +20,8 @@ var _plot: MeshInstance3D
 var _light: OmniLight3D
 var _spin: float = 0.0
 var _flash: float = 0.0
+## Por dónde va su obra (0..1): el sello se va grabando.
+var _work: float = 2.0
 
 
 func setup(p_fort: Fortress, p_road: int) -> void:
@@ -44,6 +46,10 @@ func setup(p_fort: Fortress, p_road: int) -> void:
 	add_child(_light)
 
 
+func color() -> Color:
+	return COLORS[mini(level, COLORS.size()) - 1]
+
+
 func refresh(p_level: int) -> void:
 	level = p_level
 	charge = 1.0
@@ -57,8 +63,37 @@ func refresh(p_level: int) -> void:
 		_light.light_color = COLORS[k]
 
 
+## Se acaba de grabar (o de mejorar): el sello se dibuja entero otra vez y prende al cerrarse.
+func raise_up() -> void:
+	_work = 0.0
+	_plot.visible = level == 1
+
+
+func _tick_work(delta: float) -> void:
+	_work += delta / FortWorks.SEC
+	var land: float = FortWorks.LAND
+	var k: float = clampf(_work / land, 0.0, 1.0)
+	_spin += delta * lerpf(4.0, 0.4, k)
+	_mat.set_shader_parameter("spin", _spin)
+	_mat.set_shader_parameter("appear", k * k * (3.0 - 2.0 * k))
+	_mat.set_shader_parameter("intensity", lerpf(0.5, 1.0, k))
+	_flash = exp(-(_work - land) * 9.0) if _work >= land else 0.0
+	_mat.set_shader_parameter("flash", _flash)
+	_light.light_energy = 0.7 * k + _flash * 5.0
+	# El aro de piedra del solar se hunde y deja sólo la luz.
+	_plot.position.y = -0.1 - 0.5 * k
+	_circle.scale = Vector3.ONE * lerpf(1.35, 1.0, FortWorks.snap(_work, 0.0, land))
+	if _work >= 1.0:
+		_plot.visible = false
+		_plot.position.y = -0.1
+		_circle.scale = Vector3.ONE
+
+
 func _process(delta: float) -> void:
 	if level <= 0:
+		return
+	if _work < 1.0:
+		_tick_work(delta)
 		return
 	charge = minf(1.0, charge + delta / fort.cfg.trap_sec)
 	_flash = maxf(0.0, _flash - delta * 2.5)

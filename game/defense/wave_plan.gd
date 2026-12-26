@@ -10,10 +10,13 @@ extends RefCounted
 
 class Spawn:
 	extends RefCounted
-	## Segundo de la oleada en que sale, quién y por qué camino (0..2).
+	## Segundo de la oleada en que sale, quién y por qué camino.
 	var at: float = 0.0
 	var foe: FoeDef
 	var road: int = 0
+	## Va suelto por el prado: sale del bosque mirando a `angle` (rad) y `road` es su puerta.
+	var stray: bool = false
+	var angle: float = 0.0
 
 
 class Wave:
@@ -21,12 +24,14 @@ class Wave:
 	var spawns: Array[Spawn] = []
 
 
-const ROADS: int = 3
 ## Bichos de un mismo grupo que salen seguidos y segundos entre uno y otro.
 const GROUP_MAX: int = 6
 const GROUP_GAP: float = 0.55
 ## Cuánto pesa la primera oleada respecto a la última.
 const FIRST_WAVE: float = 0.5
+## Lo que se desperdiga un grupo suelto (rad) y lo que se aparta de los caminos como mucho.
+const STRAY_SPREAD: float = 0.45
+const STRAY_FAR: float = 1.7
 
 var day: int = 1
 var waves: Array[Wave] = []
@@ -124,6 +129,7 @@ func _fill(cfg: DefenseConfig, rng: RandomNumberGenerator, budget: float, w: int
 	var t: float = 0.0
 	var left: float = budget
 	var groups: int = 0
+	var stray_weight: float = 0.0
 	while left > 0.4 and groups < 60:
 		var f: FoeDef = _pick(pool, rng)
 		# El que se estrena abre la segunda oleada y la última, para que se le vea venir.
@@ -133,11 +139,22 @@ func _fill(cfg: DefenseConfig, rng: RandomNumberGenerator, budget: float, w: int
 			f = _lightest(pool)
 		var size: int = clampi(floori(left / f.weight), 1, maxi(1, roundi(GROUP_MAX / f.weight)))
 		var road: int = (groups + w) % roads
+		# Los sueltos no vienen en fila: cada grupo sale por su lado del bosque.
+		var stray: bool = stray_weight < (budget - left) * cfg.stray_share(day)
+		if stray:
+			stray_weight += f.weight * float(size)
+		var gate_dir: Vector3 = FortLayout.road_dir(road)
+		var from: float = atan2(gate_dir.x, gate_dir.z)
+		from += rng.randf_range(0.45, STRAY_FAR) * (1.0 if rng.randf() < 0.5 else -1.0)
 		for k: int in size:
 			var s := Spawn.new()
 			s.at = t + float(k) * GROUP_GAP
 			s.foe = f
 			s.road = road
+			if stray:
+				s.stray = true
+				s.angle = from + rng.randf_range(-STRAY_SPREAD, STRAY_SPREAD)
+				s.road = StrayPath.road_for(s.angle, roads)
 			wave.spawns.append(s)
 		left -= f.weight * float(size)
 		groups += 1
