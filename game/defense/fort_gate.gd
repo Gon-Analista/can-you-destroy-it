@@ -34,6 +34,7 @@ var _light: OmniLight3D
 var _shards: GPUParticles3D
 var _flash: float = 0.0
 var _raise: float = 1.0
+var _raise_speed: float = 1.4
 var _voice: AudioStreamPlayer3D
 var _color: Color = C_FULL
 var _last_sfx: float = -1.0
@@ -84,6 +85,16 @@ static func _arch_mesh() -> ArrayMesh:
 		st.set_normal(Vector3.BACK)
 		st.add_vertex(Vector3(pts[i].x, pts[i].y, 0.0))
 	return st.commit()
+
+
+func color() -> Color:
+	return _color
+
+
+## Recién reforzada: la luz vuelve a subir despacio desde el suelo, al paso de la obra.
+func raise_up() -> void:
+	_raise = 0.0
+	_raise_speed = 1.0 / (FortWorks.SEC * FortWorks.LAND)
 
 
 func is_up() -> bool:
@@ -154,7 +165,10 @@ func _show() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_flash = maxf(0.0, _flash - delta * 3.0)
-	_raise = minf(1.0, _raise + delta * 1.4)
+	_raise = minf(1.0, _raise + delta * _raise_speed)
+	if _raise >= 1.0 and _raise_speed != 1.4:
+		_raise_speed = 1.4
+		_flash = 1.0
 	_mat.set_shader_parameter("flash", _flash)
 	_mat.set_shader_parameter("raise", _raise)
 	_mat.set_shader_parameter("strength", 1.0 if awake else 0.5)

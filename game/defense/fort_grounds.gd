@@ -1,7 +1,7 @@
 class_name FortGrounds
 extends ValleyDetails
 ## El suelo alrededor del castillo: lo mismo que en el claro del cristal (caminos de tierra con
-## losas, hierba, flores, rocas y faroles), repartido para el modo de defensa: tres caminos
+## losas, hierba, flores, rocas y faroles), repartido para el modo de defensa: dos caminos
 ## anchos que llegan del bosque a las puertas y un patio de tierra dentro de las murallas.
 
 const ROAD_HALF: float = 3.1

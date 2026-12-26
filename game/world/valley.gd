@@ -21,6 +21,8 @@ const FOREST_CELL_M: float = 48.0
 
 @export var seed_value: int = 7
 @export var tree_count: int = 900
+## Anillo de tierra pisada alrededor del cristal; sin cristal (el castillo) no pinta nada.
+@export var crystal_ring: bool = true
 @export var rebuild: bool = false:
 	set(value):
 		if value:
@@ -125,6 +127,7 @@ func _build_ground(rng: RandomNumberGenerator) -> ArrayMesh:
 				r > WorldLayout.CRYSTAL_FOOTPRINT - 2.0
 				and r < WorldLayout.CRYSTAL_FOOTPRINT + 3.0
 				and rng.randf() < 0.55
+				and crystal_ring
 			):
 				col = dirt
 			var below: Vector3 = center - Vector3(0, 5, 0)

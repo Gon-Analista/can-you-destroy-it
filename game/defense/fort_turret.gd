@@ -41,6 +41,10 @@ var _t: float = 0.0
 var _look: float = 0.0
 var _shot_mat: StandardMaterial3D
 var _built: int = -1
+## Por dónde va su obra (0..1); a partir de 1, terminada. `_new_ring`: el aro que estrena.
+var _work: float = 2.0
+var _from_zero: bool = true
+var _new_ring: int = 0
 
 
 func setup(p_fort: Fortress, i: int) -> void:
@@ -96,6 +100,68 @@ func refresh(type: int, p_level: int) -> void:
 	if _built != type:
 		_built = type
 		_mount()
+
+
+## Se acaba de construir (o de mejorar): las piezas se montan delante del mago.
+func raise_up() -> void:
+	_work = 0.0
+	_from_zero = level == 1
+	_new_ring = level - 1
+	_plot.visible = _from_zero
+	_pose_work()
+
+
+func working() -> bool:
+	return _work < 1.0
+
+
+## Recién hecha: la peana brota de la piedra, los aros caen y se clavan y la cabeza baja girando
+## hasta asentarse. Al mejorar, la cabeza salta para dejar sitio al aro nuevo.
+func _pose_work() -> void:
+	var land: float = FortWorks.LAND
+	var head: float = HEAD_Y
+	var turn: float = 0.0
+	var grow: float = 1.0 + LEVEL_SCALE * float(level - 1)
+	if _from_zero:
+		var up: float = FortWorks.snap(_work, 0.18, 0.46)
+		_base.position.y = lerpf(-1.3, 0.0, up)
+		_base.scale = Vector3(1.0, lerpf(0.75, 1.0, up), 1.0)
+		var fall: float = clampf((_work - 0.42) / (land - 0.42), 0.0, 1.0)
+		head = lerpf(HEAD_Y + 4.2, HEAD_Y, fall * fall)
+		turn = (1.0 - fall) * -9.0
+		grow *= smoothstep(0.0, 0.35, fall)
+	else:
+		var u: float = clampf((_work - 0.12) / (land - 0.12), 0.0, 1.0)
+		head = HEAD_Y + 2.1 * sin(PI * pow(u, 0.7))
+		turn = TAU * smoothstep(0.0, 1.0, u)
+		# El tamaño nuevo se nota en el aire.
+		grow = lerpf(grow - LEVEL_SCALE, grow, FortWorks.snap(u, 0.3, 0.7))
+	# Al tocar, se aplasta y rebota.
+	var after: float = maxf(0.0, _work - land) / (1.0 - land)
+	var squash: float = 0.24 * exp(-after * 5.0) * cos(after * 16.0) if _work >= land else 0.0
+	_head.position.y = head
+	_head.scale = Vector3(1.0 + squash * 0.6, 1.0 - squash, 1.0 + squash * 0.6) * maxf(grow, 0.01)
+	_head.rotation.y = _look + turn
+	for k: int in _rings.size():
+		var y: float = 0.32 + 0.2 * float(k)
+		if k == _new_ring:
+			var drop: float = clampf((_work - 0.4) / 0.24, 0.0, 1.0)
+			_rings[k].visible = drop > 0.0
+			_rings[k].position.y = y + (1.0 - drop * drop) * 2.4
+			_rings[k].rotation.y = (1.0 - drop) * 6.0
+			_rings[k].scale = Vector3.ONE * lerpf(1.5, 0.94, drop)
+	_light.light_energy = 0.8 * smoothstep(0.4, land, _work)
+	if _glow:
+		_glow.scale = Vector3.ONE * smoothstep(land - 0.05, land + 0.16, _work)
+	if _work < 1.0:
+		return
+	_plot.visible = false
+	_base.position.y = 0.0
+	_base.scale = Vector3.ONE
+	_head.scale = Vector3.ONE * grow
+	for ring: MeshInstance3D in _rings:
+		ring.rotation.y = 0.0
+		ring.scale = Vector3.ONE * 0.94
 
 
 func _mount() -> void:
@@ -154,6 +220,10 @@ func _process(delta: float) -> void:
 	if def == null:
 		return
 	_tick_shots(delta)
+	if _work < 1.0:
+		_work += delta / FortWorks.SEC
+		_pose_work()
+		return
 	_hush_t -= delta
 	if _hush_t > 0.0:
 		# Aturdida: la cabeza da vueltas y se apaga.

@@ -26,9 +26,11 @@ const BANNED: Array[StringName] = [
 	&"grand_convergence",
 	&"heart_seer",
 ]
-## Con lo que se empieza: una Chispa que ya hace daño, el doble salto para subir a la muralla y
-## las dos primeras combinaciones.
-const GIFTS: Dictionary[StringName, int] = {&"spark_power": 2, &"double_jump": 1}
+## Con lo que se empieza: una Chispa que ya hace daño, volar (un rato: la carga se mejora) y las dos
+## primeras combinaciones. A una partida empezada antes se le da lo que le falte.
+const GIFTS: Dictionary[StringName, int] = {
+	&"spark_power": 2, &"double_jump": 1, &"levitation": 2, &"free_flight": 1
+}
 const KNOWN_RECIPES: Array[StringName] = [&"fireball", &"thermal_shock"]
 
 ## La partida en marcha (null fuera del modo) y lo que se guarda mientras es de día: la foto del
@@ -80,13 +82,17 @@ static func new_progression() -> Progression:
 	p.hut_door_open = true
 	p.tutorial_step = Tutorial.Step.DONE
 	p.mana = CONFIG.start_mana
-	for id: StringName in GIFTS:
-		p.upgrade_levels[id] = GIFTS[id]
+	_give(p)
 	for id: StringName in KNOWN_RECIPES:
 		p.discover_recipe(id)
 	for id: StringName in BANNED:
 		p.banned[id] = true
 	return p
+
+
+static func _give(p: Progression) -> void:
+	for id: StringName in GIFTS:
+		p.upgrade_levels[id] = maxi(p.get_level(id), GIFTS[id])
 
 
 ## Las estrellas que piden Pilón o cristal destruido se abren con los días: el mismo camino, contado
@@ -146,6 +152,7 @@ static func _load() -> void:
 	run.load_dict(saved_run)
 	var saved: Dictionary = data.get("progression", {})
 	GameState.progression.load_dict(saved)
+	_give(GameState.progression)
 
 
 ## El día por el que va la partida guardada (para el botón del título), o 0 si no hay.
