@@ -16,6 +16,7 @@ Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev
 - Lo bloqueado o sin aprender sale apagado con el mismo dibujo.
 
 ![Los iconos nuevos](docs/capturas/iconos_nuevos.jpg)
+![En el juego: sueños, mesa de runas, Grimorio y barra de hechizos](docs/capturas/iconos_en_el_juego.jpg)
 
 **Cómo se probó:** capturas de cada pantalla en el juego (Grimorio, libro, barra de hechizos, estaciones, runas, Espejo, Altar y
 castillo); `icons_smoke` (nueva: ninguna mejora, runa, don, sueño ni rango se queda sin icono propio) y las pruebas de las pantallas
