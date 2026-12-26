@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="TurretDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/turret_def.gd" id="1_r0asu"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_hit_ice_01.ogg" id="2_sxin2"]
+
+[resource]
+script = ExtResource("1_r0asu")
+id = &"frost"
+display_name = "Escarcha"
+tip = "Frena a todo un grupo."
+kind = 1
+color = Color(0.49803922, 0.84705883, 1, 1)
+power = 0.22
+interval_sec = 1.5
+radius = 31.0
+splash = 2.8
+slow = 0.5
+slow_sec = 2.6
+shot_sfx = ExtResource("2_sxin2")

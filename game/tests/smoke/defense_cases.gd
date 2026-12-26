@@ -1,0 +1,427 @@
+extends Node
+## Los casos de `defense_smoke.gd` y `defense_spells_smoke.gd`.
+
+const CFG: DefenseConfig = preload("res://data/defense/defense_config.tres")
+const SCENE: String = "res://defense/defense.tscn"
+const STEP: float = 1.0 / 30.0
+
+var _ok: bool = true
+var _game: Defense
+
+
+func run() -> bool:
+	_check_plans()
+	_check_run()
+	_check_dreams()
+	_check_models()
+	_check_save()
+	await _open()
+	_check_roles()
+	_check_armor()
+	_check_king()
+	_check_snail()
+	_check_dragon()
+	await _close()
+	return _ok
+
+
+func run_spells() -> bool:
+	await _open()
+	await _check_recipes()
+	await _check_arts()
+	await _close()
+	return _ok
+
+
+func _check(cond: bool, what: String) -> void:
+	if not cond:
+		_ok = false
+		push_error("FALLO: " + what)
+		print("FALLO: ", what)
+
+
+# --- Reglas ---------------------------------------------------------------------------------
+
+
+func _check_plans() -> void:
+	var chiefs: Array[StringName] = []
+	for day: int in range(1, 31):
+		var plan: WavePlan = WavePlan.build(CFG, day)
+		var again: WavePlan = WavePlan.build(CFG, day)
+		_check(plan.count() == again.count(), "día %d: siempre el mismo plan" % day)
+		_check(plan.waves.size() == CFG.waves(day), "día %d: sus oleadas" % day)
+		var bosses: int = 0
+		for w: WavePlan.Wave in plan.waves:
+			_check(not w.spawns.is_empty(), "día %d: ninguna oleada vacía" % day)
+			for s: WavePlan.Spawn in w.spawns:
+				_check(s.road < CFG.roads(day), "día %d: sólo caminos abiertos" % day)
+				if s.foe.is_boss:
+					bosses += 1
+					chiefs.append(s.foe.id)
+				else:
+					_check(s.foe.first_day <= day, "día %d: %s aún no sale" % [day, s.foe.id])
+		_check(bosses == int(day % 5 == 0), "día %d: jefe sólo cada cinco días" % day)
+	_check(chiefs.slice(0, 3) == [&"gelaton", &"caracolosa", &"dragon"], "cada jefe a su turno")
+	for f: FoeDef in CFG.foes:
+		if not f.is_boss:
+			var seen: bool = WavePlan.build(CFG, f.first_day).debuts(CFG).has(f)
+			_check(seen, "%s se estrena el día %d" % [f.id, f.first_day])
+
+
+func _check_run() -> void:
+	var r := DefenseRun.new(CFG)
+	r.stone = 0
+	_check(not r.upgrade_turret(0, 0), "sin piedra no hay torreta")
+	r.stone = CFG.turret_costs[0]
+	_check(r.upgrade_turret(0, 2) and r.stone == 0, "la torreta cuesta su piedra")
+	r.stone = 999
+	for i: int in 12:
+		r.upgrade_gate(1)
+		r.upgrade_keep()
+		r.upgrade_trap(2)
+		r.upgrade_turret(0, 2)
+	_check(r.turret_levels[0] == CFG.turret_costs.size(), "las torretas tienen tope")
+	_check(r.gate_max_hp(1) > r.gate_max_hp(0), "la puerta reforzada aguanta más")
+	var copy := DefenseRun.new(CFG)
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(r.to_dict()))
+	copy.load_dict(saved)
+	_check(copy.to_dict() == r.to_dict(), "la partida se guarda y se carga igual")
+	var day: int = r.day
+	var gain: int = r.finish_day(3, true)
+	_check(gain > r.stone_reward(0, false) and r.day == day + 1, "defender bien da más piedra")
+	var p: Progression = DefenseSave.new_progression()
+	p.mana = 1000
+	r.fall(p, 0)
+	_check(p.mana > 0 and p.mana < 1000 and r.day == day + 1, "caer cuesta maná, no el día")
+
+
+func _check_dreams() -> void:
+	var r := DefenseRun.new(CFG)
+	var picks: Array[DreamDef] = r.dream_choices()
+	_check(picks.size() == 3 and picks[0] != picks[1] and picks[1] != picks[2], "tres sueños")
+	var before: float = r.dream(picks[0].stat)
+	r.take_dream(picks[0])
+	_check(r.dream(picks[0].stat) != before or r.dream_level(picks[0].id) == 1, "el sueño cuenta")
+	for i: int in 200:
+		var left: Array[DreamDef] = r.dream_choices()
+		if left.is_empty():
+			break
+		r.take_dream(left[0])
+	_check(r.dream_choices().is_empty(), "los sueños se acaban")
+
+
+func _check_models() -> void:
+	for f: FoeDef in CFG.foes:
+		var rig: CritterRig = CritterRig.for_def(f.critter)
+		_check(f.critter.model != null and rig.body != null, "%s trae su modelo" % f.id)
+		_check(f.icon != null and f.portrait != null, "%s tiene cara y retrato" % f.id)
+		_check(rig.mouth.get_blend_shape_count() == 1, "%s abre la boca" % f.id)
+		_check(rig.eye_pos.size() == 2 and rig.xray != null, "%s: ojos y esqueleto" % f.id)
+		_check((rig.armor != null) == (f.armor > 0.0), "%s: armadura si la lleva" % f.id)
+		if f.attack == FoeDef.Attack.FLY or f.attack == FoeDef.Attack.BREATH:
+			_check(rig.wings.size() == 2, "%s tiene alas" % f.id)
+		if f.is_boss:
+			_check(not rig.arms.is_empty() and CFG.foe(f.minions) != null, "%s: jefe" % f.id)
+
+
+func _check_save() -> void:
+	var mine: Progression = GameState.progression
+	var mana: int = mine.mana
+	var levels: Dictionary = mine.upgrade_levels.duplicate()
+	var old_path: String = DefenseSave.path
+	DefenseSave.path = "user://defense_smoke.json"
+	SaveSystem.enabled = true
+	var r: DefenseRun = DefenseSave.begin(true)
+	_check(GameState.progression != mine, "la defensa juega con su propia partida")
+	GameState.progression.mana += 777
+	r.day = 4
+	for node: UpgradeNode in GameState.UPGRADES:
+		if DefenseSave.BANNED.has(node.id):
+			_check(not GameState.buy_upgrade(node), "%s no se compra aquí" % node.id)
+	SaveSystem.save_game()
+	SaveSystem.enabled = false
+	DefenseSave.end()
+	_check(GameState.progression == mine and mine.mana == mana, "y la del cristal vuelve intacta")
+	_check(mine.upgrade_levels == levels, "con sus mejoras")
+	_check(DefenseSave.saved_day() == 4, "la defensa guarda por qué día va")
+	r = DefenseSave.begin(false)
+	_check(r.day == 4 and GameState.progression.mana >= 777, "y se puede seguir")
+	DefenseSave.end()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(DefenseSave.path))
+	DefenseSave.path = old_path
+
+
+# --- La horda -------------------------------------------------------------------------------
+
+
+func _open() -> void:
+	_game = (load(SCENE) as PackedScene).instantiate()
+	_game.fresh = true
+	get_tree().root.add_child(_game)
+	get_tree().current_scene = _game
+	for i: int in 400:
+		await get_tree().process_frame
+		if i > 20 and LoadingCover.current == null:
+			break
+	_game.horde.clear(false)
+
+
+func _close() -> void:
+	_game.queue_free()
+	for i: int in 3:
+		await get_tree().process_frame
+	_check(DefenseSave.run == null, "al salir se devuelve la partida del cristal")
+
+
+## Adelanta la horda `sec` segundos sin esperar.
+func _pass(sec: float) -> void:
+	for i: int in ceili(sec / STEP):
+		_game.horde._process(STEP)
+
+
+func _start(id: StringName, at: float) -> Foe:
+	_game.horde.clear(false)
+	_game.run.day = 1
+	_game.fort.refresh(true)
+	_game.horde.start_day(1, WavePlan.build(CFG, 1))
+	return _game.horde.send(CFG.foe(id), 0, at)
+
+
+func _hit(f: Foe, amount: float, element: StringName = &"spark") -> int:
+	return f.hurt(amount, Critter.Flavor.FIRE, element, true, Vector3.FORWARD)
+
+
+## Cada papel llega y le hace algo al castillo; el que vuela, a la torre con la puerta en pie.
+func _check_roles() -> void:
+	for def: FoeDef in CFG.foes:
+		if def.is_boss:
+			continue
+		var f: Foe = _start(def.id, 40.0)
+		_check(f.is_alive() and not f.is_attacking(), "%s sale andando" % def.id)
+		_pass(20.0)
+		if def.attack == FoeDef.Attack.FLY:
+			_check(_game.fort.keep_ratio() < 1.0, "%s llega a la torre" % def.id)
+			_check(_game.fort.gates[0].ratio() >= 1.0, "%s no toca la puerta" % def.id)
+		else:
+			_check(_game.fort.gates[0].ratio() < 1.0, "%s golpea la puerta" % def.id)
+			_check(_game.fort.keep_ratio() >= 1.0, "%s no llega a la torre" % def.id)
+		_check(
+			f.is_alive() == (def.attack != FoeDef.Attack.BLAST),
+			"%s: sólo revienta la bomba" % def.id
+		)
+		if f.is_alive():
+			_hit(f, 1.0e6)
+			_check(not f.is_alive(), "%s muere" % def.id)
+	# Con la puerta caída, entran hasta la torre.
+	_start(&"grumo", 40.0)
+	_game.fort.hurt_gate(0, 1.0e6, Vector3.ZERO)
+	_check(not _game.fort.gate_up(0), "la puerta cae")
+	_pass(25.0)
+	_check(_game.fort.keep_ratio() < 1.0, "y por ella llegan a la torre")
+	# Una calabomba reventada lejos se lleva a los suyos.
+	var bomb: Foe = _start(&"calabomba", 70.0)
+	var pals: Array[Foe] = []
+	for i: int in 3:
+		pals.append(_game.horde.send(CFG.foe(&"grumo"), 0, 70.0))
+	_hit(bomb, 1.0e6)
+	_pass(1.5)
+	_check(
+		pals.all(func(p: Foe) -> bool: return not p.is_alive()), "la calabomba barre a los suyos"
+	)
+
+
+func _check_armor() -> void:
+	var f: Foe = _start(&"ariete", 70.0)
+	_check(f._armor_mi.visible and f.armor > 0.0, "el carnero sale con su armadura")
+	var hp: float = f.hp
+	_hit(f, 2.0)
+	_check(is_equal_approx(hp - f.hp, 1.0), "que se come la mitad del golpe")
+	var armor: float = f.armor
+	_hit(f, 2.0, &"earth")
+	_check(is_equal_approx(armor - f.armor, 4.0), "y la Tierra la rompe el doble")
+	f.hp = f.max_hp
+	_hit(f, f.armor * 0.5 + 0.1, &"arcane")
+	_check(f.armor <= 0.0 and not f._armor_mi.visible, "y al romperse, se le cae")
+
+
+func _boss_help(f: Foe) -> void:
+	var n: int = _game.horde.count_alive()
+	f.armor = 0.0
+	_hit(f, f.max_hp * 0.3)
+	_check(_game.horde.count_alive() == n + f.foe.minion_count, "%s llama a los suyos" % f.foe.id)
+	_hit(f, f.max_hp * 0.05)
+	_check(_game.horde.count_alive() == n + f.foe.minion_count, "%s: una vez por cuarto" % f.foe.id)
+
+
+func _check_king() -> void:
+	var f: Foe = _start(&"gelaton", 32.0)
+	var top: float = 0.0
+	for i: int in 300:
+		_pass(STEP)
+		top = maxf(top, f._model.position.y)
+	_check(top > 3.0, "el Rey salta (%.1f m)" % top)
+	_check(_game.fort.gates[0].ratio() < 1.0, "y cae sobre la puerta")
+	_boss_help(f)
+
+
+func _check_snail() -> void:
+	var f: Foe = _start(&"caracolosa", 60.0)
+	_pass(22.0)
+	var out: float = f.global_position.z - FortLayout.APOTHEM
+	_check(out > 20.0, "Caracolosa se queda lejos (%.0f m)" % out)
+	_check(_game.fort.gates[0].ratio() < 1.0, "sus peñascos dan en la puerta")
+	_check(_game.fort.keep_ratio() < 1.0, "y alguno pasa por encima, a la torre")
+	_boss_help(f)
+
+
+func _check_dragon() -> void:
+	var f: Foe = _start(&"dragon", 34.0)
+	_pass(2.6)
+	_check(_game.horde._breath.visible, "el dragón echa fuego")
+	_pass(3.0)
+	_check(_game.fort.gates[0].ratio() < 1.0, "que derrite la puerta")
+	_boss_help(f)
+	_check(_game.fort.turrets[0]._hush_t > 0.0, "su bramido calla las torretas")
+	_hit(f, 1.0e9)
+	_pass(2.0)
+	_check(not f.is_alive(), "y se le puede matar")
+
+
+# --- Hechizos -------------------------------------------------------------------------------
+
+
+func _stage(at: float) -> Array[Foe]:
+	_game.horde.clear(false)
+	_game.horde.start_day(1, WavePlan.build(CFG, 1))
+	var out: Array[Foe] = []
+	for i: int in 5:
+		var f: Foe = _game.horde.send(CFG.foe(&"trol"), 0, at + float(i) * 1.5)
+		f.max_hp = 1.0e7
+		f.hp = 1.0e7
+		f.stun(60.0)
+		f._stun_t = 60.0
+		out.append(f)
+	return out
+
+
+## Que la física vea dónde están (la mira es un rayo) y que se le pasen las recargas.
+func _settle(caster: SpellCaster, target: Foe) -> void:
+	caster._cooldown = PackedFloat32Array([0.0, 0.0])
+	GameState.reserve.fill()
+	# Al salir se apartan unos de otros: se apunta cuando ya están en su sitio.
+	await get_tree().create_timer(0.4, true, false, true).timeout
+	_look_at(target)
+	for i: int in 3:
+		await get_tree().physics_frame
+
+
+func _look_at(f: Foe) -> void:
+	var p: Player = _game._player
+	p.global_position = Vector3(0.0, Valley.ground_height(0.0, 36.0) + 0.1, 36.0)
+	p.velocity = Vector3.ZERO
+	var to: Vector3 = f.center() - p.get_camera().global_position
+	p.rotation.y = atan2(-to.x, -to.z)
+	(p.get_node(^"Head") as Node3D).rotation.x = atan2(to.y, Vector2(to.x, to.z).length())
+
+
+func _lost(foes: Array[Foe]) -> float:
+	var n: float = 0.0
+	for f: Foe in foes:
+		n += 1.0e7 - f.hp
+	return n
+
+
+func _check_recipes() -> void:
+	var p: Player = _game._player
+	var caster: SpellCaster = p.get_caster()
+	for id: StringName in [
+		&"awaken_frost", &"awaken_bolt", &"awaken_earth", &"awaken_arcane", &"awaken_wind"
+	]:
+		GameState.progression.upgrade_levels[id] = 1
+	caster.set_debug_level(8)
+	# Con el mago ya quieto en el suelo.
+	_look_at(_stage(52.0)[0])
+	await _until(func() -> bool: return false, 0.7)
+	for i: int in SpellCaster.ELEMENTS.size():
+		var foes: Array[Foe] = _stage(52.0)
+		_look_at(foes[0])
+		caster.hand_element[0] = i
+		await _settle(caster, foes[0])
+		caster.try_cast(0)
+		await _until(func() -> bool: return _lost(foes) > 0.0, 4.0)
+		_check(_lost(foes) > 0.0, "%s suelto hace daño" % SpellCaster.ELEMENTS[i].id)
+	for r: SpellRecipe in SpellCaster.RECIPES:
+		if r.is_reaction:
+			continue
+		var foes: Array[Foe] = _stage(52.0)
+		_look_at(foes[0])
+		for h: int in 2:
+			for k: int in SpellCaster.ELEMENTS.size():
+				if SpellCaster.ELEMENTS[k].id == r.elements[h]:
+					caster.hand_element[h] = k
+		await _settle(caster, foes[0])
+		_check(caster.try_begin_combine(), "%s: se juntan las manos" % r.id)
+		await get_tree().create_timer(r.charge_sec + 0.2).timeout
+		caster.try_release_combine()
+		await _until(func() -> bool: return _lost(foes) > 0.0, 9.0)
+		_check(_lost(foes) > 0.0, "%s hace daño a la horda" % r.id)
+		await get_tree().create_timer(0.8 + r.beam_sec).timeout
+
+
+func _check_arts() -> void:
+	var arts: SpellArts = _game._player.get_caster().arts
+	for i: int in SpellArts.DEFS.size():
+		var d: ArtDef = SpellArts.DEFS[i]
+		GameState.progression.upgrade_levels[d.unlock_upgrade] = 1
+		var foes: Array[Foe] = _stage(52.0)
+		_look_at(foes[0])
+		await _settle(_game._player.get_caster(), foes[0])
+		_check(arts.try_begin(i), "%s: sale" % d.id)
+		await get_tree().create_timer(0.5, true, false, true).timeout
+		await _play_art(arts, d)
+		await _until(func() -> bool: return _lost(foes) > 0.0, 14.0)
+		if arts.is_channeling():
+			arts.finish()
+			await _until(func() -> bool: return _lost(foes) > 0.0, 6.0)
+		_check(_lost(foes) > 0.0, "%s hace daño a la horda" % d.id)
+		await get_tree().create_timer(1.5, true, false, true).timeout
+
+
+## Las que piden algo del jugador: apretar, dibujar o trazar.
+func _play_art(arts: SpellArts, d: ArtDef) -> void:
+	var art: Object = arts.art(d.id)
+	match d.id:
+		&"constellation":
+			var pips: Vector2i = art.call(&"pips")
+			art.call(&"point", art.call(&"star_uv", 0))
+			art.call(&"press", true)
+			for k: int in range(1, pips.y):
+				art.call(&"point", art.call(&"star_uv", k))
+				await get_tree().process_frame
+		&"dimensional_cut":
+			art.call(&"point", Vector2(0.3, 0.5))
+			art.call(&"start_cut")
+			for k: int in 8:
+				art.call(&"point", Vector2(0.3 + 0.05 * float(k + 1), 0.5))
+			art.call(&"end_cut")
+			arts.finish()
+		&"stone_titan":
+			art.call(&"press", 0, true)
+			art.call(&"press", 1, true)
+		&"solar_forge":
+			# Los dos clics: con uno no pasa de chispa.
+			art.call(&"feed", true)
+			art.call(&"press", true)
+			await get_tree().create_timer(1.2, true, false, true).timeout
+			arts.finish()
+		&"hurricane_eye":
+			for k: int in 180:
+				art.call(&"swirl", Vector2.from_angle(float(k) * 0.35) * 12.0)
+				await get_tree().process_frame
+
+
+func _until(done: Callable, sec: float) -> void:
+	var left: int = ceili(sec * 60.0)
+	while left > 0 and not done.call():
+		left -= 1
+		await get_tree().process_frame

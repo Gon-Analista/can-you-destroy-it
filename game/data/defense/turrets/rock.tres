@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="TurretDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/turret_def.gd" id="1_f78du"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_hit_rock_02.ogg" id="2_psj8m"]
+
+[resource]
+script = ExtResource("1_f78du")
+id = &"rock"
+display_name = "Roca"
+tip = "Lanza peñascos muy lejos. No alcanza a los que vuelan."
+kind = 3
+color = Color(0.7882353, 0.627451, 0.41568628, 1)
+power = 1.0
+interval_sec = 3.0
+radius = 44.0
+splash = 3.2
+shot_speed = 24.0
+hits_air = false
+shot_sfx = ExtResource("2_psj8m")

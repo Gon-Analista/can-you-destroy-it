@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FoeDef" format=3]
+
+[ext_resource type="Resource" path="res://data/defense/critters/gelaton.tres" id="1_oag7e"]
+[ext_resource type="Texture2D" path="res://defense/icons/gelaton_small.png" id="2_k53u7"]
+[ext_resource type="Texture2D" path="res://defense/icons/gelaton.png" id="3_r4am0"]
+[ext_resource type="Script" path="res://data/defs/foe_def.gd" id="4_t5y4i"]
+
+[resource]
+script = ExtResource("4_t5y4i")
+id = &"gelaton"
+display_name = "Rey Gelatón"
+tip = "Salta y cae a plomo sobre la puerta. Al herirlo, escupe a los trasgos que se tragó."
+critter = ExtResource("1_oag7e")
+attack = 4
+icon = ExtResource("2_k53u7")
+portrait = ExtResource("3_r4am0")
+hp = 16.0
+control = 0.2
+is_boss = true
+speed = 1.7
+scale = 4.2
+damage = 42.0
+attack_sec = 3.4
+reach = 1.6
+swing_sec = 1.7
+arm_windup = 0.7
+arm_hit = -0.9
+minions = &"grumo"
+minion_count = 3
+weight = 10.0
+first_day = 5
+often = 0.0
+icon_color = Color(1, 0.41568628, 0.627451, 1)

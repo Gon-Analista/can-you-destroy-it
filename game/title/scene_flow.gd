@@ -7,6 +7,7 @@ extends RefCounted
 ## `Main._warm_up`, que termina la misma pantalla de carga.
 
 const GAME_SCENE: String = "res://main/main.tscn"
+const DEFENSE_SCENE: String = "res://defense/defense.tscn"
 const TITLE_SCENE: String = "res://title/title_screen.tscn"
 
 ## Tramos de la barra de carga: escena, cristal y montaje (lo demás es de `Main._warm_up`).
@@ -47,6 +48,35 @@ static func to_game(tree: SceneTree) -> void:
 	cover.set_progress(MOUNT_AT, "DESPERTANDO EL VALLE")
 	await _frames(tree, 3)
 	_swap(tree, packed.instantiate())
+	_busy = false
+
+
+## Al modo de defensa del castillo. `fresh`: partida nueva (borra la guardada al dormir).
+static func to_defense(tree: SceneTree, fresh: bool) -> void:
+	if _busy:
+		return
+	_busy = true
+	tree.paused = false
+	var cover: LoadingCover = LoadingCover.open(tree, true)
+	cover.set_progress(0.02, "LEVANTANDO LAS MURALLAS")
+	await _frames(tree, 2)
+	var err: Error = ResourceLoader.load_threaded_request(DEFENSE_SCENE, "PackedScene", true)
+	while (
+		err == OK
+		and (
+			ResourceLoader.load_threaded_get_status(DEFENSE_SCENE)
+			== ResourceLoader.THREAD_LOAD_IN_PROGRESS
+		)
+	):
+		await tree.process_frame
+	var packed: PackedScene = (
+		ResourceLoader.load_threaded_get(DEFENSE_SCENE) if err == OK else load(DEFENSE_SCENE)
+	)
+	cover.set_progress(MOUNT_AT, "DESPERTANDO EL VALLE")
+	await _frames(tree, 3)
+	var scene: Defense = packed.instantiate()
+	scene.fresh = fresh
+	_swap(tree, scene)
 	_busy = false
 
 

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DreamDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/dream_def.gd" id="1_23gf6"]
+
+[resource]
+script = ExtResource("1_23gf6")
+id = &"mana_rain"
+display_name = "Lluvia de maná"
+description = "La horda suelta %s más de maná."
+stat = &"mana"
+values = PackedFloat32Array(1.15, 1.3, 1.5)
+shown = PackedStringArray("+15 %", "+30 %", "+50 %")
+color = Color(0.43529412, 0.7647059, 1, 1)
+icon = &"mana"

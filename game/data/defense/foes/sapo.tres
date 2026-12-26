@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FoeDef" format=3]
+
+[ext_resource type="Resource" path="res://data/defense/critters/sapo.tres" id="1_dgmii"]
+[ext_resource type="Texture2D" path="res://defense/icons/sapo_small.png" id="2_3rwg6"]
+[ext_resource type="Texture2D" path="res://defense/icons/sapo.png" id="3_7isjm"]
+[ext_resource type="Script" path="res://data/defs/foe_def.gd" id="4_uw0oc"]
+
+[resource]
+script = ExtResource("4_uw0oc")
+id = &"sapo"
+display_name = "Sapo escupidor"
+tip = "Escupe a la puerta desde lejos: sal a por él o ponle una torreta."
+critter = ExtResource("1_dgmii")
+attack = 1
+icon = ExtResource("2_3rwg6")
+portrait = ExtResource("3_7isjm")
+hp = 1.1
+speed = 2.4
+scale = 1.15
+damage = 9.0
+attack_sec = 2.4
+weight = 1.5
+first_day = 3
+often = 1.4
+icon_color = Color(0.8784314, 0.627451, 0.2509804, 1)

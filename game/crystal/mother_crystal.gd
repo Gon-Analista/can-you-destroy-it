@@ -662,6 +662,36 @@ func is_crumbling() -> bool:
 	return _aftershocks.is_busy()
 
 
+## Un golpe de Arte que va a caer (`HordeTarget` lo lleva hasta la horda si iba al suelo vacío).
+func guide_art(_hit: SpellHit) -> void:
+	pass
+
+
+## Adónde apunta sola la Constelación cuando no hay cristal que buscar (modo de defensa).
+func seek_target(_radius: float) -> Dictionary:
+	return {}
+
+
+## Dónde se abre el pozo de Gravedad (en el modo de defensa, entre la horda que se mira).
+func well_center(ahead: Vector3, _aim_at: Vector3) -> Vector3:
+	return ahead
+
+
+## A cuántos bichos atrapa un pozo de Gravedad (-1: aquí lo que atrae son fragmentos).
+func well_pull(_center: Vector3, _sec: float) -> int:
+	return -1
+
+
+## Se le pueden arrancar bloques enteros (Corte Dimensional). En el modo de defensa, no.
+func cleaves() -> bool:
+	return true
+
+
+## Adónde corre la onda del Terremoto si no la para la cara del cristal ({}: que la busque).
+func ground_target(_cam: Camera3D) -> Dictionary:
+	return {}
+
+
 ## Para CrystalCombos: zona debilitada (congelada) en `at`.
 func add_weak_zone(at: Vector3, radius: float, mult: float, sec: float) -> void:
 	_add_weak(at, radius, mult, sec, false, 1.0, &"frost")

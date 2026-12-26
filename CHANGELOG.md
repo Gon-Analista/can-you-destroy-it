@@ -23,6 +23,104 @@ Las demás: [Mago](docs/capturas/cielo_mago.jpg), [Fénix](docs/capturas/cielo_f
 ratón) y capturas de las nueve a media partida.
 **Pendiente:** verlo en una tarjeta gráfica de verdad (aquí sólo hay dibujado por software).
 
+## 2026-12-26 · Defender el castillo, un modo nuevo
+
+**Qué cambia** (pedido del equipo: "en vez de destruir un cristal hay que defender tu castillo de mago de hordas durante el día
+para por la noche dormir y comprar las mejoras", "para los enemigos usa blender de la misma calidad [...] y bosses también").
+
+- **DEFENDER EL CASTILLO en el título**, con su partida y sus mejoras aparte: la del cristal no se toca.
+- **De día, la horda**: baja por uno, dos o tres caminos y rompe las puertas para llegar a la torre. Valen todos los hechizos,
+  combinaciones y Artes. Cada bicho reventado suelta maná, que vuela solo hasta el mago. A él no lo matan: lo empujan y le
+  vacían la Reserva. Si cae la torre era una pesadilla: se repite el día con parte del maná y algo de piedra.
+- **De noche, se construye y se compra**: con la piedra del día, torretas (Brasas, Escarcha, Trueno y Roca) en las seis torres,
+  puertas más duras, la torre y runas en los caminos (F). Con el maná, las constelaciones de siempre (Tab). Arriba se ve quién
+  viene mañana y por dónde.
+- **Al dormir, un sueño**: se elige uno de tres y dura toda la partida (14 en total: torretas que no duermen, puertas con espinas,
+  una estrella que cae sobre el más fuerte...).
+- **Siete enemigos, cada uno con su truco**: trasgo, carcomas en tropel, sapo que escupe de lejos, carnero con armadura, calabomba,
+  murcigordo que pasa la muralla y trol de cantera. Se presentan de uno en uno, con su retrato y cómo pararlos.
+- **Tres jefes**: el **Rey Gelatón** (día 5) salta y cae a plomo sobre la puerta; **Caracolosa, la Torre Andante** (día 10),
+  bombardea desde lejos; **Carbonilla, el Dragón** (día 15), derrite puertas y su bramido apaga las torretas. Los tres piden
+  ayuda cada vez que pierden un cuarto de vida.
+- **Quince días y luego sin fin.** Todo en español y en inglés.
+
+De los buenos del género: el día y la noche y saber siempre qué viene (Thronefall), pelear uno mismo entre trampas con los
+caminos a la vista (Orcs Must Die), subir, reventar y dejar respirar (el Director de Left 4 Dead) y un enemigo nuevo cada vez,
+que se entiende con verlo (Plants vs. Zombies). Lo propio: es el mismo mago, con sus dos manos y todos sus hechizos.
+
+![Defender el castillo](docs/capturas/defensa.gif)
+![La horda](docs/capturas/defensa_horda.jpg)
+![De noche, a construir](docs/capturas/defensa_noche.jpg)
+
+**Cómo se probó:** `defense_smoke` (reglas, oleadas, guardado, sueños, enemigos y jefes) y `defense_spells_smoke` (cada elemento,
+combinación y Arte contra la horda), nuevas; el resto de pruebas, y partidas enteras que se juegan solas para medir el equilibrio
+(el bot gana los quince días con las puertas ya tocadas en los días 8 y 9, y con el Rey y Caracolosa rompiéndole una).
+**Pendiente:** jugarlo de verdad con ratón y en una tarjeta gráfica (aquí sólo hay dibujado por software); el equilibrio está medido
+con un bot que dispara bien y no usa Artes, trampas ni combinados largos.
+
+## 2026-12-26 · La Constelación vuelve al cielo
+
+**Qué cambia** (pedido del equipo: "¿ese constelation no debería salir del cielo?").
+
+- **La figura se arma arriba, en el cielo**, y desde allí bajan los cañonazos y la columna final. Antes flotaba delante del mago,
+  tapando el cristal.
+- **La cámara se mueve lo justo**: se busca el trozo de cielo despejado más cercano a donde se mira, y la mirada sube hasta que cabe
+  la figura. Al empezar la salva vuelve a ser de quien juega.
+- **Los aros del cañón** sólo se abren en el silencio, para que se reconozca la constelación; las franjas de cine son más finas.
+- Sigue apuntando sola a la parte más grande y pega lo mismo.
+
+**Cómo se probó:** `arts_smoke` comprueba que la figura está en alto y que el cristal no la tapa; `arts_sky_smoke`, que de espaldas
+también acierta; y el hechizo grabado en partida.
+**Pendiente:** justo debajo de una peña, donde no se ve cielo, la figura sale delante de ella.
+
+![Orión en el cielo](docs/capturas/arte_constelacion.jpg)
+
+![La columna baja del cielo](docs/capturas/arte_canon_estelar.jpg)
+
+## 2026-12-26 · Cruel Sun espera a los dos clics y la Constelación es un cañón de verdad
+
+**Qué cambia** (pedido del equipo: "no me gusta el sonido de constellation y el efecto tampoco, y es algo débil también, el
+sonido es como un arma láser mala en vez de un cañón estelar", "cámbiale el nombre a Cruel Sun a la Forja Solar", "que
+constellation apunte a la parte más grande que haya siempre, sin moverte tanto la cámara", "que cruel sun no empiece hasta que
+aprietes los 2 clics, que solo salga una chispita" y "que el HUD de carga del sol sea más estético").
+
+- **La Forja Solar se llama Cruel Sun**, también en inglés.
+- **Cruel Sun espera**: al lanzarlo sale una chispa en lo alto y nada más. No corre el tiempo hasta que se aprietan los dos
+  clics; entonces nace el sol. Con Z se guarda la chispa y devuelve la Reserva, sin recarga.
+- **Su marcador es nuevo**: dos medias lunas de fuego a los lados del sol (tamaño y fuerza) y debajo un sol pequeño que enciende
+  un rayo por octavo, con el tiempo que queda a cada lado.
+- **Constelación, el efecto**: cada estrella de la figura dispara su cañonazo; el cielo se apaga, silencio, y cae una columna de
+  cielo profundo que revienta en el cristal. Fuera el rayo dorado.
+- **Constelación, el sonido**: cañonazos graves hechos con grabaciones reales, y el último con orquesta y coro. Fuera los
+  sintetizadores.
+- **Constelación, la puntería**: busca sola la parte más grande que quede (`CrystalSeeker`), aunque se dibuje mirando a otro lado.
+  La figura sale delante, y la mirada sólo se corrige si el blanco no cabe en la pantalla.
+- **Constelación, la fuerza**: entre un 10 % y un 90 % más según el nivel; ya sólo la gana Cruel Sun. Esencia por lanzamiento:
+
+| Nivel | Antes | Ahora | Cruel Sun |
+|---|---|---|---|
+| 1 | 130 | 235 | 227 |
+| 5 | 453 | 806 | 880 |
+| 8 | 1.997 | 3.863 | 4.886 |
+| 11 | 14.326 | 27.604 | 34.526 |
+| 13 | 179.543 | 196.127 | 306.121 |
+| 14 | 276.102 | 387.396 | 494.706 |
+| 15 | 492.766 | 829.229 | 886.992 |
+
+El simulador (`tools/balance_sim.py --perfil normal`) sigue en unas 2 h 45 min hasta el Núcleo: no cuenta con las Artes, así que
+la vida del cristal no cambia.
+
+**Cómo se probó:** `arts_smoke` (la chispa no crece ni gasta tiempo con un clic, guardarla devuelve la Reserva, los dos clics la
+encienden) y `arts_sky_smoke` (de espaldas al cristal, el cañón lo encuentra), la suite entera, y los dos hechizos grabados en
+partida con sonido.
+**Pendiente:** que el equipo los oiga y los vea en su equipo.
+
+![Cruel Sun y su marcador](docs/capturas/arte_sol.jpg)
+
+![La salva de Orión](docs/capturas/arte_constelacion.jpg)
+
+![El disparo final](docs/capturas/arte_canon_estelar.jpg)
+
 ## 2026-12-26 · La voz, encendida de serie
 
 **Qué cambia** (pedido del equipo: "¿por qué tiene que activar los comandos de voz el jugador y descargarlo? que esté por

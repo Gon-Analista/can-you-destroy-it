@@ -43,6 +43,9 @@ var tear_pity: float = 0.0
 var loose_tears: PackedVector3Array = PackedVector3Array()
 ## Depuración ("comprar todo"): compra también lo que aún no se ve (la Gran Convergencia).
 var reveal_all: bool = false
+## Mejoras que en esta partida no existen (el modo de defensa no tiene bolsa ni Pilón). No se
+## guarda.
+var banned: Dictionary[StringName, bool] = {}
 ## Rango del mago ganado (índice en `WizardRanks.RANKS`; 0 = Aprendiz). Sólo sube. Se guarda para
 ## no repetir la ceremonia al cargar.
 var rank: int = 0
@@ -152,6 +155,8 @@ func spend(cost: int) -> bool:
 ## Convergencia, con el Núcleo expuesto) están ocultas hasta entonces. Medio punto de esencia de
 ## margen: al 99 % justo ya se ve.
 func is_revealed(node: UpgradeNode) -> bool:
+	if banned.has(node.id):
+		return false
 	if reveal_all or node.reveal_destroyed_ratio <= 0.0:
 		return true
 	return float(essence) <= float(total_essence) * (1.0 - node.reveal_destroyed_ratio) + 0.5

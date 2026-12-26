@@ -101,6 +101,7 @@ func _shoot(frames: int) -> void:
 
 
 func _play_solar_forge(sun: Node, _head: Node3D) -> void:
+	await _shoot(60)  # la chispa, esperando
 	sun.call(&"feed", true)
 	sun.call(&"press", true)
 	await _shoot(165)

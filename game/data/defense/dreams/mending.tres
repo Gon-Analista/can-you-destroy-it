@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DreamDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/dream_def.gd" id="1_rcy7q"]
+
+[resource]
+script = ExtResource("1_rcy7q")
+id = &"mending"
+display_name = "Muro que respira"
+description = "Las puertas en pie recuperan %s de su aguante cada segundo."
+stat = &"regen"
+values = PackedFloat32Array(0.004, 0.008)
+shown = PackedStringArray("0,4 %", "0,8 %")
+color = Color(0.49411765, 0.8784314, 0.3529412, 1)
+icon = &"heart"

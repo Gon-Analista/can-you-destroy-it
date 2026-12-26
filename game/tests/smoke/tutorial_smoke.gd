@@ -298,7 +298,7 @@ func _check_lessons(tut: Node, caster: Node, grimoire: Node) -> void:
 	var reserve: ManaReserve = gs.get(&"reserve")
 	reserve.fill()
 	var arts: Node = caster.get(&"arts")
-	_check(VariantCast.to_bool(arts.call(&"try_begin", 0)), "se lanza la Forja Solar")
+	_check(VariantCast.to_bool(arts.call(&"try_begin", 0)), "se lanza Cruel Sun")
 	await process_frame
 	await process_frame
 	_check(_lesson(tut) == &"", "usarla la cumple")

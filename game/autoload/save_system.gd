@@ -9,6 +9,10 @@ const SAVE_VERSION: int = 2
 ## cero y sus trucos (--mana, --bag) no ensucian la partida del jugador.
 var enabled: bool = not OS.get_cmdline_user_args().has("--autoplay")
 
+## Con otra partida en marcha (el modo de defensa del castillo), quién guarda en lugar de ésta: la
+## del cristal no se toca. Vacío = lo de siempre.
+var redirect := Callable()
+
 var _autosave: Timer
 
 
@@ -39,6 +43,8 @@ func _on_tear_collected(_at: Vector3) -> void:
 
 
 func save_game() -> bool:
+	if redirect.is_valid():
+		return redirect.call()
 	if not enabled:
 		return false
 	# El cristal excavado va en su propio archivo binario (sólo si ha cambiado).
