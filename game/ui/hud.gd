@@ -78,6 +78,7 @@ var _loop: HudLoop
 ## Los hechizos y su recarga, abajo en el centro, y lo que se ve al canalizar un Arte.
 var _spell_bar: SpellBar
 var _art_slots: ArtSlots
+var _voice_badge: VoiceBadge
 var _grimoire: Grimoire
 var _book: SpellBook
 var _floaters: Array[Label] = []
@@ -153,6 +154,9 @@ func _ready() -> void:
 	_art_slots = ArtSlots.new()
 	_art_slots.name = "ArtSlots"
 	_loop.add_child(_art_slots)
+	_voice_badge = VoiceBadge.new()
+	_voice_badge.name = "VoiceBadge"
+	_loop.add_child(_voice_badge)
 	for i: int in FLOATERS:
 		var f: Label = _label("", SMALL, C_TEXT, HORIZONTAL_ALIGNMENT_CENTER)
 		f.size = Vector2(200, UiFonts.HEAD_LINE)
@@ -234,6 +238,8 @@ func bind(camera: Camera3D, caster: SpellCaster) -> void:
 	_crosshair.caster = caster
 	_spell_bar.caster = caster
 	_art_slots.arts = caster.arts if caster else null
+	if caster:
+		_voice_badge.voice = caster.voice
 	free_mouse.bind(caster)
 	_rune_halo.hands = caster.hands if caster else null
 

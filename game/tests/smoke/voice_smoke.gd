@@ -1,0 +1,103 @@
+extends SceneTree
+## Artes por voz (VoiceSpells). Sin la carpeta de voz, el juego va igual y la opción no sale. Con ella
+## (y grabaciones a 48 kHz con el id del Arte delante: `solar_forge__x.wav`; `no__x.wav`, lo que no
+## es un Arte), cada una lanza la suya, sin repetir y sin esperar a soltar la tecla.
+## godot --headless --path game --script res://tests/smoke/voice_smoke.gd -- --wavs=DIR
+
+var _ok: bool = true
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	var main: Node = (load("res://main/main.tscn") as PackedScene).instantiate()
+	root.add_child(main)
+	for i: int in 60:
+		await process_frame
+	var player: Node3D = main.get_node(^"WorldView/WorldViewport/Player")
+	var caster: Node = player.call(&"get_caster")
+	var voice: Node = caster.get(&"voice")
+	var arts: Node = caster.get(&"arts")
+	arts.set(&"free_cast", true)
+	var script: Script = voice.get_script()
+	var states: Dictionary = script.get_script_constant_map()["State"]
+	if str(script.call(&"pack_dir")) == "":
+		_check(voice.get(&"state") == states["OFF"], "sin carpeta de voz, apagado")
+		voice.call(&"listen")
+		_check(voice.get(&"state") == states["OFF"], "y la tecla no hace nada")
+	else:
+		await _with_pack(voice, arts, states)
+	print("voice_smoke: ", "OK" if _ok else "FALLO")
+	quit(0 if _ok else 1)
+
+
+func _with_pack(voice: Node, arts: Node, states: Dictionary) -> void:
+	for i: int in 600:
+		if voice.get(&"state") != states["LOADING"]:
+			break
+		await create_timer(0.02).timeout
+	# En headless no hay micrófono: el sonido lo pone la prueba.
+	_check(voice.get(&"state") != states["OFF"], "el modelo carga")
+	voice.set(&"state", states["READY"])
+	var dir: String = ""
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--wavs="):
+			dir = arg.trim_prefix("--wavs=")
+	var defs: Array = (arts.get_script() as Script).get_script_constant_map()["DEFS"]
+	for file: String in DirAccess.get_files_at(dir) if dir != "" else PackedStringArray():
+		if not file.ends_with(".wav"):
+			continue
+		var want: String = file.get_slice("__", 0)
+		var got: Dictionary = await _say(voice, arts, states, _frames(dir.path_join(file)))
+		var id: String = ""
+		if int(got["art"]) >= 0:
+			id = String((defs[got["art"]] as ArtDef).id)
+		_check(
+			id == ("" if want.begins_with("no") else want),
+			"%s: %s, a %.2f s de callarse" % [file, id, got["delay"]]
+		)
+
+
+## Dice una grabación a tiempo real. Devuelve el Arte que salió y cuánto después de callarse.
+func _say(voice: Node, arts: Node, states: Dictionary, sound: PackedVector2Array) -> Dictionary:
+	var rate: float = AudioServer.get_input_mix_rate()
+	var silence := PackedVector2Array()
+	silence.resize(int(rate * 0.5))
+	var all: PackedVector2Array = sound + silence
+	voice.call(&"listen")
+	var start: int = Time.get_ticks_msec()
+	var sent: int = 0
+	var out: Dictionary = {"art": -1, "delay": 0.0}
+	while voice.get(&"state") != states["READY"]:
+		await process_frame
+		var spent: float = float(Time.get_ticks_msec() - start) / 1000.0
+		var until: int = mini(int(spent * rate), all.size())
+		if until > sent:
+			voice.call(&"take", all.slice(sent, until))
+			sent = until
+		if out["art"] < 0 and voice.get(&"matched"):
+			out["art"] = voice.call(&"find", voice.get(&"heard"))
+			out["delay"] = spent - float(sound.size()) / rate
+			if arts.call(&"is_channeling"):
+				arts.call(&"cancel")
+		if sent >= all.size():
+			voice.call(&"release")
+		if spent > 10.0:
+			break
+	return out
+
+
+func _frames(path: String) -> PackedVector2Array:
+	var wav: AudioStreamWAV = AudioStreamWAV.load_from_file(path)
+	var step: float = float(wav.mix_rate) / AudioServer.get_input_mix_rate()
+	var out := PackedVector2Array()
+	for i: int in int(float(wav.data.size() / 2) / step):
+		out.append(Vector2.ONE * float(wav.data.decode_s16(int(i * step) * 2)) / 32768.0)
+	return out
+
+
+func _check(cond: bool, what: String) -> void:
+	print("  ", "ok  " if cond else "MAL ", what)
+	_ok = _ok and cond

@@ -48,6 +48,8 @@ var hold_to_charge: bool = true
 ## Multiplicador de la sensibilidad del ratón (1 = la de serie).
 var mouse_sensitivity: float = 1.0
 var invert_y: bool = false
+## Artes por voz (VoiceSpells). Sólo cuenta, y sólo sale en Opciones, si está la carpeta de voz.
+var voice_cast: bool = true
 var fullscreen: bool = false
 var vsync: bool = true
 ## FPS máximos (0 = sin límite).
@@ -182,6 +184,7 @@ func restore_defaults() -> void:
 	hold_to_charge = true
 	mouse_sensitivity = 1.0
 	invert_y = false
+	voice_cast = true
 	fullscreen = false
 	vsync = true
 	fps_limit = 0
@@ -261,6 +264,7 @@ func save_settings() -> void:
 	cfg.set_value("controls", "hold_to_charge", hold_to_charge)
 	cfg.set_value("controls", "mouse_sensitivity", mouse_sensitivity)
 	cfg.set_value("controls", "invert_y", invert_y)
+	cfg.set_value("controls", "voice_cast", voice_cast)
 	cfg.set_value("video", "fullscreen", fullscreen)
 	cfg.set_value("video", "vsync", vsync)
 	cfg.set_value("video", "fps_limit", fps_limit)
@@ -300,6 +304,7 @@ func load_settings() -> void:
 		cfg.get_value("controls", "mouse_sensitivity", mouse_sensitivity)
 	)
 	invert_y = VariantCast.to_bool(cfg.get_value("controls", "invert_y", invert_y))
+	voice_cast = VariantCast.to_bool(cfg.get_value("controls", "voice_cast", voice_cast))
 	fullscreen = VariantCast.to_bool(cfg.get_value("video", "fullscreen", fullscreen))
 	vsync = VariantCast.to_bool(cfg.get_value("video", "vsync", vsync))
 	fps_limit = maxi(VariantCast.to_int(cfg.get_value("video", "fps_limit", fps_limit)), 0)

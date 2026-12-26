@@ -113,6 +113,7 @@ var debug_recipe_level: int = -1
 var debug_no_cooldown: bool = false
 ## Las Artes: hechizos grandes con tecla propia (Z, X, C, V).
 var arts: SpellArts
+var voice: VoiceSpells
 ## El báculo: elemento de su gema y las recetas triples.
 var staff := StaffCombos.new()
 var _debug_tier: int = -1
@@ -212,6 +213,10 @@ func _ready() -> void:
 	arts.name = "Arts"
 	add_child(arts)
 	arts.setup(self)
+	voice = VoiceSpells.new()
+	voice.name = "Voice"
+	add_child(voice)
+	voice.setup(arts)
 	# Menú, Grimorio o libro a media carga la deshacen (el botón se suelta fuera del juego).
 	Events.menu_opened.connect(_cancel_combine)
 	Events.grimoire_opened.connect(_cancel_combine)

@@ -183,6 +183,15 @@ func _build_controls(page: VBoxContainer) -> void:
 		Settings.invert_y,
 		func(on: bool) -> void: Settings.invert_y = on
 	)
+	if VoiceSpells.pack_dir() != "":
+		_switch(
+			page,
+			tr("ARTES POR VOZ (MANTÉN CTRL Y DI SU NOMBRE)"),
+			Settings.voice_cast,
+			func(on: bool) -> void:
+				Settings.voice_cast = on
+				Settings.changed.emit()
+		)
 	_key_list(page)
 
 

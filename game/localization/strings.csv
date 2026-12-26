@@ -236,6 +236,7 @@ AMBIENTE,AMBIENTE,AMBIENCE
 INTERFAZ,INTERFAZ,INTERFACE
 SENSIBILIDAD DEL RATÓN,SENSIBILIDAD DEL RATÓN,MOUSE SENSITIVITY
 INVERTIR EJE Y,INVERTIR EJE Y,INVERT Y AXIS
+ARTES POR VOZ (MANTÉN CTRL Y DI SU NOMBRE),ARTES POR VOZ (MANTÉN CTRL Y DI SU NOMBRE),SPOKEN ARTS (HOLD CTRL AND SAY THE NAME)
 SACUDIDA DE CÁMARA,SACUDIDA DE CÁMARA,SCREEN SHAKE
 REDUCIR DESTELLOS,REDUCIR DESTELLOS,REDUCE FLASHES
 MANTENER CLIC PARA CARGAR,MANTENER CLIC PARA CARGAR,HOLD CLICK TO CHARGE
@@ -465,6 +466,10 @@ Todo cristal cuenta. Hasta ése.,Todo cristal cuenta. Hasta ése.,Every crystal 
 Tus mejoras son estrellas. Compra «Chispa»: 2 de daño.,Tus mejoras son estrellas. Compra «Chispa»: 2 de daño.,"Your upgrades are stars. Buy ""Spark"": 2 damage."
 "Lanzar gasta Reserva. Si se acaba, espera: vuelve sola.","Lanzar gasta Reserva. Si se acaba, espera: vuelve sola.","Casting uses Reserve. If it runs out, wait: it comes back."
 Compra la estrella «Bola de Fuego»: tus manos juntas.,Compra la estrella «Bola de Fuego»: tus manos juntas.,"Buy the ""Fireball"" star: your joined hands."
+TE ESCUCHO...,TE ESCUCHO...,I'M LISTENING...
+NO TE ENTENDÍ,NO TE ENTENDÍ,I DIDN'T CATCH THAT
+NO HAY MICRÓFONO,NO HAY MICRÓFONO,NO MICROPHONE
+ESA AÚN NO LA HAS APRENDIDO,ESA AÚN NO LA HAS APRENDIDO,YOU HAVEN'T LEARNED THAT ONE YET
 [F] ABRIR LA PUERTA,[F] ABRIR LA PUERTA,[F] OPEN THE DOOR
 EL CRISTAL MADRE,EL CRISTAL MADRE,THE MOTHER CRYSTAL
 EL VALLE DESPIERTA: AURORAS DE MANÁ,EL VALLE DESPIERTA: AURORAS DE MANÁ,THE VALLEY AWAKENS: MANA AURORAS
