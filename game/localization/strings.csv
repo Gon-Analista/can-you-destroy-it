@@ -24,7 +24,7 @@ NUEVA CAPA: %s,NUEVA CAPA: %s,NEW LAYER: %s
 ROMPE LOS SELLOS DEL NÚCLEO,ROMPE LOS SELLOS DEL NÚCLEO,BREAK THE CORE SEALS
 EL NÚCLEO NO CEDE,EL NÚCLEO NO CEDE,THE CORE WON'T GIVE
 EL NÚCLEO QUEDA EXPUESTO,EL NÚCLEO QUEDA EXPUESTO,THE CORE LIES EXPOSED
-DI DOOM OTRA VEZ PARA USAR,DI DOOM OTRA VEZ PARA USAR,SAY DOOM AGAIN TO USE
+CLIC PARA CANCELAR,CLIC PARA CANCELAR,CLICK TO CANCEL
 RENACER,RENACER,REBIRTH
 CERRAR EL JUEGO,CERRAR EL JUEGO,QUIT THE GAME
 NO USAR,NO USAR,DO NOT USE
@@ -506,15 +506,19 @@ LA PREGUNTA ES RETÓRICA. CREEMOS.,LA PREGUNTA ES RETÓRICA. CREEMOS.,THE QUESTI
 ¡ESTÁ BIEN! ¡SÍ PUEDES!,¡ESTÁ BIEN! ¡SÍ PUEDES!,"FINE! YES, YOU CAN!"
 SIGUIENTE MEJORA RECOMENDADA: BOLSA DE APRENDIZ,SIGUIENTE MEJORA RECOMENDADA: BOLSA DE APRENDIZ,RECOMMENDED NEXT UPGRADE: APPRENTICE'S BAG
 ¡AHORA SÍ ERES UN MAGO! (CASI),¡AHORA SÍ ERES UN MAGO! (CASI),NOW YOU'RE A WIZARD! (ALMOST)
+O dilo en voz alta: «%s».,O dilo en voz alta: «%s».,"Or say it out loud: ""%s""."
 SUBE LA POTENCIA DE TUS HECHIZOS,SUBE LA POTENCIA DE TUS HECHIZOS,RAISE THE POWER OF YOUR SPELLS
 %s Y %s: ELEMENTO DE CADA MANO,%s Y %s: ELEMENTO DE CADA MANO,%s AND %s: EACH HAND'S ELEMENT
 JUNTA DOS ELEMENTOS DISTINTOS,JUNTA DOS ELEMENTOS DISTINTOS,JOIN TWO DIFFERENT ELEMENTS
 PULSA ALT,PULSA ALT,PRESS ALT
+LANZA CON LOS CLICS O CON LA VOZ,LANZA CON LOS CLICS O CON LA VOZ,CAST BY CLICKING OR BY VOICE
+PULSA %s O DI: %s,PULSA %s O DI: %s,PRESS %s OR SAY: %s
 PULSA %s: %s,PULSA %s: %s,PRESS %s: %s
 "Cada estrella es un nivel, y esta capa pide el %d.","Cada estrella es un nivel, y esta capa pide el %d.","Each star is one level, and this layer needs %d."
 Una mano para cada uno. O los dos iguales.,Una mano para cada uno. O los dos iguales.,One in each hand. Or the same in both.
 Los dos clics a la vez.,Los dos clics a la vez.,Both clicks at once.
 Sale el ratón: señala lo que quieras y lo lees.,Sale el ratón: señala lo que quieras y lo lees.,The mouse appears: point at anything to read it.
+Di el nombre de un hechizo. Se apaga en Opciones.,Di el nombre de un hechizo. Se apaga en Opciones.,Say the name of a spell. Turn it off in Options.
 Gasta mucha Reserva y tarda en volver. Merece la pena.,Gasta mucha Reserva y tarda en volver. Merece la pena.,Uses a lot of Reserve and takes a while to return. Worth it.
 ...NI UN RASGUÑO.,...NI UN RASGUÑO.,...NOT EVEN A SCRATCH.
 ...TAMPOCO. QUÉ VERGÜENZA.,...TAMPOCO. QUÉ VERGÜENZA.,...NOPE. HOW EMBARRASSING.
@@ -541,7 +545,6 @@ Compra la estrella «Bola de Fuego»: tus manos juntas.,Compra la estrella «Bol
 BAJANDO LA VOZ: %d %%,BAJANDO LA VOZ: %d %%,DOWNLOADING VOICE: %d %%
 NO SE PUDO BAJAR LA VOZ,NO SE PUDO BAJAR LA VOZ,COULDN'T DOWNLOAD VOICE
 NO HAY MICRÓFONO,NO HAY MICRÓFONO,NO MICROPHONE
-DI UN HECHIZO Y SALE. SE APAGA EN OPCIONES,DI UN HECHIZO Y SALE. SE APAGA EN OPCIONES,SAY A SPELL TO CAST IT. TURN IT OFF IN OPTIONS
 ESE HECHIZO AÚN NO LO CONOCES,ESE HECHIZO AÚN NO LO CONOCES,YOU DON'T KNOW THAT SPELL YET
 [F] ABRIR LA PUERTA,[F] ABRIR LA PUERTA,[F] OPEN THE DOOR
 EL CRISTAL MADRE,EL CRISTAL MADRE,THE MOTHER CRYSTAL
