@@ -59,6 +59,12 @@ func progress() -> float:
 	return clampf(float(_http.get_downloaded_bytes()) / float(SIZE), 0.0, 1.0)
 
 
+## Al abrir el juego: si falta, se va bajando de fondo mientras se juega.
+static func prepare(tree: SceneTree) -> void:
+	if Settings.voice_cast and dir() == "" and available():
+		shared(tree).download()
+
+
 ## Avisa con `finished`. Si ya se estaba bajando, sigue con esa descarga.
 func download() -> void:
 	if _busy:

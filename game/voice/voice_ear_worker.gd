@@ -10,6 +10,8 @@ extends RefCounted
 signal opened(ok: bool)
 ## Se ha dicho una frase de la lista.
 signal said(phrase: String)
+## Lo que se va entendiendo, sea o no de la lista.
+signal understood(text: String)
 
 const EXTENSION_FILE: String = "voice_ear.gdextension"
 ## Una frase de varias palabras vale en cuanto pasa este tiempo sin que cambie lo entendido. Con
@@ -19,12 +21,16 @@ const SETTLE_SEC: float = 0.3
 const MAX_WORDS_BEFORE: int = 2
 ## Las de una sola palabra salen en cualquier charla: se espera al silencio y a estar seguro.
 const MIN_CONFIDENCE: float = 0.8
+## Las que suenan a otra casi igual reparten la confianza, aunque las dos valgan.
+const CAREFUL_CONFIDENCE: float = 0.3
 const POLL_MSEC: int = 8
 
 ## Volumen del micrófono (0..1).
 var level: float = 0.0
 ## Palabras sueltas que valen sin estar seguro.
 var loose: PackedStringArray = []
+## Frases que se confunden con la charla: se tratan como las de una palabra (`_alone`).
+var careful: PackedStringArray = []
 ## Apagado (menús, otra ventana), lo que se oye se tira.
 var active: bool = false
 
@@ -106,22 +112,25 @@ func _hear(frames: PackedVector2Array) -> void:
 	var heard: Dictionary = _parse(_ear.call(&"feed", frames))
 	if heard.has("text"):
 		# Un silencio cierra lo dicho.
-		var phrase: String = match_phrase(str(heard["text"]), _phrases)
+		var phrase: String = _match(str(heard["text"]))
 		_last = ""
 		_settled = 0
-		if phrase != "" and (loose.has(phrase) or _confidence(heard) >= MIN_CONFIDENCE):
+		var need: float = CAREFUL_CONFIDENCE if careful.has(phrase) else MIN_CONFIDENCE
+		if phrase != "" and (loose.has(phrase) or _confidence(heard) >= need):
 			said.emit.call_deferred(phrase)
 		return
 	var now: String = str(heard.get("partial", ""))
 	if now != _last:
+		if now != "":
+			understood.emit.call_deferred(now)
 		_last = now
 		_settled = 0
 		return
 	_settled += frames.size()
 	if _settled < int(SETTLE_SEC * _rate):
 		return
-	var phrase: String = match_phrase(now, _phrases)
-	if phrase.contains(" "):
+	var phrase: String = _match(now)
+	if phrase != "" and not _alone(phrase):
 		_forget()
 		said.emit.call_deferred(phrase)
 
@@ -132,13 +141,18 @@ func _forget() -> void:
 	_settled = 0
 
 
-## Frase de la lista con la que acaba `text` ("" = ninguna). Las de una palabra, sólo solas.
-static func match_phrase(text: String, phrases: PackedStringArray) -> String:
-	if phrases.has(text):
+## Se dice sola, entre silencios y con seguridad.
+func _alone(phrase: String) -> bool:
+	return not phrase.contains(" ") or careful.has(phrase)
+
+
+## Frase de la lista con la que acaba `text` ("" = ninguna).
+func _match(text: String) -> String:
+	if _phrases.has(text):
 		return text
 	var words: int = text.get_slice_count(" ")
-	for phrase: String in phrases:
-		if phrase.contains(" ") and text.ends_with(" " + phrase):
+	for phrase: String in _phrases:
+		if not _alone(phrase) and text.ends_with(" " + phrase):
 			if words - phrase.get_slice_count(" ") <= MAX_WORDS_BEFORE:
 				return phrase
 	return ""

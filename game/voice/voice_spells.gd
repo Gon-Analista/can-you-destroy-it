@@ -2,24 +2,35 @@ class_name VoiceSpells
 extends Node
 ## Hechizos por voz: se dice el nombre de un hechizo y sale, sin tecla: un Arte, una combinación
 ## (Bola de Fuego) o un elemento (Rayo). Escucha mientras se juega, no en los menús ni con otra
-## ventana delante. Se enciende en Opciones, que baja la carpeta de voz (`VoicePack`) la primera
-## vez; las teclas de siempre siguen valiendo. Hijo de `SpellCaster`. El sonido no sale del
-## ordenador ni se guarda.
+## ventana delante. Viene encendido (se apaga en Opciones); la carpeta de voz la baja `VoicePack`
+## al abrir el juego la primera vez. Las teclas de siempre siguen valiendo. Hijo de
+## `SpellCaster`. El sonido no sale del ordenador ni se guarda.
 
 ## Se ha dicho el nombre de un hechizo (`known`: y se puede lanzar).
 signal heard(spell: Resource, known: bool)
+## Lo que se va entendiendo, para enseñarlo.
+signal understood(text: String)
 
 enum State { OFF, DOWNLOADING, FAILED, LOADING, READY, NO_MIC }
 
-## Otras formas de entender un nombre.
-const ALIASES: Dictionary[String, String] = {
-	"arcana": "arcano",
-	"still act tight rain": "act tight rain",
+## Otras formas de entender un nombre, por idioma del modelo. En español, "Cruel Sun" vale como lo
+## diría cualquiera, y con su nombre de antes.
+const ALIASES: Dictionary[String, Dictionary] = {
+	"es":
+	{
+		"arcana": "arcano",
+		"cruel san": "cruel sun",
+		"cruel son": "cruel sun",
+		"forja solar": "cruel sun",
+	},
+	"en": {"still act tight rain": "act tight rain", "solar forge": "cruel sun"},
 }
+## Nombres tan cortos que salían solos en una charla.
+const CAREFUL: PackedStringArray = ["cruel sun", "cruel san", "cruel son"]
 ## Palabras que el modelo no conoce y lo que oye en su lugar.
 const RESPELL: Dictionary[String, String] = {"stalactite": "act tight"}
-## DOOM, que acaba la partida: aquí basta con que lo parezca, porque hay que decirlo dos veces
-## (`Doom.speak`).
+## DOOM, que acaba la partida: aquí basta con que lo parezca, porque tarda en cargarse y un clic lo
+## para (`Doom.speak`).
 const DOOM_WORDS: Dictionary[String, String] = {
 	"es": "doom dum",
 	"en": "doom dome",
@@ -158,9 +169,10 @@ func _open() -> void:
 	for spell: Resource in spells():
 		var said: String = str(spell.get(&"display_name"))
 		_phrases[spoken(tr(said) if locale != "es" else said)] = spell
-	for alias: String in ALIASES:
-		if _phrases.has(ALIASES[alias]):
-			_phrases[alias] = _phrases[ALIASES[alias]]
+	for alias: String in ALIASES[locale]:
+		var name_said: String = ALIASES[locale][alias]
+		if _phrases.has(name_said):
+			_phrases[alias] = _phrases[name_said]
 	_doom_words = DOOM_WORDS[locale].split(" ")
 	# El ajuste se mira al abrir el micrófono; así no hace falta para quien no usa la voz.
 	ProjectSettings.set_setting("audio/driver/enable_input", true)
@@ -168,9 +180,11 @@ func _open() -> void:
 	_worker = VoiceEarWorker.new()
 	_worker.opened.connect(_on_opened.bind(mic == OK))
 	_worker.said.connect(_on_said)
+	_worker.understood.connect(_on_understood)
 	var words := PackedStringArray(_phrases.keys())
 	words.append_array(_doom_words)
 	_worker.loose = _doom_words
+	_worker.careful = CAREFUL
 	var fillers: PackedStringArray = FILLERS[locale].split(" ")
 	var rate: float = AudioServer.get_input_mix_rate()
 	if _worker.start(dir, _model(dir, locale), words, fillers, rate):
@@ -197,6 +211,17 @@ func _on_opened(ok: bool, mic: bool) -> void:
 ## Sonido que no viene del micrófono (pruebas).
 func hear(frames: PackedVector2Array) -> void:
 	_worker.feed(frames)
+
+
+## Un hechizo sale con su nombre; lo que no se reconoce, con puntos suspensivos.
+func _on_understood(text: String) -> void:
+	if not is_listening():
+		return
+	if _phrases.has(text):
+		text = tr(str(_phrases[text].get(&"display_name")))
+	for word: String in RESPELL:
+		text = text.replace(RESPELL[word], word)
+	understood.emit(text.replace("[unk]", "..."))
 
 
 func _on_said(phrase: String) -> void:
