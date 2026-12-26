@@ -31,7 +31,7 @@ trail_ramp = SubResource("ramp")
 [sub_resource type="Resource" id="r"]
 script = ExtResource("recipe")
 id = &"art_solar_forge"
-display_name = "Forja Solar"
+display_name = "Cruel Sun"
 elements = Array[StringName]([&"spark"])
 area_radius = 5.0
 area_hits = 6
@@ -47,7 +47,7 @@ impact_sfx = Array[AudioStream]([ExtResource("impact")])
 [resource]
 script = ExtResource("art")
 id = &"solar_forge"
-display_name = "Forja Solar"
+display_name = "Cruel Sun"
 how = "MANTÉN LOS DOS CLICS PARA QUE CREZCA · Z LO SUELTA"
 element = &"spark"
 unlock_upgrade = &"art_solar_forge"

@@ -40,6 +40,12 @@ func cancel() -> void:
 	pass
 
 
+## Ya sale, pero espera a que el jugador lo ponga en marcha: su tiempo no corre, y dejarlo así es
+## gratis.
+func is_waiting() -> bool:
+	return false
+
+
 ## Cosas hechas de las posibles, para el HUD: (hechas, total). Total 0 = sin cuenta.
 func pips() -> Vector2i:
 	return Vector2i.ZERO
@@ -48,11 +54,6 @@ func pips() -> Vector2i:
 ## Cursor propio en la pantalla (0..1) o `Vector2.INF` si apunta la mira de siempre.
 func cursor_uv() -> Vector2:
 	return Vector2.INF
-
-
-## Fracción de lo canalizado para las barras del HUD: x lo principal, y lo secundario (-1 = no hay).
-func gauges() -> Vector2:
-	return Vector2(-1.0, -1.0)
 
 
 ## Qué hacer ahora mismo, sin traducir, para el HUD (por defecto, cómo se maneja).
@@ -127,9 +128,15 @@ static func ribbon(mode: int, priority: int = 7) -> MeshInstance3D:
 
 
 ## Rehace la cinta por `pts` (globales) con medio ancho `half` (m), afilada en las puntas si
-## `taper`; de cara a `eye`. UV.x a lo largo (0..1), UV.y a lo ancho.
+## `taper`; de cara a `eye`. `start`: lo ancha que nace respecto a como acaba. UV.x a lo largo
+## (0..1), UV.y a lo ancho.
 static func draw_ribbon(
-	mi: MeshInstance3D, pts: PackedVector3Array, half: float, eye: Vector3, taper: bool = true
+	mi: MeshInstance3D,
+	pts: PackedVector3Array,
+	half: float,
+	eye: Vector3,
+	taper: bool = true,
+	start: float = 1.0
 ) -> void:
 	var mesh: ImmediateMesh = mi.mesh
 	mesh.clear_surfaces()
@@ -143,6 +150,7 @@ static func draw_ribbon(
 		side = side.normalized() if side.length_squared() > 1e-8 else Vector3.UP
 		var u: float = float(i) / float(n - 1)
 		var w: float = half * (pow(sin(PI * clampf(u, 0.02, 0.98)), 0.6) if taper else 1.0)
+		w *= lerpf(start, 1.0, u)
 		mesh.surface_set_uv(Vector2(u, 0.0))
 		mesh.surface_add_vertex(pts[i] + side * w)
 		mesh.surface_set_uv(Vector2(u, 1.0))
