@@ -305,9 +305,12 @@ func _stage(at: float) -> Array[Foe]:
 
 
 ## Que la física vea dónde están (la mira es un rayo) y que se le pasen las recargas.
-func _settle(caster: SpellCaster) -> void:
+func _settle(caster: SpellCaster, target: Foe) -> void:
 	caster._cooldown = PackedFloat32Array([0.0, 0.0])
 	GameState.reserve.fill()
+	# Al salir se apartan unos de otros: se apunta cuando ya están en su sitio.
+	await get_tree().create_timer(0.4, true, false, true).timeout
+	_look_at(target)
 	for i: int in 3:
 		await get_tree().physics_frame
 
@@ -343,7 +346,7 @@ func _check_recipes() -> void:
 		var foes: Array[Foe] = _stage(52.0)
 		_look_at(foes[0])
 		caster.hand_element[0] = i
-		await _settle(caster)
+		await _settle(caster, foes[0])
 		caster.try_cast(0)
 		await _until(func() -> bool: return _lost(foes) > 0.0, 4.0)
 		_check(_lost(foes) > 0.0, "%s suelto hace daño" % SpellCaster.ELEMENTS[i].id)
@@ -356,7 +359,7 @@ func _check_recipes() -> void:
 			for k: int in SpellCaster.ELEMENTS.size():
 				if SpellCaster.ELEMENTS[k].id == r.elements[h]:
 					caster.hand_element[h] = k
-		await _settle(caster)
+		await _settle(caster, foes[0])
 		_check(caster.try_begin_combine(), "%s: se juntan las manos" % r.id)
 		await get_tree().create_timer(r.charge_sec + 0.2).timeout
 		caster.try_release_combine()
@@ -372,7 +375,7 @@ func _check_arts() -> void:
 		GameState.progression.upgrade_levels[d.unlock_upgrade] = 1
 		var foes: Array[Foe] = _stage(52.0)
 		_look_at(foes[0])
-		await _settle(_game._player.get_caster())
+		await _settle(_game._player.get_caster(), foes[0])
 		_check(arts.try_begin(i), "%s: sale" % d.id)
 		await get_tree().create_timer(0.5, true, false, true).timeout
 		await _play_art(arts, d)
