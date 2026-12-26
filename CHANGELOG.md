@@ -2,6 +2,23 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-26 · El inglés, a la vista y completo
+
+**Qué cambia** (pedido del equipo: "hay que dar opcion de jugar en ingles").
+
+- **ENGLISH / ESPAÑOL en el título y en la pausa**, cada idioma con su nombre: antes sólo estaba al fondo de Opciones. Cambia al
+  momento, también a mitad de partida, y se guarda. La primera vez sigue eligiéndose el del sistema.
+- **Números a la inglesa**: 2,500 y 0.08 % en inglés (salían como 2.500 y 0,08 %); en español siguen igual.
+- **Repaso de los textos**: "COMBINACIONES DESCUBIERTAS" salía en español en la pantalla final, el Tragón tenía dos nombres
+  ("Gulper" y "Glutton") y la recarga otros dos.
+- **También en español**: las notas de la Mesa de Runas se cortaban y son más cortas; la lista de teclas ya no ensancha Opciones;
+  la versión del título ya no pisa los botones de Opciones.
+
+**Cómo se probó:** `tests/smoke/language_switch_smoke.gd` (nueva) cambia de idioma con cada pantalla abierta y busca textos que
+sigan en español; `localization_smoke` y capturas en inglés de título, pausa, Opciones, HUD,
+Grimorio, Libro de Hechizos, runas, espejo y pantalla final.
+**Pendiente:** que lo repase alguien que tenga el inglés como lengua materna.
+
 ## 2026-12-26 · El Libro de Hechizos es un libro de verdad
 
 **Qué cambia** (pedido del equipo: "hay que hacer un libro o compendio que muestre el nombre de todos los hechizos",

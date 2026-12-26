@@ -283,6 +283,8 @@ func _relocalize() -> void:
 	_prompt.text = _controls_text()
 	_discovery_title.text = tr("¡COMBINACIÓN NUEVA!")
 	_set_layer_title(GameState.LAYERS[_shown_layer])
+	# El separador de millares también cambia, y el número sólo se reescribe al bajar.
+	_essence.text = format_int(roundi(_shown_essence))
 
 
 func _show_core_title() -> void:
@@ -393,8 +395,9 @@ func _label(
 static func format_int(v: int) -> String:
 	var s: String = str(absi(v))
 	var out: String = ""
+	var dot: String = NumberText.thousands()
 	while s.length() > 3:
-		out = "." + s.substr(s.length() - 3) + out
+		out = dot + s.substr(s.length() - 3) + out
 		s = s.substr(0, s.length() - 3)
 	return ("-" if v < 0 else "") + s + out
 

@@ -345,7 +345,7 @@ Q / E: ELEMENTO DE CADA MANO,Q / E: ELEMENTO DE CADA MANO,Q / E: EACH HAND'S ELE
 R / RUEDA: ELEMENTO DEL BÁCULO,R / RUEDA: ELEMENTO DEL BÁCULO,R / WHEEL: STAFF ELEMENT
 R (MANTENER): DOOM,R (MANTENER): DOOM,R (HOLD): DOOM
 B: LIBRO DE HECHIZOS,B: LIBRO DE HECHIZOS,B: SPELL BOOK
-"Z / X / C / V / T / G: ARTES, CUANDO LAS APRENDAS","Z / X / C / V / T / G: ARTES, CUANDO LAS APRENDAS","Z / X / C / V / T / G: ARTS, ONCE LEARNED"
+Z / X / C / V / T / G: ARTES,Z / X / C / V / T / G: ARTES,Z / X / C / V / T / G: ARTS
 ESC: MENÚ Y OPCIONES,ESC: MENÚ Y OPCIONES,ESC: MENU AND OPTIONS
 ALT: SOLTAR EL RATÓN,ALT: SOLTAR EL RATÓN,ALT: FREE THE MOUSE
 SÍ,SÍ,ON
@@ -659,22 +659,22 @@ El valle cantará tu nombre.,El valle cantará tu nombre.,The valley will sing y
 Llena el Pilón y abre el cristal hasta el Núcleo,Llena el Pilón y abre el cristal hasta el Núcleo,Fill the Pylon and open the crystal down to the Core
 Rebote,Rebote,Bounce
 "Rebota de faceta en faceta y vuelve a golpear, cada vez más pequeño.","Rebota de faceta en faceta y vuelve a golpear, cada vez más pequeño.","Bounces from facet to facet and strikes again, smaller each time."
-"Los combinados que salen de las manos sueltan chispas que rebotan, más flojas.","Los combinados que salen de las manos sueltan chispas que rebotan, más flojas.",Combos fired from the hands shed weaker bouncing sparks.
+En combinados rebota con menos fuerza.,En combinados rebota con menos fuerza.,"On combos, it bounces more weakly."
 Eco,Eco,Echo
 A veces se relanza gratis: una copia fantasma sigue al hechizo.,A veces se relanza gratis: una copia fantasma sigue al hechizo.,Sometimes it recasts for free: a ghost copy follows the spell.
-"En los combinados que salen de las manos, el eco sale la mitad de las veces.","En los combinados que salen de las manos, el eco sale la mitad de las veces.","On combos fired from the hands, the echo triggers half as often."
+En combinados sale la mitad de veces.,En combinados sale la mitad de veces.,"On combos, it triggers half as often."
 Cosecha,Cosecha,Harvest
 "Los fragmentos dan más maná al digerirlos, a cambio de menos daño.","Los fragmentos dan más maná al digerirlos, a cambio de menos daño.","Shards give more mana when digested, in exchange for less damage."
 maná x%.2f,maná x%.2f,mana x%.2f
-"Cambia todos tus hechizos, también los combinados.","Cambia todos tus hechizos, también los combinados.","Affects all your spells, combos included."
+Vale también para los combinados.,Vale también para los combinados.,It works on combos too.
 Multidisparo,Multidisparo,Multishot
 Cada hechizo de una mano sale con chispas de más en abanico.,Cada hechizo de una mano sale con chispas de más en abanico.,Every one-hand spell fires with extra sparks in a fan.
 +%d proyectiles,+%d proyectiles,+%d projectiles
-"En los combinados que salen de las manos, las chispas de más pegan menos.","En los combinados que salen de las manos, las chispas de más pegan menos.","On combos fired from the hands, the extra sparks hit softer."
+"En combinados, las de más pegan menos.","En combinados, las de más pegan menos.","On combos, the extra sparks hit softer."
 Perforación,Perforación,Pierce
 Atraviesa capas: sigue por dentro del cristal y abre un túnel.,Atraviesa capas: sigue por dentro del cristal y abre un túnel.,Goes through layers: it keeps going inside the crystal and opens a tunnel.
 túnel de %.1f m,túnel de %.1f m,%.1f m tunnel
-Los combinados que salen de las manos perforan a medias.,Los combinados que salen de las manos perforan a medias.,Combos fired from the hands pierce halfway.
+En combinados perfora a medias.,En combinados perfora a medias.,"On combos, it only pierces halfway."
 Ranura de runa,Ranura de runa,Rune Slot
 Una ranura más en la Mesa de Runas: otra runa inscrita a la vez.,Una ranura más en la Mesa de Runas: otra runa inscrita a la vez.,One more slot on the Rune Table: another rune inscribed at once.
 %d ranuras,%d ranuras,%d slots

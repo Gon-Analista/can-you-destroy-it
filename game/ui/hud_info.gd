@@ -176,7 +176,7 @@ static func _cooldown(c: HoverCard, total: float, left: float) -> void:
 
 ## "34" o "2,5".
 static func _secs(t: float) -> String:
-	return String.num(t, 1).trim_suffix(".0").replace(".", ",")
+	return NumberText.decimal(String.num(t, 1).trim_suffix(".0"))
 
 
 static func _tr(text: String) -> String:

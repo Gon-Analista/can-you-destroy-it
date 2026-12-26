@@ -235,6 +235,7 @@ func _show_options() -> void:
 	_main_box.visible = false
 	_logo.visible = false
 	_options_box.visible = true
+	_version.visible = false
 	_options_box.focus_first()
 
 
@@ -242,6 +243,7 @@ func _show_main() -> void:
 	Settings.save_settings()
 	_options_box.visible = false
 	_main_box.visible = true
+	_version.visible = true
 	_rebuild()
 
 

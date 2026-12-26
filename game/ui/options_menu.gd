@@ -254,7 +254,7 @@ func _key_list(page: VBoxContainer) -> void:
 	if Doom.is_known():
 		items.append(tr("R (MANTENER): DOOM"))
 	items.append(tr("B: LIBRO DE HECHIZOS"))
-	items.append(tr("Z / X / C / V / T / G: ARTES, CUANDO LAS APRENDAS"))
+	items.append(tr("Z / X / C / V / T / G: ARTES"))
 	items.append(tr("ESC: MENÚ Y OPCIONES"))
 	items.append(tr("ALT: SOLTAR EL RATÓN"))
 	var grid := GridContainer.new()

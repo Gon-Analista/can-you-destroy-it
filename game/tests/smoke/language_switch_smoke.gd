@@ -27,11 +27,22 @@ func _run() -> void:
 	_read_csv()
 	_check(_is_spanish("NUEVA PARTIDA") and _is_spanish("VERSIÓN 1"), "reconoce el español")
 	_check(not _is_spanish("NEW GAME") and not _is_spanish("AUDIO"), "no confunde el inglés")
+	_check_numbers()
 	await _check_title()
 	await _check_game()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(OPTIONS_PATH))
 	print("language_switch_smoke: %s (%d textos)" % ["OK" if _ok else "FALLO", _seen])
 	quit(0 if _ok else 1)
+
+
+## "2.500" se lee "dos y medio" en inglés: los millares y los decimales siguen al idioma.
+func _check_numbers() -> void:
+	var hud: GDScript = load("res://ui/hud.gd")
+	var mirror: GDScript = load("res://ui/rank/mirror_screen.gd")
+	for lang: Array in [["es", "1.250.000", "0,08 %"], ["en", "1,250,000", "0.08 %"]]:
+		TranslationServer.set_locale(str(lang[0]))
+		_check(str(hud.call(&"format_int", 1250000)) == lang[1], "millares en %s" % lang[0])
+		_check(str(mirror.call(&"percent_text", 0.0008)) == lang[2], "decimales en %s" % lang[0])
 
 
 func _check_title() -> void:

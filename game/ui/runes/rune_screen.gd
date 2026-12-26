@@ -312,14 +312,14 @@ static func effect_text(def: RuneDef, level: int, short: bool = false) -> String
 		RuneDef.Kind.BOUNCE:
 			txt = _tr("1 rebote") if n == 1 else _tr("%d rebotes") % n
 		RuneDef.Kind.PIERCE:
-			txt = _tr("túnel de %s m") % String.num(v, 1).replace(".", ",")
+			txt = _tr("túnel de %s m") % NumberText.decimal(String.num(v, 1))
 		RuneDef.Kind.ECHO:
 			txt = _tr("%d %% de eco") % n
 		_:
-			txt = _tr("maná x%s") % String.num(v, 2).replace(".", ",")
+			txt = _tr("maná x%s") % NumberText.decimal(String.num(v, 2))
 			if not short:
 				txt += (
-					", " + _tr("daño x%s") % String.num(def.damage_at(level), 2).replace(".", ",")
+					", " + _tr("daño x%s") % NumberText.decimal(String.num(def.damage_at(level), 2))
 				)
 			return txt
 	if not short:

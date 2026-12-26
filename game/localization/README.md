@@ -5,6 +5,7 @@ Todos los textos del juego están en `strings.csv`: una fila por texto y una col
 - La columna `keys` es la clave: el texto en español tal cual aparece en el código y en los
   recursos (`tr("NUEVA PARTIDA")`, `display_name = "Bola de Fuego"`...).
 - La fila `LANGUAGE_NAME` es el nombre del idioma tal como sale en *Opciones → Idioma*.
+- Los números se escriben con `Hud.format_int` y `NumberText` (millares y decimales según el idioma).
 - `%d`, `%s`, `%.1f` y `%%` se tienen que quedar en todas las traducciones, en el mismo orden
   (la prueba `tests/smoke/localization_smoke.gd` lo comprueba).
 

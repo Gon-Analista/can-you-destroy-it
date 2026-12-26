@@ -115,7 +115,7 @@ static func _percent(ratio: float) -> String:
 		txt = "%.2f" % pct
 	else:
 		txt = "%.1f" % pct
-	return txt.replace(".", ",") + " %"
+	return NumberText.decimal(txt) + " %"
 
 
 func _label(color: Color, align: HorizontalAlignment) -> Label:
