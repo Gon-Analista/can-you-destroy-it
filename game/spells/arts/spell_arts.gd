@@ -10,6 +10,8 @@ const DEFS: Array[ArtDef] = [
 	preload("res://data/arts/frost_dragon.tres"),
 	preload("res://data/arts/constellation.tres"),
 	preload("res://data/arts/dimensional_cut.tres"),
+	preload("res://data/arts/stone_titan.tres"),
+	preload("res://data/arts/hurricane_eye.tres"),
 ]
 const READY_SFX: AudioStream = preload("res://audio/sfx/sfx_art_ready_01.ogg")
 const DENY_SFX: AudioStream = preload("res://audio/sfx/sfx_spark_fizzle_01.ogg")

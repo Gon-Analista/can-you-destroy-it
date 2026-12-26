@@ -1,5 +1,5 @@
 extends SceneTree
-## Las cuatro Artes se pueden lanzar sin cristal delante, mirando al cielo de espaldas a él: la
+## Las seis Artes se pueden lanzar sin cristal delante, mirando al cielo de espaldas a él: la
 ## Constelación pone y cierra sus estrellas en el aire (y va diciendo el paso siguiente), los cortes
 ## salen y se van, el sol cae a lo que tenga debajo y el dragón vuela y se deshace.
 ## godot --headless --path game --script res://tests/smoke/arts_sky_smoke.gd
@@ -34,6 +34,8 @@ func _run() -> void:
 	await _cut(3)
 	await _sun(0)
 	await _dragon(1)
+	await _titan(4)
+	await _hurricane(5)
 	# El remate del dragón va un instante a cámara lenta.
 	await _until(func() -> bool: return is_equal_approx(Engine.time_scale, 1.0), 3.0)
 	_check(is_equal_approx(Engine.time_scale, 1.0), "el tiempo queda en su sitio")
@@ -59,7 +61,7 @@ func _stars(i: int) -> void:
 			stars.call(&"press", true)
 		await _frames(1)
 	_check(said.size() == 4, "cada paso dice algo distinto (%d)" % said.size())
-	_check(VariantCast.to_bool(stars.get(&"closed")), "la figura se cierra en el aire")
+	_check(VariantCast.to_bool(stars.get(&"closed")), "la figura se completa en el aire")
 	await _until(func() -> bool: return not stars.is_processing(), 8.0)
 	_check(not stars.is_processing(), "y descarga hasta el final")
 
@@ -92,9 +94,46 @@ func _sun(i: int) -> void:
 	_check(VariantCast.to_int(sun.get(&"phase")) == 0, "el sol baja y estalla")
 
 
+func _titan(i: int) -> void:
+	var titan: Node = _arts.call(&"art", &"stone_titan")
+	_check(_begin(i), "Titán: sale mirando al cielo")
+	titan.call(&"press", 0, true)
+	await _until(func() -> bool: return _pips(titan).x >= 1, 6.0)
+	_check(_pips(titan).x >= 1, "y pega a lo que haya debajo")
+	_arts.call(&"finish")
+	await _until(func() -> bool: return VariantCast.to_int(titan.get(&"phase")) == 0, 9.0)
+	_check(VariantCast.to_int(titan.get(&"phase")) == 0, "tira la montaña y se desmorona")
+
+
+func _hurricane(i: int) -> void:
+	var storm: Node = _arts.call(&"art", &"hurricane_eye")
+	_check(_begin(i), "Huracán: empieza mirando al cielo")
+	await _wait(0.6)
+	var wind: Color = storm.call(&"tone")
+	storm.call(&"feed", 0)
+	await _wait(1.0)
+	var fire: Color = storm.call(&"tone")
+	_check(
+		fire != wind and fire.r > fire.b * 2.0, "un clic le lanza la Chispa y se vuelve de fuego"
+	)
+	var caster: Node = _arts.get(&"caster")
+	var elements: Array = (caster.get_script() as Script).get_script_constant_map()["ELEMENTS"]
+	for el: ElementDef in elements:
+		storm.call(&"charm", el, _head.global_position)
+		await _wait(0.7)
+		var now: Color = storm.call(&"tone")
+		_check((now == wind) == (el.id == &"wind"), "la toma también %s" % el.id)
+	_arts.call(&"finish")
+	await _until(func() -> bool: return VariantCast.to_int(storm.get(&"phase")) == 0, 9.0)
+	_check(VariantCast.to_int(storm.get(&"phase")) == 0, "sin una sola vuelta también acaba")
+
+
 func _dragon(i: int) -> void:
 	var dragon: Node = _arts.call(&"art", &"frost_dragon")
 	_check(_begin(i), "Dragón: sale mirando al cielo")
+	# Echa a volar un instante después de lanzarlo.
+	await _until(func() -> bool: return VariantCast.to_bool(dragon.get(&"flying")), 3.0)
+	_check(VariantCast.to_bool(dragon.get(&"flying")), "el dragón echa a volar")
 	await _until(func() -> bool: return not VariantCast.to_bool(dragon.get(&"flying")), 20.0)
 	_check(not VariantCast.to_bool(dragon.get(&"flying")), "el dragón vuela y se deshace")
 

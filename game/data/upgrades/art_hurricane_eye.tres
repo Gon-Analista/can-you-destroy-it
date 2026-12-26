@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="UpgradeNode" format=3]
+
+[ext_resource type="Script" path="res://data/defs/upgrade_node.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"art_hurricane_eye"
+display_name = "Ojo del Huracán"
+description = "Arte (tecla G). El cielo entero se enrosca sobre el cristal: gira el ratón en círculos y el huracán crece y le arranca lanzas. Lánzale un hechizo con un clic y será de su elemento: de fuego, de hielo, de rayos... Cuando llega la calma, se las devuelve todas de golpe. Sube con la Potencia del Viento."
+branch = 0
+element = &"wind"
+star_pos = Vector2i(330, 90)
+costs = PackedInt32Array(10000)
+prerequisites = Array[StringName]([&"wind_power"])
+stat = &"art_hurricane_eye"
+values = PackedFloat32Array(0, 1)
+value_format = "%s"
+level_names = PackedStringArray("Sin aprender", "Aprendida")

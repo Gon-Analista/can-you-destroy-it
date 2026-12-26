@@ -48,6 +48,8 @@ const UPGRADES: Array[UpgradeNode] = [
 	preload("res://data/upgrades/art_frost_dragon.tres"),
 	preload("res://data/upgrades/art_constellation.tres"),
 	preload("res://data/upgrades/art_dimensional_cut.tres"),
+	preload("res://data/upgrades/art_stone_titan.tres"),
+	preload("res://data/upgrades/art_hurricane_eye.tres"),
 	# El Báculo (staff, staff_power, staff_focus) está apagado por ahora: ver StaffCombos.ENABLED.
 	preload("res://data/upgrades/familiar.tres"),
 	preload("res://data/upgrades/familiar_wings.tres"),

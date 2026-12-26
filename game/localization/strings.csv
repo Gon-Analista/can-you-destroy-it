@@ -58,11 +58,25 @@ MESA DE RUNAS: SELLADA HASTA EL PILÓN AL %d %%,MESA DE RUNAS: SELLADA HASTA EL 
 ¡LA MESA DE RUNAS DESPIERTA! (JUNTO AL SANTUARIO),¡LA MESA DE RUNAS DESPIERTA! (JUNTO AL SANTUARIO),THE RUNE TABLE AWAKENS! (BY THE SANCTUM)
 [F] VITRINA DEL BÁCULO,[F] VITRINA DEL BÁCULO,[F] STAFF DISPLAY CASE
 EMPIEZA AQUÍ,EMPIEZA AQUÍ,START HERE
-CIERRA AQUÍ,CIERRA AQUÍ,CLOSE HERE
+TERMINA AQUÍ,TERMINA AQUÍ,FINISH HERE
 MANTÉN EL CLIC Y SIGUE LA FIGURA,MANTÉN EL CLIC Y SIGUE LA FIGURA,HOLD CLICK AND TRACE THE SHAPE
 "SIN SOLTAR, HASTA LA ESTRELLA QUE BRILLA","SIN SOLTAR, HASTA LA ESTRELLA QUE BRILLA","KEEP HOLDING, REACH THE GLOWING STAR"
 MANTÉN EL CLIC PARA SEGUIR DIBUJANDO,MANTÉN EL CLIC PARA SEGUIR DIBUJANDO,HOLD CLICK TO KEEP DRAWING
-VUELVE A LA PRIMERA Y DISPARA EL CIELO,VUELVE A LA PRIMERA Y DISPARA EL CIELO,BACK TO THE FIRST: THE SKY FIRES
+LLEGA A LA ÚLTIMA Y DISPARA EL CIELO,LLEGA A LA ÚLTIMA Y DISPARA EL CIELO,REACH THE LAST ONE: THE SKY FIRES
+CLIC: LÁNZALE UN HECHIZO Y SERÁ DE SU ELEMENTO,CLIC: LÁNZALE UN HECHIZO Y SERÁ DE SU ELEMENTO,CLICK: HURL A SPELL AT IT AND IT TAKES ITS ELEMENT
+CRUZ DEL SUR,CRUZ DEL SUR,SOUTHERN CROSS
+CASIOPEA,CASIOPEA,CASSIOPEIA
+OSA MAYOR,OSA MAYOR,BIG DIPPER
+LIRA,LIRA,LYRA
+CISNE,CISNE,CYGNUS
+ORIÓN,ORIÓN,ORION
+LEO,LEO,LEO
+ESCORPIO,ESCORPIO,SCORPIUS
+¡TORNADO DE FUEGO!,¡TORNADO DE FUEGO!,FIRE TORNADO!
+¡VENTISCA!,¡VENTISCA!,BLIZZARD!
+¡TORMENTA ELÉCTRICA!,¡TORMENTA ELÉCTRICA!,LIGHTNING STORM!
+¡TORMENTA DE ARENA!,¡TORMENTA DE ARENA!,SANDSTORM!
+¡VÓRTICE ARCANO!,¡VÓRTICE ARCANO!,ARCANE VORTEX!
 NO HAY FRAGMENTOS SUELTOS EN EL VALLE,NO HAY FRAGMENTOS SUELTOS EN EL VALLE,NO LOOSE SHARDS IN THE VALLEY
 GRAVEDAD: %d FRAGMENTOS,GRAVEDAD: %d FRAGMENTOS,GRAVITY: %d SHARDS
 +%d FRAGMENTOS DEL POZO,+%d FRAGMENTOS DEL POZO,+%d SHARDS FROM THE WELL
@@ -216,7 +230,7 @@ EL TRAGÓN SE COME LOS FRAGMENTOS Y SUELTA MANÁ,EL TRAGÓN SE COME LOS FRAGMENT
 "TAB: MIRA AL CIELO, TUS MEJORAS SON ESTRELLAS","TAB: MIRA AL CIELO, TUS MEJORAS SON ESTRELLAS","TAB: LOOK UP, YOUR UPGRADES ARE STARS"
 "LANZAR GASTA RESERVA: SI SE ACABA, ESPERA Y VUELVE SOLA","LANZAR GASTA RESERVA: SI SE ACABA, ESPERA Y VUELVE SOLA","CASTING USES RESERVE: IF IT RUNS OUT, WAIT AND IT COMES BACK"
 "CUANTO MÁS ADENTRO DEL CRISTAL, MÁS NIVEL PIDEN SUS CAPAS","CUANTO MÁS ADENTRO DEL CRISTAL, MÁS NIVEL PIDEN SUS CAPAS","THE DEEPER THE CRYSTAL LAYER, THE HIGHER THE SPELL LEVEL IT NEEDS"
-"Z, X, C Y V: LAS ARTES, LOS HECHIZOS MÁS GRANDES","Z, X, C Y V: LAS ARTES, LOS HECHIZOS MÁS GRANDES","Z, X, C AND V: THE ARTS, THE BIGGEST SPELLS"
+"Z, X, C, V, T Y G: LAS ARTES, LOS HECHIZOS MÁS GRANDES","Z, X, C, V, T Y G: LAS ARTES, LOS HECHIZOS MÁS GRANDES","Z, X, C, V, T AND G: THE ARTS, THE BIGGEST SPELLS"
 CADA VENA DEL CRISTAL TIENE UN ELEMENTO DÉBIL,CADA VENA DEL CRISTAL TIENE UN ELEMENTO DÉBIL,EVERY CRYSTAL VEIN HAS A WEAK ELEMENT
 LOS GOLPES SEGUIDOS SUMAN RACHA Y A VECES RESUENAN,LOS GOLPES SEGUIDOS SUMAN RACHA Y A VECES RESUENAN,HITS IN A ROW BUILD A STREAK AND SOMETIMES RESONATE
 "CUANDO EL PILÓN SE LLENE, EL VALLE ESTARÁ SALVADO","CUANDO EL PILÓN SE LLENE, EL VALLE ESTARÁ SALVADO","WHEN THE PYLON IS FULL, THE VALLEY IS SAVED"
@@ -244,7 +258,7 @@ SANGRE DE CARICATURA,SANGRE DE CARICATURA,CARTOON GORE
 Q / E: ELEMENTO DE CADA MANO,Q / E: ELEMENTO DE CADA MANO,Q / E: EACH HAND'S ELEMENT
 R / RUEDA: ELEMENTO DEL BÁCULO,R / RUEDA: ELEMENTO DEL BÁCULO,R / WHEEL: STAFF ELEMENT
 B: LIBRO DE COMBINACIONES,B: LIBRO DE COMBINACIONES,B: BOOK OF COMBINATIONS
-"Z / X / C / V: ARTES, CUANDO LAS APRENDAS","Z / X / C / V: ARTES, CUANDO LAS APRENDAS","Z / X / C / V: ARTS, ONCE LEARNED"
+"Z / X / C / V / T / G: ARTES, CUANDO LAS APRENDAS","Z / X / C / V / T / G: ARTES, CUANDO LAS APRENDAS","Z / X / C / V / T / G: ARTS, ONCE LEARNED"
 ALT: SOLTAR EL RATÓN,ALT: SOLTAR EL RATÓN,ALT: FREE THE MOUSE
 SÍ,SÍ,ON
 NO,NO,OFF
@@ -477,8 +491,12 @@ Corte Dimensional,Corte Dimensional,Dimensional Cut
 MANTÉN EL CLIC: CADA GIRO ES OTRO TAJO,MANTÉN EL CLIC: CADA GIRO ES OTRO TAJO,HOLD CLICK: EVERY TURN IS ANOTHER CUT
 Dragón de Escarcha,Dragón de Escarcha,Frost Dragon
 SIGUE TU MIRADA · TUS MANOS SIGUEN LIBRES,SIGUE TU MIRADA · TUS MANOS SIGUEN LIBRES,IT FOLLOWS YOUR GAZE · YOUR HANDS STAY FREE
+Ojo del Huracán,Ojo del Huracán,Eye of the Hurricane
+GIRA EL RATÓN EN CÍRCULOS,GIRA EL RATÓN EN CÍRCULOS,SPIN THE MOUSE IN CIRCLES
 Forja Solar,Forja Solar,Solar Forge
 MANTÉN LOS DOS CLICS PARA QUE CREZCA · Z LO SUELTA,MANTÉN LOS DOS CLICS PARA QUE CREZCA · Z LO SUELTA,HOLD BOTH CLICKS TO GROW IT · Z LETS IT GO
+Titán de Piedra,Titán de Piedra,Stone Titan
+MANTÉN LOS CLICS: SUS PUÑOS SON LOS TUYOS,MANTÉN LOS CLICS: SUS PUÑOS SON LOS TUYOS,HOLD BOTH CLICKS: ITS FISTS ARE YOURS
 Babosín,Babosín,Sluggo
 Cíclope saltarín,Cíclope saltarín,Hoppy Cyclops
 Dientón,Dientón,Bucktooth
@@ -711,12 +729,14 @@ Arcano absoluto,Arcano absoluto,Absolute Arcana
 Cataclismo arcano,Cataclismo arcano,Arcane Cataclysm
 Extinción del vacío,Extinción del vacío,Void Extinction
 Fin del Mundo: Arcano,Fin del Mundo: Arcano,World's End: Arcane
-"Arte (tecla C). El tiempo se frena: aparece una figura y la dibujas de un trazo, sin soltar el clic. Al cerrarla, sube al cielo hecha de estrellas y dispara un cañón que la graba en el cristal. Sube con la Potencia del Rayo.","Arte (tecla C). El tiempo se frena: aparece una figura y la dibujas de un trazo, sin soltar el clic. Al cerrarla, sube al cielo hecha de estrellas y dispara un cañón que la graba en el cristal. Sube con la Potencia del Rayo.","Art (C key). Time slows down: a shape appears and you draw it in one stroke, without releasing the click. Close it and it rises into the sky made of stars, then fires a cannon that carves it into the crystal. Grows with Lightning Power."
+"Arte (tecla C). El tiempo se frena: aparece una constelación de verdad y la dibujas de un trazo, sin soltar el clic. Al completarla, llena el cielo y dispara un cañón que la graba en el cristal. Sube con la Potencia del Rayo.","Arte (tecla C). El tiempo se frena: aparece una constelación de verdad y la dibujas de un trazo, sin soltar el clic. Al completarla, llena el cielo y dispara un cañón que la graba en el cristal. Sube con la Potencia del Rayo.","Art (C key). Time slows down: a real constellation appears and you draw it in one stroke, without releasing the click. Complete it and it fills the sky, then fires a cannon that carves it into the crystal. Grows with Lightning Power."
 Sin aprender,Sin aprender,Not learned
 Aprendida,Aprendida,Learned
 "Arte (tecla X). El tiempo se para: mantén el clic y tira tajos en el aire, uno por cada giro del ratón. Cuando vuelve a correr, cada uno corta el cristal por su línea y el trozo resbala y se cae. Sube con la Potencia del Arcano.","Arte (tecla X). El tiempo se para: mantén el clic y tira tajos en el aire, uno por cada giro del ratón. Cuando vuelve a correr, cada uno corta el cristal por su línea y el trozo resbala y se cae. Sube con la Potencia del Arcano.","Art (X key). Time stops: hold the click and slash the air, one cut for every turn of the mouse. When time resumes, each one slices the crystal along its line and the piece slides off and falls. Grows with Arcane Power."
 "Arte (tecla V). Un dragón de hielo persigue tu mirada unos segundos, perfora el cristal a dentelladas y lo congela. Tus manos siguen libres. Sube con la Potencia de la Escarcha.","Arte (tecla V). Un dragón de hielo persigue tu mirada unos segundos, perfora el cristal a dentelladas y lo congela. Tus manos siguen libres. Sube con la Potencia de la Escarcha.","Art (V key). An ice dragon chases your gaze for a few seconds, biting through the crystal and freezing it. Your hands stay free. Grows with Frost Power."
+"Arte (tecla G). El cielo entero se enrosca sobre el cristal: gira el ratón en círculos y el huracán crece y le arranca lanzas. Lánzale un hechizo con un clic y será de su elemento: de fuego, de hielo, de rayos... Cuando llega la calma, se las devuelve todas de golpe. Sube con la Potencia del Viento.","Arte (tecla G). El cielo entero se enrosca sobre el cristal: gira el ratón en círculos y el huracán crece y le arranca lanzas. Lánzale un hechizo con un clic y será de su elemento: de fuego, de hielo, de rayos... Cuando llega la calma, se las devuelve todas de golpe. Sube con la Potencia del Viento.","Art (G key). The whole sky coils above the crystal: spin the mouse in circles and the hurricane grows and rips lances out of it. Click to hurl a spell at it and it takes that element: fire, ice, lightning... When the calm comes, it hurls them all back at once. Rises with Wind Power."
 "Arte (tecla Z). Forja un sol en lo alto: clic izquierdo lo alimenta, clic derecho lo comprime. Luego baja solo mientras sigues lanzando, se hunde en el cristal y estalla en llamaradas. Sube con la Potencia de la Chispa.","Arte (tecla Z). Forja un sol en lo alto: clic izquierdo lo alimenta, clic derecho lo comprime. Luego baja solo mientras sigues lanzando, se hunde en el cristal y estalla en llamaradas. Sube con la Potencia de la Chispa.","Art (Z key). Forge a sun up high: left click feeds it, right click compresses it. Then it comes down by itself while you keep casting, sinks into the crystal and bursts into solar flares. Grows with Spark Power."
+Arte (tecla T). Un gigante de roca se levanta del valle y sus puños son los tuyos: mantén los clics y machaca donde miras. Al acabar arranca una montaña y se la tira al cristal. Sube con la Potencia de la Tierra.,Arte (tecla T). Un gigante de roca se levanta del valle y sus puños son los tuyos: mantén los clics y machaca donde miras. Al acabar arranca una montaña y se la tira al cristal. Sube con la Potencia de la Tierra.,Art (T key). A giant of rock rises from the valley and its fists are yours: hold the clicks and pound wherever you look. When it is done it tears up a mountain and throws it at the crystal. Rises with Earth Power.
 Lanzamiento continuo,Lanzamiento continuo,Continuous Casting
 "Mantén pulsado un botón y esa mano lanza sola a su ritmo: tiembla, crepita y no para hasta que sueltas. Con una mano en ráfaga, pulsa la otra y se juntan.","Mantén pulsado un botón y esa mano lanza sola a su ritmo: tiembla, crepita y no para hasta que sueltas. Con una mano en ráfaga, pulsa la otra y se juntan.","Hold a button and that hand casts on its own at its own pace: it trembles, crackles and keeps going until you let go. With one hand in a burst, press the other and they join."
 Clic a clic,Clic a clic,Click by click

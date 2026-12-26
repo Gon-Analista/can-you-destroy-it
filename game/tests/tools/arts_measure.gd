@@ -77,6 +77,16 @@ func _play(id: StringName) -> float:
 			art.call(&"press", true)
 			await _wait(156)
 			_arts.call(&"finish")
+		&"stone_titan":
+			art.call(&"press", 0, true)
+			art.call(&"press", 1, true)
+			while VariantCast.to_bool(_arts.call(&"is_channeling")):
+				await process_frame
+		&"hurricane_eye":
+			for k: int in 150:
+				art.call(&"swirl", Vector2.from_angle(float(k) * 0.4) * 12.0)
+				await process_frame
+			_arts.call(&"finish")
 		&"constellation":
 			art.call(&"press", true)
 			for k: int in total:

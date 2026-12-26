@@ -123,7 +123,7 @@ Cada funcionalidad agrupa su `.tscn`, `.gd`, shaders y assets propios. Lo compar
   vive en recursos (`ElementDef`, `SpellRecipe`, `UpgradeNode`, `CrystalLayerDef`, `BalanceConfig`). Cero
   números mágicos de balance en scripts.
 - **Composición de escenas** pequeñas y reutilizables; "llama hacia abajo, señala hacia arriba".
-- **Números grandes:** la esencia total es 3.000.000 y cabe en `int`. Si un multiplicador lo supera, se satura;
+- **Números grandes:** la esencia total es 6.000.000 y cabe en `int`. Si un multiplicador lo supera, se satura;
   no introducir una librería de números grandes sin necesidad demostrada.
 
 ### 4.3 Autoloads (mínimos)
@@ -305,8 +305,8 @@ godot --path game --write-movie /tmp/captura/f.png --fixed-fps 60 --quit-after 1
 - **Cada combinación tiene sus sonidos**: inicio de la carga, cinco círculos de menos a más, potencia completa, bucle (que
   es también su vuelo), tres lanzamientos y tres impactos. Una combinación nueva añade su voz en `tools/sfx/spells.py`;
   `tests/smoke/sounds_smoke.gd` falla si comparte alguno con otra.
-- **Las Artes (X, Z, C, V) son lo más espectacular del juego**: ningún combinado suena más fuerte ni más largo que sus finales
-  (`sfx_cut_rift`, `sfx_sun_burst`, `sfx_star_final`, `sfx_dragon_burst`).
+- **Las Artes (Z, X, C, V, T, G) son lo más espectacular del juego**: ningún combinado suena más fuerte ni más largo que sus finales
+  (`sfx_cut_rift`, `sfx_sun_burst`, `sfx_star_final`, `sfx_dragon_burst`, `sfx_titan_burst`, `sfx_hurricane_burst`).
 - Los sonidos nuevos salen de `tools/sfx/`, sólo con grabaciones **CC0**, y los `*_loop` se importan con `loop=true`.
 - La música añade capas con cada rango de mago (Aprendiz -> Leyenda): `AudioDirector.set_music_layers(n)`.
   Las capas se generan con `tools/music_synth.py`; todas deben durar exactamente lo mismo y tener `loop=true` en su
@@ -362,7 +362,7 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   `tests/smoke/hud_smoke.gd`, la barra de hechizos, la recarga por mano, la barra del Pilón y los iconos de las estaciones
   (para verlo: `tests/tools/hud_shots.gd`);
   `tests/smoke/free_mouse_smoke.gd`, el ratón en cada pantalla, Alt y el HUD que se toca (con ventana; ~70 s);
-  `tests/smoke/arts_smoke.gd`, las cuatro Artes de principio a fin (y que sin Reserva no salen);
+  `tests/smoke/arts_smoke.gd`, las seis Artes de principio a fin (y que sin Reserva no salen);
   `tests/smoke/sounds_smoke.gd`, que cada combinación tiene sonidos propios y que las tomas no se repiten;
   `tests/smoke/hut_smoke.gd`, que los colliders de la casucha cubren muebles y trastos (al mover uno en `hut.py`, moverlo también
   en `apprentice_hut.gd`), que el caldero no toca la cama y que se sale andando;

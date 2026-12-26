@@ -15,6 +15,8 @@ const GAUGE_W: float = 6.0
 ## Lo que se apartan del centro las barras de la Forja y lo que baja el resto con ellas.
 const GAUGE_X: float = 196.0
 const GAUGE_LOW: float = 64.0
+## Alto del nombre de lo que se dibuja (Constelación).
+const SUBJECT_Y: float = 58.0
 
 var arts: SpellArts
 
@@ -65,6 +67,8 @@ func _draw_channel(a: SpellArt) -> void:
 		c + Vector2(0.0, 48.0 + low_y if low_y > 0.0 and a.pips().y == 0 else 62.0 + low_y * 0.9),
 		d.hot
 	)
+	if a.subject() != "":
+		_text(tr(a.subject()), Vector2(c.x, SUBJECT_Y), d.color)
 	# Cortes o estrellas: una muesca por cada uno.
 	var pips: Vector2i = a.pips()
 	for i: int in pips.y:

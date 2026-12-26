@@ -34,6 +34,8 @@ func _check_data() -> void:
 func _run() -> void:
 	change_scene_to_file("res://main/main.tscn")
 	await _wait(260)
+	# Los topes van en fotogramas: sin esto, en un equipo rápido se acaban antes que el hechizo.
+	Engine.max_fps = 60
 	var main: Node = current_scene
 	var menu: Node = main.get_node(^"HUDLayer/Hud/GameMenu")
 	if VariantCast.to_bool(menu.call(&"is_open")):
@@ -81,13 +83,13 @@ func _shoot(c: Array, level: int, want: int) -> void:
 	# Hasta que se apaga (con un tope: algo encendido para siempre es un fallo).
 	for i: int in 360:
 		await process_frame
-		var now: int = VariantCast.to_int(node.call(c[4]))
+		var now: int = VariantCast.to_int(node.call(StringName(str(c[4]))))
 		most = maxi(most, now)
 		if most > 0 and now == 0 and i > 100:
 			break
 	var what: String = "%s %d+%d nivel %d" % [c[3], c[1], c[2], level]
 	_check(most >= want, "%s: %d a la vista (>= %d)" % [what, most, want])
-	_check(VariantCast.to_int(node.call(c[4])) == 0, "%s: se apaga solo" % what)
+	_check(VariantCast.to_int(node.call(StringName(str(c[4])))) == 0, "%s: se apaga solo" % what)
 	_check(VariantCast.to_int(progression.get(&"essence")) < before, "%s: quita esencia" % what)
 
 

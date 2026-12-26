@@ -1,11 +1,11 @@
 class_name Constellation
 extends SpellArt
-## Constelación (Rayo): el tiempo va a rastras y delante aparece una figura de estrellas apagadas
-## (`StarFigures`). Se dibuja con el ratón de un solo trazo, sin soltar el clic: cada estrella por
-## la que pasa se enciende y la une a la anterior, en el sentido que se quiera. Al volver a la
-## primera la figura se cierra y sube al cielo, donde se construye con estrellas de verdad y dispara
-## un haz que la graba en el cristal (`StarCannon`). Si se deja a medias no hay cañón: los trazos
-## hechos caen sobre el cristal y descargan un rayo cada uno.
+## Constelación (Rayo): el tiempo va a rastras y delante aparece una constelación de verdad con las
+## estrellas apagadas (`StarFigures`). Se dibuja con el ratón de un solo trazo, sin soltar el clic:
+## cada estrella por la que pasa se enciende y la une a la anterior, empezando por la punta que se
+## quiera. Al llegar a la última la figura está completa y sube al cielo, donde se construye con
+## cientos de estrellas y dispara un haz que la graba en el cristal (`StarCannon`). Si se deja a
+## medias no hay cañón: los trazos hechos caen sobre el cristal y descargan un rayo cada uno.
 
 const STAR_SHADER: Shader = preload("res://fx/hd/hd_glow.gdshader")
 const STAR_SFX: AudioStream = preload("res://audio/sfx/sfx_star_place_01.ogg")
@@ -19,18 +19,20 @@ const GUIDE: Array[String] = [
 	"MANTÉN EL CLIC Y SIGUE LA FIGURA",
 	"SIN SOLTAR, HASTA LA ESTRELLA QUE BRILLA",
 	"MANTÉN EL CLIC PARA SEGUIR DIBUJANDO",
-	"VUELVE A LA PRIMERA Y DISPARA EL CIELO",
+	"LLEGA A LA ÚLTIMA Y DISPARA EL CIELO",
 ]
 # i18n
 const POINT_START: String = "EMPIEZA AQUÍ"
 # i18n
-const POINT_CLOSE: String = "CIERRA AQUÍ"
+const POINT_CLOSE: String = "TERMINA AQUÍ"
 ## La figura mientras se dibuja: a cuántos metros flota, su radio y lo que sube del centro (partes
 ## de esa distancia) y a cuántos radianes de una estrella basta con pasar.
 const NEAR: float = 9.0
-const SPAN: float = 0.37
+const SPAN: float = 0.43
 const RAISE: float = 0.02
 const CATCH: float = 0.075
+## Con estrellas muy juntas (el cinturón de Orión), esta parte de lo que las separa.
+const CATCH_NEAR: float = 0.6
 ## Segundos que tarda en volar hasta el cristal al soltarla.
 const THROW_SEC: float = 0.32
 ## Un punto de tinta cada tantos radianes, y como mucho cuántos.
@@ -67,7 +69,13 @@ class Star:
 	var collider: Object
 
 
+## Completa: se ha llegado a la última estrella.
 var closed: bool = false
+## Depuración (capturas): la que sale siempre; -1, la que toque por nivel.
+var asked: int = -1
+## Lo grande que se ve cada estrella y a cuántos radianes basta con pasar en esta figura.
+var _sizes: PackedFloat32Array = PackedFloat32Array()
+var _catch: float = CATCH
 ## La figura entera, y las estrellas ya encendidas en el orden en que se han dibujado.
 var _figure: Array[Star] = []
 var _points: Array[Vector2] = []
@@ -156,7 +164,7 @@ func guide() -> String:
 		return GUIDE[0]
 	if not _held:
 		return GUIDE[2]
-	return GUIDE[3] if _stars.size() == total() else GUIDE[1]
+	return GUIDE[3] if _stars.size() >= total() - 1 else GUIDE[1]
 
 
 ## La estrella que toca.
@@ -167,12 +175,22 @@ func pointer() -> Vector3:
 func pointer_text() -> String:
 	if _stars.is_empty():
 		return POINT_START
-	return POINT_CLOSE if _stars.size() == total() else ""
+	return POINT_CLOSE if _stars.size() >= total() - 1 else ""
 
 
-## Índice de la siguiente estrella del trazo yendo en el sentido `way`.
+## El nombre de la constelación.
+func subject() -> String:
+	return StarFigures.NAMES[_kind] if _kind >= 0 else ""
+
+
+## Índice en la figura de la estrella `i` del trazo yendo en el sentido `way`.
+func _index(i: int, way: int) -> int:
+	return clampi(i if way > 0 else total() - 1 - i, 0, total() - 1)
+
+
+## La siguiente estrella del trazo.
 func _goal(way: int) -> int:
-	return posmod(_stars.size() * way, total())
+	return _index(_stars.size(), way)
 
 
 func begin() -> bool:
@@ -186,7 +204,8 @@ func begin() -> bool:
 	_way = 0
 	_held = false
 	_ink.clear()
-	_kind = StarFigures.pick(level, _kind)
+	_kind = asked if asked >= 0 else StarFigures.pick(level, _kind)
+	_sizes = StarFigures.sizes(_kind)
 	_lay_out(StarFigures.points(_kind))
 	var up: Vector3 = arts.aim()["position"]
 	arts.stage.enter(self, ArtStage.Backdrop.NIGHT, up + Vector3.UP * 25.0, 0.6)
@@ -218,6 +237,12 @@ func _lay_out(points: Array[Vector2]) -> void:
 		s.normal = r["normal"]
 		s.collider = r["collider"]
 		_figure.append(s)
+	_catch = CATCH
+	for i: int in points.size():
+		for j: int in i:
+			var apart: float = _toward(points[i]).angle_to(_toward(points[j]))
+			if apart > 0.001:
+				_catch = minf(_catch, apart * CATCH_NEAR)
 	# El cursor sale ya en la primera: basta con apretar.
 	_cursor = star_uv(0)
 	_pen = _cursor_dir()
@@ -308,14 +333,12 @@ func _touch(at: Vector3) -> void:
 	for way: int in ways:
 		var i: int = _goal(way)
 		var to: Vector3 = _figure[i].near - arts.camera.global_position
-		if at.angle_to(to) > CATCH:
+		if at.angle_to(to) > _catch:
 			continue
+		_way = way
+		_light(_figure[i])
 		if _stars.size() == total():
 			_close()
-			return
-		if not _stars.is_empty():
-			_way = way
-		_light(_figure[i])
 		return
 
 
@@ -371,17 +394,21 @@ func release() -> void:
 func _launch() -> void:
 	var n: int = _stars.size()
 	var shape := PackedVector2Array()
+	var sizes := PackedFloat32Array()
 	var from := PackedVector3Array()
 	var ground := PackedVector3Array()
 	_path.clear()
 	var carves: int = CARVES if level < CARVES_MORE_LEVEL else CARVES * 2
 	var spread: float = lerpf(SPREAD.x, SPREAD.y, float(level - 1) / 14.0)
 	for i: int in n:
-		shape.append(_points[posmod(i * _way, n)])
+		var star: int = _index(i, _way)
+		shape.append(_points[star])
+		sizes.append(_sizes[star])
 		from.append(_stars[i].near)
-		for k: int in carves:
+		# Del último punto no sale trazo: sólo él.
+		for k: int in carves if i < n - 1 else 1:
 			var s := Star.new()
-			s.at = _stars[i].at.lerp(_stars[(i + 1) % n].at, float(k) / float(carves))
+			s.at = _stars[i].at.lerp(_stars[mini(i + 1, n - 1)].at, float(k) / float(carves))
 			var drawn: Vector3 = s.at
 			s.at = _center.at + (drawn - _center.at) * spread
 			_drop(s)
@@ -393,7 +420,8 @@ func _launch() -> void:
 	_stars.clear()
 	_hide()
 	AudioDirector.hush_before(StarCannon.lead(), 1.0)
-	_cannon.launch(shape, from, ground, _center.at, def.amount(level))
+	_cannon.launch(shape, sizes, from, ground, _center.at, def.amount(level))
+	_cannon.caption(subject())
 
 
 ## El haz pasa por un punto de la figura y lo funde.
@@ -488,17 +516,17 @@ func _draw_guide() -> void:
 	var beat: float = 0.5 + 0.5 * sin(_clock * 7.0)
 	for i: int in n:
 		var s: Star = _figure[i]
-		var to: Star = _figure[(i + 1) % n]
-		_guides[i].visible = on
+		var to: Star = _figure[mini(i + 1, n - 1)]
+		_guides[i].visible = on and i < n - 1
 		_unlit[i].visible = on and (i == next or s not in _stars)
 		if not on:
 			continue
 		var hot: bool = not _stars.is_empty() and (_stars[-1] == s or _stars[-1] == to)
 		hot = hot and (_figure[next] == s or _figure[next] == to)
 		_line(_guides[i], s.near, to.near, eye, 0.3 + 0.35 * beat if hot else 0.2, 0.005)
-		var size: float = 0.13 + 0.07 * beat if i == next else 0.06
+		var size: float = 0.13 + 0.07 * beat if i == next else 0.06 * _sizes[i]
 		_unlit[i].global_position = s.near
-		_unlit[i].scale = Vector3.ONE * NEAR * size
+		_unlit[i].scale = Vector3.ONE * NEAR * maxf(size, 0.001)
 		(_unlit[i].material_override as ShaderMaterial).set_shader_parameter(
 			&"intensity", 1.6 if i == next else 0.7
 		)
@@ -532,15 +560,18 @@ func _draw_figure() -> void:
 		var far: float = eye.distance_to(at)
 		q.visible = true
 		q.global_position = at
-		q.scale = (Vector3.ONE * far * (0.115 + 0.12 * pop) * (1.0 + 0.1 * sin(_clock * 7.0 + i)))
+		var big: float = maxf(_sizes[_index(i, _way)], 0.001)
+		q.scale = (
+			Vector3.ONE * far * (0.115 + 0.12 * pop) * (1.0 + 0.1 * sin(_clock * 7.0 + i)) * big
+		)
 		(q.material_override as ShaderMaterial).set_shader_parameter(
 			&"intensity", (2.0 + 2.0 * pop) * burn
 		)
 		var j: int = i + 1
-		var link: bool = j < _stars.size() or (closed and i == _stars.size() - 1)
+		var link: bool = j < _stars.size()
 		_threads[i].visible = link
 		if link:
-			_thread(i, at, _spot(_stars[j % _stars.size()]), eye, burn)
+			_thread(i, at, _spot(_stars[j]), eye, burn)
 
 
 func _thread(i: int, from: Vector3, to: Vector3, eye: Vector3, energy: float) -> void:
