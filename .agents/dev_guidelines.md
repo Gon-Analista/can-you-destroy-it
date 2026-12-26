@@ -364,6 +364,8 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   (para verlo: `tests/tools/hud_shots.gd`);
   `tests/smoke/free_mouse_smoke.gd`, el ratón en cada pantalla, Alt y el HUD que se toca (con ventana; ~70 s);
   `tests/smoke/arts_smoke.gd`, las seis Artes de principio a fin (y que sin Reserva no salen);
+  `tests/smoke/voice_smoke.gd`, los hechizos por voz con grabaciones (`-- --wavs=…`, con la carpeta de voz), y
+  `tests/smoke/voice_pack_smoke.gd`, su descarga (`-- --net`, la de verdad);
   `tests/smoke/sounds_smoke.gd`, que cada combinación tiene sonidos propios y que las tomas no se repiten;
   `tests/smoke/hut_smoke.gd`, que los colliders de la casucha cubren muebles y trastos (al mover uno en `hut.py`, moverlo también
   en `apprentice_hut.gd`), que el caldero no toca la cama y que se sale andando;
@@ -445,7 +447,7 @@ gdlint game && gdformat --check game
 
 | Addon | Versión | Licencia | Para qué |
 |---|---|---|---|
-| *(ninguno todavía)* | | | |
+| `VoiceEar` + Vosk | 0.3.45 | Apache-2.0 | Hechizos por voz. No va en `addons/`: se baja aparte (`docs/voz.md`). |
 
 Recursos de terceros (fuentes) en `CREDITS.md`.
 

@@ -184,9 +184,14 @@ func _build_controls(page: VBoxContainer) -> void:
 		func(on: bool) -> void: Settings.invert_y = on
 	)
 	if VoicePack.available():
+		var size: int = roundi(float(VoicePack.SIZE) / 1000000.0)
 		_switch(
 			page,
-			tr("HECHIZOS POR VOZ (DI SU NOMBRE)"),
+			(
+				tr("HECHIZOS POR VOZ (DI SU NOMBRE)")
+				if VoicePack.dir() != ""
+				else tr("HECHIZOS POR VOZ (BAJA %d MB)") % size
+			),
 			Settings.voice_cast,
 			func(on: bool) -> void:
 				Settings.voice_cast = on

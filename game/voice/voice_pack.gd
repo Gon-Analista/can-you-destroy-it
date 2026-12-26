@@ -11,8 +11,8 @@ const FOLDER: String = "voz"
 ## publicada, se ponen aquí el número, el tamaño y la huella.
 const VERSION: int = 1
 const RELEASES: String = "https://github.com/Gon-Analista/can-you-destroy-it/releases/download"
-const SIZE: int = 0
-const SHA256: String = ""
+const SIZE: int = 54040354
+const SHA256: String = "1aae91890701cca4c79272a642619981420b616282f09a2961bc13dca01ad011"
 
 ## Las pruebas bajan de otro sitio y a otra carpeta.
 static var url: String = "%s/voz-%d/voz-windows.zip" % [RELEASES, VERSION]
@@ -54,7 +54,7 @@ static func _home() -> String:
 
 ## 0..1 de la descarga.
 func progress() -> float:
-	if _http == null or SIZE == 0:
+	if _http == null:
 		return 0.0
 	return clampf(float(_http.get_downloaded_bytes()) / float(SIZE), 0.0, 1.0)
 

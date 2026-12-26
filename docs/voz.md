@@ -1,8 +1,12 @@
-# Hechizos por voz (prueba)
+# Hechizos por voz
 
 Se dice el nombre de un hechizo y sale, sin tecla: las seis Artes, las 21 combinaciones ("¡Bola de Fuego!") y los seis
 elementos. En una combinación las manos toman los elementos que haga falta y se carga sola hasta arriba (un clic la
-suelta antes). Las teclas de siempre siguen valiendo. Todo se reconoce en el PC del jugador: el sonido no se envía ni se guarda. **No está en `main`**: es una prueba.
+suelta antes). Las teclas de siempre siguen valiendo. Todo se reconoce en el PC del jugador: el sonido no se envía ni se
+guarda.
+
+Viene **apagado**, porque encenderlo abre el micrófono y baja 54 MB: Opciones, Controles, HECHIZOS POR VOZ. Sólo en Windows de
+64 bits.
 
 ## Cómo funciona
 
@@ -10,15 +14,25 @@ suelta antes). Las teclas de siempre siguen valiendo. Todo se reconoce en el PC 
 |---|---|
 | `game/voice/voice_spells.gd` | Cuándo se escucha, qué frase es cada hechizo y lanzarlo (`SpellArts.try_begin`, `SpellCaster.speak`). Hijo de `SpellCaster`. |
 | `game/voice/voice_ear_worker.gd` | En su hilo: lee el micrófono, lo pasa al reconocedor y decide si se ha dicho una frase. |
-| `game/ui/voice_badge.gd` | El micrófono, abajo a la izquierda, y el hechizo dicho, bajo la mira. |
+| `game/voice/voice_pack.gd` | Dónde está la carpeta de voz y, si falta, bajarla. |
+| `game/ui/voice_badge.gd` | El micrófono, abajo a la izquierda, cómo va la descarga y el hechizo dicho, bajo la mira. |
 | `tools/voice/` | `VoiceEar`, la GDExtension que une Godot con [Vosk](https://alphacephei.com/vosk/), y `build.py`, que la compila. |
 
 La carpeta de voz (`voz/`: `VoiceEar`, Vosk y el modelo de español) **no va en el proyecto**: se carga al vuelo si está junto
-al ejecutable o en `user://voz`. Sin ella el juego va igual y la opción no sale. Los nombres salen de su `display_name`:
+al ejecutable o en `user://voz/<versión>`. Los nombres salen de su `display_name`:
 uno nuevo ya se puede decir. En otro idioma harían falta su modelo (`modelo-en`) y medirlo; sin él, se dicen en español.
 
 El micrófono está abierto mientras la opción está encendida, pero sólo se reconoce mientras se juega: en los menús o con otra
 ventana delante, lo que se oye se tira.
+
+## DOOM
+
+Acaba la partida, así que hay que decirlo **dos veces**. La primera avisa como al empezar a mantener la R, con la barra a
+medias; si se repite antes de 6 segundos, se lanza (`Doom.speak`). Callarse lo cancela. Si aún no se sabe, no pasa nada.
+Mientras avisa no sale ningún otro hechizo.
+
+Es una palabra inglesa y el modelo es de español: vale con "doom" o "dum" y con cualquier confianza, siempre sola. Con las voces
+sintéticas se entendió 41 de 72 veces, y ninguna por error en 17 minutos de charla. Falta oír cómo va con voces de verdad.
 
 ## Que no salgan solos
 
@@ -51,16 +65,24 @@ Medido frase a frase con 6 voces **sintéticas** a tres velocidades.
 
 ## Entrega
 
-- **Parzel:** no ve nada nuevo, porque en `game/` sólo hay GDScript. Falta comprobarlo con un commit suyo.
-- **Actualización automática:** el código llegaría como siempre. La carpeta de voz tendría que bajarla el juego aparte, a
-  `user://voz` (unos 60 MB comprimida; en Cloudflare, en trozos de menos de 25 MiB). Eso no está hecho.
+- **El código** llega como siempre: con la actualización automática y con Parzel, que en `game/` sólo ve GDScript.
+- **La carpeta de voz** es una versión aparte de GitHub (`voz-1`, `voz-windows.zip`). La baja `VoicePack` al encender la opción,
+  comprueba su huella (SHA-256) y sólo la usa si está entera. Si falla, el micrófono sale tachado; se reintenta apagando y
+  encendiendo la opción o al volver a jugar.
+
+`.github/workflows/voz.yml` la compila, la prueba en Windows, la publica si su número es nuevo y comprueba que se baja. **Una
+versión publicada no se cambia ni se borra**: hay juegos que la piden. Para cambiar algo de `tools/voice/`:
+
+1. Subir el número de `tools/voice/VERSION` y hacer push a `main`.
+2. Cuando el workflow la publique, poner en `voice_pack.gd` su `VERSION`, `SIZE` y `SHA256` (los escribe el paso "publicar").
 
 ## Probar
 
 ```bash
 python3 tools/voice/build.py windows build/PruebaVoz --game   # juego de prueba
 godot --headless --path game --script res://tests/smoke/voice_smoke.gd -- --wavs=$PWD/tools/voice/muestras
+godot --headless --path game --script res://tests/smoke/voice_pack_smoke.gd -- --net   # la descarga
 ```
 
 El juego de prueba tiene todos los elementos y las seis Artes (éstas, sin recarga ni coste), no se actualiza y juega con una copia de la partida (carpeta
-`CanYouDestroyIt-PruebaVoz`). La prueba necesita la carpeta de voz en su sitio. `.github/workflows/voz.yml` la pasa en Windows.
+`CanYouDestroyIt-PruebaVoz`). `voice_smoke` necesita la carpeta de voz en su sitio.
