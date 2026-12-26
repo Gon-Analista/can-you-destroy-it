@@ -116,7 +116,6 @@ def build_game(platform: str, out: Path) -> None:
         f.write(TEST_SAVE)
     replace(game / "spells/arts/spell_arts.gd", "free_cast: bool = false", "free_cast: bool = true")
     replace(game / "player/spell_caster.gd", 'return el.unlock_upgrade == &"" or', "return true or")
-    replace(game / "autoload/settings.gd", "voice_cast: bool = false", "voice_cast: bool = true")
     preset, name = {
         "windows": ("Windows Desktop", "PruebaVoz.exe"),
         "linux": ("Linux", "PruebaVoz.x86_64"),

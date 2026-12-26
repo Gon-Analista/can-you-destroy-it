@@ -78,6 +78,7 @@ const GUIDE_PHASES: Array[int] = [
 ]
 ## Primera mejora (la que hace que tu magia haga daño de verdad).
 const FIRST_UPGRADE: UpgradeNode = preload("res://data/upgrades/spark_power.tres")
+const FIREBALL: SpellRecipe = preload("res://data/spells/recipe_fireball.tres")
 const FIREBALL_UPGRADE: UpgradeNode = preload("res://data/upgrades/fireball_power.tres")
 
 var step: int = Step.DONE
@@ -97,6 +98,8 @@ var _hard_layer: CrystalLayerDef
 ## Elementos de las manos al empezar la lección, para saber si se ha cambiado alguno.
 var _hands_were := Vector2i.ZERO
 var _caster: SpellCaster
+## La voz escucha: los pasos y las Artes dicen también qué decir.
+var _voice_on: bool = false
 var _grimoire: Grimoire
 
 
@@ -281,6 +284,34 @@ func _find_nodes() -> bool:
 	return _caster != null and _grimoire != null
 
 
+## La voz puede llegar tarde (se baja la primera vez) y encenderse o apagarse en Opciones.
+func _watch_voice() -> void:
+	var on: bool = _find_nodes() and _caster.voice.state == VoiceSpells.State.READY
+	if on != _voice_on:
+		_voice_on = on
+		if on and not _caster.voice.heard.is_connected(_on_spoken):
+			_caster.voice.heard.connect(_on_spoken)
+		_refresh()
+	if on and step == Step.DONE and not Lessons.is_done(GameState.progression, Lessons.VOICE):
+		_teach(Lessons.VOICE)
+
+
+## Quien ya ha dicho un hechizo no necesita que se lo enseñen.
+func _on_spoken(_spell: Resource, _known: bool) -> void:
+	if lesson() == Lessons.VOICE:
+		_end_lesson(true)
+	else:
+		_lessons.erase(Lessons.VOICE)
+		GameState.progression.learned[Lessons.VOICE] = 1
+
+
+## Lo de siempre o, si la voz escucha, el nombre que se puede decir.
+func _or_say(text: String, spell: Resource) -> String:
+	if not _voice_on:
+		return text
+	return tr("O dilo en voz alta: «%s».") % tr(str(spell.get(&"display_name")))
+
+
 ## La lección que se enseña ahora, o vacío.
 func lesson() -> StringName:
 	return _lessons[0] if step == Step.DONE and not _lessons.is_empty() else &""
@@ -364,38 +395,36 @@ func _on_combine_started(recipe: SpellRecipe) -> void:
 
 
 func _lesson_title(key: StringName) -> String:
-	match key:
-		Lessons.HARD_LAYER:
-			return tr("SUBE LA POTENCIA DE TUS HECHIZOS")
+	var titles: Dictionary[StringName, String] = {
+		Lessons.HARD_LAYER: tr("SUBE LA POTENCIA DE TUS HECHIZOS"),
 		Lessons.ELEMENT:
-			return (
-				tr("%s Y %s: ELEMENTO DE CADA MANO")
-				% [SpellBar.key_of(&"cycle_element_left"), SpellBar.key_of(&"cycle_element_right")]
-			)
-		Lessons.MIX:
-			return tr("JUNTA DOS ELEMENTOS DISTINTOS")
-		Lessons.FREE_MOUSE:
-			return tr("PULSA ALT")
+		(
+			tr("%s Y %s: ELEMENTO DE CADA MANO")
+			% [SpellBar.key_of(&"cycle_element_left"), SpellBar.key_of(&"cycle_element_right")]
+		),
+		Lessons.MIX: tr("JUNTA DOS ELEMENTOS DISTINTOS"),
+		Lessons.FREE_MOUSE: tr("PULSA ALT"),
+		Lessons.VOICE: tr("LANZA CON LOS CLICS O CON LA VOZ"),
+	}
 	var i: int = _art_index(key)
 	if i < 0:
-		return ""
+		return str(titles.get(key, ""))
 	var d: ArtDef = SpellArts.DEFS[i]
-	return tr("PULSA %s: %s") % [SpellBar.key_of(d.action), tr(d.display_name).to_upper()]
+	var way: String = tr("PULSA %s O DI: %s") if _voice_on else tr("PULSA %s: %s")
+	return way % [SpellBar.key_of(d.action), tr(d.display_name).to_upper()]
 
 
 func _lesson_sub(key: StringName) -> String:
-	match key:
-		Lessons.HARD_LAYER:
-			return tr("Cada estrella es un nivel, y esta capa pide el %d.") % _hard_layer.min_level
-		Lessons.ELEMENT:
-			return tr("Una mano para cada uno. O los dos iguales.")
-		Lessons.MIX:
-			return tr("Los dos clics a la vez.")
-		Lessons.FREE_MOUSE:
-			return tr("Sale el ratón: señala lo que quieras y lo lees.")
-		&"":
-			return ""
-	return tr("Gasta mucha Reserva y tarda en volver. Merece la pena.")
+	if key == Lessons.HARD_LAYER:
+		return tr("Cada estrella es un nivel, y esta capa pide el %d.") % _hard_layer.min_level
+	var subs: Dictionary[StringName, String] = {
+		Lessons.ELEMENT: tr("Una mano para cada uno. O los dos iguales."),
+		Lessons.MIX: tr("Los dos clics a la vez."),
+		Lessons.FREE_MOUSE: tr("Sale el ratón: señala lo que quieras y lo lees."),
+		Lessons.VOICE: tr("Di el nombre de un hechizo. Se apaga en Opciones."),
+		&"": "",
+	}
+	return subs.get(key, tr("Gasta mucha Reserva y tarda en volver. Merece la pena."))
 
 
 # --- Pasos ---------------------------------------------------------------------------------------
@@ -483,9 +512,10 @@ func _refresh() -> void:
 	}
 	var subs: Dictionary[int, String] = {
 		Step.APPROACH: tr("Sigue el camino. De cerca es aún más grande."),
-		Step.CAST_LEFT: tr("Tu mano izquierda guarda una chispa. Más o menos."),
+		Step.CAST_LEFT:
+		_or_say(tr("Tu mano izquierda guarda una chispa. Más o menos."), SpellCaster.ELEMENTS[0]),
 		Step.CAST_RIGHT: tr("A lo mejor ésta tiene más ganas."),
-		Step.COMBINE: tr("Junta tus hechizos: mantén para cargar y suelta."),
+		Step.COMBINE: _or_say(tr("Junta tus hechizos: mantén para cargar y suelta."), FIREBALL),
 		Step.PICKUP: tr("Todo cristal cuenta. Hasta ése."),
 		Step.CRUSH: tr("Es ese hámster enorme. Cristal entra, maná sale."),
 		Step.FREE_MOUSE: tr("Sale el ratón: señala lo que quieras y lo lees."),
@@ -530,6 +560,7 @@ func _layout() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_pop = maxf(0.0, _pop - delta * 3.0)
+	_watch_voice()
 	_tick_lesson(delta)
 	visible = _has_panel()
 	if step == Step.APPROACH:
@@ -590,6 +621,8 @@ func _draw_lesson_icon(key: StringName, at: Vector2, blink: bool) -> void:
 			_mouse(at, blink, blink)
 		Lessons.FREE_MOUSE:
 			_key_cap(at + Vector2(-2, 4 - (1 if blink else 0)), "ALT", C_GOLD)
+		Lessons.VOICE:
+			_mouse(at, blink, blink)
 		_:
 			var i: int = _art_index(key)
 			if i >= 0:
