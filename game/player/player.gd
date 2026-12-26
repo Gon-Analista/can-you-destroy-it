@@ -291,7 +291,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		and event is InputEventKey
 		and (event as InputEventKey).pressed
 		and not (event as InputEventKey).echo
-		and (event as InputEventKey).physical_keycode == KEY_G
+		and (event as InputEventKey).physical_keycode == KEY_H
 	):
 		# Debug: maná gratis para probar el Grimorio.
 		GameState.deliver(100)

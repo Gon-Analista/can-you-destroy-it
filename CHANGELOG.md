@@ -22,6 +22,83 @@ Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev
 `tests/tools/doom_shots.gd` lo graba en partida.
 **Pendiente:** medirlo en una tarjeta gráfica floja (aquí sólo hay dibujado por software).
 
+## 2026-12-26 · Constelaciones reales, un cañón estelar gigante y el sol pega el doble
+
+**Qué cambia** (pedido del equipo: "el cañón estelar me refería al cielo de verdad y es muy poco espectacular aún y el sol sigue
+pegando poco para lo grande que es").
+
+- **Constelaciones de verdad**: se acabaron la estrella, la corona o el gato. Ahora se dibujan la Cruz del Sur, Casiopea, la Osa
+  Mayor, la Lira, el Cisne, Orión, Leo y Escorpio, con cada estrella donde está en el cielo y según su brillo (`StarFigures`). Van de
+  un solo trazo, desde cualquiera de las dos puntas, y su nombre se lee mientras se dibujan y se construyen. Con el nivel salen las
+  de más estrellas.
+- **Cañón estelar**: la figura ya no flota cerca del cristal. Sube a 240 m sobre el valle y ocupa el firmamento: setecientas estrellas
+  la construyen trazo a trazo mientras el cielo empieza a girar alrededor como una galaxia. Del cielo baja un ánima de aros de runas,
+  todas las estrellas disparan a la vez y el haz, del ancho de una torre, cae por la cara del cristal grabando la figura.
+- **Cañón estelar, el rayo** ("que sea un rayo más gordo y con un sonido espacial genial"): más del triple de gordo, con el núcleo
+  ancho y tres hebras de luz girando (`star_beam.gdshader`); las aristas del cristal ya no lo cortan. Suena a espacio:
+  una carga que sube tres octavas y se corta en seco, un láser gigante con ecos de cable tenso, el zumbido del rayo mientras dura y
+  la cola que se aleja (`sfx_cannon_charge`, `sfx_cannon_fire`).
+- **Forja Solar**: el cráter es del tamaño del sol que se ve, no solo del centro, y quita alrededor del doble que un corte.
+- **Las manos ya no se borran** delante de los cielos de las Artes al mirar hacia arriba.
+- **El cristal pasa de 3 a 6 millones de Esencia** para que las seis ultimates no lo acaben antes de tiempo. Las partidas guardadas
+  conservan su porcentaje.
+
+Esencia que quita un lanzamiento (medida con 5 millones):
+
+| Nivel | Corte | Sol antes | Sol ahora | Constelación |
+| --- | --- | --- | --- | --- |
+| 1 | 150 | 149 | 227 | 130 |
+| 5 | 441 | 496 | 880 | 453 |
+| 8 | 1.723 | 2.331 | 4.886 | 1.997 |
+| 11 | 12.251 | 15.615 | 34.526 | 13.369 |
+| 13 | 136.423 | 154.310 | 306.121 | 160.584 |
+| 14 | 420.539 | 312.693 | 494.706 | 251.118 |
+| 15 | 544.400 | 504.183 | 886.992 | 476.497 |
+
+- **Simulador** (jugador normal hasta el Núcleo, contando sólo las Artes que compensan): 163 min antes con
+  3 millones y 163 ahora con 6 y las seis ultimates. Con 7 serían 173, con un hueco de 13 min sin comprar.
+
+![El cañón estelar en el cielo](docs/capturas/arte_constelacion.jpg)
+
+![El rayo del cañón estelar](docs/capturas/arte_canon_estelar.jpg)
+
+![El sol y su cráter](docs/capturas/arte_sol.jpg)
+
+**Cómo se probó:** todas las pruebas de humo, y las dos Artes grabadas en el juego completo a nivel 11 con render por software.
+**Pendiente:** jugar una partida entera a mano y mirar la fluidez en una tarjeta gráfica de verdad.
+
+## 2026-12-25 · Artes de la Tierra y del Viento: el Titán de Piedra y el Ojo del Huracán
+
+**Qué cambia** (pedido del equipo: "hay que hacer una ultimate para cada rama, igual o más espectaculares de los que hay
+ahora"). Faltaban dos ramas; ahora las seis tienen la suya.
+
+- **Titán de Piedra (T, Tierra):** el cielo se vuelve roca con vetas de ámbar y del prado se levanta un coloso con cuernos,
+  mandíbula y un hogar encendido en el pecho. Se pone al lado del blanco, de cara al mago y donde nada lo tape. Con los
+  clics (o dejándolos apretados) sus puños pegan donde miras, de 6 a 15 golpes según el nivel: cada uno para el mundo un
+  instante, arranca trozos y le enciende más vetas de lava, y el último vale por tres. Al acabar arranca una montaña, que
+  se pone al rojo, y la tira: revienta en púas y en ocho peñas que caen alrededor.
+- **Ojo del Huracán (G, Viento):** girando el ratón en círculos baja un embudo de las nubes que arranca trozos del
+  cristal; cuantas más vueltas (hasta 8), más grande. **Con un clic le lanzas el hechizo de esa mano y toda la tormenta se
+  vuelve de su elemento** (pedido del equipo: "que puedas tirarle un hechizo para que cambie a un elemento"): tornado de
+  fuego, ventisca, tormenta eléctrica, de arena o vórtice arcano, con su cielo, su sonido y sus lanzas. Se puede cambiar
+  las veces que quieras (Q y E siguen eligiendo elemento) y no cambia el daño. Al soltar llega la calma, los trozos se
+  afilan, caen en ráfaga y los remata una columna de viento.
+- **Se aprenden en el Cielo Interior**, detrás de la Potencia de su rama: 15.000 y 10.000 de maná.
+- **Daño por lanzamiento** (`trim_by_level`, medido con `arts_measure.gd`), en esencia a nivel 1, 5, 8, 11, 13, 14 y 15.
+  Las dos quedan por debajo de la Forja Solar nueva; el Titán pega bastante más que el Huracán hasta el nivel 14:
+  Titán 187, 847, 3.616, 24.855, 255.719, 419.984 y 563.114;
+  Huracán 143, 498, 2.059, 15.088, 104.600, 341.106 y 593.491.
+- **Las rocas y el hielo lejanos pasan por detrás de las manos** (`behind_hands`, `hands_cover.gdshaderinc`).
+- **La tecla de depuración de maná gratis pasa de G a H.**
+- **Simulador:** sólo cuentan las Artes que rinden más que seguir lanzando (`worthy_arts`); usarlas todas siempre, con seis,
+  dejaba las manos ocupadas hasta el 80 % del tiempo y alargaba la partida a 200 min. Así, el jugador normal tarda 163.
+
+**Cómo se probó:** `arts_smoke` y `arts_sky_smoke` cubren las dos nuevas (el segundo no esperaba a que el dragón echara a
+  volar y ahora sí). 45 de las 47 de `tests/smoke`; `free_mouse_smoke` y
+  `grimoire_click_smoke` ya fallaban en este entorno sin este cambio.
+  Grabadas en partida con el renderizador por software.
+**Pendiente:** probarlas a mano en una tarjeta gráfica de verdad.
+
 ## 2026-12-25 · Los hechizos gastan más maná y el cristal duro da más
 
 **Qué cambia** (pedido del equipo: "hay que hacer que los hechizos gasten más maná" y "los cristales más duros deben dar

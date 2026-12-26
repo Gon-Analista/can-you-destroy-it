@@ -31,7 +31,7 @@
 
 | Término | Significado | Nombre en código |
 |---|---|---|
-| Cristal Madre | El objeto gigante que se destruye. 3.000.000 de Esencia. | `MotherCrystal` |
+| Cristal Madre | El objeto gigante que se destruye. 6.000.000 de Esencia. | `MotherCrystal` |
 | Faceta | Cara plana del cristal; al excavar quedan facetas nuevas. (El GDD hablaba de ≈ 4.000 piezas físicas; se cambió a un volumen excavable, ver decisiones.) | `CrystalVolume` |
 | Capa | Corteza, Manto Geódico, Venas Resonantes, Corazón Cristalino, Núcleo. | `CrystalLayer` |
 | Esencia | Vida restante del cristal. Sólo baja. | `essence` |
@@ -40,7 +40,7 @@
 | Pilón de Maná | Columna que se llena al entregar. Es la barra de victoria. Nunca baja. | `ManaPylon`, `pylon_progress` |
 | Maná | Moneda gastable para mejoras. | `mana` |
 | Reserva | Con lo que se lanzan los hechizos: cada uno gasta y vuelve sola. No es la moneda. | `ManaReserve`, `GameState.reserve` |
-| Arte | Hechizo grande con tecla propia (Z, X, C, V) que se hace con el ratón, no cargando. | `SpellArts`, `ArtDef` |
+| Arte | Hechizo grande con tecla propia (Z, X, C, V, T, G) que se hace con el ratón, no cargando. | `SpellArts`, `ArtDef` |
 | Santuario | Torre del mago: lugar físico donde se compran mejoras. Crece visualmente. | `Sanctum` |
 | Grimorio | Árbol de mejoras (7 ramas, ≈ 200 nodos). | `Grimoire`, `UpgradeNode` |
 | Elemento | Chispa, Escarcha, Rayo, Tierra, Arcano. | `Element` |
@@ -62,7 +62,7 @@ Lanzar hechizo -> cae fragmento -> entregar al Pilón -> ganar maná -> mejorar 
 
 | Parámetro | Valor |
 |---|---|
-| Esencia total del Cristal | 3.000.000 (cabe en `int`, no hace falta BigNumber) |
+| Esencia total del Cristal | 6.000.000 (cabe en `int`, no hace falta BigNumber) |
 | Daño inicial de la chispa | 0 (tutorial: "deshonra de mago"); juntar las dos manos hace 1; la primera Potencia (3 maná) sube a 2 |
 | Capacidad inicial | Bolsa de 15 (sube a 30, 60 y 150) |
 | Distancia Cristal -> Pilón | ≈ 10 m (≈ 4 s caminando) |
@@ -188,7 +188,7 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
   (recarga), Resonancia (% de golpes resonantes) y Telequinesis (atrae fragmentos). Costes y valores por nivel en el `.tres`.
 - **HUD del bucle** (`ui/hud_loop.gd`): barra del Pilón con marcas (`PylonBar`, sólo al entregar o a su lado), maná rodante, bolsa en casillas, avisos encadenados
   en la primera partida y marcadores hacia los objetivos. El Santuario sólo se marca mientras el tutorial pide comprar.
-- Debug: G da 100 de maná; demo con `--no-cast`, `--mana=N`, `--bag=N`, `--warp=x,z`, `--grimoire [--buy --select=N]`.
+- Debug: H da 100 de maná; demo con `--no-cast`, `--mana=N`, `--bag=N`, `--warp=x,z`, `--grimoire [--buy --select=N]`.
   En modo demo no se carga ni se guarda la partida.
 
 - **Título y pausa** (`ui/game_menu.gd`) con opciones. **Capas del cristal** por profundidad y **geodas** dentro
@@ -402,7 +402,13 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-25 | **El Envío directo es la última mejora de recoger**: Telequinesis, Vórtice (Pilón al 40 %), Envío directo (Pilón al 75 %, 500.000). Sin él, el Vórtice sólo atrapa lo que cabe en la bolsa (`ManaVortex._has_room`). Guardado versión 2: `GameState.return_early_direct_send` lo devuelve a quien lo compró pronto. | Pedido del equipo: estaba demasiado roto; por 1.200 de maná quitaba los viajes al Tragón toda la partida. |
 | 2026-12-25 | **Mejorar un hechizo no le cambia el color.** El fuego es rojo del nivel 1 al 15 (la Llama mágica rosa y el Fuego estelar azul desaparecen) y `ElementDef.ensure_levels` ya no tira hacia el violeta, el dorado ni el blanco. La mejora se nota en la mano con `HandAura`: satélites, aros, dibujo del elemento y ondas. | Pedido del equipo: "que se quede rojo al mejorarlo pero más espectacular, lo mismo para los demás hechizos". Sustituye a "de naranja a rosa mágico" (2026-11-17). |
 | 2026-12-25 | **Las Artes flojas se suben, el Corte no se baja**: `StarCannon` construye en el cielo la figura de la Constelación y la graba con un haz; la Forja Solar acaba en llamaradas (`Phase.BLAZE`). El daño por nivel se iguala con `ArtDef.trim_by_level`, medido con `arts_measure`. | Pedido del equipo. Un solo multiplicador no servía: en los niveles altos el daño concentrado en un hoyo se pierde y hay que repartirlo por el cristal. |
+<<<<<<< HEAD
 | 2026-12-26 | **DOOM** (`game/ending/doom/`) sustituye a la columna de maná del final: pergamino (`DoomScroll`), R mantenida (`cast_doom`, guardado en `Progression.learned`) y Altar del Renacer sin vuelta (`RebirthAltar.open(true)`). El valle se arranca en el vértice de los shaders del mundo (`doom_pull.gdshaderinc`, parámetro global `doom_hole`); todo shader nuevo del mundo que se vea en el valle debe incluirlo. La R deja de ser del báculo. | Pedido del equipo: el final tiene que ser el hechizo más espectacular y el que hace renacer. |
+=======
+| 2026-12-25 | **El sol pega el doble que un corte y el cristal sube a 6.000.000.** El cráter de la Forja Solar cubre el sol que se ve (`SolarForge.CRATER`) y la figura de `StarCannon` está a 240 m, en el cielo del juego (`ArtStage.whirl`). | Pedido del equipo: el sol pegaba poco para su tamaño y el cañón debía salir del cielo de verdad. Lo que gana el sol se compensa en la vida del cristal, no en el sol. |
+| 2026-12-25 | **Cada rama tiene su Arte**: el Titán de Piedra (`StoneTitan`, Tierra, T) y el Ojo del Huracán (`HurricaneEye`, Viento, G). Cada una se hace con un gesto que no usa ninguna otra: puñetazos con los dos clics y girar el ratón en círculos. El titán es de piezas que flotan sueltas (`titan_*.glb`), así sus puños llegan a cualquier altura sin esqueleto. A la tormenta se le puede lanzar un hechizo mientras gira y toma su elemento (`StormLooks`): cambia cómo se ve y suena, no el daño. | Pedido del equipo: una ultimate por rama, igual o más espectaculares que las que había. Un Arte nueva cambia el gesto, no sólo el color. |
+| 2026-12-25 | **La Constelación usa constelaciones reales** (`StarFigures`): ascensión recta, declinación y magnitud de cada estrella, proyectadas al plano. El trazo es abierto y puede volver a pasar por una estrella. | Pedido del equipo: "que en vez de hacer una estrella hagas constelaciones reales". Una figura nueva se añade con sus coordenadas, no dibujada a ojo. |
+>>>>>>> origin/main
 
 ## 10. Preguntas abiertas
 

@@ -60,6 +60,11 @@ func guide() -> String:
 	return def.how
 
 
+## Lo que se está haciendo, si tiene nombre propio, sin traducir (rótulo arriba).
+func subject() -> String:
+	return ""
+
+
 ## Punto (global) que el HUD señala con una flecha y su rótulo, o `Vector3.INF`.
 func pointer() -> Vector3:
 	return Vector3.INF
@@ -68,6 +73,15 @@ func pointer() -> Vector3:
 ## Rótulo de esa flecha, sin traducir.
 func pointer_text() -> String:
 	return ""
+
+
+## Color y color encendido con los que se pinta ahora mismo (el Huracán los cambia sobre la marcha).
+func tone() -> Color:
+	return def.color
+
+
+func tone_hot() -> Color:
+	return def.hot
 
 
 ## Se dibuja o crece algo delante de la mira: el HUD aparta hacia abajo lo que tapa.

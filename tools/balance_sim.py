@@ -46,7 +46,8 @@ Lee los datos reales del juego (game/data/**.tres) y reproduce las reglas del c�
 
 - Artes (`SpellArts`, data/arts/): cada una se usa cada vez que recarga (y `ART_IDLE` segundos más, que
   no se está pendiente), reparte su daño en `ART_HITS` golpes, gasta Reserva por su nivel y ocupa las
-  manos lo que dura su canalización. Su nivel es el de su elemento.
+  manos lo que dura su canalización. Sólo cuentan las que rinden más que seguir lanzando ese rato
+  (`worthy_arts`). Su nivel es el de su elemento.
 - Runas (`RuneBook`, `RuneCaster`, data/runes/): se compran con maná desde el 10 % del Pilón y sólo
   cuentan inscritas (una ranura al abrir la mesa y dos más que se compran desde el 25 %); el jugador
   inscribe en cada momento las que más maná por segundo le dan. Multidisparo (chispas de más, sin
@@ -1397,8 +1398,8 @@ class Game:
         return yadd(ZERO, y, k)
 
     def art_rates(self, s: State):
-        """Artes aprendidas: (rendimiento/s, Reserva/s, parte del tiempo con las manos ocupadas)."""
-        y, cost, busy = ZERO, 0.0, 0.0
+        """Por cada Arte aprendida: (rendimiento/s, Reserva/s, parte del tiempo con las manos ocupadas)."""
+        out = []
         cdm = self.stat(s, "cooldown_mult", 1.0)
         table = self.balance.get("full_charge_bonus_by_level") or [1.0]
         for a in self.balance["_arts"]:
@@ -1413,11 +1414,21 @@ class Game:
             self._level = lv
             period = float(a["cooldown_sec"]) * cdm + ART_IDLE
             hit = self.hit_yield(max(1.0, dmg / ART_HITS), t, 1.0, 1, 0.0, vein=None)
-            y = yadd(y, hit, ART_HITS * P["accuracy"] / period)
+            y = yadd(ZERO, hit, ART_HITS * P["accuracy"] / period)
             full = self.stat(s, "reserve_max", float(self.balance.get("reserve_max", 100.0)))
-            cost += min(full, self.mana_cost(float(a["mana_cost"]), lv) / self._refund) / period
-            busy += float(a["channel_sec"]) * 0.8 / period
-        return y, cost, min(busy, 0.8)
+            cost = min(full, self.mana_cost(float(a["mana_cost"]), lv) / self._refund) / period
+            out.append((y, cost, float(a["channel_sec"]) * 0.8 / period))
+        return out
+
+    @staticmethod
+    def worthy_arts(arts, essence: float):
+        """Suma de las Artes que rinden más que seguir lanzando (`essence`/s) mientras ocupan las manos.
+        Con seis aprendidas, usarlas todas siempre dejaba las manos paradas el 80 % del tiempo."""
+        y, cost, busy = ZERO, 0.0, 0.0
+        for ay, acost, abusy in sorted(arts, key=lambda a: a[0][0] / max(a[2], 1e-6), reverse=True):
+            if ay[0] > essence * abusy and busy + abusy <= 0.8:
+                y, cost, busy = yadd(y, ay), cost + acost, busy + abusy
+        return y, cost, busy
 
     def rates(self, s: State) -> list[tuple[float, float, float, str, str]]:
         """(maná/s, esencia/s, Pilón/s, ataque, grupo) de cada ataque, contando la logística."""
@@ -1453,12 +1464,13 @@ class Game:
             # El Corazón sólo cede ante combinaciones (mother_crystal.gd _allowed_mask): los golpes
             # de los hechiceros y del rayo del Pilón no llevan receta y rebotan.
             passive = ZERO
-        art_y, art_cost, art_busy = self.art_rates(s)
+        arts = self.art_rates(s)
         for name, e, m, n, v, combo, group, cost in attacks:
             if heart and not combo:
                 continue
             if n <= 0 or m <= 0:
                 continue
+            art_y, art_cost, art_busy = self.worthy_arts(arts, e)
             # Los hechiceros y el rayo del Pilón suman lo suyo mientras el mago ataca. La Pureza ya
             # va en el maná de cada fragmento (pv); el Pilón suma el valor sin ella (v).
             e, m, n, v = yadd(yadd(ZERO, (e, m, n, v), 1.0 - art_busy), passive)

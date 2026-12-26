@@ -10,7 +10,12 @@ const MIX: StringName = &"lesson_mix"
 ## Una por Arte, con el id de su mejora detrás ("lesson_art_solar_forge").
 const ART_PREFIX: String = "lesson_"
 const ART_UPGRADES: Array[StringName] = [
-	&"art_solar_forge", &"art_frost_dragon", &"art_constellation", &"art_dimensional_cut"
+	&"art_solar_forge",
+	&"art_frost_dragon",
+	&"art_constellation",
+	&"art_dimensional_cut",
+	&"art_stone_titan",
+	&"art_hurricane_eye",
 ]
 ## Segundos a la vista como mucho: si no se hace lo que dice, se retira y no vuelve.
 const MAX_SEC: float = 25.0

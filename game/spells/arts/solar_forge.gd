@@ -32,10 +32,14 @@ const ADMIRE_SEC: float = 0.7
 const FALL_SEC: float = 2.1
 const SINK_SEC: float = 0.75
 const SINK_TICKS: int = 5
-## Reparto del daño: fundiéndose, el estallido y, a partes iguales, las llamaradas.
-const MELT_SHARE: float = 0.2
-const BOOM_SHARE: float = 0.45
-const BLAZE_SHARE: float = 0.35
+## Reparto del daño: fundiéndose, el estallido, el cráter y, a partes iguales, las llamaradas.
+const MELT_SHARE: float = 0.12
+const BOOM_SHARE: float = 0.36
+const CRATER_SHARE: float = 0.24
+const BLAZE_SHARE: float = 0.28
+## El cráter: todo lo que tapaba el sol se viene abajo, a bocados por dos coronas (parte del radio
+## que se ve y bocados de cada una). Uno por fotograma, para que no se note el tirón.
+const CRATER: Array[Vector2] = [Vector2(0.45, 4.0), Vector2(0.85, 7.0)]
 ## Llamaradas del estallido: segundos hasta la primera, entre una y otra, de vuelo y de apagarse.
 const BLAZE_FIRST: float = 0.3
 const BLAZE_EVERY: float = 0.14
@@ -96,6 +100,7 @@ var _collider: Object
 ## Dónde cae cada llamarada (`position`, `normal`, `collider`) y cuántas han caído.
 var _landings: Array[Dictionary] = []
 var _landed: int = 0
+var _bites: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -401,7 +406,7 @@ func _sink() -> void:
 	hit.fx_scale *= lerpf(0.7, 1.2, mass)
 	arts.strike(hit, _collider)
 	AudioDirector.play_sfx(BOOM_SFX, 1.0, lerpf(1.2, 0.85, mass), AudioDirector.VALLEY_BUS)
-	arts.stage.finale(self, _target, _normal, quality())
+	arts.stage.finale(self, _target, _normal, quality() * 1.35)
 	arts.stage.rain(self, _target, ArtStage.finale_radius(level) * 1.3, 2.4)
 	arts.stage.leave(self, 2.4)
 
@@ -416,6 +421,11 @@ func _begin_blaze() -> void:
 	_embers.emitting = false
 	for mi: MeshInstance3D in _body() + [_tail]:
 		mi.visible = false
+	_bites.clear()
+	for ring: Vector2 in CRATER:
+		for k: int in int(ring.y):
+			var way := Vector2.from_angle(TAU * float(k) / ring.y + ring.x * 3.0)
+			_bites.append(_landing_at(way * _shown_radius * ring.x))
 	var waves: int = 2 if level >= BLAZE_TWICE_LEVEL else 1
 	for i: int in FLARES * waves:
 		# De tres en tres octavos: saltan a un lado y a otro en vez de dar la vuelta en orden.
@@ -448,6 +458,11 @@ func _body() -> Array[MeshInstance3D]:
 
 ## Las llamaradas saltan del cráter, vuelan en arco y golpean donde caen.
 func _blaze() -> void:
+	if not _bites.is_empty():
+		var bite: Dictionary = _bites.pop_front()
+		var at: Vector3 = bite["position"]
+		var out_of: Vector3 = bite["normal"]
+		arts.dig(self, at, out_of, quality() * CRATER_SHARE / _crater_bites())
 	var eye: Vector3 = arts.camera.global_position
 	var r: float = full_radius()
 	var far: float = eye.distance_to(_target)
@@ -483,6 +498,13 @@ func _blaze() -> void:
 	if left <= 0.0:
 		phase = Phase.NONE
 		_stop()
+
+
+static func _crater_bites() -> float:
+	var n: float = 0.0
+	for ring: Vector2 in CRATER:
+		n += ring.y
+	return n
 
 
 func _blaze_sec() -> float:
