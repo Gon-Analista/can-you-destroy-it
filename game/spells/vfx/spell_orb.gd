@@ -17,9 +17,14 @@ signal released
 const RIBBON_SHADER: Shader = preload("res://spells/vfx/spell_ribbon.gdshader")
 const RING_SEGMENTS: int = 72
 ## Cuántas más brasas, luz y resplandor lleva en la mano al nivel máximo.
-const LEVEL_RICHNESS: float = 1.6
+const LEVEL_RICHNESS: float = 1.25
 ## Y cuánto crece la llama (deja mucho hueco en su quad: sin esto se perdía entre sus coronas).
-const FIRE_GROWTH: float = 1.7
+const FIRE_GROWTH: float = 1.2
+## Tope del halo en la mano (m de radio; en los combinados, respecto al cuerpo) y lo que encoge al
+## nivel máximo, cuando ya lo rodea su aura: a su tamaño entero tapaba la vista.
+const HALO_MAX: float = 0.2
+const HALO_BODY: float = 1.2
+const HALO_SHRINK: float = 0.75
 
 @export var def: SpellVisualDef
 ## 0..1. Con carga baja el orbe es pequeño y tenue; con carga completa, a tope.
@@ -69,6 +74,7 @@ var _aura: HandAura
 ## Brasas y resplandor de más por el nivel (1 = los del aspecto).
 var _rich: float = 1.0
 var _body_growth: float = 1.0
+var _halo: float = 1.0
 
 
 func _ready() -> void:
@@ -76,6 +82,9 @@ func _ready() -> void:
 	var seed_f: float = float(def.seed) * 1.37
 	if level > 0:
 		_rich = lerpf(1.0, LEVEL_RICHNESS, HandAura.power_of(level))
+		var cap: float = maxf(HALO_MAX, def.core_radius * HALO_BODY)
+		_halo = minf(1.0, cap / (def.core_radius * def.glow_scale))
+		_halo *= lerpf(1.0, HALO_SHRINK, HandAura.power_of(level))
 		if def.style == 0:
 			_body_growth = lerpf(1.0, FIRE_GROWTH, HandAura.power_of(level))
 	_glow = HdFx.quad(HdFx.GLOW_SHADER, 1.0, 3)
@@ -253,7 +262,7 @@ func _body_size() -> float:
 
 
 func _glow_size() -> float:
-	return def.core_radius * 2.0 * def.glow_scale * _scale()
+	return def.core_radius * 2.0 * def.glow_scale * _scale() * _halo
 
 
 func _glow_intensity() -> float:
