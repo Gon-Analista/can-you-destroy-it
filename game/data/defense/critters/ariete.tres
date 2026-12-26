@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CritterDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/critter_def.gd" id="1_cdef"]
+[ext_resource type="PackedScene" path="res://defense/models/horde/ariete.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_cdef")
+id = &"ariete"
+display_name = "Carnero ariete"
+model = ExtResource("2_model")
+shape = 2
+gait = 1
+size = 1.15
+body_color = Color(0.902, 0.8627, 0.7843, 1)
+belly_color = Color(0.3608, 0.2902, 0.3451, 1)
+accent_color = Color(0.7255, 0.5412, 0.3059, 1)
+goo_color = Color(1, 0.3529, 0.3529, 1)
+cheek_color = Color(0.8157, 0.4157, 0.4784, 1)
+iris_color = Color(1, 0.4784, 0.2275, 1)
+eye_radius = 0.105
+pupil_ratio = 0.55
+lid_open_deg = 48.0
+lid_tilt_deg = 18.0
+hop_height = 0.3
+voice_pitch = 0.75
+chunks = 11
+drops_tooth = true
+drops_bone = true

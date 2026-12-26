@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DreamDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/dream_def.gd" id="1_twqo6"]
+
+[resource]
+script = ExtResource("1_twqo6")
+id = &"thorns"
+display_name = "Puertas con espinas"
+description = "Quien golpea una puerta se hace %s del daño de tu mano."
+stat = &"thorns"
+values = PackedFloat32Array(0.35, 0.8)
+shown = PackedStringArray("35 %", "80 %")
+color = Color(1, 0.3529412, 0.47843137, 1)
+icon = &"thorn"

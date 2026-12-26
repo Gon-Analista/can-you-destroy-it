@@ -408,6 +408,13 @@ func _slash_of(c: Cut, crystal: MotherCrystal) -> CrystalCleaver.Slash:
 		return null
 	var mid: Vector3 = at[at.size() >> 1]
 	face = face.normalized() if face.length_squared() > 0.01 else -c.dirs[c.dirs.size() >> 1]
+	if not crystal.cleaves():
+		# Sin bloque que tirar (modo de defensa): el corte entero, repartido por donde pasa.
+		for p: Vector3 in at:
+			crystal.receive_hit(
+				arts.make_hit(self, p, face, c.share / sqrt(float(at.size())), true)
+			)
+		return null
 	var layer: int = crystal.layer_under(mid, face)
 	if GameState.LAYERS[layer].bite(level) <= 0.0:
 		# Rebota, y el cristal dice por qué.

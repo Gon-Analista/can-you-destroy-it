@@ -52,6 +52,10 @@ class Model:
         self.lid = None  # color del párpado
         self.cheeks = None  # (x, y, r)
         self.ao = 0.62
+        # Piezas sueltas que mueve el juego (alas, brazos, armadura, brasas): {nombre: (Geo, dónde)}.
+        self.pieces = {}
+        self.hit = None  # (centro, radio) del golpe; sin él lo pone el juego según la forma
+        self.stalk_len = 0.3
 
 
 def cheeks(g: Geo, d, x, y, r):
@@ -602,11 +606,12 @@ def xray_geo(m: Model, size, radius, height) -> Geo:
 # --- Montaje ----------------------------------------------------------------------------------
 
 
-def build(name, args):
-    d = read_tres(DATA / f"{name}.tres")
+def build(name, args, species=None, data=DATA, out=OUT):
+    """`species`, `data` y `out`: de dónde salen y adónde van (la horda del castillo usa los suyos)."""
+    d = read_tres(data / f"{name}.tres")
     size, eye_r = d["size"], d["eye_radius"] / d["size"]
     root = new_scene()
-    m = SPECIES[name](d, eye_r)
+    m = (species or SPECIES)[name](d, eye_r)
     tree = bvh(m.skin)
     if m.cheeks:
         cheeks(m.skin, d, *m.cheeks)
@@ -615,6 +620,9 @@ def build(name, args):
     if m.stalk is None:
         eyes = [ball(p, eye_r * k, 10, 16) for p, k in m.eyes]
     shade(body, [body] + eyes, 0.3, m.ao)
+    for tag, (g, _) in m.pieces.items():
+        if tag != "Glow":
+            shade(g, [g], 0.15, 0.45)
     base, _ = on_skin(tree, 0.0, m.mouth["y"])
     mouth, opened = mouth_geo(tree, **{k: v for k, v in m.mouth.items()}, base=base)
     top = max(p[1] for p in body.v)
@@ -638,15 +646,20 @@ def build(name, args):
         hidden.append(put("Leg", shade(m.leg, [m.leg], 0.08, 0.4)))
     if m.stalk is not None:
         hidden.append(put("Stalk", m.stalk))
+        anchor("StalkTop", root, (0, m.stalk_len * size, 0))
     hidden.append(bake_object("Lid", lid_geo(m.lid), root))
     hidden.append(put("Xray", xray_geo(m, size, 0.45, top)))
+    for tag, (g, at) in m.pieces.items():
+        put(tag, g, at)
+    if m.hit:
+        anchor("Hit", root, np.asarray(m.hit[0]) * size, m.hit[1] * size)
     for i, (p, k) in enumerate(m.eyes):
         anchor(f"Eye{i}", root, np.asarray(p) * size, d["eye_radius"] * k)
     anchor("MouthAt", root, base * size)
     anchor("Top", root, (0, top * size, 0))
     for i, p in enumerate(m.hips):
         anchor(f"Hip{i}", root, np.asarray(p) * size)
-    export(OUT / f"{name}.glb", args.blend)
+    export(out / f"{name}.glb", args.blend)
     if args.preview:
         args.preview.mkdir(parents=True, exist_ok=True)
         for o in hidden:
@@ -659,7 +672,7 @@ def build(name, args):
                 s = m.stalk.copy()
                 s.v = (s.v + q) * size
                 extra.append(s)
-                q = q + (0, 0.3, 0)
+                q = q + (0, m.stalk_len, 0)
             e = ball(q * size, eye_r * k * size, 14, 24)
             pd = np.array([0.15, 0.0, -1.0]) / np.hypot(0.15, 1)
             dt = ((e.v - q * size) / (eye_r * k * size)) @ pd
@@ -668,7 +681,8 @@ def build(name, args):
             s = m.leg.copy()
             s.v = (s.v + np.asarray(p)) * size
             extra.append(s)
-        preview(args.preview / f"{name}.png", extra, size)
+        shoot = getattr(args, "shoot", None) or preview
+        shoot(args.preview / f"{name}.png", extra, size)
 
 
 def build_bits(args):

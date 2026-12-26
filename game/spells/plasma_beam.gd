@@ -212,7 +212,7 @@ func _burn(aim: Dictionary, hand: Vector3, radius: float) -> void:
 	var dmg: int = floori(_owed)
 	if dmg < 1 or CritterHerd.beam(_hit, aim):
 		return
-	var c: MotherCrystal = crystal_of(aim["collider"])
+	var c: MotherCrystal = struck_by(aim, _delivery)
 	if c == null:
 		return
 	_owed -= float(dmg)
@@ -231,7 +231,7 @@ func _finish(aim: Dictionary, center: Vector3, radius: float) -> void:
 	_stop()
 	if CritterHerd.beam(_hit, aim):
 		return
-	var c: MotherCrystal = crystal_of(aim["collider"])
+	var c: MotherCrystal = struck_by(aim, _delivery)
 	if c == null:
 		return
 	var sub: SpellHit = _hit.part(maxi(1, roundi(float(_hit.damage) * BURST_SHARE + _owed)))
@@ -252,6 +252,18 @@ func _stop() -> void:
 	_halo.visible = false
 	for s: MeshInstance3D in _strands + _cores:
 		s.visible = false
+
+
+## A quién le pega lo que se apunta: al cristal si se le da; en el modo de defensa, a la horda que
+## haya alrededor aunque se apunte al suelo. Si no, null.
+static func struck_by(aim: Dictionary, delivery: SpellDelivery) -> MotherCrystal:
+	var collider: Object = aim["collider"]
+	var c: MotherCrystal = crystal_of(collider)
+	if c == null and collider != null:
+		c = delivery.crystal()
+		if c and c.cleaves():
+			c = null
+	return c
 
 
 ## El cristal si `collider` es suyo, o null.

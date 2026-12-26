@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DreamDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/dream_def.gd" id="1_21404"]
+
+[resource]
+script = ExtResource("1_21404")
+id = &"last_breath"
+display_name = "Último suspiro"
+description = "Los que quedan por debajo del %s de vida revientan."
+stat = &"execute"
+values = PackedFloat32Array(0.12, 0.2)
+shown = PackedStringArray("12 %", "20 %")
+color = Color(1, 0.7019608, 0.9019608, 1)
+icon = &"skull"

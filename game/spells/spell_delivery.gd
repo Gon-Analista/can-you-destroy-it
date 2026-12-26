@@ -155,6 +155,10 @@ func deliver(recipe: SpellRecipe, hit: SpellHit, charge: float) -> void:
 			flat.y = 0.0
 			flat = flat.normalized() if flat.length() > 0.1 else Vector3.FORWARD
 			var center: Vector3 = camera.global_position + flat * 6.0 + Vector3.UP * 0.6
+			var target: MotherCrystal = crystal()
+			if target:
+				var looked: Vector3 = _aim.call()["position"]
+				center = target.well_center(center, looked)
 			_gravity.open(center, (camera.global_position - center).normalized(), recipe, _circles)
 			shake(0.3)
 		SpellRecipe.Delivery.STORM:
@@ -288,8 +292,11 @@ func _deliver_ground(hit: SpellHit, charge: float) -> void:
 	flat.y = 0.0
 	flat = flat.normalized()
 	var from: Vector3 = feet + flat * 1.0 + Vector3.UP * 0.4
-	var q := PhysicsRayQueryParameters3D.create(from, from + flat * 120.0, 1 << 1)
-	var r: Dictionary = camera.get_world_3d().direct_space_state.intersect_ray(q)
+	var c: MotherCrystal = crystal()
+	var r: Dictionary = c.ground_target(camera) if c else {}
+	if r.is_empty():
+		var q := PhysicsRayQueryParameters3D.create(from, from + flat * 120.0, 1 << 1)
+		r = camera.get_world_3d().direct_space_state.intersect_ray(q)
 	if r.is_empty():
 		AudioDirector.play_sfx(FIZZLE_SFX, -6.0)
 		return

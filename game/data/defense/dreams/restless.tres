@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DreamDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/dream_def.gd" id="1_ej12a"]
+
+[resource]
+script = ExtResource("1_ej12a")
+id = &"restless"
+display_name = "Torres insomnes"
+description = "Las torretas disparan %s más deprisa."
+stat = &"turret_haste"
+values = PackedFloat32Array(1.15, 1.35)
+shown = PackedStringArray("+15 %", "+35 %")
+color = Color(1, 0.89411765, 0.3529412, 1)
+icon = &"clock"

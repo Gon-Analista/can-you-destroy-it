@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FoeDef" format=3]
+
+[ext_resource type="Resource" path="res://data/defense/critters/carcoma.tres" id="1_61ilf"]
+[ext_resource type="Texture2D" path="res://defense/icons/carcoma_small.png" id="2_rot1h"]
+[ext_resource type="Texture2D" path="res://defense/icons/carcoma.png" id="3_568is"]
+[ext_resource type="Script" path="res://data/defs/foe_def.gd" id="4_ugdtx"]
+
+[resource]
+script = ExtResource("4_ugdtx")
+id = &"carcoma"
+display_name = "Carcomas en tropel"
+tip = "Roen puertas, corren mucho y aguantan poco. Los combinados las barren."
+critter = ExtResource("1_61ilf")
+icon = ExtResource("2_rot1h")
+portrait = ExtResource("3_568is")
+hp = 0.45
+speed = 5.2
+scale = 0.95
+damage = 3.5
+attack_sec = 1.0
+reach = 0.6
+weight = 0.5
+first_day = 2
+often = 2.6
+icon_color = Color(1, 0.47843137, 0.7058824, 1)

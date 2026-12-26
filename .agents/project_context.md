@@ -48,6 +48,10 @@
 | Runa | Modificador de hechizo (multidisparo, rebote, perforación...). | `Rune` |
 | Familiar | Ayudante que recoge / entrega / lanza automáticamente. | `Familiar` |
 | Gran Convergencia | Hechizo final de los 5 elementos; único que daña al Núcleo. | `GrandConvergence` |
+| Defensa | Modo "Defender el castillo": de día la horda, de noche dormir y comprar. | `Defense`, `DefenseRun` |
+| Horda | Los enemigos del modo de defensa. Cada especie es un `FoeDef` + su `CritterDef`. | `Horde`, `Foe` |
+| Piedra | Lo que se gana cada día de defensa; paga torretas, puertas, torre y runas del camino. | `DefenseRun.stone` |
+| Sueño | Ventaja que se elige al dormir (una de tres) y dura toda la partida de defensa. | `DreamDef` |
 
 ## 4. Bucle principal
 
@@ -217,6 +221,14 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
 - **Renacer** (`core/legacy.gd`, `ui/rebirth_altar.gd`, `data/legacy/`): Ecos del Cristal por partida y mejoras
   permanentes en el Altar del Renacer: Dones que cambian cómo se juega (`crystal/crystal_gifts.gd`:
   Racha ardiente, Estrella fugaz; Hucha encantada en `GameState`; Buhito leal) y Herencia. **Sellos del Núcleo** (`ending/core_seals.gd`) alrededor del Núcleo expuesto.
+
+- **Defender el castillo** (`game/defense/`, datos en `game/data/defense/`): segundo modo, desde el título, con guardado propio
+  (`user://`, `DefenseSave`) y su propia `Progression`, que `GameState` usa mientras dura. `Defense` lleva las fases (noche, sueño, día,
+  resumen); `DefenseRun` son las reglas puras; `WavePlan` reparte las oleadas y `DayDirector` las suelta (subida, pico y
+  respiro); `Horde`/`Foe` los enemigos; `Fortress`, `FortGate`, `FortTurret` y `FortTrap` el castillo; `FortSites` lo que
+  se construye con F; `HordeTarget` hace de Cristal Madre para que hechizos y Artes funcionen sin tocarlos. Modelos:
+  `tools/blender/fortress.py` y `horde.py` (`--preview`, `--portraits`). Medir y capturar: `DefenseDemo`
+  (`godot --path game res://defense/defense.tscn -- --autoplay --bot --days=N`). Pruebas: `defense_smoke`, `defense_spells_smoke`.
 
 **Aún no hay**: trozos de cristal que caen al quedarse sueltos, logros de Steam ni créditos definitivos.
 
@@ -412,6 +424,8 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-26 | **Hechizos por voz** (`game/voice/`, `docs/voz.md`): se dice el nombre en el idioma del juego (español o inglés) y sale, sin tecla. Encendidos de serie (pedido del equipo). El reconocedor (Vosk, sin internet) no va en el proyecto: se baja solo, de fondo, de una versión `voz-N` de GitHub al abrir el juego. DOOM se dice una vez, carga como con la R y un clic lo para. | Pedido del equipo. Dentro del proyecto, Parzel tendría que admitir una GDExtension y cada actualización la arrastraría. Whisper acertó 6 de 36 nombres; Vosk, 324 de 324. |
 | 2026-12-26 | Criaturas mágicas que cruzan el cielo de vez en cuando (`sky_life/`), de una en una y sin efecto en la partida: sólo para mirar. | Pedido del equipo: que el mundo se sienta más vivo. Sin premio, nadie tiene que vigilar el cielo ni cambia el balance. |
 | 2026-12-26 | Idiomas a la vista: `LanguagePicker` (ENGLISH / ESPAÑOL, cada uno con su nombre) en el título y en la pausa, además del botón de Opciones. Millares y decimales según el idioma (`Hud.format_int`, `NumberText`). Prueba: `language_switch_smoke.gd`. | Pedido del equipo: poder jugar en inglés; la opción existía, pero al fondo de Opciones no se encontraba. |
+| 2026-12-26 | **Modo de defensa** ("Defender el castillo"): partida y mejoras aparte; de día no se compra; dos monedas (maná para el mago, piedra para el castillo); el mago no tiene vida, la pierde la torre; perder repite el día con el 60 % del maná. Quince días con jefe cada cinco, y luego sin fin. | Pedido del equipo. La partida del cristal no se podía mezclar con otra curva. Dos monedas evitan elegir entre jugar mejor y construir. Repetir el día y no la partida mantiene el tono amable del juego. |
+| 2026-12-26 | Los hechizos no saben que hay dos modos: `HordeTarget` hereda de `MotherCrystal` y reparte los golpes entre la horda; los del suelo vacío de las Artes se guían al bicho más cercano. | Así cada hechizo nuevo vale en los dos modos sin escribirlo dos veces. |
 | 2026-12-26 | **Un Arte puede esperar al jugador** (`SpellArt.is_waiting`): mientras espera no corre su tiempo y soltarlo devuelve la Reserva. La usa Cruel Sun (antes Forja Solar; el id sigue siendo `solar_forge`), que es una chispa hasta que se aprietan los dos clics. Su marcador es `SunGauge`. | Pedido del equipo: el sol empezaba antes de entender qué hacer y las barras parecían un prototipo. |
 | 2026-12-26 | **La Constelación apunta sola** (`CrystalSeeker.biggest`: dónde hay más cristal a la vista) y `StarCannon` dispara una salva, una estrella cada vez, y una columna final. La figura está en el cielo: `StarCannon._place` busca el hueco despejado que menos obliga a mover la mirada (el 2026-12-26 estuvo unas horas delante del mago y el equipo la quiso arriba). Los sonidos `sfx_cannon_*` salen de grabaciones, sin sintetizadores. | Pedido del equipo: apuntar siempre a lo más grande sin mover tanto la cámara; el haz y su sonido parecían un láser malo. |
 

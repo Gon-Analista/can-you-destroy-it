@@ -21,6 +21,8 @@ static func biggest(arts: SpellArts, radius: float) -> Dictionary:
 	var crystal: MotherCrystal = arts.crystal()
 	if crystal == null or crystal.volume == null:
 		return {}
+	if not crystal.cleaves():
+		return crystal.seek_target(radius)
 	var v: CrystalVolume = crystal.volume
 	var eye: Vector3 = arts.camera.global_position
 	var gaze: Vector3 = -arts.camera.global_basis.z

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CritterDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/critter_def.gd" id="1_cdef"]
+[ext_resource type="PackedScene" path="res://defense/models/horde/murcigordo.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_cdef")
+id = &"murcigordo"
+display_name = "Murcigordo"
+model = ExtResource("2_model")
+shape = 2
+gait = 2
+size = 0.95
+body_color = Color(0.4549, 0.3216, 0.7686, 1)
+belly_color = Color(0.7882, 0.6902, 0.9412, 1)
+accent_color = Color(0.251, 0.1647, 0.502, 1)
+goo_color = Color(0.7529, 0.4784, 1, 1)
+cheek_color = Color(1, 0.4784, 0.851, 1)
+iris_color = Color(1, 0.8235, 0.2275, 1)
+eye_radius = 0.14
+pupil_ratio = 0.55
+lid_open_deg = 60.0
+lid_tilt_deg = 12.0
+hop_height = 0.3
+voice_pitch = 1.45
+chunks = 8
+drops_tooth = true
+drops_bone = true

@@ -43,6 +43,15 @@ var intro: bool = false:
 		if stations:
 			stations.suppressed = v
 		queue_redraw()
+## Modo de defensa del castillo: ni Pilón, ni bolsa, ni Lágrimas, ni guía; sólo mago, maná y avisos.
+var defense: bool = false:
+	set(v):
+		defense = v
+		for c: CanvasItem in [_pylon_bar, _bag, _tears]:
+			c.visible = not v
+			c.process_mode = PROCESS_MODE_DISABLED if v else PROCESS_MODE_INHERIT
+		_guide.suppressed = v
+		stations.suppressed = v
 ## Iconos de las estaciones del valle, de lejos (ver StationIcons).
 var stations: StationIcons
 ## El mago: retrato, rango y Reserva, arriba a la izquierda.
@@ -300,7 +309,12 @@ func _process(delta: float) -> void:
 	# Mejora nueva (no vista en el Grimorio): campanita y aviso una vez cuando aparece. Durante
 	# el tutorial ya lo dice el panel.
 	var available: bool = _guide.has_new_upgrade()
-	if available and not _had_available and prog.tutorial_step == Tutorial.Step.DONE:
+	if (
+		available
+		and not _had_available
+		and not defense
+		and prog.tutorial_step == Tutorial.Step.DONE
+	):
 		AudioDirector.play_sfx(AVAILABLE_SFX, -2.0)
 		_push_hint(tr("¡MEJORA DISPONIBLE!  TAB: MIRA AL CIELO"), C_GOLD)
 	_had_available = available
@@ -357,7 +371,8 @@ func _show_prompt(text: String, icon: bool) -> void:
 func _draw() -> void:
 	_draw_levitation()
 	_draw_icon(MANA_ICON, Vector2(452 + 176 - _mana_text_width() - 22, MANA_Y), 2, C_PINK)
-	_draw_bag()
+	if not defense:
+		_draw_bag()
 
 
 ## Carga de levitación: una barrita bajo la mirilla, sólo mientras se vuela o se recarga.

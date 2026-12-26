@@ -218,6 +218,7 @@ func _process(delta: float) -> void:
 			_deactivate()
 		return
 	_t += delta / _duration
+	_chase()
 	var k: float = clampf(_t, 0.0, 1.0)
 	# En la mano siempre del mismo tamaño; al salir crece hasta el de su mejora.
 	_grow = lerpf(1.0, hit.size, smoothstep(0.0, 0.35, k))
@@ -275,6 +276,18 @@ func _process(delta: float) -> void:
 			_boulder.impact(_to, hit.normal)
 			_linger = maxf(_linger, BoulderRoll.IMPACT_SEC)
 		arrived.emit(self)
+
+
+## Si iba a por un bicho que se mueve (la horda del modo de defensa), no lo pierde: el blanco del
+## golpe lo sigue mientras esté vivo.
+func _chase() -> void:
+	if _falls or _rolls or not is_instance_valid(target_collider):
+		return
+	if target_collider.has_meta(&"foe"):
+		var foe: Foe = target_collider.get_meta(&"foe")
+		if foe.is_alive():
+			_to = foe.center()
+			hit.position = _to
 
 
 ## Escala de un hechizo en vuelo para el `fx_scale` de su golpe (1 sin cargar; un combinado de

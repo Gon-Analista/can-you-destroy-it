@@ -1,0 +1,521 @@
+class_name DefenseHud
+extends Control
+## El marcador del modo de defensa: arriba en el centro el día, la oleada y el aguante de la torre;
+## arriba a la derecha el plano del castillo (puertas, horda y mago: con tres caminos hay que
+## saber de un vistazo dónde arde); abajo a la derecha la piedra, encima del maná. De noche, el
+## parte de mañana: qué viene y por qué puerta. También los avisos grandes, el resumen del día,
+## las etiquetas de precio sobre los solares y el fundido a negro al dormir.
+
+const C_BG := Color("#14183a")
+const C_TEXT := Color("#f2f6ff")
+const C_CYAN := Color("#a5dae5")
+const C_GOLD := Color("#ffd27a")
+const C_STONE := Color("#c9b79a")
+const C_RED := Color("#ff5a5a")
+const C_GREEN := Color("#7ee05a")
+const C_NIGHT := Color("#c7b6ff")
+const MAP_C := Vector2(590, 50)
+const MAP_R: float = 40.0
+## Metros por píxel del plano fuera de la muralla.
+const MAP_M: float = 2.55
+
+var run: DefenseRun
+var cfg: DefenseConfig
+var fort: Fortress
+var horde: Horde
+var director: DayDirector
+var sites: FortSites
+var plan: WavePlan
+var camera: Camera3D
+var player: Node3D
+## 0..1: negro delante (dormir, caer).
+var black: float = 0.0
+## Frase de lo que hay que hacer (la primera noche).
+var lesson: String = ""
+
+## El que se presenta con el aviso grande (null = nadie).
+var portrait: Texture2D
+
+var _day: Label
+var _sub: Label
+var _keep: Label
+var _stone: Label
+var _stone_gain: Label
+var _big: Label
+var _big_sub: Label
+var _prompt: Label
+var _detail: Label
+var _lesson: Label
+var _boss: Label
+var _sheet: Array[Label] = []
+var _census: Array[Label] = []
+var _gate_hit: PackedFloat32Array = [0.0, 0.0, 0.0]
+var _keep_flash: float = 0.0
+var _keep_lag: float = 1.0
+var _shown_stone: float = 0.0
+var _gain_t: float = 0.0
+var _big_t: float = 0.0
+var _big_len: float = 1.0
+var _sheet_t: float = 0.0
+var _t: float = 0.0
+var _vignette: float = 0.0
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_day = _label(UiFonts.TITLE, UiFonts.HEAD, C_GOLD, Rect2(170, 4, 300, 14), 1)
+	_sub = _label(UiFonts.BOLD, UiFonts.SMALL, C_TEXT, Rect2(120, 32, 400, 12), 1)
+	_keep = _label(UiFonts.BOLD, UiFonts.SMALL, C_TEXT, Rect2(250, 18, 140, 12), 1)
+	_stone = _label(UiFonts.TITLE, UiFonts.HEAD, C_TEXT, Rect2(452, 318, 176, 14), 2)
+	_stone_gain = _label(UiFonts.BOLD, UiFonts.SMALL, C_GOLD, Rect2(420, 288, 208, 12), 2)
+	_big = _label(UiFonts.TITLE, UiFonts.BIG, C_GOLD, Rect2(0, 92, 640, 28), 1)
+	_big.pivot_offset = Vector2(320, 14)
+	_big_sub = _label(UiFonts.BOLD, UiFonts.SMALL, C_TEXT, Rect2(60, 122, 520, 26), 1)
+	_big_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_prompt = _label(UiFonts.BOLD, UiFonts.SMALL, C_GOLD, Rect2(40, 214, 560, 12), 1)
+	_detail = _label(UiFonts.BOLD, UiFonts.SMALL, C_CYAN, Rect2(40, 228, 560, 12), 1)
+	_lesson = _label(UiFonts.BOLD, UiFonts.SMALL, C_TEXT, Rect2(60, 284, 520, 12), 1)
+	_boss = _label(UiFonts.BOLD, UiFonts.SMALL, C_GOLD, Rect2(170, 46, 300, 12), 1)
+	for i: int in 6:
+		_sheet.append(
+			_label(UiFonts.BOLD, UiFonts.SMALL, C_TEXT, Rect2(190, 132 + 15 * i, 260, 12), 1)
+		)
+	for i: int in 10:
+		_census.append(_label(UiFonts.BOLD, UiFonts.SMALL, C_TEXT, Rect2(0, 0, 60, 12), 0))
+
+
+func bind(p_fort: Fortress) -> void:
+	fort = p_fort
+	fort.gate_changed.connect(_on_gate_changed)
+	fort.keep_changed.connect(func() -> void: _keep_flash = 1.0)
+	_shown_stone = float(run.stone)
+
+
+func _label(font: Font, font_size: int, col: Color, r: Rect2, align: int) -> Label:
+	var l := Label.new()
+	l.position = r.position
+	l.size = r.size
+	l.horizontal_alignment = align as HorizontalAlignment
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_theme_font_override(&"font", font)
+	l.add_theme_font_size_override(&"font_size", font_size)
+	l.add_theme_color_override(&"font_color", col)
+	l.add_theme_constant_override(&"line_spacing", UiFonts.LINE_GAP)
+	UiFonts.outline(l, C_BG)
+	add_child(l)
+	return l
+
+
+func _on_gate_changed(road: int) -> void:
+	if not run.night and fort.gates[road].ratio() < 1.0:
+		_gate_hit[road] = 1.0
+
+
+# --- Avisos ---------------------------------------------------------------------------------
+
+
+## El rótulo grande del centro.
+func announce(
+	title: String, sub: String = "", col: Color = C_GOLD, sec: float = 3.4, face: Texture2D = null
+) -> void:
+	portrait = face
+	_big.text = title
+	_big.add_theme_color_override(&"font_color", col)
+	_big_sub.text = sub
+	# Con retrato, la explicación va a su lado.
+	var left: float = 100.0 if face else 60.0
+	_big_sub.position.x = left
+	_big_sub.size = Vector2(520.0 if face == null else 512.0, 26.0)
+	_big_t = sec
+	_big_len = sec
+
+
+## El resumen del día: líneas que van saliendo.
+func show_sheet(lines: Array[String], sec: float) -> void:
+	for i: int in _sheet.size():
+		_sheet[i].text = lines[i] if i < lines.size() else ""
+	_sheet_t = sec
+
+
+func sheet_open() -> bool:
+	return _sheet_t > 0.0
+
+
+func gained_stone(n: int) -> void:
+	if n > 0:
+		_stone_gain.text = tr("+%d DE PIEDRA") % n
+		_gain_t = 2.6
+
+
+func hurt_flash() -> void:
+	_vignette = 1.0
+
+
+# --- Cada fotograma -------------------------------------------------------------------------
+
+
+func _process(delta: float) -> void:
+	if fort == null:
+		return
+	_t += delta
+	for r: int in _gate_hit.size():
+		_gate_hit[r] = maxf(0.0, _gate_hit[r] - delta * 0.7)
+	_keep_flash = maxf(0.0, _keep_flash - delta * 3.0)
+	_vignette = maxf(0.0, _vignette - delta * 1.5)
+	_keep_lag = maxf(fort.keep_ratio(), _keep_lag - delta * 0.25)
+	_shown_stone = lerpf(_shown_stone, float(run.stone), 1.0 - exp(-delta * 10.0))
+	_stone.text = str(roundi(_shown_stone))
+	_gain_t -= delta
+	_stone_gain.visible = _gain_t > 0.0
+	_tick_titles()
+	_tick_big(delta)
+	_sheet_t -= delta
+	for i: int in _sheet.size():
+		_sheet[i].visible = _sheet_t > 0.0 and _sheet[i].text != ""
+	var free: bool = _sheet_t <= 0.0
+	_prompt.text = sites.prompt() if free else ""
+	_detail.text = sites.detail() if free else ""
+	if sites.current:
+		_prompt.add_theme_color_override(
+			&"font_color", C_GOLD if sites.affordable(sites.current) else Color("#b49a9a")
+		)
+	_lesson.text = lesson if free else ""
+	_lesson.modulate.a = 0.75 + 0.25 * sin(_t * 4.0)
+	_tick_census()
+	queue_redraw()
+
+
+func _tick_titles() -> void:
+	_keep.text = tr("TORRE  %d") % ceili(fort.keep_hp)
+	_boss.visible = false
+	if run.night:
+		_day.text = tr("NOCHE  ·  MAÑANA, DÍA %d") % run.day
+		_day.add_theme_color_override(&"font_color", C_NIGHT)
+		_sub.text = ""
+		return
+	_day.text = tr("DÍA %d") % run.day
+	_day.add_theme_color_override(&"font_color", C_GOLD)
+	var n: int = director.plan.waves.size() if director.plan else 0
+	var left: float = director.countdown()
+	if director.wave < 0:
+		_sub.text = tr("LA HORDA LLEGA EN %d") % ceili(maxf(left, 0.0))
+	elif left > 0.0 and left <= 9.0:
+		_sub.text = (
+			tr("OLEADA %d DE %d  ·  LA SIGUIENTE EN %d") % [director.wave + 1, n, ceili(left)]
+		)
+	else:
+		_sub.text = (
+			tr("OLEADA %d DE %d  ·  QUEDAN %d") % [director.wave + 1, n, horde.count_alive()]
+		)
+	var boss: Foe = _boss_foe()
+	if boss:
+		_boss.visible = true
+		_boss.text = tr(boss.foe.display_name).to_upper()
+
+
+func _boss_foe() -> Foe:
+	for f: Foe in horde.standing():
+		if f.foe.is_boss:
+			return f
+	return null
+
+
+func _tick_big(delta: float) -> void:
+	_big_t -= delta
+	var on: bool = _big_t > 0.0
+	_big.visible = on
+	_big_sub.visible = on and _big_sub.text != ""
+	if not on:
+		return
+	var age: float = _big_len - _big_t
+	var pop: float = clampf(age / 0.22, 0.0, 1.0)
+	_big.scale = Vector2.ONE * snappedf(1.0 + 0.5 * (1.0 - pop) * cos(pop * PI * 1.5), 0.125)
+	_big.modulate.a = clampf(_big_t / 0.4, 0.0, 1.0)
+	_big_sub.modulate.a = _big.modulate.a * clampf((age - 0.2) / 0.3, 0.0, 1.0)
+
+
+## El parte: un icono por clase de bicho con cuántos vienen.
+func _tick_census() -> void:
+	var on: bool = run.night and plan != null and _sheet_t <= 0.0
+	var i: int = 0
+	if on:
+		var c: Dictionary[FoeDef, int] = plan.census(cfg)
+		var w: float = 46.0
+		var x: float = 320.0 - float(c.size()) * w * 0.5
+		for f: FoeDef in c:
+			if i >= _census.size():
+				break
+			_census[i].text = "x%d" % c[f]
+			_census[i].position = Vector2(roundf(x + float(i) * w) + 24.0, 38.0)
+			_census[i].visible = true
+			i += 1
+	for k: int in range(i, _census.size()):
+		_census[k].visible = false
+
+
+# --- Dibujo ---------------------------------------------------------------------------------
+
+
+func _draw() -> void:
+	if fort == null:
+		return
+	if black < 1.0:
+		_draw_tags()
+		if run.night:
+			_draw_census()
+		else:
+			_draw_keep_bar()
+			_draw_boss_bar()
+		_draw_map()
+		DreamIcons.draw(self, &"stone", Vector2(628.0 - _stone_width() - 20.0, 319.0), 1.0, C_STONE)
+		_draw_arrows()
+	if _sheet_t > 0.0:
+		_draw_sheet()
+	if _big_t > 0.0 and black < 1.0:
+		var a: float = _big.modulate.a * 0.45
+		draw_rect(Rect2(0, 88, 640, 36 if _big_sub.text == "" else 58), Color(C_BG, a))
+		_draw_portrait()
+	if _vignette > 0.0:
+		for k: int in 5:
+			draw_rect(
+				Rect2(k * 4, k * 4, 640 - k * 8, 360 - k * 8),
+				Color(C_RED, _vignette * 0.22 * (1.0 - float(k) / 5.0)),
+				false,
+				4.0
+			)
+	if black > 0.0:
+		draw_rect(Rect2(0, 0, 640, 360), Color(0.043, 0.04, 0.14, black))
+
+
+func _stone_width() -> float:
+	return UiFonts.TITLE.get_string_size(_stone.text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFonts.HEAD).x
+
+
+func _bar(r: Rect2, k: float, lag: float, col: Color) -> void:
+	draw_rect(r.grow(1), C_BG)
+	draw_rect(r, Color("#2a2154"))
+	draw_rect(Rect2(r.position, Vector2(roundf(r.size.x * lag), r.size.y)), Color("#ffe2b0"))
+	draw_rect(Rect2(r.position, Vector2(roundf(r.size.x * k), r.size.y)), col)
+	draw_rect(Rect2(r.position, Vector2(roundf(r.size.x * k), 1)), col.lightened(0.45))
+
+
+static func health_color(k: float) -> Color:
+	return C_RED.lerp(C_GOLD, clampf(k * 2.0, 0.0, 1.0)).lerp(
+		C_GREEN, clampf(k * 2.0 - 1.0, 0.0, 1.0)
+	)
+
+
+func _draw_keep_bar() -> void:
+	var k: float = fort.keep_ratio()
+	var col: Color = health_color(k).lerp(Color.WHITE, _keep_flash * 0.7)
+	var shake: float = roundf(sin(_t * 70.0) * 2.0 * _keep_flash) if k < 1.0 else 0.0
+	_bar(Rect2(240 + shake, 19, 160, 9), k, _keep_lag, col)
+	# Muescas de las oleadas, debajo: por dónde va el día.
+	if director.plan == null or _boss.visible:
+		return
+	var n: int = director.plan.waves.size()
+	for i: int in n:
+		var at := Vector2(320.0 + (float(i) - float(n - 1) * 0.5) * 12.0, 48.0)
+		var on: bool = i <= director.wave
+		var c: Color = C_GOLD if on else Color("#5a4a9a")
+		if i == director.wave and fmod(_t, 0.8) < 0.4:
+			c = Color.WHITE
+		draw_rect(Rect2(at - Vector2(3, 2), Vector2(6, 4)).grow(1), C_BG)
+		draw_rect(Rect2(at - Vector2(3, 2), Vector2(6, 4)), c)
+
+
+func _draw_boss_bar() -> void:
+	var b: Foe = _boss_foe()
+	if b == null:
+		return
+	_bar(Rect2(220, 60, 200, 6), clampf(b.hp / b.max_hp, 0.0, 1.0), b._lag, Color("#ff7a3a"))
+
+
+func _draw_census() -> void:
+	if plan == null or _sheet_t > 0.0:
+		return
+	var i: int = 0
+	for f: FoeDef in plan.census(cfg):
+		if i >= _census.size():
+			break
+		var at: Vector2 = _census[i].position + Vector2(-13.0, 4.0)
+		_draw_foe_icon(f, at)
+		i += 1
+
+
+## Carita del papel, sacada de su modelo.
+func _draw_foe_icon(f: FoeDef, at: Vector2) -> void:
+	if f.icon:
+		draw_texture(f.icon, (at - f.icon.get_size() * 0.5).round())
+
+
+## El retrato del que se estrena, junto a su aviso.
+func _draw_portrait() -> void:
+	if portrait == null or _big_t <= 0.0:
+		return
+	var age: float = _big_len - _big_t
+	var slide: float = 1.0 - pow(1.0 - clampf(age / 0.35, 0.0, 1.0), 3.0)
+	var face: Vector2 = portrait.get_size()
+	var at := Vector2(lerpf(-face.x, 14.0, slide), 118.0 - face.y * 0.5).round()
+	draw_texture(portrait, at, Color(1, 1, 1, _big.modulate.a))
+
+
+## Del mundo al plano: por dentro de la muralla a escala; por fuera, los caminos más apretados. El
+## sur (donde mira la alcoba) queda abajo.
+func _on_map(p: Vector3) -> Vector2:
+	var v := Vector2(p.x, p.z)
+	var l: float = v.length()
+	var inner: float = 16.0
+	var k: float = l / FortLayout.APOTHEM * inner
+	if l > FortLayout.APOTHEM:
+		k = inner + (l - FortLayout.APOTHEM) / MAP_M
+	return MAP_C + v.normalized() * minf(k, MAP_R + 5.0)
+
+
+func _draw_map() -> void:
+	draw_circle(MAP_C, MAP_R + 4.0, Color(C_BG, 0.72))
+	draw_arc(MAP_C, MAP_R + 4.0, 0.0, TAU, 40, Color("#5a4a9a"), 1.0)
+	for r: int in FortLayout.GATES:
+		var d: Vector3 = FortLayout.road_dir(r)
+		var open: bool = run.road_open(r)
+		var col := Color("#8a6f4a") if open else Color("#3a3568")
+		draw_line(_on_map(d * 26.0), _on_map(d * 98.0), col, 3.0)
+	var ring := PackedVector2Array()
+	for i: int in FortLayout.SIDES + 1:
+		ring.append(_on_map(FortLayout.corner_frame(i).origin * 0.9))
+	draw_polyline(ring, C_CYAN.darkened(0.25), 1.0)
+	draw_rect(Rect2(MAP_C - Vector2(3, 3), Vector2(6, 6)), health_color(fort.keep_ratio()))
+	for i: int in DefenseRun.TURRETS:
+		if run.turret_types[i] >= 0:
+			var at: Vector2 = _on_map(FortLayout.corner_frame(i).origin * 0.9)
+			draw_rect(
+				Rect2(at - Vector2(1.5, 1.5), Vector2(3, 3)), cfg.turrets[run.turret_types[i]].color
+			)
+	for r: int in FortLayout.GATES:
+		if run.trap_levels[r] > 0:
+			draw_circle(_on_map(FortLayout.trap_at(r)), 2.0, FortTrap.COLORS[0])
+		_draw_map_gate(r)
+	for f: Foe in horde.standing():
+		var at: Vector2 = _on_map(f.global_position)
+		var s: float = 5.0 if f.foe.is_boss else (3.0 if f.foe.weight >= 2.0 else 2.0)
+		draw_rect(Rect2(at - Vector2(s, s) * 0.5, Vector2(s, s)), f.foe.icon_color)
+	if player:
+		var at: Vector2 = _on_map(player.global_position)
+		var fwd := Vector2(-sin(player.rotation.y), -cos(player.rotation.y))
+		var side := Vector2(-fwd.y, fwd.x)
+		draw_colored_polygon(
+			PackedVector2Array(
+				[at + fwd * 5.0, at - fwd * 3.0 + side * 3.0, at - fwd * 3.0 - side * 3.0]
+			),
+			Color.WHITE
+		)
+
+
+func _draw_map_gate(r: int) -> void:
+	var g: FortGate = fort.gates[r]
+	var d: Vector3 = FortLayout.road_dir(r)
+	var side: Vector3 = FortLayout.road_side(r)
+	var a: Vector2 = _on_map(d * 23.0 + side * 6.5)
+	var b: Vector2 = _on_map(d * 23.0 - side * 6.5)
+	var col: Color = health_color(g.ratio()) if g.is_up() else Color("#40306a")
+	if _gate_hit[r] > 0.0 and fmod(_t, 0.3) < 0.15:
+		col = Color.WHITE
+	draw_line(a, b, C_BG, 5.0)
+	draw_line(a, b, col, 3.0)
+
+
+## Lo que pide atención fuera de la pantalla: una flecha en el borde con el color de lo que pasa.
+func _draw_arrows() -> void:
+	if camera == null or run.night:
+		return
+	for r: int in FortLayout.GATES:
+		if _gate_hit[r] <= 0.0 and (fort.gate_up(r) or not run.road_open(r)):
+			continue
+		var at: Vector3 = FortLayout.road_dir(r) * FortLayout.APOTHEM + Vector3.UP * 3.0
+		_draw_arrow(at, C_RED if not fort.gate_up(r) else C_GOLD, FortSites.GATE_NAMES[r])
+
+
+func _draw_arrow(at: Vector3, col: Color, text: String) -> void:
+	var c := Vector2(320, 180)
+	var p: Vector2
+	var behind: bool = camera.is_position_behind(at)
+	p = camera.unproject_position(at)
+	if not behind and Rect2(40, 60, 560, 220).has_point(p):
+		return
+	var dir: Vector2 = (p - c).normalized() * (-1.0 if behind else 1.0)
+	if absf(dir.x) < 0.2:
+		dir = Vector2(signf(dir.x + 0.01), dir.y).normalized()
+	var edge: Vector2 = (
+		c + dir * minf(282.0 / maxf(absf(dir.x), 0.01), 96.0 / maxf(absf(dir.y), 0.01))
+	)
+	var side := Vector2(-dir.y, dir.x)
+	var beat: float = 2.0 * sin(_t * 9.0)
+	edge += dir * beat
+	for grow: float in [2.0, 0.0]:
+		draw_colored_polygon(
+			PackedVector2Array(
+				[
+					edge + dir * (9.0 + grow),
+					edge - dir * (3.0 + grow) + side * (7.0 + grow),
+					edge - dir * (3.0 + grow) - side * (7.0 + grow)
+				]
+			),
+			C_BG if grow > 0.0 else col
+		)
+	var words: String = tr(text)
+	var w: float = (
+		UiFonts.BOLD.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFonts.SMALL).x
+	)
+	var tp := Vector2(
+		clampf(edge.x - dir.x * 14.0 - (w if dir.x > 0.0 else 0.0), 6.0, 634.0 - w), edge.y + 18.0
+	)
+	draw_string_outline(
+		UiFonts.BOLD, tp, words, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFonts.SMALL, 4, C_BG
+	)
+	draw_string(UiFonts.BOLD, tp, words, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFonts.SMALL, col)
+
+
+## Etiquetas de precio de noche sobre lo que se puede levantar o mejorar.
+func _draw_tags() -> void:
+	if camera == null or not run.night or _sheet_t > 0.0 or black > 0.3:
+		return
+	for s: FortSites.Site in sites.sites:
+		if s == sites.current or not sites.usable(s) or camera.is_position_behind(s.at):
+			continue
+		var d: float = camera.global_position.distance_to(s.at)
+		if d > 48.0:
+			continue
+		var p: Vector2 = camera.unproject_position(s.at).round()
+		if not Rect2(10, 60, 620, 240).has_point(p):
+			continue
+		var a: float = clampf((48.0 - d) / 12.0, 0.0, 1.0)
+		if s.kind == FortSites.Kind.BED:
+			DreamIcons.draw(self, &"moon", p - Vector2(7, 7), 1.0, Color(C_NIGHT, a))
+			continue
+		var ok: bool = sites.affordable(s)
+		var col: Color = C_GOLD if ok else Color("#8d86a8")
+		var text: String = str(sites.cost(s))
+		var w: float = (
+			15.0
+			+ UiFonts.BOLD.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFonts.SMALL).x
+		)
+		var r := Rect2(p - Vector2(roundf(w * 0.5) + 2.0, 7), Vector2(w + 4.0, 14))
+		draw_rect(r, Color(C_BG, 0.8 * a))
+		DreamIcons.draw(self, &"stone", r.position + Vector2(1, 1), 1.0, Color(C_STONE, a))
+		draw_string(
+			UiFonts.BOLD,
+			r.position + Vector2(16, 11),
+			text,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1,
+			UiFonts.SMALL,
+			Color(col, a)
+		)
+
+
+func _draw_sheet() -> void:
+	var n: int = 0
+	for l: Label in _sheet:
+		n += int(l.text != "")
+	GameMenu.draw_panel(self, Rect2(180, 124, 280, 15 * n + 14))

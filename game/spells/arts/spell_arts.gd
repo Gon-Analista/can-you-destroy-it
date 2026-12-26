@@ -318,10 +318,12 @@ func make_hit(a: SpellArt, at: Vector3, normal: Vector3, share: float, minor: bo
 	return hit
 
 
-## Golpea lo que haya: el cristal, o el suelo (onda y marca).
+## Golpea lo que haya: el cristal, o el suelo (onda y marca). En la defensa del castillo un golpe en
+## el suelo también pilla a la horda que tenga encima.
 func strike(hit: SpellHit, collider: Object) -> void:
 	var c: MotherCrystal = crystal()
-	if c and is_crystal(collider):
+	if c and (is_crystal(collider) or not c.cleaves()):
+		c.guide_art(hit)
 		c.receive_hit(hit)
 	else:
 		WorldReactions.ground_hit(hit)
