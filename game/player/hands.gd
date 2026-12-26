@@ -169,6 +169,8 @@ var _style: HandRankStyle
 var _pose: Array[int] = [Pose.HOLD, Pose.HOLD]
 ## Las manos 3D; null con las clásicas.
 var _view: HandsView3D
+## Las mueve otro (ver `take_over`).
+var _puppet: bool = false
 var _flame_anchor: Array[Vector2] = [FLAME_IN_POSE[Pose.HOLD], FLAME_IN_POSE[Pose.HOLD]]
 
 
@@ -470,7 +472,30 @@ func palm_screen_position(side: int) -> Vector2:
 	return _flame_screen_position(side)
 
 
+## Un final de película las mueve a mano (DOOM): se apagan las llamas y sus animaciones, y quien la
+## pide coloca y dobla las manos 3D. Pone las 3D aunque en Opciones estén las clásicas.
+func take_over() -> HandsView3D:
+	_puppet = true
+	if _view == null:
+		_view = HandsView3D.new()
+		add_child(_view)
+		_view.set_night(_night)
+		for s: Sprite2D in _sprites:
+			s.visible = false
+		_style.view = _view
+		_mask.set_source(_view.view_texture())
+	for orb: SpellOrb in _flames + [_combo_orb]:
+		orb.visible = false
+	for side: int in 2:
+		_view.set_charge(side, 0.0, Color.BLACK, Vector2(320.0, 180.0), 0.0, 0.0)
+		_view.set_lamp(side, Vector2.ZERO, Color.BLACK, 0.0, 0.0)
+	return _view
+
+
 func _process(delta: float) -> void:
+	if _puppet:
+		_mask.sync(get_viewport())
+		return
 	_t += delta
 	_walk_phase += delta * move_speed * 1.7
 	_ready_pop = maxf(0.0, _ready_pop - delta * 3.0)

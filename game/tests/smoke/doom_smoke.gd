@@ -3,7 +3,7 @@ extends SceneTree
 ## - sin el Núcleo roto no hay pergamino, ni hueco en la barra, ni hechizo;
 ## - en una partida terminada el pergamino espera; cogerlo enseña DOOM (y se guarda);
 ## - soltar la R antes de tiempo no hace nada; mantenerla lo lanza;
-## - acaba en el Altar del Renacer, sin VOLVER; renacer hace olvidar el hechizo.
+## - acaba eligiendo renacer o cerrar el juego; renacer abre el Altar, sin VOLVER, y olvida DOOM.
 ## godot --headless --path game --fixed-fps 30 --script res://tests/smoke/doom_smoke.gd
 
 var _ok: bool = true
@@ -102,12 +102,20 @@ func _cast(prog: Progression) -> void:
 	_check(_state() == 2, "mantenida hasta el final, se acaba todo")
 	_check(prog.spells_cast == casts + 1, "cuenta como hechizo")
 	var world: SubViewport = current_scene.get_node(^"WorldView/WorldViewport")
-	await _frames(30 * 13)
+	var overlay: Node = _doom().call(&"overlay")
+	await _frames(30 * 7)
+	_check(not world.disable_3d, "se conjura en el valle")
+	await _frames(30 * 3)
 	_check(world.disable_3d, "el planeta desde el espacio: el valle ya no se dibuja")
 	var altar: Node = current_scene.get_node(^"HUDLayer/Hud/RebirthAltar")
 	_check(not VariantCast.to_bool(altar.call(&"is_open")), "el altar todavía no")
-	await _frames(30 * 18)
-	_check(VariantCast.to_bool(altar.call(&"is_open")), "acaba en el Altar del Renacer")
+	await _frames(30 * 24)
+	_check(_state() == 2, "el agujero todavía te traga")
+	await _frames(30 * 3)
+	_check(_state() == 3, "y al final se elige")
+	_check(not VariantCast.to_bool(altar.call(&"is_open")), "renacer no se abre solo")
+	overlay.call(&"_reborn")
+	_check(VariantCast.to_bool(altar.call(&"is_open")), "RENACER abre el Altar del Renacer")
 	altar.call(&"cancel")
 	_check(VariantCast.to_bool(altar.call(&"is_open")), "y no se puede volver")
 	altar.call(&"confirm")

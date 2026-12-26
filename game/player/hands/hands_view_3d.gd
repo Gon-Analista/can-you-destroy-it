@@ -223,6 +223,25 @@ func set_glow(side: int, color: Color, power: float, reach: float, flare: float)
 		m.set_shader_parameter(&"glow", flare)
 
 
+## Huesos de la mano `side`, para poner poses a mano (`HandRig`).
+func skeleton(side: int) -> Skeleton3D:
+	return _skeletons[side]
+
+
+## Acerca y estira la mano `side` (1 = como siempre).
+func stretch(side: int, size_k: float, long_k: float) -> void:
+	_models[side].scale = Vector3(size_k if side == 0 else -size_k, size_k * long_k, size_k)
+
+
+## Deshace las manos en brasas (0 enteras .. 1 nada; ver hand_burn.gdshaderinc).
+func burn(k: float) -> void:
+	for mats: Array in _mats:
+		for m: ShaderMaterial in mats:
+			m.set_shader_parameter(&"burned", k)
+			if m.next_pass:
+				(m.next_pass as ShaderMaterial).set_shader_parameter(&"burned", k)
+
+
 ## Efectos de carga de una mano (ver HandChargeFx); `orb`, en píxeles, es el hechizo que alimenta.
 func set_charge(
 	side: int, level: float, color: Color, orb: Vector2, feed: float, delta: float

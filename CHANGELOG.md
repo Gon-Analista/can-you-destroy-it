@@ -9,17 +9,22 @@ Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev
 
 - **Adiós al pilar de luz del final.** Del Núcleo reventado cae un pergamino maldito que se abre delante de ti: DOOM, NO USAR.
   Si sales sin cogerlo, espera en el valle al volver.
-- **DOOM se lanza manteniendo la R** 2,6 s (tecla libre desde que el báculo está apagado), con la pantalla pidiendo que no.
+- **DOOM se lanza manteniendo la R** 2,6 s (tecla libre desde que el báculo está apagado). En la pantalla, sólo NO USAR.
   Soltarla a tiempo no hace nada. Tiene su hueco en la barra, con una calavera.
-- **Se acaba todo:** se abre un agujero negro que dobla la luz, el cielo se rasga y el valle entero sube en remolino contigo;
-  desde el espacio, vacía el planeta y luego te traga. Dura 30 s y no se puede parar.
-- **Es lo que hace renacer:** acaba en el Altar del Renacer, sin VOLVER. La pantalla final ya no tiene botón RENACER; el del
-  menú de pausa sigue.
+- **Lo conjuras tú, con las manos** (pedido del equipo: "deberías ser tú el que lo conjura"): grabas un sello de 74 m en el suelo,
+  otros cinco en el cielo como una rampa, juntas las palmas, el cielo se rasga y saltas a través de todos hasta el espacio.
+- **Cuatro segundos de vacío, sin un solo sonido.** Después abres tres sellos más, los aprietas entre las manos y nace el agujero
+  negro. Con él doblas la luz, le das de comer la Tierra y, cuando rompe los sellos que lo sujetaban, te traga: la cámara cae
+  dentro mientras las manos se te deshacen en brasas.
+- **La voz del agujero negro**: un tono que cae sin parar y nunca llega (glissando de Risset) y un latido que se acelera hasta el
+  corte en seco.
+- **Al final sientes la energía para renacer** y eliges: RENACER abre el Altar del Renacer, sin VOLVER; CERRAR EL JUEGO guarda y
+  sale. La pantalla final ya no tiene botón RENACER; el del menú de pausa sigue.
 
 ![DOOM](docs/capturas/doom.jpg)
 
 **Cómo se probó:** `tests/smoke/doom_smoke.gd` (nueva) recorre pergamino, aviso, lanzamiento, altar y renacido;
-`tests/tools/doom_shots.gd` lo graba en partida.
+`tests/tools/doom_shots.gd` lo graba en partida y `doom_lab.gd` ensaya sólo la parte del espacio, sin cargar el valle.
 **Pendiente:** medirlo en una tarjeta gráfica floja (aquí sólo hay dibujado por software).
 
 ## 2026-12-26 · Constelaciones reales, un cañón estelar gigante y el sol pega el doble

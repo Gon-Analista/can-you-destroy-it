@@ -35,6 +35,7 @@ uniform float bend = 0.0;
 
 #include "res://fx/world_shock.gdshaderinc"
 #include "res://ending/doom/doom_pull.gdshaderinc"
+#include "res://ending/doom/doom_ground.gdshaderinc"
 #include "res://fx/art_style/art_style.gdshaderinc"
 
 varying vec3 v_world;
@@ -234,7 +235,7 @@ void fragment() {
 	// Pintado: manchas de pintura, polvo y suciedad en espacio de mundo.
 	c = art_paint(c, v_world, n, art_style * 0.8);
 	ALBEDO = to_linear(c);
-	EMISSION = doom_ember(v_world, ALBEDO);
+	EMISSION = doom_ember(v_world, ALBEDO) + doom_ground(v_world.xz, dist);
 	ALBEDO *= doom_char(v_world);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
