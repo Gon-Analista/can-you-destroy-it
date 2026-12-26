@@ -55,7 +55,7 @@ Tecnologías ya previstas (validar la versión al integrarlas):
 | Balance | `tools/balance_sim.py` | Simula la partida con los datos reales; ver sección 8. |
 | Retrato del mago (HUD) | `tools/make_wizard_portrait.py` | Pixel art procedural; claves de material y tono que `WizardPortrait` pinta por rango. |
 | Sprite del báculo | `tools/make_staff_sprite.py` | Pixel art procedural. |
-| Cielo del Grimorio | `tools/sky_art.py [--only nebula\|figures\|<figura>] [--preview DIR]` -> `game/ui/sky/*.webp` | Las figuras van en un lienzo de 440x300, el mismo de `UpgradeNode.star_pos` y `StarChart.TRUNKS`. Capturas: `tests/tools/grimoire_shots.gd`. |
+| Cielo del Grimorio | `tools/sky_art.py [--only nebula\|figures\|<figura>] [--preview DIR]` -> `game/ui/sky/*.webp` | Las figuras se esculpen en 3D en `tools/sky_sculpt.py` (una función por figura) y van en un lienzo de 440x300, el mismo de `UpgradeNode.star_pos` y `StarChart.TRUNKS`. Capturas: `tests/tools/grimoire_shots.gd`. |
 | Música | `tools/music_synth.py` (valle por capas) y `tools/music_title.py` (vals del título) | Mismos instrumentos sintetizados; bucles sin costura. |
 | Cielo (nubes y noche) | `tools/sky_clouds.py` (numpy + scipy) -> `game/world/sky/{clouds_a,clouds_b,night_sky}.webp`; en el juego, `world/sky.gdshader` y `CrystalClouds` | Cada nube guarda la luz desde seis lados; los colores los reparte `DayNight`. `night_sky.webp` sale de la nebulosa del Grimorio (`--nebula`). Para verlo: `tests/tools/sky_shots.gd`. |
 | Cristal destructible | `tools/crystal_volume.py` (numpy + scipy) -> `game/crystal/data/crystal_volume.bin`; en el juego `CrystalVolume` + `CrystalChunks` | La forma, las capas, las geodas y las densidades se cambian en el script y se vuelve a hornear. |

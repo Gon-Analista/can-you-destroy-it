@@ -2,6 +2,27 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-26 · Las constelaciones, esculpidas
+
+**Qué cambia** (pedido del equipo, con una captura del Ciervo: "esa constelacion se ve muy feita").
+
+- **Las nueve figuras del Grimorio son nuevas**: tienen volumen, luz y sombra, y están grabadas con trazos que siguen el pelo, las
+  plumas, las escamas o la madera. Antes eran siluetas planas. Los ojos y las gemas brillan.
+- **Las ramas siguen el dibujo**: la Escarcha sube por el cuello del Ciervo y acaba en su cornamenta, el Rayo recorre el cuerpo
+  de la Serpiente, el Viento sube por el mástil, la Tierra trepa a la cumbre y el Arcano rodea el ojo hasta la pupila.
+- **Las Artes** quedan junto al principio de su rama, sin una línea que cruce toda la figura, y sus nombres se pisan menos.
+- Precios, efectos y requisitos no cambian, ni lo que ya se haya comprado.
+
+![El Ciervo](docs/capturas/cielo_ciervo.jpg)
+
+Las demás: [Mago](docs/capturas/cielo_mago.jpg), [Fénix](docs/capturas/cielo_fenix.jpg),
+[Serpiente](docs/capturas/cielo_serpiente.jpg), [Navío](docs/capturas/cielo_navio.jpg), [Tortuga](docs/capturas/cielo_tortuga.jpg),
+[Ojo](docs/capturas/cielo_ojo.jpg), [Corazón](docs/capturas/cielo_corazon.jpg), [Búho](docs/capturas/cielo_buho.jpg).
+
+**Cómo se probó:** `sky_chart_smoke` (ninguna estrella encima de otra ni fuera del lienzo), `grimoire_click_smoke` (comprar con el
+ratón) y capturas de las nueve a media partida.
+**Pendiente:** verlo en una tarjeta gráfica de verdad (aquí sólo hay dibujado por software).
+
 ## 2026-12-26 · Defender el castillo, un modo nuevo
 
 **Qué cambia** (pedido del equipo: "en vez de destruir un cristal hay que defender tu castillo de mago de hordas durante el día
