@@ -3,7 +3,8 @@ extends Control
 ## Altar del Renacer (modo de mejoras permanentes). Se abre desde la pantalla final (RENACER) o
 ## desde la pausa. Enseña los Ecos del Cristal que gana esta partida (por lo destruido, por
 ## terminarla y por rapidez) y deja gastarlos en las mejoras permanentes (`LegacyPerk`) antes de
-## empezar otra partida. Nada es definitivo hasta pulsar RENACER: VOLVER deja todo como estaba.
+## empezar otra partida. Nada es definitivo hasta pulsar RENACER: VOLVER deja todo como estaba. Tras
+## DOOM ya no hay valle al que volver: sólo queda RENACER.
 ## Las reglas viven en `Legacy`; aquí sólo se dibuja y se pulsa.
 
 const BUY_SFX: AudioStream = preload("res://audio/sfx/sfx_upgrade_buy_01.ogg")
@@ -44,6 +45,8 @@ var _values: Array[Label] = []
 var _buy: Array[Button] = []
 var _back: Button
 var _go: Button
+## Abierto por DOOM: sin VOLVER.
+var _final: bool = false
 
 
 func _ready() -> void:
@@ -169,8 +172,12 @@ func echoes() -> int:
 	return _draft.echoes if _draft else GameState.legacy.echoes
 
 
-## Abre el Altar con la partida actual cobrada en un borrador (nada cambia hasta RENACER).
-func open() -> void:
+## Abre el Altar con la partida actual cobrada en un borrador (nada cambia hasta RENACER). `final`:
+## no se puede volver.
+func open(final: bool = false) -> void:
+	_final = final
+	_back.visible = not final
+	_go.position.x = 264.0 if final else 332.0
 	_draft = GameState.legacy.duplicate_legacy()
 	_gained = Legacy.echoes_for_run(GameState.progression, GameState.BALANCE)
 	_draft.bank_run(GameState.progression, GameState.BALANCE)
@@ -190,7 +197,7 @@ func open() -> void:
 
 ## VOLVER: no se renace y no se gasta nada.
 func cancel() -> void:
-	if _leaving >= 0.0:
+	if _leaving >= 0.0 or _final:
 		return
 	_draft = null
 	visible = false

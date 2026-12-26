@@ -241,7 +241,11 @@ func _key_list(page: VBoxContainer) -> void:
 	)
 	items.append_array(second.split("  ·  "))
 	items.append(tr("Q / E: ELEMENTO DE CADA MANO"))
-	items.append(tr("R / RUEDA: ELEMENTO DEL BÁCULO"))
+	if StaffCombos.ENABLED:
+		items.append(tr("R / RUEDA: ELEMENTO DEL BÁCULO"))
+	# DOOM no se cuenta hasta que se tiene.
+	if Doom.is_known():
+		items.append(tr("R (MANTENER): DOOM. NO USAR"))
 	items.append(tr("B: LIBRO DE COMBINACIONES"))
 	items.append(tr("Z / X / C / V / T / G: ARTES, CUANDO LAS APRENDAS"))
 	items.append(tr("ESC: MENÚ Y OPCIONES"))

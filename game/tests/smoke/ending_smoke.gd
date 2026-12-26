@@ -6,7 +6,7 @@ extends SceneTree
 ##   queda a la vista e inmune (los golpes rebotan, con su colisión propia);
 ## - la Gran Convergencia no se arma sin su nodo; soltar antes de tiempo la deshace sin coste;
 ##   con la carga completa rompe el Núcleo: partida terminada, cristal a cero, Pilón al 100 %,
-##   columna de maná, auroras y la pantalla final;
+##   el pergamino de DOOM, auroras y la pantalla final;
 ## - al volver a cargar la partida terminada, el valle sigue de fiesta y sin cristal.
 ## godot --headless --path game --script res://tests/smoke/ending_smoke.gd
 
@@ -202,7 +202,8 @@ func _world(gs: Node, main: Node) -> void:
 	await create_timer(2.5).timeout
 	_check(prog.pylon_progress == prog.total_essence, "el Pilón llega al 100 %")
 	var celebration: Node = world.get_node(^"ValleyCelebration")
-	_check((celebration.get_node(^"ManaColumn") as Node3D).visible, "columna de maná")
+	var scroll: Node3D = director.call(&"scroll")
+	_check(scroll.visible, "del Núcleo cae el pergamino de DOOM (y no la columna de maná)")
 	await create_timer(5.0).timeout
 	var day: Node = world.get_node(^"DayNight")
 	_check(VariantCast.to_float(day.get(&"finale")) > 0.9, "el cielo de auroras")
@@ -235,6 +236,8 @@ func _reload(gs: Node) -> void:
 	var crystal: Node3D = world.get_node(^"MotherCrystal")
 	_check(not (crystal.get_node(^"Chunks") as Node3D).visible, "al cargar: sin cristal")
 	_check(VariantCast.to_int(crystal.get_node(^"CoreReveal").get(&"state")) == 3, "ni Núcleo")
+	var scroll: Node = current_scene.get_node(^"EndingDirector").call(&"scroll")
+	_check(VariantCast.to_bool(scroll.call(&"is_waiting")), "el pergamino sigue esperando")
 	var celebration: Node = world.get_node(^"ValleyCelebration")
 	_check(VariantCast.to_bool(celebration.get(&"started")), "el valle sigue de fiesta")
 	_check(VariantCast.to_float(world.get_node(^"DayNight").get(&"finale")) > 0.99, "con auroras")

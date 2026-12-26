@@ -1675,6 +1675,88 @@ def _(r, i):
     return m.add(choir(r, 12, 6.0) * np.sin(np.linspace(0.2, np.pi, int(6 * SR)))[:, None], 1.4, -5).add(_starfall(r, 5.0), 1.6, -11).done("valley", -9, 1.3, 2.4)
 
 
+# DOOM: los momentos son los de `Doom` (ending/doom/doom.gd)
+def _hum(r, dur):
+    """El agujero negro respira: coro grave, viento que da vueltas y suelo temblando."""
+    parts = lp(choir(r, -24, dur, True), 700), lp(_twister(r, dur * 1.6, -7), 1400) * 0.7, rumble(r, dur, 22, 120) * 0.9
+    x = norm(sum(fit(p, dur) for p in parts))
+    return x * (0.75 + 0.25 * np.sin(2 * np.pi * 0.45 * np.arange(len(x)) / SR))[:, None]
+
+
+@sfx("sfx_doom", 1)
+def _(r, i):
+    birth, space, plunge, black = 1.7, 11.0, 20.0, 23.0
+    m = Mix(33.0)
+    # la semilla sale de las manos, y un silencio antes de abrirse
+    m.add(gather(r, _chordhit(r, "bone", (-24, -23, -12), 1.5), 1.4), 0, -6).add(swell(bend(_twister(r, 1.5, -3), -4, 9), 2.2), 0, -4)
+    # se abre
+    m.add(boom(r, 1.0, 5.5), birth, 1).add(bolt_crack(r, 1.0, 2.6), birth, -3).add(_thunder(r, 1.0, 6.0), birth, -2).add(decay(src("sp/misc_cineboom", 1.3), 3.0, 0.8), birth, 1)
+    m.add(_chordhit(r, "horn", (-36, -24, -17, -12, -11), 5.0), birth + 0.02, -3).add(ice_shatter(r, 1.0, 4.0), birth + 0.05, -6)
+    # el valle sube: todo crece y se hace más agudo, con golpes de tierra arrancada
+    n = space - birth
+    grow = np.linspace(0.25, 1, int(n * SR))[:, None]
+    m.add(fit(_hum(r, n), n) * grow, birth, -3).add(fit(stone_bed(r, n), n) * grow**1.5, birth, -5).add(fit(debris(r, n), n) * grow**1.5, birth, -8)
+    m.add(swell(fit(bend(_twister(r, n * 1.3), -6, 8), n), 1.6), birth, -1).add(swell(fit(choir(r, 0, n, True), n), 1.8), birth, -6)
+    m.add(swell(fit(choir(r, 1, n), n), 3.0), birth, -8)
+    for j, a in enumerate((3.6, 5.2, 6.5, 7.6, 8.5, 9.2, 9.8, 10.3)):
+        m.add(rock_slam(r, 0.7 + 0.04 * j, 2.4), a, -5 + 0.4 * j, r.uniform(-0.8, 0.8)).add(drum(r, -7, 1.6), a, -4)
+    # el espacio: de golpe casi nada, y desde ahí la orquesta entera
+    m.x[int((space - 0.12) * SR):] = 0
+    n = black - space
+    m.add(boom(r, 0.6, 4.0), space, -9)
+    m.add(fit(_hum(r, n), n) * np.linspace(0.3, 1, int(n * SR))[:, None] ** 1.4, space, -4)
+    m.add(swell(fit(choir(r, -12, n), n), 1.2), space, -5).add(swell(fit(choir(r, 0, n), n), 1.8), space + 0.0, -4).add(swell(fit(choir(r, 7, n), n), 2.6), space, -6)
+    for j, (a, chord) in enumerate(((1.6, (-24, -12, -5, 0)), (4.0, (-28, -16, -9, -4, 0)), (6.4, (-26, -14, -7, -2, 3)), (8.4, (-25, -13, -6, -1, 5)), (9.7, (-24, -12, -11, 0, 1)))):
+        m.add(_chordhit(r, "horn", chord, 3.6), space + a, -4 + 0.8 * j).add(boom(r, 0.6 + 0.1 * j, 3.2), space + a, -4 + 0.6 * j).add(_chordhit(r, "violin", tuple(c + 24 for c in chord), 3.4), space + a, -8 + 0.6 * j)
+    # la caída: todo acelera hacia un corte en seco
+    n = black - plunge
+    m.add(swell(fit(bend(_twister(r, n * 1.6), -5, 14), n), 1.6), plunge, 1).add(swell(fit(bend(rumble(r, n * 1.5, 30, 200), -4, 10), n), 1.4), plunge, 0).add(swell(fit(bend(arc_bed(r, n * 1.5, 0), -7, 12), n), 2.0), plunge, -4)
+    for j in range(14):
+        a = n * (1 - (1 - j / 14) ** 0.55)
+        m.add(drum(r, -5 + 0.4 * j, 1.0), plunge + a, -6 + 0.3 * j)
+    x = m.done("valley", -10, 1.6, 0.1)
+    cut = int(black * SR)
+    x[cut - int(0.02 * SR) : cut] *= np.linspace(1, 0, int(0.02 * SR))[:, None]
+    x[cut:] = 0
+    # el negro: un latido lejano y una campana por cada frase
+    q = Mix(33.0)
+    for a in (24.4, 27.2):
+        q.add(play(r, "warmbell", -12, 4.0), a, -15).add(play(r, "metal", -24, 4.5), a, -18)
+    q.add(sub(52, 38, 0.7, 0.05, 0.22), 25.7, -17).add(sub(52, 38, 0.7, 0.05, 0.22), 28.6, -19)
+    y = q.done("valley", -8, 0, 1.5)
+    k = min(len(x), len(y))
+    return x[:k] / max(1e-6, np.abs(x).max()) + y[:k]
+
+
+@sfx("sfx_doom_hold", 1)
+def _(r, i):
+    d = 2.6
+    m = Mix(d).add(swell(fit(_hum(r, d), d), 1.2), 0, -2).add(swell(fit(bend(choir(r, -12, d * 1.4, True), 0, 7), d), 1.6), 0, -3).add(swell(fit(bend(_twister(r, d * 1.4), -5, 7), d), 2.0), 0, -3)
+    for j in range(9):
+        m.add(drum(r, -8, 0.8), d * (1 - (1 - j / 9) ** 0.65), -9 + 0.8 * j)
+    return fade(fit(m.done("hall", -14, 1.4, 0.05), d), 0.02, 0.03)
+
+
+@sfx("sfx_doom_scroll_fall", 1, mono=True)
+def _(r, i):
+    m = Mix(3.0).add(gather(r, _chordhit(r, "bone", (-12, -11, 0), 1.2), 1.0), 0, -5).add(tremolo(gust(r, 0.6, 2.4), 7, 0.6), 0.2, -4)
+    return m.add(choir(r, -12, 2.6, True) * np.sin(np.linspace(0, np.pi, int(2.6 * SR)))[:, None], 0.2, -5).done("valley", -12, 1.1, 0.8)
+
+
+@sfx("sfx_doom_scroll_open", 1, mono=True)
+def _(r, i):
+    m = Mix(4.0).add(boom(r, 0.6, 2.6), 0, -2).add(rock_slam(r, 0.4, 1.4), 0, -7).add(_chordhit(r, "horn", (-24, -18, -12), 3.0), 0.05, -4)
+    m.add(tremolo(gust(r, 0.5, 0.9), 16, 0.8), 0.15, -5).add(play(r, "metal", -23, 3.6), 0.4, -6)
+    return m.add(choir(r, -12, 3.0, True) * np.linspace(1, 0, int(3 * SR))[:, None], 0.3, -6).done("valley", -10, 1.3, 1.6)
+
+
+@sfx("sfx_doom_scroll_take", 1)
+def _(r, i):
+    m = Mix(5.0).add(gather(r, _chordhit(r, "bone", (-24, -12, -11), 0.9), 0.7), 0, -5).add(boom(r, 0.9, 3.6), 0.7, 0).add(_chordhit(r, "horn", (-24, -18, -12, -11), 3.8), 0.7, -2)
+    m.add(fire_burst(r, 0.6, 1.8), 0.7, -7).add(play(r, "metal", -24, 4.0), 0.72, -4)
+    return m.add(choir(r, -12, 3.6, True) * np.linspace(1, 0, int(3.6 * SR))[:, None], 0.8, -4).done("valley", -10, 1.4, 1.6)
+
+
 @sfx("sfx_firework_launch", 1, 3, mono=True)
 def _(r, i):
     m = Mix(1.5).add(hit(pick(r, GUN), -5, 0.5), 0, -9).add(fade(bend(src("oga/whoosh-1", 0.1, 1.4, -3), -4, 6), 0.02, 0.4), 0, -3)

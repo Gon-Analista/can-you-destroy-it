@@ -32,6 +32,11 @@ const COUNT_FROM_SEC: float = 1.0
 const ELEMENT_PAGE: Dictionary[StringName, int] = {
 	&"spark": 1, &"frost": 2, &"bolt": 3, &"wind": 4, &"earth": 5
 }
+## DOOM (`Doom`): una calavera, y nada de recarga.
+const DOOM_ICON: PackedStringArray = [
+	".######.", "########", "#..##..#", "#+.##+.#", "###..###", ".######.", ".#.##.#.", ".#.##.#."
+]
+const C_DOOM := Color("#ff2a22")
 const DROP: PackedStringArray = ["..#..", ".###.", "#####", "#####", ".###."]
 ## Ratón de 9x11: '#' cuerpo, 'L' y 'R' sus botones.
 const MOUSE: PackedStringArray = [
@@ -138,6 +143,9 @@ func layout() -> void:
 			rects[d.action] = Rect2(Vector2(x + next, TOP_Y), slot)
 			x += next + SLOT + GAP
 			next = 0.0
+	if Doom.is_known():
+		rects[Doom.ACTION] = Rect2(Vector2(x + GROUP_GAP - GAP, TOP_Y), slot)
+		x += GROUP_GAP - GAP + SLOT + GAP
 	var shift := Vector2(floorf((size.x - (x - GAP)) * 0.5), 0.0)
 	for action: StringName in rects:
 		rects[action].position += shift
@@ -166,6 +174,8 @@ func _draw() -> void:
 		var action: StringName = SpellArts.DEFS[i].action
 		if rects.has(action):
 			_draw_art(i, rects[action].position)
+	if rects.has(Doom.ACTION):
+		_draw_doom(rects[Doom.ACTION].position)
 
 
 func _draw_hand(side: int, at: Vector2) -> void:
@@ -190,6 +200,26 @@ func _draw_art(i: int, at: Vector2) -> void:
 		HANDS + i, at, d.color, icon, caster.arts.cooldown_ratio(i), usable, on
 	)
 	_draw_key(key_of(d.action), at, ready_now)
+
+
+## DOOM: late en rojo y se llena mientras se mantiene su tecla.
+func _draw_doom(at: Vector2) -> void:
+	var doom: Doom = get_tree().get_first_node_in_group(&"doom") as Doom
+	var k: float = doom.hold_ratio() if doom else 0.0
+	if k > 0.0:
+		at += Vector2(roundf(sin(_t * 55.0) * 2.0 * k), roundf(cos(_t * 47.0) * 2.0 * k))
+	var beat: float = 0.5 + 0.5 * sin(_t * 3.2)
+	var box := Rect2(at, Vector2(SLOT, SLOT))
+	draw_rect(box.grow(2.0), Color(C_DOOM, 0.15 + 0.25 * beat))
+	draw_rect(box.grow(1.0), Color.BLACK)
+	draw_rect(box, C_DOOM.darkened(0.45 * (1.0 - beat)))
+	draw_rect(box.grow(-1.0), Color("#160308"))
+	var h: float = roundf((SLOT - 2.0) * k)
+	draw_rect(
+		Rect2(at + Vector2(1.0, SLOT - 1.0 - h), Vector2(SLOT - 2.0, h)), C_DOOM.darkened(0.3)
+	)
+	_draw_icon(DOOM_ICON, at + Vector2(3.0, 3.0), ICON_PX, Color("#e8cfa6"), C_DOOM)
+	_draw_key(key_of(Doom.ACTION), at, true)
 
 
 ## La gema no recarga: enseña su elemento y late si con las manos forma una triple.
