@@ -7,14 +7,15 @@ Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev
 **Qué cambia** (pedido del equipo: "hay que hacer un libro o compendio que muestre el nombre de todos los hechizos",
 "con un botón de fácil accesibilidad y que te abra un libro de verdad, diegético el menú").
 
-- **Un libro en las manos**: con la B (o pulsando su icono, siempre abajo a la izquierda) el mago saca un tomo 3D, lo abre y le
+- **Un libro en las manos**: con la B (o con Alt, pulsando su icono) el mago saca un tomo 3D, lo abre y le
   pasa las hojas. Sustituye al panel plano de antes.
 - **Índice con todos los nombres**: los 6 elementos, las 6 Artes con su tecla, las 2 reacciones y las 21 combinaciones, con
   cuántas llevas descubiertas.
 - **Una página por hechizo**: receta, círculo mágico, cómo se lanza y qué hace. Lo que no has descubierto enseña el nombre y una
   pista, pero no la receta.
 - **Se usa como un libro**: pulsar un nombre lleva a su página; A/D, la rueda o el borde de la hoja la pasan; B, ESC o pulsar
-  fuera lo cierran. También entero con teclado (W/S y F). El icono late en dorado cuando hay algo nuevo.
+  fuera lo cierran. También entero con teclado (W/S y F). El icono sale abajo a la izquierda
+  sólo con el ratón suelto (Alt), como los demás botones, y late en dorado cuando hay algo nuevo.
 - **DOOM no se destripa**: la última página está en blanco hasta que tienes el pergamino. El libro no se abre mientras se lanza.
 
 ![Libro de Hechizos](docs/capturas/libro_hechizos.gif)

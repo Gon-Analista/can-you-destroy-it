@@ -390,7 +390,7 @@ func _lesson_sub(key: StringName) -> String:
 		Lessons.ELEMENT:
 			return tr("Una mano para cada uno. O los dos iguales.")
 		Lessons.MIX:
-			return tr("Los dos clics a la vez. Se apunta en el Libro (B).")
+			return tr("Los dos clics a la vez.")
 		Lessons.FREE_MOUSE:
 			return tr("Sale el ratón: señala lo que quieras y lo lees.")
 		&"":

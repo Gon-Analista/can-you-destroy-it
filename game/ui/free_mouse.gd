@@ -221,7 +221,7 @@ func _build_spots() -> void:
 		send_action.bind(&"cycle_staff")
 	)
 	_add_spot(
-		func() -> Rect2: return SpellBar.BOOK_RECT,
+		func() -> Rect2: return SpellBar.book_rect(),
 		HudInfo.book,
 		send_action.bind(&"open_spellbook")
 	)
