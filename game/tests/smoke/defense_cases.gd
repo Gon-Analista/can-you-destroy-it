@@ -406,8 +406,10 @@ func _play_art(arts: SpellArts, d: ArtDef) -> void:
 			art.call(&"press", 0, true)
 			art.call(&"press", 1, true)
 		&"solar_forge":
+			# Los dos clics: con uno no pasa de chispa.
 			art.call(&"feed", true)
-			await get_tree().create_timer(0.6, true, false, true).timeout
+			art.call(&"press", true)
+			await get_tree().create_timer(1.2, true, false, true).timeout
 			arts.finish()
 		&"hurricane_eye":
 			for k: int in 180:

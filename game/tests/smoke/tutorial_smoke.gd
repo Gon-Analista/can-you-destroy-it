@@ -59,6 +59,18 @@ func _initialize() -> void:
 		VariantCast.to_int(tut.get(&"step")) == 2,
 		"junto al cristal: primer clic (%d)" % VariantCast.to_int(tut.get(&"step"))
 	)
+	# Con la voz escuchando, el paso dice también qué decir.
+	var voice: Node = caster.get(&"voice")
+	var ready: int = (voice.get_script() as Script).get_script_constant_map()["State"]["READY"]
+	var click_only: String = _text(tut, &"_sub")
+	voice.set(&"state", ready)
+	await process_frame
+	await process_frame
+	_check(_text(tut, &"_sub") != click_only, "con voz: %s" % _text(tut, &"_sub"))
+	voice.set(&"state", 0)
+	await process_frame
+	await process_frame
+	_check(_text(tut, &"_sub") == click_only, "sin voz, sólo los clics")
 	var e0: int = VariantCast.to_int(prog.get(&"essence"))
 	# Vale empezar por cualquier mano: el segundo paso pide la otra.
 	caster.call(&"_cast_single", 1)
@@ -264,15 +276,29 @@ func _check_lessons(tut: Node, caster: Node, grimoire: Node) -> void:
 	prog.upgrade_levels[&"awaken_bolt"] = 1
 	ev.emit_signal(&"upgrade_bought", &"awaken_bolt", 1)
 	_check(_lesson(tut) == &"", "el tercer elemento ya no enseña nada")
+	# La voz: al estar lista, hasta decir algo.
+	var voice: Node = caster.get(&"voice")
+	voice.set(&"state", (voice.get_script() as Script).get_script_constant_map()["State"]["READY"])
+	await process_frame
+	await process_frame
+	_check(_lesson(tut) == Lessons.VOICE, "la voz lista enseña que se puede hablar")
+	voice.emit_signal(&"heard", load("res://data/elements/spark.tres"), true)
+	await process_frame
+	await process_frame
+	_check(_lesson(tut) == &"", "decir un hechizo la cumple, y no vuelve")
 	# Artes: su tecla, hasta usarla.
 	prog.upgrade_levels[&"art_solar_forge"] = 1
 	ev.emit_signal(&"upgrade_bought", &"art_solar_forge", 1)
 	_check(_lesson(tut) == Lessons.art_key(&"art_solar_forge"), "un Arte nueva enseña su tecla")
 	_check(_text(tut, &"_title").contains(" Z"), "la Z (%s)" % _text(tut, &"_title"))
+	var way: String = str(TranslationServer.translate(&"PULSA %s O DI: %s"))
+	_check(
+		_text(tut, &"_title").begins_with(way.get_slice(":", 0) % "Z"), "o su nombre, con la voz"
+	)
 	var reserve: ManaReserve = gs.get(&"reserve")
 	reserve.fill()
 	var arts: Node = caster.get(&"arts")
-	_check(VariantCast.to_bool(arts.call(&"try_begin", 0)), "se lanza la Forja Solar")
+	_check(VariantCast.to_bool(arts.call(&"try_begin", 0)), "se lanza Cruel Sun")
 	await process_frame
 	await process_frame
 	_check(_lesson(tut) == &"", "usarla la cumple")

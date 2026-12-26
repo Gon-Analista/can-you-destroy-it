@@ -9,6 +9,7 @@ var _progression: Progression
 var _reserve: ManaReserve
 var _heard: Array[Resource] = []
 var _said: PackedStringArray = []
+var _understood: String = ""
 
 
 func _initialize() -> void:
@@ -68,6 +69,7 @@ func _with_pack(voice: Node, arts: Node, states: Dictionary) -> void:
 	voice.set(&"state", states["READY"])
 	voice.connect(&"heard", func(spell: Resource, _known: bool) -> void: _heard.append(spell))
 	var worker: Object = voice.get(&"_worker")
+	voice.connect(&"understood", func(text: String) -> void: _understood = text)
 	worker.connect(&"said", func(phrase: String) -> void: _said.append(phrase))
 	_check(not VariantCast.to_bool(voice.call(&"is_listening")), "sin jugar no escucha")
 	voice.set(&"always_listen", true)
@@ -78,6 +80,7 @@ func _with_pack(voice: Node, arts: Node, states: Dictionary) -> void:
 			continue
 		var want: String = file.get_slice("__", 0)
 		_reserve.fill()
+		_understood = ""
 		var casts: int = _progression.spells_cast
 		var got: Dictionary = await _say(voice, arts, _frames(dir.path_join(file)))
 		var spell: Resource = got["spell"]
@@ -91,6 +94,7 @@ func _with_pack(voice: Node, arts: Node, states: Dictionary) -> void:
 			id == ("" if want.begins_with("no") else want),
 			"%s: %s, a %.2f s de callarse" % [file, id, got["delay"]]
 		)
+		_check(_understood != "", "  se enseña lo entendido: " + _understood)
 		# Los combinados se cargan antes de salir.
 		for i: int in 300:
 			if spell == null or _progression.spells_cast > casts:

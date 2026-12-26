@@ -470,17 +470,6 @@ def _(r, i):
     return m.add(swell(bend(wind_bed(r, 1.0), 6, -8)[: int(0.6 * SR)], 1.6), 0, -3).done(None, 0, 1.3, 0.01)
 
 
-@sfx("sfx_star_final", 1, 3)
-def _(r, i):
-    """Toda la constelación cae a la vez."""
-    m = Mix(10.5).add(bolt_crack(r, 1.0, 2.4), 0, 0).add(bolt_crack(r, 1.0, 2.4), 0.09, -3, 0.6).add(bolt_crack(r, 1.0, 2.4), 0.2, -4, -0.6)
-    m.add(boom(r, 1.0, 5.0), 0, 0).add(_thunder(r, 1.0, 7.0), 0, -1).add(arc_bloom(r, 1.0, 3.5), 0, -4)
-    m.add(_tutti(r, (-12, 0, 4, 7, 12), 6.0), 0.02, -1).add(_wail(r, 19, 7.5), 0.02, -4)
-    for j, n in enumerate((12, 16, 19, 24, 28, 31, 28, 24, 19, 16)):
-        m.add(play(r, "chime", n, 2.6), 0.1 + 0.16 * j, -6 - 0.5 * j, 0.7 * (-1) ** j).add(play(r, "metal", n - 12, 3.0), 0.1 + 0.16 * j, -11, -0.5 * (-1) ** j)
-    return m.add(decay(rumble(r, 9.0, 28, 170), 2.6, 1.0), 0, -4).done("valley", -8, 1.7, 3.0)
-
-
 @sfx("sfx_dragon_begin", 1, 2)
 def _(r, i):
     """La puerta de hielo se abre detrás del mago: cuerno de guerra y alas enormes."""
@@ -593,88 +582,69 @@ def _(r, i):
     return m.add(away(_chordhit(r, "bell", (12, 19, 24), 2.4), 5, -12, 0.9), 0, -4).add(arc_bloom(r, 1.0, 3.0), 0, -3).add(_wail(r, 12, 3.4), 0, -8).done("valley", -10, 1.6, 1.4)
 
 
-def _phase(f):
-    """Fase de un oscilador cuya frecuencia (Hz) cambia muestra a muestra."""
-    return 2 * np.pi * np.cumsum(f) / SR
+def _gun(r, e=1.0, dur=3.0):
+    """Cañón de verdad: estampido seco, bronce que resuena, el pecho que tiembla y la cola del valle."""
+    m = Mix(dur)
+    m.add(decay(hit("sci/explosionCrunch_000", r.uniform(-9, -6)), 0.16), 0, -2, lo=140)  # el estampido
+    m.add(decay(hit(f"sci/lowFrequency_explosion_00{int(r.integers(2))}", r.uniform(-4, 0)), 0.5 + 0.5 * e), 0, 0)
+    m.add(decay(hit("kit/cinematic-slam-massive", r.uniform(-5, -2)), 0.5 + 0.4 * e), 0, -1)
+    m.add(drum(r, -7), 0, -1).add(play(r, "timp", -24, 1.8), 0, -4)
+    m.add(decay(hit(f"hit/impactBell_heavy_00{int(r.integers(5))}", -14), 0.5), 0.004, -11, hi=1800)
+    m.add(sub(120, 34, dur * 0.8, 0.07, 0.22 + 0.4 * e, 1.6), 0, 0)
+    return norm(m.add(decay(rumble(r, dur, 28, 220), 0.6 + 0.6 * e), 0.03, -6).x)
 
 
-def _swarm(r, f, voices=7, spread=0.16, tops=9000):
-    """Enjambre de sierras desafinadas y repartidas en estéreo: el motor de una nave."""
-    out = np.zeros((len(f), 2))
-    for v in range(voices):
-        det = 2 ** (spread * (2 * v / (voices - 1) - 1) / 12 * r.uniform(0.8, 1.2))
-        saw = (_phase(f * det) / np.pi + r.uniform(0, 2)) % 2 - 1
-        out += pan(st(saw), 0.9 * (-1) ** v * v / voices)
-    return norm(lp(out, tops, 2))
-
-
-def _laser(f0, f1, dur, tau, index=5.0, ratio=1.41):
-    """Descarga FM que cae de f0 a f1 Hz: el láser de las películas."""
-    t = taxis(dur)
-    f = f1 + (f0 - f1) * np.exp(-t / tau)
-    mod = np.sin(_phase(f * ratio)) * index * np.exp(-t / (tau * 2.2))
-    return norm(np.stack([np.sin(_phase(f) + mod), np.sin(_phase(f * 1.006) + mod * 1.05)], 1))
-
-
-def _wire(r, dur=1.1, top=7500, echo=0.085, n=9):
-    """Golpe a un cable tenso, con sus ecos: los agudos llegan antes que los graves."""
-    out = np.zeros((int(dur * SR), 2))
-    for k in range(n):
-        t = taxis(dur - echo * k)
-        sag = 0.010 + 0.007 * k  # cada eco llega más estirado
-        chirp = np.sin(_phase(70 + top * (sag / (t + sag)) ** 1.25)) * np.exp(-t / (0.10 + 0.02 * k))
-        out[len(out) - len(t) :] += pan(st(chirp), 0.75 * (-1) ** k * (k > 0)) * db(-2.6 * k)
-    return norm(out)
-
-
-def _phaser(x, hz_, depth=0.0032, wet=0.8):
-    """Peine que se mueve: el silbido metálico que recorre un rayo de energía."""
-    n = np.arange(len(x))
-    d = (0.0006 + depth * (0.5 + 0.5 * np.sin(2 * np.pi * hz_ * n / SR))) * SR
-    return norm(x + wet * np.stack([np.interp(n - d * k, n, x[:, c]) for c, k in ((0, 1.0), (1, 1.18))], 1))
-
-
-@sfx("sfx_cannon_charge", 1)
+@sfx("sfx_cannon_ready", 1)
 def _(r, i):
-    """Carga del Cañón Estelar: todo sube 1,22 s y se corta en seco, un instante antes del disparo."""
-    d = 1.22
-    t = taxis(d)
-    k = t / d
-    rise = 55 * 2 ** (3.0 * k**1.6)  # tres octavas
-    gate = 0.35 + 0.65 * (0.5 + 0.5 * np.sin(_phase(7 + 34 * k**2)))  # palpita cada vez más rápido
-    m = Mix(1.36).add(_phaser(_swarm(r, rise), 1.6) * (gate * k**0.8)[:, None], 0, 0)
-    m.add(_swarm(r, rise * 1.5, 5) * (gate * k**1.6)[:, None], 0, -5)
-    m.add(swell(st(np.sin(_phase(rise * 8) + 3 * np.sin(_phase(rise * 5.64)))), 2.2), 0, -10)
-    m.add(swell(bend(wind_bed(r, 1.6), -4, 9)[: int(d * SR)], 1.8), 0, -5)
-    for j in range(12):  # estrellas que caen dentro, cada vez más juntas
-        m.add(play(r, "chime", (0, 7, 12, 16, 19, 24)[j % 6] + 12 * (j // 6), 0.5), d * (j / 12) ** 0.6, -13, 0.8 * (-1) ** j)
-    x = m.x
-    x[int(d * SR) :] *= np.exp(-np.arange(len(x) - int(d * SR)) / (0.012 * SR))[:, None]
-    m.x = x
-    return m.done("plate", -17, 1.6, 0.02)
+    """La figura está completa: la batería se abre. Bronce hondo, coro y engranajes de piedra."""
+    m = Mix(3.6).add(hit("bb/179-gong", -9), 0, -2).add(_chordhit(r, "bone", (-24, -12, -5), 3.0, 0.02), 0, -2)
+    m.add(drum(r, -6), 0, 0).add(drum(r, -4), 0.34, -4).add(_wail(r, 0, 3.4), 0.05, -8)
+    return m.add(_chordhit(r, "chime", (0, 7, 12, 19), 2.8, 0.07), 0.02, -9).done("valley", -11, 1.4, 1.2)
+
+
+@sfx("sfx_cannon_shot", 1, 4)
+def _(r, i):
+    """El cañonazo de una estrella: sale, cruza el cielo 0,24 s y revienta en el cristal."""
+    m = Mix(3.4).add(_gun(r, 0.45, 2.6), 0, -2)
+    m.add(swell(bend(src("oga/whoosh-3", 1.0, 0.8, -9), 5, -6)[: int(0.24 * SR)], 1.5), 0, -7)
+    m.add(_gun(r, 0.7, 2.8), 0.24, 0).add(ice_shatter(r, 0.9, 1.8), 0.24, -7).add(debris(r, 1.6, 18), 0.3, -14)
+    return m.add(play(r, "chime", int(pick(r, (0, 7, 12))), 1.8), 0.0, -13).done("valley", -14, 1.6, 0.9)
+
+
+@sfx("sfx_cannon_hush", 1)
+def _(r, i):
+    """El cielo toma aire: todo se junta en 0,58 s y se corta. Queda el silencio."""
+    d = 0.58
+    m = Mix(0.64).add(gather(r, _tutti(r, (-12, 0, 7, 12), 1.2), d), 0, 0).add(gather(r, _gun(r, 1.0, 1.2), d), 0, -3)
+    m.add(swell(fit(choir(r, 7, 1.0), d), 2.0), 0, -4).add(swell(bend(wind_bed(r, 1.2), -8, 3)[: int(d * SR)], 1.8), 0, -6)
+    return fade(m.done(None, 0, 1.3, 0.0), 0.02, 0.05)
 
 
 @sfx("sfx_cannon_fire", 1, 2)
 def _(r, i):
-    """El Cañón Estelar: descarga de láser gigante, 2,2 s de rayo que zumba y la cola que se va al espacio."""
-    hold, d = 2.2, 3.0
-    t = taxis(d)
-    m = Mix(6.4).add(_wire(r, 1.6, 7500, 0.11), 0, -1).add(_laser(2600, 52, 1.7, 0.16), 0, -1)
-    m.add(_laser(5200, 160, 0.9, 0.07, 3.0, 2.0), 0.0, -7, 0.4).add(_laser(1400, 40, 2.2, 0.30, 7.0, 0.5), 0.02, -4, -0.3)
-    m.add(boom(r, 1.0, 4.0), 0, 0).add(sub(150, 33, 2.4, 0.16, 0.9, 1.5), 0, -1).add(arc_bloom(r, 1.0, 2.4), 0, -7)
-    # El rayo: quinta de La que se abre, con dientes, y se hincha antes del golpe final.
-    env = np.minimum(1, t / 0.05) * (0.7 + 0.65 * np.clip((t - hold + 0.7) / 0.7, 0, 1) ** 2)
-    env *= np.exp(-np.clip(t - hold, 0, None) / 0.16)
-    pitch = np.where(t < hold, 1 + 0.9 * np.exp(-t / 0.12), 1.0) * 2 ** (0.35 * np.clip((t - 1.6) / 0.6, 0, 1))
-    teeth = 0.62 + 0.38 * np.sin(_phase(23 + 13 * t / d))
-    beam = _phaser(_swarm(r, 55 * pitch, 9, 0.22) + 0.7 * _swarm(r, 82.4 * pitch, 7) + 0.6 * _swarm(r, 220 * pitch, 7), 0.9)
-    m.add(sat(beam, 2.2) * (env * teeth)[:, None], 0, 2)
-    sing = np.sin(_phase(880 * pitch) + (2.2 + 1.2 * np.sin(2 * np.pi * 5.5 * t)) * np.sin(_phase(1244 * pitch)))
-    m.add(st(sing) * env[:, None], 0, -14).add(fit(tremolo(arc_bed(r, d), 31, 0.6, r), d) * env[:, None], 0, -11)
-    for j, n in enumerate((24, 19, 16, 12, 7, 0)):  # se aleja
-        m.add(play(r, "chime", n, 2.0), 2.3 + 0.13 * j, -13 - j, 0.8 * (-1) ** j)
-    m.add(echoes(_laser(900, 60, 0.5, 0.10), 0.24, 5, -5, -2), 2.25, -11)
-    return m.done("sky", -13, 1.9, 1.6)
+    """El disparo grande: el cielo entero hecho cañón. Estampido, orquesta y coro, y el valle que lo devuelve."""
+    m = Mix(9.0)
+    for a, p, lvl, side in ((0.0, 0, 0, 0), (0.07, -3, -2, 0.5), (0.16, -6, -3, -0.5)):
+        m.add(rate(_gun(r, 1.0, 4.0), p), a, lvl, side)
+    m.add(boom(r, 1.0, 5.0), 0.05, 0).add(rock_slam(r, 1.0, 2.8), 0.07, -3).add(ice_shatter(r, 1.0, 4.0), 0.09, -6)
+    m.add(decay(src("kit/cinematic-thunder-massive", 0, None, -5), 2.2, 0.6), 0.05, -2)
+    m.add(sub(75, 24, 5.0, 0.35, 1.1, 1.6), 0.04, -2).add(hit("bb/179-gong", -16), 0.05, -3)
+    # El cielo canta mientras cae la columna: acorde de La con la novena, metales y coro.
+    m.add(_tutti(r, (-12, -5, 0, 2, 7, 12), 5.0), 0.06, -7).add(_chordhit(r, "tuba", (-24, -17), 4.0, 0.01), 0.06, -8)
+    m.add(_wail(r, 12, 6.0), 0.1, -9).add(_wail(r, 19, 5.0), 0.5, -13)
+    m.add(decay(fit(wind_bed(r, 3.0), 3.0), 0.8, 0.6), 0.05, -13).add(decay(rumble(r, 8.0, 26, 190), 2.4, 0.8), 0, -7)
+    # Las montañas devuelven el cañonazo, cada vez más lejos.
+    far = lp(_gun(r, 0.8, 2.6), 700)
+    m.add(far, 1.15, -8, 0.7).add(rate(far, -2), 2.0, -12, -0.7).add(rate(far, -4), 3.1, -16, 0.4)
+    m.add(debris(r, 5.0, 20), 0.7, -12).add(_chordhit(r, "chime", (24, 19, 14, 12, 7, 0), 3.0, 0.22), 1.9, -11)
+    return m.done("valley", -13, 1.35, 2.6)
+
+
+@bed("amb_cannon_sky_loop", 8)
+def _(r, d):
+    """El cielo cargado: coro oscuro, cuerdas graves y un retumbe hondo."""
+    low = norm(tile(play(r, "cello", -24, 3.0)[int(0.4 * SR) :], d, 0.9) + tile(play(r, "cello", -17, 3.0)[int(0.4 * SR) :], d, 0.9) * 0.6)
+    return norm(norm(choir(r, -12, d, True)) + low * 0.8 + norm(choir(r, 7, d)) * 0.3 + rumble(r, d, 28, 120) * 0.6)
 
 
 @sfx("sfx_constellation_impact", 3, lvl="impact_star_rain")

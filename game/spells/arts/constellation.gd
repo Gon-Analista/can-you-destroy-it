@@ -4,13 +4,13 @@ extends SpellArt
 ## estrellas apagadas (`StarFigures`). Se dibuja con el ratón de un solo trazo, sin soltar el clic:
 ## cada estrella por la que pasa se enciende y la une a la anterior, empezando por la punta que se
 ## quiera. Al llegar a la última la figura está completa y sube al cielo, donde se construye con
-## cientos de estrellas y dispara un haz que la graba en el cristal (`StarCannon`). Si se deja a
-## medias no hay cañón: los trazos hechos caen sobre el cristal y descargan un rayo cada uno.
+## cientos de estrellas: cada una dispara su cañonazo y, al final, la figura entera (`StarCannon`).
+## Si se deja a medias no hay cañón: los trazos hechos caen sobre el cristal y descargan un rayo
+## cada uno.
 
 const STAR_SHADER: Shader = preload("res://fx/hd/hd_glow.gdshader")
 const STAR_SFX: AudioStream = preload("res://audio/sfx/sfx_star_place_01.ogg")
 const CLOSE_SFX: AudioStream = preload("res://audio/sfx/sfx_star_close_01.ogg")
-const FINAL_SFX: AudioStream = preload("res://audio/sfx/sfx_star_final_01.ogg")
 const FIRE_SFX: AudioStream = preload("res://audio/sfx/sfx_star_fire_01.ogg")
 const MAX_STARS: int = StarFigures.MAX_POINTS
 ## Los pasos, según lo que lleves hecho.
@@ -46,17 +46,16 @@ const STEP_SEC: float = 0.09
 const SKY_REACH: float = 320.0
 const AIR_AT: float = 60.0
 const FITS: Array[float] = [1.0, 0.8, 0.62, 0.48, 0.36, 0.25]
-## Reparto del daño: lo que graba el haz por la figura y el estallido del centro. A medias, cada
+## Reparto del daño: la salva de las estrellas y el disparo grande. A medias, cada
 ## trazo vale como en la figura entera, pero sin remate.
 const CARVE_SHARE: float = 0.6
 const FINAL_SHARE: float = 0.4
-## Golpes del haz en cada trazo.
+## Golpes de cada tiro de la salva.
 const CARVES: int = 2
 ## Desde este nivel (los de las bombas), el doble.
 const CARVES_MORE_LEVEL: int = 13
-## Lo que crece la figura grabada respecto a la dibujada (nivel 1, nivel 15): apretada, los golpes
-## caerían en el mismo hoyo.
-const SPREAD := Vector2(1.0, 2.2)
+## Lo que abarca la salva en el cristal: metros por unidad de la figura (nivel 1, nivel 15).
+const SPREAD := Vector2(9.0, 30.0)
 
 
 class Star:
@@ -123,7 +122,7 @@ func _ready() -> void:
 func _star_quad(i: int) -> MeshInstance3D:
 	var q: MeshInstance3D = HdFx.quad(STAR_SHADER, 1.0, 9)
 	var m: ShaderMaterial = q.material_override
-	m.set_shader_parameter(&"color", def.color)
+	m.set_shader_parameter(&"color", StarCannon.STAR)
 	m.set_shader_parameter(&"rays", 1.7)
 	m.set_shader_parameter(&"ray_count", 4.0)
 	m.set_shader_parameter(&"falloff", 3.6)
@@ -137,8 +136,8 @@ func _star_quad(i: int) -> MeshInstance3D:
 
 func _thread_mesh() -> MeshInstance3D:
 	var t: MeshInstance3D = SpellArt.ribbon(2, 8)
-	SpellArt.mat(t).set_shader_parameter(&"color", def.color)
-	SpellArt.mat(t).set_shader_parameter(&"hot", def.hot)
+	SpellArt.mat(t).set_shader_parameter(&"color", StarCannon.STAR)
+	SpellArt.mat(t).set_shader_parameter(&"hot", StarCannon.STAR_HOT)
 	add_child(t)
 	return t
 
@@ -149,6 +148,14 @@ func total() -> int:
 
 func pips() -> Vector2i:
 	return Vector2i(_stars.size(), total())
+
+
+func tone() -> Color:
+	return StarCannon.STAR
+
+
+func tone_hot() -> Color:
+	return StarCannon.STAR_HOT
 
 
 func needs_view() -> bool:
@@ -390,7 +397,8 @@ func release() -> void:
 	AudioDirector.play_sfx(FIRE_SFX, -4.0, 1.2, AudioDirector.VALLEY_BUS)
 
 
-## La figura cerrada sube al cielo: desde aquí manda el cañón.
+## La figura cerrada sube al cielo: desde aquí manda el cañón, que apunta solo a la parte más grande
+## que quede de cristal a la vista. Sin cristal, a donde se dibujó.
 func _launch() -> void:
 	var n: int = _stars.size()
 	var shape := PackedVector2Array()
@@ -398,23 +406,23 @@ func _launch() -> void:
 	var from := PackedVector3Array()
 	var ground := PackedVector3Array()
 	_path.clear()
-	var carves: int = CARVES if level < CARVES_MORE_LEVEL else CARVES * 2
 	var spread: float = lerpf(SPREAD.x, SPREAD.y, float(level - 1) / 14.0)
+	var found: Dictionary = CrystalSeeker.biggest(arts, spread * 1.3)
+	if not found.is_empty():
+		_center.at = found["position"]
+		_center.normal = found["normal"]
+		_center.collider = found["collider"]
+	var carves: int = CARVES if level < CARVES_MORE_LEVEL else CARVES * 2
 	for i: int in n:
 		var star: int = _index(i, _way)
 		shape.append(_points[star])
 		sizes.append(_sizes[star])
 		from.append(_stars[i].near)
+	for i: int in n:
 		# Del último punto no sale trazo: sólo él.
 		for k: int in carves if i < n - 1 else 1:
-			var s := Star.new()
-			s.at = _stars[i].at.lerp(_stars[mini(i + 1, n - 1)].at, float(k) / float(carves))
-			var drawn: Vector3 = s.at
-			s.at = _center.at + (drawn - _center.at) * spread
-			_drop(s)
-			if not SpellArts.is_crystal(s.collider):
-				s.at = drawn  # agrandada se sale del cristal: aquí, como se dibujó
-				_drop(s)
+			var p: Vector2 = shape[i].lerp(shape[mini(i + 1, n - 1)], float(k) / float(carves))
+			var s: Star = _mark(p * spread)
 			_path.append(s)
 			ground.append(s.at)
 	_stars.clear()
@@ -424,7 +432,25 @@ func _launch() -> void:
 	_cannon.caption(subject())
 
 
-## El haz pasa por un punto de la figura y lo funde.
+## Dónde cae el tiro que va a `off` m del centro (a lo ancho y a lo alto, como lo ve el mago). Si
+## ahí ya no hay cristal, más hacia el centro.
+func _mark(off: Vector2) -> Star:
+	var way: Vector3 = (_center.at - arts.camera.global_position).normalized()
+	var right: Vector3 = way.cross(Vector3.UP).normalized()
+	var up: Vector3 = right.cross(way)
+	var s := Star.new()
+	for k: float in [1.0, 0.75, 0.5, 0.25]:
+		s.at = _center.at + (right * off.x + up * off.y) * k
+		_drop(s)
+		if SpellArts.is_crystal(s.collider):
+			return s
+	s.at = _center.at
+	s.normal = _center.normal
+	s.collider = _center.collider
+	return s
+
+
+## Un tiro de la salva se clava en un punto de la figura.
 func _carve(index: int) -> void:
 	var s: Star = _path[index]
 	var share: float = CARVE_SHARE / float(_path.size())
@@ -438,7 +464,6 @@ func _land() -> void:
 	var crystal: MotherCrystal = arts.crystal()
 	if crystal:
 		crystal.flash(0.8)
-	AudioDirector.play_sfx(FINAL_SFX, 1.0, 1.0, AudioDirector.VALLEY_BUS)
 	arts.stage.finale(self, _center.at, _center.normal)
 	arts.stage.rain(self, _center.at, ArtStage.finale_radius(level) * 1.5, 2.6)
 	arts.stage.leave(self, 2.6)
@@ -491,8 +516,8 @@ func _discharge() -> void:
 		var a: Star = _stars[_next]
 		var b: Star = _stars[mini(_next + 1, _stars.size() - 1)]
 		if crystal and a != b:
-			crystal.draw_bolt(a.at, b.at, 0.5, def.hot, 0.45)
-			crystal.draw_bolt(a.at, b.at, 0.95, def.color, 0.3)
+			crystal.draw_bolt(a.at, b.at, 0.5, StarCannon.STAR_HOT, 0.45)
+			crystal.draw_bolt(a.at, b.at, 0.95, StarCannon.STAR, 0.3)
 		var hit: SpellHit = arts.make_hit(
 			self, b.ground, b.normal, CARVE_SHARE / float(total()), true
 		)

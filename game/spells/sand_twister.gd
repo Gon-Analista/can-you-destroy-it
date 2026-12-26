@@ -284,7 +284,7 @@ func _grind(aim: Dictionary) -> void:
 	var dmg: int = floori(_owed)
 	if dmg < 1 or CritterHerd.beam(_hit, aim):
 		return
-	var c: MotherCrystal = PlasmaBeam.crystal_of(aim["collider"])
+	var c: MotherCrystal = PlasmaBeam.struck_by(aim, _delivery)
 	if c == null:
 		return
 	_owed -= float(dmg)
@@ -321,7 +321,7 @@ func _crash(aim: Dictionary) -> void:
 	_delivery.shake(0.3 + 0.4 * SpellRecipe.growth(_hit.level))
 	if CritterHerd.beam(_hit, aim):
 		return
-	var c: MotherCrystal = PlasmaBeam.crystal_of(aim["collider"])
+	var c: MotherCrystal = PlasmaBeam.struck_by(aim, _delivery)
 	if c == null:
 		return
 	var sub: SpellHit = _hit.part(maxi(1, roundi(float(_hit.damage) * CRASH_SHARE + _owed)))

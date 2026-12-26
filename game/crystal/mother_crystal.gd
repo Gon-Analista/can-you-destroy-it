@@ -667,6 +667,11 @@ func guide_art(_hit: SpellHit) -> void:
 	pass
 
 
+## Adónde apunta sola la Constelación cuando no hay cristal que buscar (modo de defensa).
+func seek_target(_radius: float) -> Dictionary:
+	return {}
+
+
 ## Dónde se abre el pozo de Gravedad (en el modo de defensa, entre la horda que se mira).
 func well_center(ahead: Vector3, _aim_at: Vector3) -> Vector3:
 	return ahead

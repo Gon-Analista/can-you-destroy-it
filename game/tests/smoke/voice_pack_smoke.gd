@@ -36,7 +36,9 @@ func _run() -> void:
 	if OS.get_cmdline_user_args().has("--net"):
 		_pack.set(&"url", good_url)
 		var start: int = Time.get_ticks_msec()
-		_check(await _download(), "la publicada baja entera")
+		# En Windows, como al abrir el juego.
+		var start_by: StringName = &"prepare" if OS.get_name() == "Windows" else &"download"
+		_check(await _download(start_by), "la publicada baja entera")
 		print("  en %.1f s" % (float(Time.get_ticks_msec() - start) / 1000.0))
 		for file: String in [
 			"voice_ear.gdextension", "modelo-es/am/final.mdl", "modelo-en/am/final.mdl"
@@ -48,11 +50,14 @@ func _run() -> void:
 	quit(0 if _ok else 1)
 
 
-func _download() -> bool:
+func _download(how: StringName = &"download") -> bool:
 	var pack: Node = _pack.call(&"shared", self)
 	_result.clear()
 	pack.connect(&"finished", func(ok: bool) -> void: _result.append(ok), CONNECT_ONE_SHOT)
-	pack.call(&"download")
+	if how == &"prepare":
+		_pack.call(how, self)
+	else:
+		pack.call(how)
 	while _result.is_empty():
 		await process_frame
 	return _result[0]

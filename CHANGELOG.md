@@ -37,6 +37,87 @@ combinación y Arte contra la horda), nuevas; el resto de pruebas, y partidas en
 **Pendiente:** jugarlo de verdad con ratón y en una tarjeta gráfica (aquí sólo hay dibujado por software); el equilibrio está medido
 con un bot que dispara bien y no usa Artes, trampas ni combinados largos.
 
+## 2026-12-26 · La Constelación vuelve al cielo
+
+**Qué cambia** (pedido del equipo: "¿ese constelation no debería salir del cielo?").
+
+- **La figura se arma arriba, en el cielo**, y desde allí bajan los cañonazos y la columna final. Antes flotaba delante del mago,
+  tapando el cristal.
+- **La cámara se mueve lo justo**: se busca el trozo de cielo despejado más cercano a donde se mira, y la mirada sube hasta que cabe
+  la figura. Al empezar la salva vuelve a ser de quien juega.
+- **Los aros del cañón** sólo se abren en el silencio, para que se reconozca la constelación; las franjas de cine son más finas.
+- Sigue apuntando sola a la parte más grande y pega lo mismo.
+
+**Cómo se probó:** `arts_smoke` comprueba que la figura está en alto y que el cristal no la tapa; `arts_sky_smoke`, que de espaldas
+también acierta; y el hechizo grabado en partida.
+**Pendiente:** justo debajo de una peña, donde no se ve cielo, la figura sale delante de ella.
+
+![Orión en el cielo](docs/capturas/arte_constelacion.jpg)
+
+![La columna baja del cielo](docs/capturas/arte_canon_estelar.jpg)
+
+## 2026-12-26 · Cruel Sun espera a los dos clics y la Constelación es un cañón de verdad
+
+**Qué cambia** (pedido del equipo: "no me gusta el sonido de constellation y el efecto tampoco, y es algo débil también, el
+sonido es como un arma láser mala en vez de un cañón estelar", "cámbiale el nombre a Cruel Sun a la Forja Solar", "que
+constellation apunte a la parte más grande que haya siempre, sin moverte tanto la cámara", "que cruel sun no empiece hasta que
+aprietes los 2 clics, que solo salga una chispita" y "que el HUD de carga del sol sea más estético").
+
+- **La Forja Solar se llama Cruel Sun**, también en inglés.
+- **Cruel Sun espera**: al lanzarlo sale una chispa en lo alto y nada más. No corre el tiempo hasta que se aprietan los dos
+  clics; entonces nace el sol. Con Z se guarda la chispa y devuelve la Reserva, sin recarga.
+- **Su marcador es nuevo**: dos medias lunas de fuego a los lados del sol (tamaño y fuerza) y debajo un sol pequeño que enciende
+  un rayo por octavo, con el tiempo que queda a cada lado.
+- **Constelación, el efecto**: cada estrella de la figura dispara su cañonazo; el cielo se apaga, silencio, y cae una columna de
+  cielo profundo que revienta en el cristal. Fuera el rayo dorado.
+- **Constelación, el sonido**: cañonazos graves hechos con grabaciones reales, y el último con orquesta y coro. Fuera los
+  sintetizadores.
+- **Constelación, la puntería**: busca sola la parte más grande que quede (`CrystalSeeker`), aunque se dibuje mirando a otro lado.
+  La figura sale delante, y la mirada sólo se corrige si el blanco no cabe en la pantalla.
+- **Constelación, la fuerza**: entre un 10 % y un 90 % más según el nivel; ya sólo la gana Cruel Sun. Esencia por lanzamiento:
+
+| Nivel | Antes | Ahora | Cruel Sun |
+|---|---|---|---|
+| 1 | 130 | 235 | 227 |
+| 5 | 453 | 806 | 880 |
+| 8 | 1.997 | 3.863 | 4.886 |
+| 11 | 14.326 | 27.604 | 34.526 |
+| 13 | 179.543 | 196.127 | 306.121 |
+| 14 | 276.102 | 387.396 | 494.706 |
+| 15 | 492.766 | 829.229 | 886.992 |
+
+El simulador (`tools/balance_sim.py --perfil normal`) sigue en unas 2 h 45 min hasta el Núcleo: no cuenta con las Artes, así que
+la vida del cristal no cambia.
+
+**Cómo se probó:** `arts_smoke` (la chispa no crece ni gasta tiempo con un clic, guardarla devuelve la Reserva, los dos clics la
+encienden) y `arts_sky_smoke` (de espaldas al cristal, el cañón lo encuentra), la suite entera, y los dos hechizos grabados en
+partida con sonido.
+**Pendiente:** que el equipo los oiga y los vea en su equipo.
+
+![Cruel Sun y su marcador](docs/capturas/arte_sol.jpg)
+
+![La salva de Orión](docs/capturas/arte_constelacion.jpg)
+
+![El disparo final](docs/capturas/arte_canon_estelar.jpg)
+
+## 2026-12-26 · La voz, encendida de serie
+
+**Qué cambia** (pedido del equipo: "¿por qué tiene que activar los comandos de voz el jugador y descargarlo? que esté por
+defecto").
+
+- **Los hechizos por voz vienen encendidos**, también para quien ya tenía el juego. Se apagan en Opciones, Controles.
+- **La carpeta de voz (95 MB) se baja sola** la primera vez que se abre el juego, de fondo: se puede ir jugando.
+- **El tutorial enseña las dos maneras**, con los clics o con la voz: en los primeros hechizos, con cada Arte nueva ("PULSA Z O DI:
+  ...") y, a quien ya lo pasó, una vez cuando la voz está lista. Sólo si la voz escucha de verdad.
+- **"Cruel Sun"** (el nombre nuevo de la Forja Solar) se entiende dicho a la española, "cruel san", "cruel sun" o "cruel son"; "Forja
+  Solar" sigue valiendo.
+- **Decir DOOM ya lo lanza** ("no se puede usar por micrófono, llega a la mitad y se devuelve"): antes había que decirlo dos veces.
+  Carga como con la R mantenida y un clic lo para a tiempo.
+- **Junto al micrófono sale lo que ha entendido**, sea o no un hechizo (pedido del equipo).
+- **Sin micrófono o sin internet** se avisa unos segundos y se juega como siempre.
+
+**Cómo se probó:** `tutorial_smoke`, `settings_smoke`, `voice_smoke` y `voice_pack_smoke` (en Windows, la descarga como al abrir el juego).
+
 ## 2026-12-26 · El inglés, a la vista y completo
 
 **Qué cambia** (pedido del equipo: "hay que dar opcion de jugar en ingles").

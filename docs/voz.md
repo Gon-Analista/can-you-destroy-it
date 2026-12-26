@@ -5,8 +5,9 @@ elementos. En una combinación las manos toman los elementos que haga falta y se
 suelta antes). Las teclas de siempre siguen valiendo. Todo se reconoce en el PC del jugador: el sonido no se envía ni se
 guarda.
 
-Viene **apagado**, porque encenderlo abre el micrófono y baja 95 MB: Opciones, Controles, HECHIZOS POR VOZ. Sólo en Windows de
-64 bits.
+Viene **encendido** (se apaga en Opciones, Controles). La carpeta de voz, de 95 MB, se baja sola de fondo la primera vez que se
+abre el juego, y al estar lista lo enseña el tutorial (`Tutorial._watch_voice`). Sólo en Windows de 64 bits. Sin micrófono o sin
+internet se dice unos segundos y se juega como siempre.
 
 ## Cómo funciona
 
@@ -15,7 +16,7 @@ Viene **apagado**, porque encenderlo abre el micrófono y baja 95 MB: Opciones, 
 | `game/voice/voice_spells.gd` | Cuándo se escucha, qué frase es cada hechizo y lanzarlo (`SpellArts.try_begin`, `SpellCaster.speak`). Hijo de `SpellCaster`. |
 | `game/voice/voice_ear_worker.gd` | En su hilo: lee el micrófono, lo pasa al reconocedor y decide si se ha dicho una frase. |
 | `game/voice/voice_pack.gd` | Dónde está la carpeta de voz y, si falta, bajarla. |
-| `game/ui/voice_badge.gd` | El micrófono, abajo a la izquierda, cómo va la descarga y el hechizo dicho, bajo la mira. |
+| `game/ui/voice_badge.gd` | El micrófono, abajo a la izquierda, con lo que va entendiendo; cómo va la descarga y el hechizo dicho, bajo la mira. |
 | `tools/voice/` | `VoiceEar`, la GDExtension que une Godot con [Vosk](https://alphacephei.com/vosk/), y `build.py`, que la compila. |
 
 La carpeta de voz (`voz/`: `VoiceEar`, Vosk y los modelos de español e inglés) **no va en el proyecto**: se carga al vuelo si está junto
@@ -46,9 +47,9 @@ Con acento español muy cerrado (voces españolas leyendo "fáierbol") baja a ce
 
 ## DOOM
 
-Acaba la partida, así que hay que decirlo **dos veces**. La primera avisa como al empezar a mantener la R, con la barra a
-medias; si se repite antes de 6 segundos, se lanza (`Doom.speak`). Callarse lo cancela. Si aún no se sabe, no pasa nada.
-Mientras avisa no sale ningún otro hechizo.
+Se dice una vez y carga sola, como si se mantuviera la R: 2,6 segundos con el aviso en pantalla, y **un clic la para**
+(`Doom.speak`). Si aún no se sabe, no pasa nada. Mientras carga no sale ningún otro hechizo. Al principio había que decirlo dos
+veces, pero se quedaba a medias y parecía roto.
 
 Es una palabra inglesa y el modelo es de español: vale con "doom" o "dum" (en inglés, "doom" o "dome") y con cualquier confianza, siempre sola. Con las voces
 sintéticas se entendió 41 de 72 veces, y ninguna por error en 17 minutos de charla. Falta oír cómo va con voces de verdad.
@@ -60,6 +61,8 @@ Escuchando siempre, una charla cualquiera lanzaba hechizos (35 en 10 minutos). S
 - El reconocedor conoce también unas 120 palabras corrientes (`FILLERS`): entiende la charla como charla.
 - Un nombre de varias palabras vale con 2 palabras delante como mucho ("dale, bola de fuego").
 - Uno de una sola palabra ("rayo") tiene que decirse solo, entre silencios, y con confianza de 0,8. Por eso tarda más.
+- "Cruel Sun" tiene varias, pero suena a cualquier cosa: va como los de una sola (`CAREFUL`). Así se entiende 53 de 54 veces
+  dicho a la española (27 de 27 en inglés) y no salió solo en ninguna charla; sin la regla, 5 veces.
 - Un nombre de varias palabras espera 0,3 s sin cambios (`SETTLE_SEC`): con menos salía otro a media palabra.
 
 Medido escuchando seguido, con 6 voces sintéticas:
@@ -85,8 +88,8 @@ Medido frase a frase con 6 voces **sintéticas** a tres velocidades.
 ## Entrega
 
 - **El código** llega como siempre: con la actualización automática y con Parzel, que en `game/` sólo ve GDScript.
-- **La carpeta de voz** es una versión aparte de GitHub (`voz-2`, `voz-windows.zip`). La baja `VoicePack` al encender la opción,
-  comprueba su huella (SHA-256) y sólo la usa si está entera. Si falla, el micrófono sale tachado; se reintenta apagando y
+- **La carpeta de voz** es una versión aparte de GitHub (`voz-2`, `voz-windows.zip`). La baja `VoicePack` desde el
+  título, después de buscar actualizaciones; comprueba su huella (SHA-256) y sólo la usa si está entera. Si falla, el micrófono sale tachado unos segundos; se reintenta apagando y
   encendiendo la opción o al volver a jugar.
 
 `.github/workflows/voz.yml` la compila, la prueba en Windows, la publica si su número es nuevo y comprueba que se baja. **Una

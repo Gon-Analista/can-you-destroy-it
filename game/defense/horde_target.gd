@@ -397,7 +397,21 @@ func guide_art(hit: SpellHit) -> void:
 	hit.normal = Vector3.UP
 
 
-## El Corte Dimensional no arranca bloques: cada corte es un golpe a lo que cruza.
+## La Constelación apunta sola a donde más juntos van.
+func seek_target(radius: float) -> Dictionary:
+	var best: Foe = null
+	var most: int = 0
+	for foe: Foe in horde.standing():
+		var n: int = horde.foes_near(foe.center(), radius).size() + (6 if foe.foe.is_boss else 0)
+		if n > most:
+			most = n
+			best = foe
+	if best == null:
+		return {}
+	var body: Node = get_node_or_null(^"Body")
+	return {"position": best.center(), "normal": Vector3.UP, "collider": body}
+
+
 ## Gravedad: el pozo se abre a la altura del pecho de la horda, donde se mira.
 func well_center(_ahead: Vector3, aim_at: Vector3) -> Vector3:
 	var foe: Foe = horde.nearest(aim_at, WELL_R)
@@ -426,6 +440,7 @@ func _tick_well(delta: float) -> void:
 			foe.stun(0.15)
 
 
+## El Corte Dimensional no arranca bloques: cada corte es un golpe a lo que cruza.
 func cleaves() -> bool:
 	return false
 

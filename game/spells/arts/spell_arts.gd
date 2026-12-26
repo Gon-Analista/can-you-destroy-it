@@ -38,6 +38,8 @@ var stage: ArtStage
 var _arts: Array[SpellArt] = []
 var _cooldown: PackedFloat32Array = PackedFloat32Array()
 var _active: SpellArt
+## Lo que ha costado el Arte en curso.
+var _paid: float = 0.0
 var _veil: TimeVeil
 var _by_input: bool = false
 
@@ -164,7 +166,8 @@ func try_begin(i: int, by_input: bool = false) -> bool:
 	_by_input = by_input
 	_active = a
 	caster.hush()
-	AudioDirector.play_sfx(d.begin_sfx, 0.0, 1.0, AudioDirector.VALLEY_BUS)
+	if not a.is_waiting():
+		AudioDirector.play_sfx(d.begin_sfx, 0.0, 1.0, AudioDirector.VALLEY_BUS)
 	if d.world_scale < 1.0:
 		AudioDirector.play_sfx(STOP_SFX, -5.0)
 		HitStop.set_world(d.world_scale)
@@ -182,9 +185,12 @@ func try_begin(i: int, by_input: bool = false) -> bool:
 
 ## Único punto de cobro de las Artes.
 func _charge(d: ArtDef) -> bool:
+	_paid = 0.0
 	if free_cast:
 		return true
-	if GameState.reserve.spend(cost_of(d)):
+	var cost: float = cost_of(d)
+	if GameState.reserve.spend(cost):
+		_paid = cost
 		return true
 	Events.reserve_empty.emit(cost_of(d))
 	return false
@@ -194,6 +200,9 @@ func _charge(d: ArtDef) -> bool:
 func finish() -> void:
 	if _active == null:
 		return
+	if _active.is_waiting():
+		cancel()
+		return
 	var a: SpellArt = _active
 	_end()
 	if not free_cast:
@@ -201,13 +210,16 @@ func finish() -> void:
 	a.release()
 
 
-## La deshace (menú, foco perdido): vuelve pronto, pero lo pagado no se devuelve.
+## La deshace (menú, foco perdido): vuelve pronto, pero lo pagado no se devuelve, salvo que aún no
+## se hubiera puesto en marcha.
 func cancel() -> void:
 	if _active == null:
 		return
 	var a: SpellArt = _active
 	_end()
-	if not free_cast:
+	if a.is_waiting():
+		GameState.reserve.refund(_paid)
+	elif not free_cast:
 		_cooldown[_arts.find(a)] = 3.0
 	a.cancel()
 
@@ -232,7 +244,8 @@ func _process(delta: float) -> void:
 				AudioDirector.play_sfx(READY_SFX, -8.0)
 	if _active == null:
 		return
-	_active.elapsed += dt
+	if not _active.is_waiting():
+		_active.elapsed += dt
 	if not _active.channel(dt) or _active.elapsed >= _active.def.channel_sec:
 		finish()
 

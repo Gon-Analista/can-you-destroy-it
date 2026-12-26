@@ -1,13 +1,14 @@
 class_name SolarForge
 extends SpellArt
-## Forja Solar (Chispa): un sol nace en lo alto, sobre el sitio al que miras, y le das forma. Clic
+## Cruel Sun (Chispa): en lo alto, sobre el sitio al que miras, sale una chispa y espera, sin prisa
+## y sin gastar tiempo, a que aprietes los dos clics. Entonces nace un sol y le das forma. Clic
 ## izquierdo mantenido: lo alimenta y crece. Clic derecho mantenido: lo comprime, hierve con más
-## vetas de fuego y pega más; siempre con su color de sol. Los dos a la vez: crece sin parar, con
-## un latido en cada cuarto. Al soltarlo (tecla, tiempo o ya perfecto) baja él solo, despacio y
-## cada vez más deprisa, mientras tú sigues lanzando; se hunde en el cristal fundiéndolo y estalla.
-## Del cráter saltan entonces ocho llamaradas en arco que caen alrededor y vuelven a golpear.
+## vetas de fuego y pega más; siempre con su color de sol. Los dos a la vez: crece sin parar, con un
+## latido en cada cuarto. Al soltarlo (tecla, tiempo o ya perfecto) baja él solo, despacio y cada
+## vez más deprisa, mientras tú sigues lanzando; se hunde en el cristal fundiéndolo y estalla. Del
+## cráter saltan entonces ocho llamaradas en arco que caen alrededor y vuelven a golpear.
 
-enum Phase { NONE, FORGE, FALL, SINK, BLAZE }
+enum Phase { NONE, SPARK, FORGE, FALL, SINK, BLAZE }
 
 const SUN_SHADER: Shader = preload("res://spells/arts/art_sun.gdshader")
 const GLOW_SHADER: Shader = preload("res://fx/hd/hd_glow.gdshader")
@@ -66,6 +67,14 @@ const LOOM: float = 0.45
 const DISCS: int = 3
 const FLARES: int = 8
 const DISC_SHADER: Shader = preload("res://spells/arts/art_disc.gdshader")
+## La chispa que espera: su tamaño (parte de la distancia al mago) y cada cuánto chisporrotea (s).
+const SPARK_SIZE: float = 0.011
+const SPARK_EVERY: float = 1.5
+const SPARK_SFX: AudioStream = preload("res://audio/sfx/sfx_spark_ready_01.ogg")
+# i18n
+const SPARK_GUIDE: String = "MANTÉN LOS DOS CLICS PARA ENCENDER EL SOL · Z LO GUARDA"
+# i18n
+const GAUGE_NAMES: PackedStringArray = ["TAMAÑO", "FUERZA"]
 const MASS_WORTH: float = 0.45
 const PRESS_WORTH: float = 0.35
 
@@ -207,8 +216,26 @@ func needs_view() -> bool:
 	return true
 
 
+## Lo crecido y lo comprimido para el HUD (-1: aún es una chispa).
 func gauges() -> Vector2:
-	return Vector2(mass, density)
+	return Vector2(mass, density) if phase == Phase.FORGE else Vector2(-1.0, -1.0)
+
+
+## Qué hace cada clic, sin traducir, y cuáles están apretados.
+func gauge_names() -> PackedStringArray:
+	return GAUGE_NAMES
+
+
+func clicks() -> Array[bool]:
+	return [_feeding, _pressing]
+
+
+func is_waiting() -> bool:
+	return phase == Phase.SPARK
+
+
+func guide() -> String:
+	return SPARK_GUIDE if phase == Phase.SPARK else def.how
 
 
 func begin() -> bool:
@@ -218,27 +245,43 @@ func begin() -> bool:
 	_track(a)
 	mass = 0.0
 	density = 0.0
-	_feeding = false
-	_pressing = false
+	# Quien ya los tenía apretados (lanzando) no tiene que soltarlos.
+	_feeding = Input.is_action_pressed(&"cast_left")
+	_pressing = Input.is_action_pressed(&"cast_right")
 	_shown_radius = 0.05
-	_pulse = 1.0
+	_pulse = 0.0
 	_quarters = 0
 	_perfect = 0.0
 	_pos = _high_point()
-	phase = Phase.FORGE
+	phase = Phase.SPARK
 	_age = 0.0
 	visible = true
-	for p: GPUParticles3D in [_embers, _inflow]:
-		p.restart()
-		p.emitting = true
-	arts.stage.enter(self, ArtStage.Backdrop.ECLIPSE, _pos, 0.62)
-	_loop.volume_db = -10.0
-	_loop.play()
-	AudioDirector.play_sfx(BIRTH_SFX, -2.0)
+	_embers.restart()
+	_embers.emitting = true
+	_embers.amount_ratio = 0.12
+	AudioDirector.play_sfx(SPARK_SFX, -6.0, 0.8)
 	if arts.hands:
 		arts.hands.begin_combine(ORB)
 	set_process(true)
 	return true
+
+
+## Los dos clics: la chispa prende y nace el sol, con su cielo.
+func _ignite() -> void:
+	phase = Phase.FORGE
+	_age = 0.0
+	_pulse = 1.5
+	_embers.amount_ratio = 1.0
+	_inflow.restart()
+	_inflow.emitting = true
+	arts.stage.enter(self, ArtStage.Backdrop.ECLIPSE, _pos, 0.62)
+	arts.stage.flare(0.5)
+	ScreenDistortion.shock(_pos, full_radius() * SHOW * 2.0, 0.5, 0.6)
+	arts.shake(0.35)
+	_loop.volume_db = -10.0
+	_loop.play()
+	AudioDirector.play_sfx(def.begin_sfx, 0.0, 1.0, AudioDirector.VALLEY_BUS)
+	AudioDirector.play_sfx(BIRTH_SFX, -2.0)
 
 
 ## El sol sigue a la mirada mientras se forja: siempre sobre lo que se apunta.
@@ -283,6 +326,10 @@ func press(on: bool) -> void:
 func channel(dt: float) -> bool:
 	_track(arts.aim())
 	_pos = _pos.lerp(_high_point(), 1.0 - exp(-dt * 3.0))
+	if phase == Phase.SPARK:
+		if not (_feeding and _pressing):
+			return true
+		_ignite()
 	var was: float = mass + density
 	if _feeding:
 		mass = minf(1.0, mass + dt / GROW_SEC)
@@ -378,6 +425,9 @@ func _process(delta: float) -> void:
 		Phase.BLAZE:
 			_blaze()
 			return
+	if phase == Phase.SPARK:
+		_show_spark()
+		return
 	_show()
 	if phase == Phase.NONE:
 		_stop()
@@ -523,6 +573,34 @@ func _blaze_hit(at: Dictionary) -> void:
 		BLAZE_SFX, -7.0, 0.8 + 0.06 * float(mini(_landed, FLARES)), AudioDirector.VALLEY_BUS
 	)
 	arts.shake(0.16)
+
+
+## La chispa: un punto de fuego que tiembla y, cada poco, chisporrotea.
+func _show_spark() -> void:
+	if _age >= SPARK_EVERY:
+		_age = 0.0
+		_pulse = 1.0
+		AudioDirector.play_sfx(SPARK_SFX, -16.0, randf_range(0.9, 1.15))
+	_pulse = move_toward(_pulse, 0.0, get_process_delta_time() * 2.5)
+	for mi: MeshInstance3D in _body() + _flares + [_tail]:
+		mi.visible = false
+	var far: float = arts.camera.global_position.distance_to(_pos)
+	var tremble: float = 0.85 + 0.15 * sin(_clock * 23.0) * sin(_clock * 7.0)
+	_shown_radius = far * SPARK_SIZE * tremble
+	# Un clic ya apretado la aviva.
+	var warm: float = 0.35 if _feeding or _pressing else 0.0
+	for q: MeshInstance3D in [_corona, _rays]:
+		q.visible = true
+		q.global_position = _pos
+		(q.material_override as ShaderMaterial).set_shader_parameter(&"color", def.color)
+		(q.material_override as ShaderMaterial).set_shader_parameter(
+			&"intensity", (1.6 + warm + _pulse) * HdFx.flash_scale
+		)
+	_corona.scale = Vector3.ONE * _shown_radius * (2.0 + 2.0 * warm + 0.6 * _pulse)
+	_rays.scale = Vector3.ONE * _shown_radius * (3.4 + 3.0 * warm + 2.6 * _pulse)
+	_embers.global_position = _pos
+	(_embers.process_material as ParticleProcessMaterial).emission_sphere_radius = _shown_radius
+	FireGlow.put(self, _pos, 30.0, def.color, 0.25 + 0.2 * _pulse)
 
 
 func _show() -> void:

@@ -96,6 +96,7 @@ func _start_loading() -> void:
 		return
 	if not news.is_empty() and await _install(news):
 		return
+	VoicePack.prepare(get_tree())
 	if _play_after_check:
 		SceneFlow.to_game(get_tree())
 	elif _castle_after_check >= 0:
