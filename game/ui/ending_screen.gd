@@ -26,6 +26,14 @@ const CREDITS: PackedStringArray = [
 	"Hecho con Godot Engine (MIT)",
 	"¡Gracias por jugar!",
 ]
+# i18n
+const ROW_NAMES: PackedStringArray = [
+	"TIEMPO JUGADO",
+	"COMBINACIONES DESCUBIERTAS",
+	"MEJORAS COMPRADAS",
+	"FRAGMENTOS RECOGIDOS",
+	"HECHIZOS LANZADOS",
+]
 
 var _t: float = -1.0
 var _title: Label
@@ -134,16 +142,8 @@ func _focus_first() -> void:
 
 
 func _relocalize() -> void:
-	# i18n
-	var names: PackedStringArray = [
-		"TIEMPO JUGADO",
-		"COMBINACIONES DESCUBIERTAS",
-		"MEJORAS COMPRADAS",
-		"FRAGMENTOS RECOGIDOS",
-		"HECHIZOS LANZADOS",
-	]
 	for i: int in _rows.size():
-		_rows[i].text = tr(names[i])
+		_rows[i].text = tr(ROW_NAMES[i])
 	var sub: String = tr("Sí, pudiste.")
 	_subtitle.text = sub if sub != ANSWER else ""
 	for c: Node in _credits.get_children():

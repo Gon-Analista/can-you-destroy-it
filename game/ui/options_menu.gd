@@ -32,6 +32,8 @@ var _pages: Array[VBoxContainer] = []
 func _ready() -> void:
 	add_theme_constant_override(&"separation", 6)
 	_build()
+	# El idioma también se cambia desde el título y la pausa (LanguagePicker).
+	Events.locale_changed.connect(_build)
 
 
 ## Abre la pestaña `index` (0 vídeo, 1 audio, 2 controles, 3 accesibilidad).
@@ -561,7 +563,6 @@ func _language_button(parent: HBoxContainer) -> void:
 		func() -> void:
 			var i: int = codes.find(Settings.current_locale())
 			Settings.set_locale(codes[wrapi(i + 1, 0, codes.size())])
-			_build()
 			locale_switched.emit()
 			focus_first()
 	)

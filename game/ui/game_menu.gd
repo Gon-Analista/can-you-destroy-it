@@ -1,8 +1,9 @@
 class_name GameMenu
 extends Control
-## Menú de pausa del juego (Esc): REANUDAR / OPCIONES / MENÚ PRINCIPAL / GUARDAR Y SALIR. La
-## pantalla de título es otra escena (`TitleScreen`). Las opciones (en pestañas: vídeo, audio,
-## controles y accesibilidad) son un `OptionsMenu`. Todo a píxel entero con las fuentes del HUD.
+## Menú de pausa del juego (Esc): REANUDAR / OPCIONES / MENÚ PRINCIPAL / GUARDAR Y SALIR y
+## los idiomas (`LanguagePicker`). La pantalla de título es otra escena (`TitleScreen`). Las
+## opciones (en pestañas: vídeo, audio, controles y accesibilidad) son un `OptionsMenu`. Todo a
+## píxel entero con las fuentes del HUD.
 ## El tema y el marco del panel los comparten el título y el menú de depuración (`make_theme`,
 ## `draw_panel`).
 
@@ -161,6 +162,9 @@ func _rebuild_main() -> void:
 	_button("DEPURACIÓN", _open_debug)
 	_button("MENÚ PRINCIPAL", _to_title)
 	_button("GUARDAR Y SALIR", _quit)
+	var languages := LanguagePicker.new()
+	_main_box.add_child(languages)
+	languages.picked.connect(_relocalize)
 	_center(_main_box)
 	await get_tree().process_frame
 	if _main_box.get_child_count() > 0:
