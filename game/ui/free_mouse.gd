@@ -6,7 +6,7 @@ extends Control
 ## en la barra de hechizos, el elemento de cada mano y la gema). Al señalar un hechizo o cualquier
 ## otra cosa del HUD sale su ficha (`HoverCard`, con lo que cuenta `HudInfo`). Todo Control del
 ## HUD con `MOUSE_FILTER_STOP` recibe clics así.
-## Mientras se apunta, `FreeMouseHint` recuerda la tecla.
+## La tecla la enseña el tutorial (`Tutorial`): mientras se apunta, nada de esto se ve.
 ##
 ## También hace que el clic derecho vuelva atrás en cualquier pantalla abierta, como Esc.
 
@@ -16,8 +16,6 @@ const TAP_MS: int = 250
 const BUTTON := Vector2(106, 18)
 ## Cada cuánto (s) se rehace la ficha señalada: la recarga baja mientras se mira.
 const CARD_SEC: float = 0.2
-## Fichas vistas (una por cada vez que se suelta) hasta que la ayuda se queda sólo en la tecla.
-const LEARNED: int = 4
 const C_GOLD := Color("#ffd27a")
 const C_SHADOW := Color("#14183a")
 
@@ -31,7 +29,6 @@ var _spots: Array[Spot] = []
 var _card: HoverCard
 var _card_spot: Spot
 var _card_t: float = 0.0
-var _counted: bool = false
 var _help: Label
 var _pressed_at: int = 0
 ## Se soltó con la tecla que sigue pulsada.
@@ -114,8 +111,8 @@ func release() -> void:
 		_caster.hush()
 	active = true
 	_held = true
-	_counted = false
 	_pressed_at = Time.get_ticks_msec()
+	GameState.progression.learned[Lessons.FREE_MOUSE] = 1
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_refresh()
 
@@ -178,9 +175,6 @@ func _show_card(s: Spot) -> void:
 	_card.clear()
 	s.info.call(_card)
 	_card.place(Rect2(s.position, s.size), size)
-	if not _counted:
-		_counted = true
-		GameState.progression.learn(&"hud_card")
 
 
 func _add_button(action: StringName) -> void:
@@ -227,7 +221,7 @@ func _build_spots() -> void:
 		send_action.bind(&"cycle_staff")
 	)
 	_add_spot(
-		func() -> Rect2: return SpellBar.BOOK_RECT,
+		func() -> Rect2: return SpellBar.book_rect(),
 		HudInfo.book,
 		send_action.bind(&"open_spellbook")
 	)

@@ -250,6 +250,12 @@ func _hush_valley() -> void:
 		if n3:
 			n3.visible = false
 			n3.process_mode = Node.PROCESS_MODE_DISABLED
+	# La criatura que cruce el cielo se desvanece y no viene ninguna más.
+	var sky: SkyLife = SkyLife.instance()
+	if sky:
+		sky.set_process(false)
+		if sky.current():
+			sky.current().leave()
 	var herd: CritterHerd = CritterHerd.instance()
 	if herd:
 		for c: Critter in herd.critters():

@@ -79,8 +79,6 @@ const FLAME_IN_POSE: Array[Vector2] = [
 	Vector2(96, 66),
 	Vector2(112, 52),
 ]
-## Cuánto más grande es la llama al nivel máximo (además de lo que crece su aspecto).
-const FLAME_GROWTH: float = 1.25
 ## Rapidez con la que la llama sigue a la palma al cambiar de pose (1/s).
 const FLAME_FOLLOW: float = 18.0
 ## El hechizo combinado flota entre las manos, que lo rodean de lado: altura respecto al borde
@@ -362,7 +360,6 @@ func set_flame_visual(
 		old.name = "OldFlame"
 		flame.def = def
 		flame.level = level
-		flame.scale = Vector3.ONE * lerpf(1.0, FLAME_GROWTH, HandAura.power_of(level))
 		flame.charge = charges[side]
 		old.queue_free()
 		_camera.add_child(flame)

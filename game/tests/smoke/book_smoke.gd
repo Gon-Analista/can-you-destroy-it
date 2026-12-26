@@ -37,6 +37,7 @@ func _run() -> void:
 	_book.call(&"open")
 	entries = _book.call(&"entries")  # se rehacen al abrir
 	_settle()
+	_check_icon()
 	for lang: String in TranslationServer.get_loaded_locales():
 		TranslationServer.set_locale(lang)
 		_check_index(entries, lang)
@@ -46,6 +47,18 @@ func _run() -> void:
 	_check_doom()
 	print("book_smoke: %s" % ("OK" if _failures == 0 else "%d fallos" % _failures))
 	quit(1 if _failures > 0 else 0)
+
+
+## El icono del libro sólo sale con el ratón suelto. Se cargan aquí: antes de los autoloads no compilan.
+func _check_icon() -> void:
+	var bar: GDScript = load("res://ui/spell_bar.gd")
+	var free: GDScript = load("res://ui/free_mouse.gd")
+	var rect: Rect2 = bar.call(&"book_rect")
+	_check(not rect.has_area(), "con la mira, el icono del libro no se ve")
+	free.set(&"active", true)
+	rect = bar.call(&"book_rect")
+	_check(rect.has_area(), "con el Alt, sí")
+	free.set(&"active", false)
 
 
 ## Con nada aprendido y con todo aprendido, cada página dice algo.

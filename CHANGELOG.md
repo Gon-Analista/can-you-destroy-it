@@ -7,14 +7,15 @@ Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev
 **Qué cambia** (pedido del equipo: "hay que hacer un libro o compendio que muestre el nombre de todos los hechizos",
 "con un botón de fácil accesibilidad y que te abra un libro de verdad, diegético el menú").
 
-- **Un libro en las manos**: con la B (o pulsando su icono, siempre abajo a la izquierda) el mago saca un tomo 3D, lo abre y le
+- **Un libro en las manos**: con la B (o con Alt, pulsando su icono) el mago saca un tomo 3D, lo abre y le
   pasa las hojas. Sustituye al panel plano de antes.
 - **Índice con todos los nombres**: los 6 elementos, las 6 Artes con su tecla, las 2 reacciones y las 21 combinaciones, con
   cuántas llevas descubiertas.
 - **Una página por hechizo**: receta, círculo mágico, cómo se lanza y qué hace. Lo que no has descubierto enseña el nombre y una
   pista, pero no la receta.
 - **Se usa como un libro**: pulsar un nombre lleva a su página; A/D, la rueda o el borde de la hoja la pasan; B, ESC o pulsar
-  fuera lo cierran. También entero con teclado (W/S y F). El icono late en dorado cuando hay algo nuevo.
+  fuera lo cierran. También entero con teclado (W/S y F). El icono sale abajo a la izquierda
+  sólo con el ratón suelto (Alt), como los demás botones, y late en dorado cuando hay algo nuevo.
 - **DOOM no se destripa**: la última página está en blanco hasta que tienes el pergamino. El libro no se abre mientras se lanza.
 
 ![Libro de Hechizos](docs/capturas/libro_hechizos.gif)
@@ -67,13 +68,52 @@ que salieron solos en 17 minutos de charla (`docs/voz.md`). El equipo lo probó 
 
 **Qué cambia** (pedido del equipo: "que con el ALT puedas activar el mouse y ver con hover los hechizos y cosas así").
 
-- **Aviso en pantalla**: Alt ya soltaba el ratón, pero nada lo decía. Ahora, arriba a la derecha, pone "RATÓN: MIRAR TUS HECHIZOS
-  [ALT]". Cuando ya se ha usado cuatro veces queda sólo la tecla (`FreeMouseHint`).
+- **El tutorial enseña el Alt y nada más**: Alt ya soltaba el ratón, pero nada lo decía. Tras el primer maná, un paso nuevo pide
+  pulsarlo y se cumple al volver a la mira. Quien ya terminó el tutorial lo ve una vez, como lección (`Lessons.FREE_MOUSE`).
+- **Pantalla limpia al jugar**: MEJORAS, HECHIZOS y MENÚ sólo se ven con el ratón suelto, y se quita el aviso "ESC: MENÚ Y OPCIONES".
 - **Ficha de cada hechizo**: al señalar con el ratón suelto cada mano, la gema o un Arte sale qué hace, con qué se lanza, su daño, lo
   que gasta, su recarga y si está listo. Con las dos manos dice también qué combinado sale, o "???" si aún no se ha descubierto.
 - **Y del resto de la pantalla**: retrato y rango, Reserva, Pilón, cristal, maná y bolsa. La barra del Pilón se ve mientras el ratón
   está suelto. Si un clic hace algo, la ficha lo dice.
 - `HoverCard` dibuja la ficha y `HudInfo` la rellena. Captura: `docs/capturas/ficha_hechizo.png`.
+
+## 2026-12-26 · El efecto de los hechizos en las manos ya no tapa la vista
+
+**Qué cambia** (pedido del equipo: "el efecto de las manos a nivel máximo está demasiado grande, es medio molesto").
+
+- A nivel 15 ocupa **más o menos la mitad de ancho** y cabe en la palma. El resplandor es mucho más pequeño en todos los niveles.
+- Orbitan 5 piezas como mucho (antes 7). Los aros, el dibujo de cada elemento y los colores siguen igual.
+
+![Antes y ahora a nivel 15](docs/capturas/manos_nivel15.jpg)
+
+**Cómo se probó:** `hand_levels_smoke` y las pruebas de niveles, manos y arranque; capturas en el juego a nivel 15.
+**Pendiente:** nada.
+
+## 2026-12-26 · Criaturas mágicas que cruzan el cielo
+
+**Qué cambia** (pedido del equipo: "que por el cielo de vez en cuando pasen criaturas mágicas y cosas así para que el mundo se
+sienta más vivo").
+
+- **Seis visitantes** modelados en Blender (`tools/blender/sky_creatures.py`): una **ballena** con un islote de abetos y cristales en
+  el lomo (a veces con su cría), un **dragón** largo de crin turquesa, una bandada de **mantas**, un **fénix** que deja ascuas, un
+  grupo de **medusas** que brillan y un **navío volador** con faroles.
+- **De vez en cuando**: el primero, a los 18-35 s de salir de la casucha; luego, de 1 a 2 minutos de cielo vacío entre uno y otro.
+  Cada paso dura entre 40 y 80 s. No se repite el último.
+- **Según la hora**: el fénix prefiere el amanecer y el atardecer, y las medusas la noche, que es cuando más brillan todos.
+- **Por donde se ven**: casi siempre cruzan por delante de donde mira el mago, nunca a través del Cristal Madre, y las nubes
+  sueltas los tapan o quedan detrás. Con el Núcleo expuesto el cielo se vacía.
+- **Cada uno con su voz** (18 sonidos nuevos): canto de ballena, bramido, silbos, grito, campanitas y campana de barco.
+- Sólo son para mirar: no dan ni quitan nada, y no tocan la partida.
+- Menú de depuración (Alt+F1) > BICHOS > EN EL CIELO: hace pasar otro cada vez que se pulsa.
+
+**Cómo se probó**: `sky_life_smoke` (nueva: 396 rumbos al azar sin rozar el cristal, un paso entero de cada uno, el Núcleo),
+además de `updates`, `boot`, `progression`, `localization`, `settings`, `loop`, `debug_menu` y `world_fx`. Capturas de día, al
+atardecer y de noche con `tests/tools/sky_life_shots.gd`. Coste mientras pasan: de 2 a 11 draw calls y de 6.000 a 28.000
+triángulos; con el cielo vacío, nada. Sin medir en una Steam Deck ni con gráfica de verdad.
+
+![Las seis criaturas](docs/capturas/criaturas_cielo.jpg)
+
+![En movimiento](docs/capturas/criaturas_cielo.gif)
 
 ## 2026-12-26 · Constelaciones reales, un cañón estelar gigante y el sol pega el doble
 
@@ -282,7 +322,6 @@ espectacular, lo mismo para los demás hechizos, en las manos me refiero").
 - Rayo, Viento, Tierra y Arcano se veían igual a todos los niveles; ahora la mano también lo celebra al mejorarlos.
 
 ![Antes y ahora](docs/capturas/manos_por_nivel.jpg)
-![En el juego](docs/capturas/manos_nivel15.jpg)
 
 **Cómo se probó:** nueva `hand_levels_smoke` (color constante y aura que crece) y las pruebas de niveles, combinaciones, bucle,
 arranque, báculo, Artes y final; capturas en el juego a nivel 7 y 15 de los seis elementos.

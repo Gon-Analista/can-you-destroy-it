@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="SkyVisitorDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/sky_visitor_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://sky_life/models/skyship.glb" id="2_model"]
+[ext_resource type="AudioStream" path="res://audio/sfx/amb_sky_ship_01.ogg" id="3_voice"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"skyship"
+model = ExtResource("2_model")
+scale = 32.0
+weight_day = 0.8
+weight_dusk = 0.6
+weight_night = 0.7
+height = Vector2(75, 115)
+distance = Vector2(125, 185)
+speed = 10.0
+reach = 330.0
+weave = 12.0
+bob = 4.0
+flap_deg = 14.0
+flap_hz = 0.22
+flap_lag = 1.0
+wing_root = 0.24
+glow_day = 0.6
+glow_night = 3.0
+motes = 30
+mote_color = Color(0.6, 0.9, 1.4, 1)
+mote_size = 2.4
+mote_fall = 2.0
+voice_db = -6.0
+voice_every = Vector2(13, 22)
+voice = ExtResource("3_voice")

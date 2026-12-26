@@ -1,12 +1,15 @@
 class_name Lessons
 extends RefCounted
 ## Lecciones sueltas del tutorial: lo que no hace falta saber al salir de la casucha se enseña una
-## sola vez, la primera vez que pasa (rebotar en una capa dura, un elemento nuevo, un Arte).
+## sola vez, la primera vez que pasa (rebotar en una capa dura, un elemento nuevo, un Arte). Alt es
+## un paso del tutorial, y una lección para quien lo terminó antes de que existiera.
 ## Reglas puras; el panel lo pinta `Tutorial`. Lo dado se guarda en `Progression.learned`.
 
 const HARD_LAYER: StringName = &"lesson_hard_layer"
 const ELEMENT: StringName = &"lesson_element"
 const MIX: StringName = &"lesson_mix"
+## Soltar el ratón con Alt. La apunta `FreeMouse` la primera vez que se hace.
+const FREE_MOUSE: StringName = &"lesson_free_mouse"
 ## Una por Arte, con el id de su mejora detrás ("lesson_art_solar_forge").
 const ART_PREFIX: String = "lesson_"
 const ART_UPGRADES: Array[StringName] = [
@@ -48,7 +51,7 @@ static func for_upgrade(prog: Progression, id: StringName, elements: int) -> Arr
 
 ## Todo sabido: al renacer, en el modo demo y al comprarlo todo desde la depuración.
 static func mark_all(prog: Progression) -> void:
-	for key: StringName in [HARD_LAYER, ELEMENT, MIX]:
+	for key: StringName in [HARD_LAYER, ELEMENT, MIX, FREE_MOUSE]:
 		prog.learned[key] = 1
 	for id: StringName in ART_UPGRADES:
 		prog.learned[art_key(id)] = 1

@@ -23,8 +23,6 @@ const C_FIRE := Color("#ff9a3a")
 const DISCOVERY_SFX: AudioStream = preload("res://audio/sfx/sfx_combo_discovered_01.ogg")
 ## Duración del aviso de combinación descubierta (s).
 const DISCOVERY_SEC: float = 2.8
-## Segundos de juego que se enseña "ESC: MENÚ" mientras no se haya abierto nunca el menú.
-const MENU_HINT_SEC: float = 40.0
 ## Cuándo deja de explicarse "[F] RECOGER" (ver `Guidance.prompt_mode`).
 const GUIDE: GuidanceDef = preload("res://data/ui/guidance.tres")
 
@@ -43,8 +41,6 @@ var rune_screen: RuneScreen
 var free_mouse: FreeMouse
 ## Muestra el HUD de juego aunque el ratón no esté capturado (modo demo).
 var force_captured_look: bool = false
-## Ayuda "ESC: MENÚ" la primera vez (el modo demo la quita salvo con `--menu-hint`).
-var show_menu_hint: bool = true
 
 ## Capa del último golpe (la que nombra el título de la esencia).
 var _shown_layer: int = 0
@@ -60,9 +56,6 @@ var _pickup_prompt: Label
 var _pickup_key: KeyHint
 var _fps: Label
 var _shown_fps: int = -1
-## Ayuda "ESC: MENÚ" abajo a la izquierda y cuánto lleva enseñándose.
-var _menu_hint: Label
-var _menu_hint_t: float = 0.0
 var _prompt: Label
 var _crosshair: Crosshair
 var _shown_essence: float = 0.0
@@ -116,11 +109,6 @@ func _ready() -> void:
 	_fps = _label("", SMALL, C_CYAN, HORIZONTAL_ALIGNMENT_RIGHT)
 	_place(_fps, Control.PRESET_TOP_RIGHT, Rect2(-70, 5, 62, UiFonts.LINE))
 	_fps.visible = false
-	_menu_hint = _label(
-		"ESC: MENÚ Y OPCIONES", SMALL, Color(C_TEXT, 0.8), HORIZONTAL_ALIGNMENT_LEFT
-	)
-	_place(_menu_hint, Control.PRESET_BOTTOM_LEFT, Rect2(42, -18, 300, UiFonts.LINE))
-	_menu_hint.visible = false
 	# Las runas inscritas giran alrededor de las llamas de las manos, por encima de la magia HD.
 	_rune_halo = RuneHalo.new()
 	_rune_halo.name = "RuneHalo"
@@ -192,9 +180,6 @@ func _ready() -> void:
 	Events.locale_changed.connect(_relocalize)
 	free_mouse = FreeMouse.new()
 	free_mouse.name = "FreeMouse"
-	var mouse_hint := FreeMouseHint.new()
-	mouse_hint.name = "FreeMouseHint"
-	add_child(mouse_hint)
 	add_child(free_mouse)
 	# El Grimorio, por encima de todo el HUD, y el menú (título y pausa) encima de todo.
 	_grimoire = Grimoire.new()
@@ -233,10 +218,6 @@ func _ready() -> void:
 func set_intro(on: bool) -> void:
 	_loop.intro = on
 	_spell_bar.visible = not on
-
-
-func in_intro() -> bool:
-	return _loop.intro
 
 
 func bind(camera: Camera3D, caster: SpellCaster) -> void:
@@ -300,7 +281,6 @@ func _controls_text() -> String:
 ## Textos fijos del HUD con el idioma nuevo (los que cambian solos se rehacen al actualizarse).
 func _relocalize() -> void:
 	_prompt.text = _controls_text()
-	_menu_hint.text = tr("ESC: MENÚ Y OPCIONES")
 	_discovery_title.text = tr("¡COMBINACIÓN NUEVA!")
 	_set_layer_title(GameState.LAYERS[_shown_layer])
 
@@ -589,7 +569,6 @@ func _process(delta: float) -> void:
 	)
 	_essence.visible = not hide_top
 	_essence_title.visible = not hide_top
-	_update_menu_hint(captured and not menu.is_open(), delta)
 	# Esencia: el número baja rodando y el texto da un golpe de escala y color.
 	if absf(_shown_essence - _target_essence) > 0.01:
 		_shown_essence = lerpf(_shown_essence, float(_target_essence), 1.0 - exp(-delta * 14.0))
@@ -626,21 +605,6 @@ func _process(delta: float) -> void:
 		if fps != _shown_fps:
 			_shown_fps = fps
 			_fps.text = "%d FPS" % fps
-
-
-## "ESC: MENÚ Y OPCIONES" mientras se juega, hasta que se abra el menú por primera vez (o
-## pasen MENU_HINT_SEC de juego en esta sesión). Entra y sale fundiéndose.
-func _update_menu_hint(playing: bool, delta: float) -> void:
-	if not show_menu_hint or Settings.menu_hint_seen or _menu_hint_t >= MENU_HINT_SEC:
-		_menu_hint.visible = false
-		return
-	if playing:
-		_menu_hint_t += delta
-	var a: float = (
-		clampf(_menu_hint_t / 0.6, 0.0, 1.0) * clampf(MENU_HINT_SEC - _menu_hint_t, 0.0, 1.0)
-	)
-	_menu_hint.visible = playing and a > 0.0
-	_menu_hint.modulate.a = a
 
 
 ## El nombre entra grande y con rebote, se queda y se desvanece. Tiempo real: el aviso
