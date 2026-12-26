@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FoeDef" format=3]
+
+[ext_resource type="Resource" path="res://data/defense/critters/golem.tres" id="1_crgol"]
+[ext_resource type="Texture2D" path="res://defense/icons/golem_small.png" id="2_icgol"]
+[ext_resource type="Texture2D" path="res://defense/icons/golem.png" id="3_pogol"]
+[ext_resource type="Script" path="res://data/defs/foe_def.gd" id="4_degol"]
+
+[resource]
+script = ExtResource("4_degol")
+id = &"golem"
+display_name = "Gólem de geoda"
+tip = "Su escudo aguanta mucho. Con el elemento correcto en un combinado, cae antes."
+critter = ExtResource("1_crgol")
+icon = ExtResource("2_icgol")
+portrait = ExtResource("3_pogol")
+hp = 5.0
+control = 0.3
+ward = 3
+ward_day = 13
+speed = 1.6
+scale = 2.5
+damage = 20.0
+attack_sec = 2.6
+reach = 1.3
+swing_sec = 1.0
+weight = 11.0
+first_day = 13
+often = 0.8
+icon_color = Color(0.941176, 0.478431, 0.878431, 1)
+claw_damage = 20.0
+claw_reach = 2.4
+claw_sec = 1.0
+claw_every = 2.2
+claw_push = 18.0

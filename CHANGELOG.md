@@ -2,6 +2,45 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-26 · Seis enemigos nuevos y escudos elementales
+
+**Qué cambia** (pedido del equipo: "haz más variedad de enemigos y que los más avanzados tengan escudos elementales que tienes que
+romper con el elemento correcto").
+
+- **Seis especies nuevas**, modeladas en Blender con su esqueleto, sus animaciones, su voz y su retrato:
+
+| Enemigo | Desde el día | Qué hace |
+|---|---|---|
+| Lobo de niebla | 5 | En manada, suelto por el prado y muy deprisa. Si te ve abajo, va a por ti. |
+| Chamán de hueso | 8 | Dispara desde lejos y **les pone escudos a los demás**. |
+| Medusa de tormenta | 11 | Flota por encima de la muralla, con escudo. |
+| Erizo rodador | 12 | Rueda hecho una bola, con escudo. |
+| Gólem de geoda | 13 | Muy resistente y con el escudo más gordo. |
+| Caballero hueco | 14 | Escudo y, debajo, armadura. |
+
+- **Escudos elementales**: una burbuja del color de su elemento, con el icono encima y un tramo de aro por cada golpe que aguanta.
+  Sólo la rompe ese elemento; lo demás rebota y no quema, ni enfría, ni aturde. Un combinado que lleve el elemento vale por tres
+  golpes, una torreta de ese elemento por medio, y un Arte sirve contra cualquiera. Al
+  romperla, queda aturdido un segundo y los pedazos le quitan hasta un 40 % de la vida.
+- **Se cuentan golpes, no daño**: un elemento recién comprado sirve igual que uno al máximo.
+- **Nunca hay un escudo imposible**: cada día salen de uno a cuatro elementos, siempre entre los que ya tienes. La noche antes se ven
+  en el marcador, para prepararse.
+- **También lo llevan** el ariete (día 9), el trol (día 12) y los jefes desde la Caracolosa, que levantan otro distinto cada vez que
+  pierden un cuarto de la vida.
+
+![Las seis especies nuevas](docs/capturas/horda_nuevos.jpg)
+![Los escudos, cada uno de su elemento](docs/capturas/horda_escudos.jpg)
+![El dragón con su escudo](docs/capturas/horda_escudo_dragon.jpg)
+
+**Cuánto cuesta**, con cincuenta a la vez: 184 llamadas de dibujo (la horda de antes, 181). Los triángulos suben de 608.000 a 984.000 con
+la mezcla más pesada, llena de gólems, medusas y caballeros; en un día normal hay muchos menos. Se mide con `horde_bench.gd --late`.
+
+**Cómo se probó:** casos nuevos en `defense_smoke` (qué elementos salen cada día, lo que rebota, lo que rompe, los combinados, las
+Artes, los jefes y el chamán), los 56 smokes, el paquete exportado, capturas dentro del castillo y días sueltos simulados con el bot.
+Los días 8 a 12, 14 y 15 se ganan; el 13 lo pierde el bot, también con la versión anterior.
+**Pendiente:** que lo juegue una persona. En simulaciones largas y aceleradas, el juego se cerró de golpe alguna vez en el hilo de audio
+del motor (señal 11). La versión anterior falla en el mismo sitio, así que no es de este cambio; falta encontrar la causa.
+
 ## 2026-12-26 · La horda, rehecha: más grande, con voz y con ganas de pegarte
 
 **Qué cambia** (pedido del equipo: "una pasada de calidad a los monstruos, que tengan sonidos, te puedan atacar si te acercas

@@ -36,6 +36,11 @@ const SCRAPS: int = 4
 const SCRAP_SEC: float = 1.3
 ## Hasta dónde empuja al mago la caída del Rey (m).
 const SLAM_R: float = 15.0
+const WARD_UP_SFX: AudioStream = preload("res://audio/sfx/sfx_ward_up_01.ogg")
+const WARD_TAKES: int = 3
+const WARD_SFX: String = "res://audio/sfx/sfx_ward_%s_%02d.ogg"
+## Cada cuánto (s) se recuerda qué elemento rompe el escudo si se le pega con otro.
+const WARD_HINT_SEC: float = 14.0
 const BREATH_TICK: float = 0.25
 ## Meterse a menos de esto (m) del chorro del dragón quema.
 const BREATH_R: float = 2.8
@@ -104,6 +109,14 @@ var _mana_rest: float = 0.0
 ## Cuerpos libres de cada especie.
 var _bodies: Dictionary[CritterDef, Array] = {}
 var _to_build: Array[CritterDef] = []
+## Los elementos de los escudos de hoy.
+var _ward_elements: Array[StringName] = []
+var _ward_next: int = 0
+var _ward_hint_at: float = -INF
+var _ward_ping_at: float = -INF
+var _ward_bounce: AudioStreamRandomizer
+var _ward_break: AudioStreamRandomizer
+var _ward_crack: AudioStreamRandomizer
 
 
 func bind(p_target: HordeTarget, p_fort: Fortress, p_cfg: DefenseConfig, p_run: DefenseRun) -> void:
@@ -176,6 +189,9 @@ func _ready() -> void:
 		s.mesh.visible = false
 		add_child(s.mesh)
 		_scraps.append(s)
+	_ward_bounce = _ward_pool("bounce")
+	_ward_crack = _ward_pool("crack")
+	_ward_break = _ward_pool("break")
 	_breath = FireBreath.new()
 	_breath.name = "FireBreath"
 	add_child(_breath)
@@ -325,6 +341,9 @@ func start_day(day: int, plan: WavePlan) -> void:
 	day_hp = cfg.foe_hp(day)
 	day_damage = pow(cfg.foe_damage_growth, float(day - 1))
 	_order_bodies(day)
+	_ward_elements = FoeWard.elements_for(cfg, day, FoeWard.owned_elements())
+	_ward_next = 0
+	_ward_hint_at = -INF
 	mana_per_weight = float(cfg.day_mana(day)) / maxf(plan.total_weight, 1.0)
 	_mana_rest = 0.0
 	mage_share = 0.0
@@ -338,25 +357,28 @@ func _free_foe() -> Foe:
 	return null
 
 
-func send(def: FoeDef, road: int, at_r: float = FortLayout.SPAWN_R) -> Foe:
+## `group`: los que salen juntos llevan el escudo del mismo elemento (-1 = el que toque).
+func send(def: FoeDef, road: int, at_r: float = FortLayout.SPAWN_R, group: int = -1) -> Foe:
 	var f: Foe = _free_foe()
 	if f == null:
 		return null
 	var at: Vector3 = FortLayout.road_dir(road) * at_r
 	at += FortLayout.road_side(road) * (0.0 if def.is_boss else _rng.randf_range(-2.4, 2.4))
 	f.march(def, road, maxf(1.0, day_hp * def.hp), at)
+	ward_up(f, group)
 	if def.is_boss:
 		cries.play(f, FoeVoices.Kind.CALL, true)
 	return f
 
 
 ## Sale suelto, de entre los árboles, mirando al castillo desde `angle`.
-func send_stray(def: FoeDef, road: int, angle: float) -> Foe:
+func send_stray(def: FoeDef, road: int, angle: float, group: int = -1) -> Foe:
 	var f: Foe = _free_foe()
 	if f == null:
 		return null
 	var at := Vector3(sin(angle), 0.0, cos(angle)) * _rng.randf_range(STRAY_R.x, STRAY_R.y)
 	f.march(def, road, maxf(1.0, day_hp * def.hp), at, true)
+	ward_up(f, group)
 	return f
 
 
@@ -461,6 +483,96 @@ func _tick_scraps(delta: float) -> void:
 		if s.t >= 1.0:
 			s.t = -1.0
 			s.mesh.visible = false
+
+
+# --- Los escudos ----------------------------------------------------------------------------
+
+
+func _ward_pool(kind: String) -> AudioStreamRandomizer:
+	var takes: Array[AudioStream] = []
+	for i: int in WARD_TAKES:
+		takes.append(load(WARD_SFX % [kind, i + 1]) as AudioStream)
+	return SoundTakes.pool(takes, 1.08, 1.0)
+
+
+## Los elementos de los escudos de hoy (para el marcador y los tests).
+func ward_elements() -> Array[StringName]:
+	return _ward_elements
+
+
+## El escudo de `f`, si su papel lo lleva a estas alturas. `group` decide de qué elemento.
+func ward_up(f: Foe, group: int = -1) -> void:
+	if run and f.foe.ward > 0 and run.day >= f.foe.ward_day:
+		_give_ward(f, f.foe.ward, group)
+
+
+func _give_ward(f: Foe, hits: int, group: int = -1) -> void:
+	if _ward_elements.is_empty():
+		_ward_elements = FoeWard.elements_for(cfg, run.day, FoeWard.owned_elements())
+	if group < 0:
+		group = _ward_next
+		_ward_next += 1
+	f.ward.wrap(f, _ward_elements[group % _ward_elements.size()], hits)
+
+
+## El que más falta le hace un escudo cerca del chamán `f`: el que más pesa de los que no llevan.
+func ward_friend(f: Foe) -> Foe:
+	var best: Foe = null
+	for o: Foe in _alive:
+		if o == f or not o.is_alive() or o.ward.is_up() or o.foe.is_boss or o.foe.bless_sec > 0.0:
+			continue
+		if o.global_position.distance_to(f.global_position) > cfg.bless_radius:
+			continue
+		if best == null or o.foe.weight > best.foe.weight:
+			best = o
+	return best
+
+
+## El chamán descarga: un rayo del báculo a uno de los suyos, y ya lleva escudo.
+func bless(f: Foe) -> void:
+	var pal: Foe = ward_friend(f)
+	if pal == null:
+		return
+	_give_ward(pal, f.foe.bless_ward)
+	var col: Color = FoeWard.element_def(pal.ward.element).color
+	target.draw_bolt(f.shell.sling_at(), pal.center(), 0.16, col * 1.8, 0.4)
+	if pal.center().distance_to(_player_pos) < FoeVoices.FAR:
+		AudioDirector.play_sfx(WARD_UP_SFX, -8.0, _rng.randf_range(0.95, 1.08))
+
+
+## Lo que le quita a `f` que le revienten el escudo encima (a un jefe, casi nada).
+func shatter(f: Foe, castle: bool) -> float:
+	var dmg: float = minf(f.max_hp * cfg.ward_break_share * f.foe.control, f.hp - 1.0)
+	tally(maxf(dmg, 0.0), castle)
+	return maxf(dmg, 0.0)
+
+
+## Le han dado al escudo de `f`: suena, se ve y, si era con otro elemento, se avisa de cuál toca.
+func ward_struck(f: Foe, what: FoeWard.Result, castle: bool) -> void:
+	var broke: bool = what == FoeWard.Result.BROKEN
+	if castle and not broke:
+		return
+	if broke:
+		var el: ElementDef = FoeWard.element_def(f.ward.element)
+		el.ensure_levels()
+		AudioDirector.play_sfx(_ward_break, -3.0 if f.foe.is_boss else -7.0)
+		_hd.play(f.center(), Vector3.UP, el.tiers[4], false, true, 0.7 * sqrt(f.foe.scale))
+		ScreenDistortion.shock(f.center(), 3.0 + f.body_radius() * 2.0, 0.35, 0.4)
+		_shake(0.3 if f.foe.is_boss else 0.1)
+	elif _now - _ward_ping_at > 0.07:
+		_ward_ping_at = _now
+		AudioDirector.play_sfx(
+			_ward_crack if what == FoeWard.Result.CRACKED else _ward_bounce, -8.0
+		)
+	if castle:
+		return
+	if what != FoeWard.Result.BOUNCED:
+		GameState.reserve.refund(cfg.ward_refund)
+	elif _now - _ward_hint_at > WARD_HINT_SEC:
+		_ward_hint_at = _now
+		var need: ElementDef = FoeWard.element_def(f.ward.element)
+		var text: String = tr("ESE ESCUDO SÓLO LO ROMPE: %s  ·  Q / E CAMBIAN DE ELEMENTO")
+		Events.hint.emit(text % tr(need.display_name).to_upper(), need.color)
 
 
 func on_killed(f: Foe) -> void:
@@ -757,7 +869,8 @@ func _explode(f: Foe, at: Vector3) -> void:
 			day_hp * BOMB_TO_FOES, Critter.Flavor.FIRE, &"spark", true, o.center() - at, f.by_castle
 		)
 		count_damage(got)
-		Events.crystal_burned.emit(got, o.center() + Vector3.UP * 0.4)
+		if got > 0:
+			Events.crystal_burned.emit(got, o.center() + Vector3.UP * 0.4)
 
 
 ## El impacto de una torreta o de una runa del castillo.

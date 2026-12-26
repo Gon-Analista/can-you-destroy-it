@@ -123,6 +123,7 @@ func receive_hit(hit: SpellHit) -> void:
 		# Un golpe suelto es para uno: el que tiene más encima.
 		caught.resize(1)
 	var first: bool = true
+	var ward_hits: float = 1.0 if hit.recipe == null or hit.minor else config.ward_combo_hits
 	for foe: Foe in caught:
 		var d: float = maxf(0.0, foe.center().distance_to(hit.position) - foe.body_radius())
 		var k: float = (
@@ -131,12 +132,23 @@ func receive_hit(hit: SpellHit) -> void:
 		var push: Vector3 = foe.global_position - hit.position
 		if hit.recipe == null or push.length_squared() < 0.04:
 			push = hit.direction
-		var got: int = foe.hurt(float(full) * k, flavor, hit.element, hit.by_player, push)
+		var shielded: bool = foe.ward.is_up()
+		var element: StringName = FoeWard.key_of(hit, foe.ward.element) if shielded else hit.element
+		var got: int = foe.hurt(
+			float(full) * k, flavor, element, hit.by_player, push, false, ward_hits
+		)
 		dealt += got
+		if shielded and foe.ward.is_up():
+			# Lo ha parado el escudo: ni número ni castigo.
+			if first:
+				var cracked: bool = element == foe.ward.element
+				hit.ward = SpellHit.Ward.CRACKED if cracked else SpellHit.Ward.BOUNCED
+			first = false
+			continue
 		_afflict(foe, hit, float(full) * k, push)
 		if first:
 			hit.damage = maxi(got, 1)
-		else:
+		elif got > 0:
 			Events.crystal_burned.emit(got, foe.center() + Vector3.UP * 0.4)
 		first = false
 	if not caught.is_empty():
@@ -264,7 +276,8 @@ func _echo_lands(foe: Foe, life: int, full: int) -> void:
 	)
 	dealt += got
 	_arcs.strike(foe.center(), Vector3.UP, 0.5, ARC_COLORS[1])
-	Events.crystal_burned.emit(got, foe.center() + Vector3.UP * 0.4)
+	if got > 0:
+		Events.crystal_burned.emit(got, foe.center() + Vector3.UP * 0.4)
 
 
 # --- Lo que se ve y se oye ------------------------------------------------------------------
@@ -337,16 +350,18 @@ func resonance_pulse(hit: SpellHit) -> void:
 				float(hit.damage) * 0.4, Critter.Flavor.ARCANE, &"arcane", true, Vector3.UP
 			)
 			dealt += got
-			Events.crystal_burned.emit(got, foe.center() + Vector3.UP * 0.4)
+			if got > 0:
+				Events.crystal_burned.emit(got, foe.center() + Vector3.UP * 0.4)
 
 
-## Lo que excavaría en el cristal, aquí muerde a la horda que haya en ese punto.
+## Lo que excavaría en el cristal, aquí muerde a la horda que haya en ese punto. Así pegan las
+## Artes entre golpe y golpe: valen contra cualquier escudo.
 func dig(
 	at: Vector3, _normal: Vector3, damage: float, combo: bool, size: float = 1.0, _level: int = 1
 ) -> float:
 	var total: float = 0.0
 	for foe: Foe in horde.foes_near(at, (2.2 if combo else 1.0) * size):
-		total += foe.hurt(damage, Critter.Flavor.GOO, &"", true, Vector3.UP)
+		total += foe.hurt(damage, Critter.Flavor.GOO, FoeWard.ANY, true, Vector3.UP)
 	dealt += total
 	return total
 

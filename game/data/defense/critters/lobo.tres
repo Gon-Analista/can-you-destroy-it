@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CritterDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/critter_def.gd" id="1_cdef"]
+[ext_resource type="PackedScene" path="res://defense/models/horde/lobo.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_cdef")
+id = &"lobo"
+display_name = "Lobo de niebla"
+model = ExtResource("2_model")
+shape = 3
+gait = 1
+size = 1.0
+body_color = Color(0.3725, 0.451, 0.5882, 1)
+belly_color = Color(0.7647, 0.8235, 0.8863, 1)
+accent_color = Color(0.1843, 0.2275, 0.3608, 1)
+goo_color = Color(0.6235, 0.7686, 0.9098, 1)
+cheek_color = Color(0.851, 0.5412, 0.6275, 1)
+iris_color = Color(1, 0.8235, 0.2275, 1)
+eye_radius = 0.075
+pupil_ratio = 0.4
+lid_open_deg = 30.0
+lid_tilt_deg = -20.0
+hop_height = 0.3
+voice_pitch = 0.8
+chunks = 8
+drops_tooth = true
+drops_bone = true

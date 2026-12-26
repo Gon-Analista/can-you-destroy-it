@@ -31,10 +31,24 @@ enum Attack { MELEE, SPIT, BLAST, FLY, SLAM, THROW, BREATH }
 @export_range(0.0, 1.0) var control: float = 1.0
 @export var is_boss: bool = false
 
+@export_group("Escudo elemental")
+## Golpes del elemento correcto que aguanta su escudo (0 = no lleva). Un combinado que lo contenga
+## vale por varios (`DefenseConfig.ward_combo_hits`); lo demás rebota.
+@export var ward: int = 0
+## Día desde el que sale con él.
+@export var ward_day: int = 1
+## Lo vuelve a levantar, de otro elemento, cada vez que pierde un cuarto de vida (jefes).
+@export var ward_again: bool = false
+## Cada cuántos segundos le pone un escudo a uno de los suyos (0 = no sabe) y de cuántos golpes.
+@export var bless_sec: float = 0.0
+@export var bless_ward: int = 2
+
 @export_group("Marcha")
 @export var speed: float = 3.0
 ## Escala del bicho sobre su tamaño de siempre.
 @export var scale: float = 1.0
+## Nunca va por el camino: sale siempre suelto, del bosque.
+@export var prowls: bool = false
 
 @export_group("Ataque")
 @export var damage: float = 5.0

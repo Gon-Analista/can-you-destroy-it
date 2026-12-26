@@ -148,6 +148,9 @@ class Pose:
         self.scl[name] = self.scl[name] * (x, x if y is None else y, x if z is None else z)
         return self
 
+    def both_grow(self, name, k):
+        return self.grow(name + "R", k).grow(name + "L", k)
+
     def world(self, name):
         p = self.s.parent[name]
         if p is None:

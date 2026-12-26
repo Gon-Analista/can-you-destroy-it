@@ -7,6 +7,8 @@
 "foe_mage": -12.0,
 "foe_step": -24.0,
 "foe_stomp": -13.0,
+"ward": -15.0,
+"ward_break": -10.0,
 "amb_arcane_charge_loop": -10.9,
 "amb_autocast_crackle_loop": -21.7,
 "amb_bird_trill_01": -17.8,

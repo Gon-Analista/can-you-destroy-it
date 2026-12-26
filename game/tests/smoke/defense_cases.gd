@@ -14,6 +14,7 @@ func run() -> bool:
 	_check_run()
 	_check_dreams()
 	_check_models()
+	_check_ward_days()
 	_check_save()
 	await _open()
 	await _check_lesson()
@@ -23,6 +24,8 @@ func run() -> bool:
 	await _check_lean()
 	_check_roles()
 	_check_armor()
+	_check_wards()
+	_check_shaman()
 	_check_king()
 	_check_snail()
 	_check_dragon()
@@ -477,6 +480,118 @@ func _check_armor() -> void:
 	f.hp = f.max_hp
 	_hit(f, f.armor * 0.5 + 0.1, &"arcane")
 	_check(f.armor <= 0.0 and not f.shell.armor.visible, "y al romperse, se le cae")
+
+
+## Los escudos de cada día: siempre los mismos, y nunca de un elemento que el mago no tenga.
+func _check_ward_days() -> void:
+	var seen: Dictionary[StringName, bool] = {}
+	var one: Array[StringName] = [&"spark"]
+	var some: Array[StringName] = [&"spark", &"frost", &"wind"]
+	var all: Array[StringName] = []
+	for el: ElementDef in SpellCaster.ELEMENTS:
+		all.append(el.id)
+	for day: int in range(1, 31):
+		_check(FoeWard.elements_for(CFG, day, one) == one, "con sólo Chispa, sólo Chispa")
+		for id: StringName in FoeWard.elements_for(CFG, day, some):
+			_check(some.has(id), "día %d: ningún escudo sin su elemento" % day)
+		var list: Array[StringName] = FoeWard.elements_for(CFG, day, all)
+		_check(list == FoeWard.elements_for(CFG, day, all), "día %d: siempre los mismos" % day)
+		_check(list.size() == CFG.ward_kinds(day), "día %d: los que tocan" % day)
+		if day <= CFG.last_day:
+			for id: StringName in list:
+				seen[id] = true
+	_check(seen.size() == all.size(), "en quince días salen los seis elementos")
+	_check(not WavePlan.build(CFG, 5).has_wards(CFG), "los primeros días, sin escudos")
+	_check(WavePlan.build(CFG, 8).has_wards(CFG), "y luego sí")
+
+
+## El escudo: lo que no es su elemento rebota (ni daño ni castigo), el suyo lo rompe a golpes, da
+## igual lo que pegue, y un combinado que lo lleve vale por varios.
+func _check_wards() -> void:
+	var f: Foe = _start(&"trol", 60.0)
+	_check(not f.ward.is_up(), "los primeros días el trol va sin escudo")
+	f.ward.wrap(f, &"frost", 4)
+	_check(f.ward.is_up() and f.ward.visible, "el escudo se levanta")
+	_check(_hit(f, 50.0) == 0 and f.hp == f.max_hp, "otro elemento rebota")
+	_check(f.ward.left == 4.0, "sin gastarlo")
+	f.stun(1.0)
+	f.burn(5.0, 1.0)
+	_check(f._stun_t <= 0.0 and f._burn_t <= 0.0, "y no hay castigo que valga")
+	_hit(f, 0.1, &"frost")
+	_check(f.ward.left == 3.0, "cada golpe del suyo cuenta uno, por flojo que sea")
+	_game.fort.smite(f, 5.0, Critter.Flavor.FROST, &"frost", Vector3.UP)
+	_check(f.ward.left == 3.0 - CFG.ward_castle_hits, "una torreta ayuda menos")
+	_hit(f, 1.0, &"frost")
+	_hit(f, 1.0, &"frost")
+	_check(f.ward.is_up() and f.hp == f.max_hp, "mientras aguanta, no pasa nada")
+	_check(_hit(f, 3.0, &"frost") > 0, "el golpe que lo rompe ya duele")
+	_check(not f.ward.is_up() and not f.ward.visible and f._stun_t > 0.0, "y lo deja aturdido")
+	_check(f.hp < f.max_hp * (1.0 - CFG.ward_break_share * f.foe.control), "y los pedazos duelen")
+	_check(_hit(f, 3.0) > 0, "sin escudo, vale todo")
+	# Por el camino de los hechizos: un combinado que lleva el elemento, y uno que no.
+	f = _start(&"trol", 60.0)
+	f.ward.wrap(f, &"frost", 6)
+	_shoot(f, _recipe_with(&"frost", &""))
+	_check(f.ward.left == 6.0 - CFG.ward_combo_hits, "un combinado con Escarcha vale por varios")
+	var other := _shoot(f, _recipe_with(&"spark", &"frost"))
+	_check(f.ward.left == 6.0 - CFG.ward_combo_hits, "uno sin ella, rebota")
+	_check(other.ward == SpellHit.Ward.BOUNCED, "y se dice")
+	_game.target.dig(f.center(), Vector3.UP, 1.0, true)
+	_check(f.ward.left == 5.0 - CFG.ward_combo_hits, "las Artes valen contra cualquiera")
+	f.expire(Critter.Flavor.ARCANE)
+	_check(not f.ward.is_up(), "al reventar se va el escudo")
+	# Los jefes lo vuelven a levantar, de otro elemento.
+	var boss: Foe = _start(&"dragon", 60.0)
+	_check(not boss.ward.is_up(), "antes de su día, tampoco los jefes")
+	_game.run.day = CFG.last_day
+	for id: StringName in [&"awaken_frost", &"awaken_bolt", &"awaken_earth"]:
+		GameState.progression.upgrade_levels[id] = 1
+	_game.horde.start_day(CFG.last_day, WavePlan.build(CFG, CFG.last_day))
+	_hit(boss, boss.max_hp * 0.3 + boss.armor)
+	_check(boss.ward.is_up(), "un jefe herido levanta escudo")
+	var was: StringName = boss.ward.element
+	_hit(boss, 1.0, FoeWard.ANY)
+	boss.ward.drop()
+	_hit(boss, boss.max_hp * 0.3)
+	_check(boss.ward.is_up() and boss.ward.element != was, "y el siguiente es de otro elemento")
+	for id: StringName in [&"awaken_frost", &"awaken_bolt", &"awaken_earth"]:
+		GameState.progression.upgrade_levels.erase(id)
+	_game.horde.clear(false)
+
+
+## Un combinado de dos manos que lleva `has` y no `without`.
+func _recipe_with(has: StringName, without: StringName) -> SpellRecipe:
+	for r: SpellRecipe in SpellCaster.RECIPES:
+		if r.elements.size() == 2 and r.elements.has(has) and not r.elements.has(without):
+			return r
+	return null
+
+
+func _shoot(f: Foe, recipe: SpellRecipe) -> SpellHit:
+	var hit := SpellHit.new()
+	hit.recipe = recipe
+	hit.tier = recipe.tier
+	hit.element = recipe.elements[0]
+	hit.damage = 3
+	hit.position = f.center()
+	hit.normal = Vector3.UP
+	_game.target.receive_hit(hit)
+	return hit
+
+
+## El chamán escuda a los de al lado mientras viva.
+func _check_shaman() -> void:
+	var priest: Foe = _start(&"chaman", 60.0)
+	var pal: Foe = _game.horde.send(CFG.foe(&"grumo"), 0, 62.0)
+	_game._player.global_position = FortLayout.WAKE
+	_check(not pal.ward.is_up(), "sin escudo de salida")
+	for i: int in 30 * 8:
+		_pass(STEP)
+		if pal.ward.is_up():
+			break
+	_check(pal.ward.is_up() and not priest.ward.is_up(), "el chamán escuda a los suyos")
+	_check(pal.ward.element == &"spark", "con un elemento que el mago tiene")
+	_game.horde.clear(false)
 
 
 func _boss_help(f: Foe) -> void:

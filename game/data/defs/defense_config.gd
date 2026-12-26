@@ -85,6 +85,21 @@ extends Resource
 @export var bolt_reach: float = 7.0
 @export var arcane_share: float = 0.35
 
+@export_group("Los escudos elementales")
+## De cuántos elementos distintos son los escudos de cada día (con dos manos se llevan dos).
+@export var ward_kinds_by_day: PackedInt32Array = PackedInt32Array()
+## Por cuántos golpes vale un combinado que lleve el elemento, y uno de las torretas.
+@export var ward_combo_hits: float = 3.0
+@export var ward_castle_hits: float = 0.5
+## Al romperse, el bicho se queda aturdido.
+@export var ward_stun_sec: float = 1.0
+## Y los pedazos le quitan esta parte de su vida (a los de mucho `control`; a un jefe, menos).
+@export_range(0.0, 1.0) var ward_break_share: float = 0.4
+## Reserva que devuelve cada golpe acertado del mago en un escudo.
+@export var ward_refund: float = 2.0
+## Hasta dónde llega el chamán para escudar a los suyos (m).
+@export var bless_radius: float = 22.0
+
 @export_group("El mago")
 ## Contra la horda sus hechizos pegan esto de más: la defensa es él; el castillo sólo ayuda.
 @export var mage_power: float = 1.3
@@ -122,6 +137,12 @@ func waves(day: int) -> int:
 
 func roads(day: int) -> int:
 	return roads_by_day[clampi(day, 1, roads_by_day.size()) - 1]
+
+
+func ward_kinds(day: int) -> int:
+	if ward_kinds_by_day.is_empty():
+		return 1
+	return ward_kinds_by_day[clampi(day, 1, ward_kinds_by_day.size()) - 1]
 
 
 func stray_share(day: int) -> float:

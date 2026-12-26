@@ -2,6 +2,9 @@ class_name SpellHit
 extends RefCounted
 ## Datos de un impacto contra el Cristal Madre.
 
+## Contra un escudo elemental de la horda (`FoeWard`): no había, rebotó o lo agrietó.
+enum Ward { NONE, BOUNCED, CRACKED }
+
 var position: Vector3
 var normal: Vector3
 var damage: int
@@ -25,6 +28,8 @@ var layer: int = 0
 ## Tamaño del hechizo (mejora de Tamaño): crece al salir de la mano y agranda el impacto, el
 ## cráter, la quemadura, la zona helada y los fragmentos. 1 = el de siempre.
 var size: float = 1.0
+## Qué hizo contra el escudo de la horda que lo paró (lo pone `HordeTarget`; no hizo daño).
+var ward: Ward = Ward.NONE
 ## Dirección de vuelo al llegar (las lanzas perforan por ella).
 var direction: Vector3 = Vector3.FORWARD
 ## Golpe menor de un hechizo múltiple (lluvia, haz): sin pausa de impacto ni destello global.

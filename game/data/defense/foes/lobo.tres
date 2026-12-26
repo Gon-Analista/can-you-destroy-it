@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="FoeDef" format=3]
+
+[ext_resource type="Resource" path="res://data/defense/critters/lobo.tres" id="1_crlob"]
+[ext_resource type="Texture2D" path="res://defense/icons/lobo_small.png" id="2_iclob"]
+[ext_resource type="Texture2D" path="res://defense/icons/lobo.png" id="3_polob"]
+[ext_resource type="Script" path="res://data/defs/foe_def.gd" id="4_delob"]
+
+[resource]
+script = ExtResource("4_delob")
+id = &"lobo"
+display_name = "Lobo de niebla"
+tip = "Vienen en manada, sueltos y muy deprisa. Si te ven abajo, van a por ti."
+critter = ExtResource("1_crlob")
+icon = ExtResource("2_iclob")
+portrait = ExtResource("3_polob")
+hp = 0.8
+speed = 5.6
+scale = 1.5
+prowls = true
+damage = 4.5
+attack_sec = 1.1
+weight = 2.2
+first_day = 5
+often = 1.6
+icon_color = Color(0.560784, 0.658824, 0.847059, 1)
+claw_damage = 11.0
+claw_reach = 2.0
+claw_sec = 0.6
+claw_every = 1.5
+claw_push = 8.0
