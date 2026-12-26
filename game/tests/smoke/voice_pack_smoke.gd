@@ -38,7 +38,9 @@ func _run() -> void:
 		var start: int = Time.get_ticks_msec()
 		_check(await _download(), "la publicada baja entera")
 		print("  en %.1f s" % (float(Time.get_ticks_msec() - start) / 1000.0))
-		for file: String in ["voice_ear.gdextension", "modelo-es/am/final.mdl"]:
+		for file: String in [
+			"voice_ear.gdextension", "modelo-es/am/final.mdl", "modelo-en/am/final.mdl"
+		]:
 			_check(FileAccess.file_exists(home.path_join(file)), file)
 		_check(DirAccess.get_files_at(base).is_empty(), "sin restos")
 	_pack.call(&"_remove", base)
