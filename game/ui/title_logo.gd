@@ -1,18 +1,20 @@
 class_name TitleLogo
 extends Control
-## Logo de la pantalla de título: "CAN YOU" / "DESTROY IT" letra a letra (ondulan a saltos, como
-## pixel art, con un brillo que las recorre) y un "?" gigante de cristal que flota con destellos.
+## Logo de la pantalla de título: "CAN YOU" / "DESTROY IT" tallado letra a letra (ondulan a saltos,
+## como pixel art, y un brillo las recorre) sobre astillas de cristal, y un "?" gigante de hielo que
+## flota con destellos. Las piezas las dibuja `tools/title_art.py` (`TitleLogoPieces`).
 ## El "?" se puede golpear con el ratón: se agrieta con un tintineo, tiembla, suelta esquirlas y
 ## protesta; al quinto golpe estalla, se vuelve "!" un momento y se vuelve a formar.
-## Debajo, eslóganes graciosos que se escriben solos y van cambiando.
+## Abajo, eslóganes graciosos que se escriben solos y van cambiando.
 
-## El logotipo va con Pixelify Sans; la frase de debajo, con la fuente del resto de la interfaz.
-const FONT_LOGO: FontFile = UiFonts.LOGO
-## Tamaños del logotipo: múltiplos de los 11 px de Pixelify Sans, para que cada píxel de la letra
-## ocupe 2, 3 o 7 píxeles enteros (a 16 y 32 salían píxeles desiguales y la C parecía una O).
-const SIZE_SMALL: int = 22
-const SIZE_BIG: int = 33
-const SIZE_Q: int = 77
+const SHINE: Shader = preload("res://ui/title_logo.gdshader")
+## Esquina del logotipo y sitio de los eslóganes (sobre la línea de la versión).
+const AT := Vector2(18, 12)
+const TAG_AT := Vector2(24, 322)
+## Lo que tarda el brillo en volver a pasar, en píxeles que recorre.
+const SWEEP_LOOP: float = 900.0
+const SWEEP_SPEED: float = 260.0
+const OUCH_SEC: float = 2.2
 const HIT_SFX: Array[AudioStream] = [
 	preload("res://audio/sfx/sfx_crystal_hit_04.ogg"),
 	preload("res://audio/sfx/sfx_crystal_hit_05.ogg"),
@@ -21,13 +23,9 @@ const HIT_SFX: Array[AudioStream] = [
 ]
 const SHATTER_SFX: AudioStream = preload("res://audio/sfx/sfx_crystal_surge_01.ogg")
 const C_BG := Color("#14183a")
-const C_SHADOW := Color("#24184f")
-const C_GOLD := Color("#ffd27a")
-const C_GOLD_DARK := Color("#d8a23a")
-const C_SHINE := Color("#fff4d6")
-const C_CYAN := Color("#a5dae5")
 const C_ICE := Color("#c9f6ff")
 const C_ICE_DARK := Color("#458fb8")
+const C_CYAN := Color("#a5dae5")
 const C_PINK := Color("#ff7ad9")
 # i18n
 const TAGLINES: PackedStringArray = [
@@ -45,11 +43,9 @@ const OUCH: PackedStringArray = [
 ]
 const HITS_TO_SHATTER: int = 5
 
-var _small: Array[Label] = []
-var _big: Array[Label] = []
-var _q: Label
-var _q_shadow: Label
 var _tag: Label
+var _ouch: Label
+var _ouch_t: float = 0.0
 var _q_rect: Rect2
 var _t: float = 0.0
 var _tag_index: int = 0
@@ -69,58 +65,27 @@ func _ready() -> void:
 	_rng.randomize()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_PASS
-	# Medidas para centrar el bloque: "DESTROY IT" + "?" grande a su derecha.
-	var big_text: String = "DESTROY IT"
-	var big_w: float = (
-		FONT_LOGO.get_string_size(big_text, HORIZONTAL_ALIGNMENT_LEFT, -1, SIZE_BIG).x
-	)
-	var q_w: float = FONT_LOGO.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1, SIZE_Q).x
-	var x0: float = roundf((640.0 - big_w - q_w - 6.0) * 0.5)
-	var x: float = x0
-	for ch: String in big_text:
-		var l: Label = _letter(ch, SIZE_BIG, C_GOLD)
-		l.position = Vector2(x, 54)
-		_big.append(l)
-		x += FONT_LOGO.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, SIZE_BIG).x
-	var small_text: String = "CAN YOU"
-	var sx: float = x0 + 2.0
-	for ch: String in small_text:
-		var l: Label = _letter(ch, SIZE_SMALL, C_CYAN)
-		l.position = Vector2(sx, 33)
-		_small.append(l)
-		sx += FONT_LOGO.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, SIZE_SMALL).x
-	_q_shadow = _letter("?", SIZE_Q, C_ICE_DARK)
-	_q = _letter("?", SIZE_Q, C_ICE)
-	_q.position = Vector2(x + 6.0, 16)
-	_q_shadow.position = _q.position + Vector2(3, 3)
-	_q_rect = Rect2(_q.position + Vector2(4, 10), Vector2(q_w - 8, 70))
-	_tag = Label.new()
-	_tag.add_theme_font_override(&"font", UiFonts.BOLD)
-	_tag.add_theme_font_size_override(&"font_size", UiFonts.SMALL)
-	_tag.add_theme_color_override(&"font_color", C_CYAN)
-	UiFonts.outline(_tag, C_BG)
-	_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tag.position = Vector2(0, 112)
-	_tag.size = Vector2(640, UiFonts.LINE)
-	add_child(_tag)
+	var shine := ShaderMaterial.new()
+	shine.shader = SHINE
+	material = shine
+	var from: Rect2i = TitleLogoPieces.QUESTION[0][0]
+	var to: Vector2i = TitleLogoPieces.QUESTION[0][1]
+	_q_rect = Rect2(AT + Vector2(to), Vector2(from.size))
+	_tag = _line(TAG_AT, C_CYAN)
+	_ouch = _line(_q_rect.position + Vector2(_q_rect.size.x + 8, 8), C_PINK)
+	_ouch.visible = false
 	_tag_index = _rng.randi() % TAGLINES.size()
 	_set_tag(tr(TAGLINES[_tag_index]))
 
 
-func _letter(ch: String, size_px: int, col: Color) -> Label:
+func _line(at: Vector2, col: Color) -> Label:
 	var l := Label.new()
-	l.text = ch
-	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	l.add_theme_font_override(&"font", FONT_LOGO)
-	l.add_theme_font_size_override(&"font_size", size_px)
+	l.add_theme_font_override(&"font", UiFonts.BOLD)
+	l.add_theme_font_size_override(&"font_size", UiFonts.SMALL)
 	l.add_theme_color_override(&"font_color", col)
-	l.add_theme_color_override(&"font_shadow_color", C_BG if size_px < 64 else Color(0, 0, 0, 0))
-	l.add_theme_constant_override(&"shadow_offset_x", 2)
-	l.add_theme_constant_override(&"shadow_offset_y", 2)
-	l.add_theme_color_override(&"font_outline_color", C_SHADOW)
-	l.add_theme_constant_override(&"outline_size", 2)
+	UiFonts.outline(l, C_BG)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.position = at
 	add_child(l)
 	return l
 
@@ -128,7 +93,6 @@ func _letter(ch: String, size_px: int, col: Color) -> Label:
 ## Vuelve a escribir la frase con el idioma nuevo.
 func relocalize() -> void:
 	_set_tag(tr(TAGLINES[_tag_index]))
-	_tag.add_theme_color_override(&"font_color", C_CYAN)
 
 
 func _set_tag(text: String) -> void:
@@ -162,13 +126,10 @@ func _hit_question() -> void:
 		_shattered_t = 2.6
 		_burst(_q_rect.get_center(), 60)
 		AudioDirector.play_sfx(SHATTER_SFX, -4.0, 1.3)
-		_q.text = "!"
-		_q_shadow.text = "!"
-		_q.add_theme_color_override(&"font_color", C_GOLD)
-		_q_shadow.add_theme_color_override(&"font_color", C_GOLD_DARK)
 		_cracks.clear()
-	_set_tag(tr(OUCH[mini(_hits, OUCH.size()) - 1]))
-	_tag.add_theme_color_override(&"font_color", C_PINK)
+	_ouch.text = tr(OUCH[mini(_hits, OUCH.size()) - 1])
+	_ouch.visible = true
+	_ouch_t = OUCH_SEC
 
 
 func _add_crack() -> void:
@@ -200,43 +161,23 @@ func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
 	_t += delta
-	var step: float = floor(_t * 8.0) / 8.0
-	# Letras que ondulan a saltos y un brillo que las recorre cada pocos segundos.
-	var shine: int = int(fmod(_t * 6.0, 26.0))
-	for i: int in _big.size():
-		var l: Label = _big[i]
-		l.position.y = 54 + roundi(sin(step * 3.0 + i * 0.55) * 2.0)
-		l.add_theme_color_override(
-			&"font_color", C_SHINE if i == shine or i == shine - 1 else C_GOLD
-		)
-	for i: int in _small.size():
-		_small[i].position.y = 36 + roundi(sin(step * 3.0 + i * 0.7 + 1.5) * 1.0)
-	# El "?" flota, tiembla al golpearlo y respira su color de cristal.
+	var shine := material as ShaderMaterial
+	shine.set_shader_parameter(&"sweep", fmod(_t * SWEEP_SPEED, SWEEP_LOOP) - 60.0)
 	_shake = maxf(0.0, _shake - delta * 4.0)
-	var bob: float = roundf(sin(step * 1.6) * 3.0)
-	var sh: float = roundf(sin(_t * 70.0) * 3.0 * _shake)
-	_q.position = Vector2(_q_rect.position.x - 4 + sh, 16 + bob)
-	_q_shadow.position = _q.position + Vector2(3, 3)
+	_ouch_t -= delta
+	if _ouch_t <= 0.0:
+		_ouch.visible = false
 	if _shattered_t > 0.0:
 		_shattered_t -= delta
 		if _shattered_t <= 0.0:
 			_hits = 0
-			_q.text = "?"
-			_q_shadow.text = "?"
-			_q.add_theme_color_override(&"font_color", C_ICE)
-			_q_shadow.add_theme_color_override(&"font_color", C_ICE_DARK)
 			_burst(_q_rect.get_center(), 24)
-	else:
-		_q.add_theme_color_override(
-			&"font_color", C_ICE.lerp(Color.WHITE, 0.25 + 0.25 * sin(step * 2.0))
-		)
 	# Eslogan que se escribe solo; cambia cada pocos segundos.
 	_tag_t += delta
 	_tag.visible_ratio = clampf(_tag_t * 1.6, 0.0, 1.0)
 	if _tag_t > 5.5:
 		_tag_index = (_tag_index + 1) % TAGLINES.size()
 		_set_tag(tr(TAGLINES[_tag_index]))
-		_tag.add_theme_color_override(&"font_color", C_CYAN)
 	_update_particles(delta)
 	queue_redraw()
 
@@ -256,7 +197,39 @@ func _update_particles(delta: float) -> void:
 		i += 1
 
 
+## Dibuja el logotipo quieto en otra pantalla (la de carga), con la esquina en `at`.
+static func draw_still(ci: CanvasItem, at: Vector2) -> void:
+	var groups: Array[Array] = [
+		TitleLogoPieces.BACK, TitleLogoPieces.SMALL, TitleLogoPieces.BIG, TitleLogoPieces.QUESTION
+	]
+	for group: Array[Array] in groups:
+		for piece: Array in group:
+			draw_piece(ci, piece, at)
+
+
+static func draw_piece(ci: CanvasItem, piece: Array, at: Vector2) -> void:
+	var from: Rect2i = piece[0]
+	var to: Vector2i = piece[1]
+	ci.draw_texture_rect_region(
+		TitleLogoPieces.SHEET, Rect2(at + Vector2(to), Vector2(from.size)), Rect2(from)
+	)
+
+
 func _draw() -> void:
+	# Las letras ondulan a saltos; el "?" flota y tiembla al golpearlo.
+	var beat: float = floor(_t * 8.0) / 8.0
+	draw_piece(self, TitleLogoPieces.BACK[0], AT)
+	for i: int in TitleLogoPieces.SMALL.size():
+		var y: float = roundf(sin(beat * 2.4 + i * 0.7 + 1.5))
+		draw_piece(self, TitleLogoPieces.SMALL[i], AT + Vector2(0, y))
+	for i: int in TitleLogoPieces.BIG.size():
+		var y: float = roundf(sin(beat * 2.4 + i * 0.55) * 1.4)
+		draw_piece(self, TitleLogoPieces.BIG[i], AT + Vector2(0, y))
+	var off := Vector2(roundf(sin(_t * 70.0) * 3.0 * _shake), roundf(sin(beat * 1.6) * 2.0))
+	var mark: Array[Array] = TitleLogoPieces.QUESTION
+	if _shattered_t > 0.0:
+		mark = TitleLogoPieces.BANG
+	draw_piece(self, mark[0], AT + off)
 	# Destellos en estrella alrededor del "?" (titilan a saltos).
 	var step: int = int(_t * 6.0)
 	for k: int in 6:
@@ -269,7 +242,6 @@ func _draw() -> void:
 			draw_rect(Rect2(p.x - s * 2, p.y, s * 4 + 1, 1), C_ICE)
 			draw_rect(Rect2(p.x, p.y - s * 2, 1, s * 4 + 1), C_ICE)
 	# Grietas del "?" (líneas de 1 píxel, oscuras con un filo claro).
-	var off := Vector2(_q.position.x - (_q_rect.position.x - 4), _q.position.y - 16)
 	for line: PackedVector2Array in _cracks:
 		for k: int in line.size() - 1:
 			draw_line(line[k] + off, line[k + 1] + off, C_ICE_DARK, 1.0)

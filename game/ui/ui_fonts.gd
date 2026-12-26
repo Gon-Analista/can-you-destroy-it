@@ -7,7 +7,8 @@ extends RefCounted
 ## Se usan sólo a su tamaño de diseño o a múltiplos enteros (1 px de la fuente = 1 px del juego)
 ## y sin antialiasing, así quedan nítidas y en la misma rejilla que el mundo a cualquier escala
 ## entera. La negrita es "de píxel" (cada trazo un píxel más ancho), generada con
-## `tools/make_ui_fonts.py`. Pixelify Sans queda sólo para el logotipo del título.
+## `tools/make_ui_fonts.py`. Pixelify Sans queda para rótulos grandes
+## (el logotipo del título son sprites: `TitleLogo`).
 
 ## Texto corrido (descripciones, frases del tutorial, opciones).
 const BODY: FontFile = preload("res://ui/fonts/fusion_pixel_10.woff2")
@@ -15,7 +16,7 @@ const BODY: FontFile = preload("res://ui/fonts/fusion_pixel_10.woff2")
 const BOLD: FontFile = preload("res://ui/fonts/fusion_pixel_10_bold.woff2")
 ## Títulos, avisos grandes y números (a HEAD o a BIG).
 const TITLE: FontFile = preload("res://ui/fonts/fusion_pixel_12_bold.woff2")
-## Logotipo del juego (título y pantalla de carga).
+## Rótulos grandes (Altar del Renacer, final, DOOM).
 const LOGO: FontFile = preload("res://ui/fonts/pixelify_sans_bold.woff2")
 
 ## Tamaño de BODY y BOLD.
