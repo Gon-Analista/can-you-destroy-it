@@ -1,7 +1,8 @@
 class_name PylonBar
 extends Control
 ## Barra del Pilón de Maná, bajo el panel del mago. Sólo sale cuando dice algo: al entregar
-## cristales (y un rato después) y junto al Pilón o su Tragón. El resto del tiempo no está.
+## cristales (y un rato después), junto al Pilón o su Tragón y con el ratón suelto. El resto del
+## tiempo no está.
 
 const C_TEXT := Color("#f2f6ff")
 const C_SHADOW := Color("#14183a")
@@ -54,7 +55,7 @@ func _process(delta: float) -> void:
 	# La barra sube con la misma curva que el líquido del Pilón.
 	var ratio: float = GameState.progression.pylon_ratio()
 	_fill = lerpf(_fill, ManaPylon.display_fill(ratio), 1.0 - exp(-delta * 4.0))
-	var goal: float = 1.0 if _hold > 0.0 or _is_near() else 0.0
+	var goal: float = 1.0 if _hold > 0.0 or FreeMouse.active or _is_near() else 0.0
 	modulate.a = move_toward(modulate.a, goal, delta * 4.0)
 	visible = modulate.a > 0.0
 	if visible:

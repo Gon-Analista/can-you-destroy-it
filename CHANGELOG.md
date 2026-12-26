@@ -48,6 +48,18 @@ Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev
 `tests/tools/doom_shots.gd` lo graba en partida y `doom_lab.gd` ensaya sólo la parte del espacio, sin cargar el valle.
 **Pendiente:** medirlo en una tarjeta gráfica floja (aquí sólo hay dibujado por software).
 
+## 2026-12-26 · Alt para mirar tus hechizos con el ratón
+
+**Qué cambia** (pedido del equipo: "que con el ALT puedas activar el mouse y ver con hover los hechizos y cosas así").
+
+- **Aviso en pantalla**: Alt ya soltaba el ratón, pero nada lo decía. Ahora, arriba a la derecha, pone "RATÓN: MIRAR TUS HECHIZOS
+  [ALT]". Cuando ya se ha usado cuatro veces queda sólo la tecla (`FreeMouseHint`).
+- **Ficha de cada hechizo**: al señalar con el ratón suelto cada mano, la gema o un Arte sale qué hace, con qué se lanza, su daño, lo
+  que gasta, su recarga y si está listo. Con las dos manos dice también qué combinado sale, o "???" si aún no se ha descubierto.
+- **Y del resto de la pantalla**: retrato y rango, Reserva, Pilón, cristal, maná y bolsa. La barra del Pilón se ve mientras el ratón
+  está suelto. Si un clic hace algo, la ficha lo dice.
+- `HoverCard` dibuja la ficha y `HudInfo` la rellena. Captura: `docs/capturas/ficha_hechizo.png`.
+
 ## 2026-12-26 · Constelaciones reales, un cañón estelar gigante y el sol pega el doble
 
 **Qué cambia** (pedido del equipo: "el cañón estelar me refería al cielo de verdad y es muy poco espectacular aún y el sol sigue
@@ -197,6 +209,7 @@ En los niveles 13 y 14 la Constelación se queda en unos tres cuartos del Corte;
 
 **Cómo se probó:** todas las pruebas de humo; `arts_smoke` comprueba ahora el cañón, la figura a medias y las llamaradas. Vistas en
 el juego completo a nivel 8. `arts_measure` acepta `--trim` y `--yaw` para medir siempre en el mismo sitio.
+
 ## 2026-12-25 · El Tragón, con las patas cortitas
 
 **Qué cambia** (pedido del equipo: "las patas del hámster son como muy largas, se ve raro"): las de delante son redondas y quedan
@@ -424,6 +437,7 @@ sin soltar el mouse" y "al sol le falta más detalle").
 
 **Cómo se probó:** capturas desde la casucha, el camino y el cristal, y las pruebas rápidas de estaciones, entrega, familiares,
   hitos, bichos, tutorial, movimiento y final.
+
 ## 2026-12-25 · El cristal aguanta mucho más y ganar cuesta más
 
 **Qué cambia** (pedido del equipo: "el cristal aún es muy fácil de romper, quizás lo requerido para ganar debería
@@ -443,6 +457,7 @@ aumentar").
 **Cómo se probó:** las 40 de `tests/smoke`; sólo falla `grimoire_click_smoke`, con las mismas 3 comprobaciones que en
   `main`. `hardness_reserve_smoke` mide el golpe de nivel 15 y `progression_smoke` carga una partida antigua.
 **Pendiente:** jugar una partida entera a mano.
+
 ## 2026-12-25 · Un botón para que el cristal se regenere
 
 **Qué cambia** (pedido del equipo: "en el menú debug un botón para que el cristal se regenere después de romperse, cada 5
@@ -460,6 +475,7 @@ segundos" y "que una vez lo actives se quede activada").
 **Cómo se probó:** nueva prueba `tests/smoke/crystal_regrow_smoke.gd` (regenera varias veces, también desde el Núcleo, y las mallas
   quedan como al empezar); siguen pasando las del cristal, el final, las Lágrimas, el menú, las opciones y el arranque.
 **Pendiente:** medir en un PC con tarjeta gráfica si se nota un tirón al regenerar un cristal muy roto.
+
 ## 2026-12-25 · El Corte corta de verdad, el sol no se vuelve blanco y la Constelación se explica sola
 
 **Qué cambia** (pedidos del equipo: "un corte fino como si fueras Zoro, cortar un cristal por la mitad y que caiga", "que el
@@ -488,6 +504,7 @@ sol no se vuelva blanco", "su HUD más lejos del medio y que crezca más lento",
 - Al impactar, `NukeBlast` ya no levanta el hongo. Quedan la cúpula, el anillo, la columna de luz, la sacudida y el sonido;
   el daño es el mismo. La ficha del nivel 13 en el Grimorio ya no lo nombra.
 - **Cómo se probó:** `arts_smoke`, `localization_smoke` y `spell_levels_smoke`; captura nueva en `docs/capturas/nuke_15.jpg`.
+
 ## 2026-12-25 · Fuera las luces azules del cristal y el pilar de luz
 
 **Qué cambia** (pedido del equipo: "esas cosas azules sacalas" y "no sé qué es ese pilar de luz, pero sacalo").
@@ -502,6 +519,7 @@ sol no se vuelva blanco", "su HUD más lejos del medio y que crezca más lento",
 
 **Cómo se probó:** capturas en el juego antes y después (el Ojo y la columna salen antes y no después), y las 40 de `tests/smoke`: 38
   bien. `grimoire_click` falla igual en `main`, y `progression` no llega a compilar ni aquí ni en `main` (aunque sale sin error).
+
 ## 2026-12-25 · El menú de pausa, en el centro
 
 **Qué cambia** (pedido del equipo: "el menú de pausa no está centrado, como que se fue para abajo").
@@ -513,6 +531,7 @@ sol no se vuelva blanco", "su HUD más lejos del medio y que crezca más lento",
 
 **Cómo se probó:** `boot_smoke.gd` comprueba ahora el centrado (con el código de antes falla), y capturas del juego con la
   pausa de 5 y 6 botones y las opciones.
+
 ## 2026-12-25 · Las manos se ven claras y sin aura alrededor
 
 **Qué cambia** (pedido del equipo: "ahí tus manos se deben ver claramente, la luz esa arcoíris tiene demasiada presencia" y
@@ -530,6 +549,7 @@ sol no se vuelva blanco", "su HUD más lejos del medio y que crezca más lento",
 
 **Cómo se probó:** la misma escena grabada antes y ahora (nivel 12, Vórtice aspirando, lanzar y cargar), de noche, y la nueva también
   de día; pasan `spell_cinema_smoke`, `hand_animator_smoke` y `milestones_smoke`.
+
 ## 2026-12-25 · El tutorial, al día
 
 **Qué cambia** (pedido del equipo: "hay que actualizar el tutorial inicial").
@@ -546,6 +566,7 @@ sol no se vuelva blanco", "su HUD más lejos del medio y que crezca más lento",
 **Captura**: `docs/capturas/tutorial_nuevo.jpg` (se hace con `tests/tools/tutorial_shots.gd`).
 
 **Cómo se probó:** `tutorial_smoke` recorre el tutorial entero y todas las lecciones; el resto de `tests/smoke`, bien.
+
 ## 2026-12-25 · Menos HUD y el cooldown a la vista
 
 **Qué cambia** (pedido del equipo: "mucho HUD ahí, y no queda claro cuándo tu hechizo está en cooldown" y "encuentro molesto
@@ -568,6 +589,7 @@ tantas palabras flotando, yo pondría iconos que sólo salgan cuando te alejas m
 **Cómo se probó:** en partida con `tests/tools/hud_shots.gd` (nuevo: captura el HUD al empezar, recargando, con todo
   aprendido, sin Reserva y a varias distancias), la prueba nueva `tests/smoke/hud_smoke.gd` y otras 25 de `tests/smoke`.
 **Pendiente:** probarlo en Windows y en Steam Deck.
+
 ## 2026-12-25 · El ratón libre y un cursor propio
 
 **Qué cambia** (pedido del equipo: "déjame ocupar el mouse más libremente en HUDs, y que tenga un cursor propio el juego").
@@ -1192,6 +1214,7 @@ jugador eficiente, 118:04 el normal). La Apoteosis es un capricho de final de pa
 nuevos, y render fotograma a fotograma (`--write-movie`) de la Bola de Fuego cargada a nivel 11 y 12.
 
 **Problemas conocidos**: `grimoire_click_smoke` y `ending_smoke` ya fallaban en `main` antes de este cambio.
+
 ## 2026-12-11 · Valle nítido de lejos (sin mareo), menos dientes de sierra y fuera las cáusticas
 
 **Qué cambia** (pedido del equipo: "de lejos se ve tan pixelado que me llego a marear", "los bordes de sierra
@@ -1221,6 +1244,7 @@ falta, PIXEL vuelve a lo de antes.
 
 **Pruebas**: 31 de 33 smoke pasan; `ending_smoke` ("no queda cristal fuera del Núcleo") y `grimoire_click_smoke`
 fallan igual en `main` antes de este cambio.
+
 ## 2026-12-11 · Gráficos más pro: cámara estable, cristal de verdad, magia tapada por el valle y niebla con rayos de sol
 
 **Qué cambia** (pedido del equipo: propuestas 5, 6, 7 y 8 "bien optimizadas")
@@ -1269,6 +1293,7 @@ está apagada (coste cero). Falta medirlo en una Deck real.
 **Pendiente / conocido**: andar hacia delante sigue teniendo el arrastre natural de la perspectiva (sólo el giro
 se redondea). La niebla no tiene caída por altura (Godot la da sólo con FogVolume; se puede añadir si se quiere
 bruma a ras de suelo).
+
 ## 2026-12-11 · Los golpes grandes suenan con espacio, deforman el aire y el valle reacciona
 
 **Qué cambia** (pedido del equipo: ideas 1, 3 y 4 de "qué más podríamos hacer para que los hechizos sean aún
@@ -1444,6 +1469,7 @@ cristal más grande moviendo todo lo necesario")
 
 **Pruebas**: `crystal_volume_smoke`, `movement_smoke` y `critters_smoke` usan las posiciones nuevas. Toda la batería
 en verde salvo `grimoire_click_smoke` y `ending_smoke`, que fallan igual en `main`.
+
 ## 2026-12-05 · Modo Renacer con mejoras permanentes y Sellos del Núcleo
 
 **Qué hay nuevo** (pedido del equipo: "falta un modo renacer con mejoras permanentes para la siguiente partida" y
@@ -1474,6 +1500,7 @@ Pruebas: `tests/smoke/legacy_smoke.gd` (nueva) y los sellos en `ending_smoke.gd`
 
 ![Altar del Renacer](docs/capturas/altar_del_renacer.png)
 ![Sellos del Núcleo](docs/capturas/nucleo_sellos.png)
+
 ## 2026-12-05 · Círculos del cielo épicos, Cañón Orbital y fotogramas de impacto
 
 **Qué hay nuevo** (pedido del equipo: "los círculos mágicos que van de arriba hacia abajo también hacelos más épicos
@@ -1882,6 +1909,7 @@ Trueno a nivel 11 con carga completa (`docs/capturas/cargados_*.gif` y `cargados
 `fireball_flight_smoke`, `combos_smoke`, `charge_stages_smoke`, `spell_levels_smoke`, `combine_input_smoke`,
 `progression_smoke`, `hit_stop_smoke`, `movement_smoke`, `staff_smoke`, `runes_smoke`, `arcane_smoke` y
 `localization_smoke` en verde; `gdlint` limpio.
+
 ## 2026-11-21 · La vista ya no se cansa: hierba sin moiré y tonemapping AgX
 
 **Qué hay nuevo** (pedido: "sigue molestando a la vista y no sé bien qué es")
@@ -1974,6 +2002,7 @@ cargue menos cosas")
   otro lado, y si los rayos fallan busca otra cara visible hacia el eje del cristal.
 - Pruebas que venían rotas de `main`: `staff_smoke` (nombraba `SpellBook` y no contaba la pestaña VIENTO) y
   `runes_smoke` (el rebote de arriba).
+
 ## 2026-11-20 · Paleta azulada, niebla lejana y luciérnagas
 
 **Qué hay nuevo**
@@ -3086,6 +3115,7 @@ Orbe Arcano y galería de VFX, ver su entrada más abajo) y lo usa en el juego.
 - Los 15 tokens de la cuenta 1 de Sprite AI están gastados; más poses o efectos necesitan otra cuenta.
 - La bolsa no tiene límite de capacidad todavía (el GDD pide empezar con 1) ni se entrega al Pilón (M1b).
 - Confirmar los términos de uso comercial de Sprite AI.
+
 ## 2026-11-15 · Hechizos por capas: el Orbe Arcano
 
 Primer paso hacia hechizos con la calidad de la referencia (`docs/referencias/estilo_referencia.png`):

@@ -214,11 +214,7 @@ ALT O CLIC EN EL VALLE: VOLVER A LA MIRA,ALT O CLIC EN EL VALLE: VOLVER A LA MIR
 MEJORAS  (TAB),MEJORAS  (TAB),UPGRADES  (TAB)
 HECHIZOS  (B),HECHIZOS  (B),SPELLS  (B)
 MENÚ  (ESC),MENÚ  (ESC),MENU  (ESC)
-VER TU ESPEJO DEL ARCHIMAGO,VER TU ESPEJO DEL ARCHIMAGO,SEE YOUR ARCHMAGE'S MIRROR
-GASTAR MANÁ EN EL CIELO DE MEJORAS,GASTAR MANÁ EN EL CIELO DE MEJORAS,SPEND MANA IN THE SKY OF UPGRADES
-CAMBIAR EL ELEMENTO DE ESTA MANO,CAMBIAR EL ELEMENTO DE ESTA MANO,CHANGE THIS HAND'S ELEMENT
-CAMBIAR LA GEMA DEL BÁCULO,CAMBIAR LA GEMA DEL BÁCULO,CHANGE THE STAFF'S GEM
-ABRIR EL LIBRO DE HECHIZOS,ABRIR EL LIBRO DE HECHIZOS,OPEN THE SPELL BOOK
+RATÓN: MIRAR TUS HECHIZOS,RATÓN: MIRAR TUS HECHIZOS,MOUSE: LOOK AT YOUR SPELLS
 PAUSA,PAUSA,PAUSED
 REANUDAR,REANUDAR,RESUME
 MENÚ PRINCIPAL,MENÚ PRINCIPAL,MAIN MENU
@@ -246,6 +242,48 @@ EL CRISTAL MADRE YA NO EXISTE,EL CRISTAL MADRE YA NO EXISTE,THE MOTHER CRYSTAL I
 FURIA +%d %%,FURIA +%d %%,FURY +%d %%
 ¡COMBINACIÓN TRIPLE!,¡COMBINACIÓN TRIPLE!,TRIPLE COMBINATION!
 %d / %d  ·  B LIBRO,%d / %d  ·  B LIBRO,%d / %d  ·  B BOOK
+NIVEL %d,NIVEL %d,LEVEL %d
+Se lanza con,Se lanza con,Cast with
+CLIC IZQUIERDO,CLIC IZQUIERDO,LEFT CLICK
+CLIC DERECHO,CLIC DERECHO,RIGHT CLICK
+Daño,Daño,Damage
+CLIC O %s: CAMBIAR DE ELEMENTO,CLIC O %s: CAMBIAR DE ELEMENTO,CLICK OR %s: CHANGE ELEMENT
+GEMA DEL BÁCULO,GEMA DEL BÁCULO,STAFF GEM
+Pone un tercer elemento cuando juntas las manos: así salen las triples.,Pone un tercer elemento cuando juntas las manos: así salen las triples.,Adds a third element when you join your hands: that's how triples happen.
+CLIC O LA RUEDA: CAMBIAR DE ELEMENTO,CLIC O LA RUEDA: CAMBIAR DE ELEMENTO,CLICK OR WHEEL: CHANGE ELEMENT
+"El último hechizo. Si lo lanzas, se acaba la partida.","El último hechizo. Si lo lanzas, se acaba la partida.",The last spell. Cast it and the game ends.
+Mantener pulsada,Mantener pulsada,Hold
+LIBRO DE HECHIZOS,LIBRO DE HECHIZOS,SPELL BOOK
+"Todos los hechizos, con la receta de los que ya has descubierto.","Todos los hechizos, con la receta de los que ya has descubierto.","Every spell, with the recipe of the ones you have found."
+CLIC O B: ABRIR EL LIBRO,CLIC O B: ABRIR EL LIBRO,CLICK OR B: OPEN THE BOOK
+RANGO %d DE %d,RANGO %d DE %d,RANK %d OF %d
+SIGUIENTE: %s,SIGUIENTE: %s,NEXT: %s
+CLIC: VER TU ESPEJO DEL ARCHIMAGO,CLIC: VER TU ESPEJO DEL ARCHIMAGO,CLICK: SEE YOUR ARCHMAGE'S MIRROR
+RESERVA,RESERVA,RESERVE
+"Lo que gastan tus hechizos. Vuelve sola, y más deprisa si dejas de lanzar un momento.","Lo que gastan tus hechizos. Vuelve sola, y más deprisa si dejas de lanzar un momento.","What your spells spend. It comes back on its own, faster if you stop casting for a moment."
+PILÓN DE MANÁ,PILÓN DE MANÁ,MANA PYLON
+"Se llena con los cristales que le das al Tragón. En cada marca, el valle cambia.","Se llena con los cristales que le das al Tragón. En cada marca, el valle cambia.","Fills with the crystals you feed the Glutton. At each mark, the valley changes."
+Siguiente marca,Siguiente marca,Next mark
+La esencia que le queda al cristal. Cada capa es más dura que la anterior.,La esencia que le queda al cristal. Cada capa es más dura que la anterior.,The essence the crystal has left. Each layer is harder than the last.
+Cristal destruido,Cristal destruido,Crystal destroyed
+Nivel de hechizo para romper esta capa,Nivel de hechizo para romper esta capa,Spell level to break this layer
+Nivel para hacerle todo el daño,Nivel para hacerle todo el daño,Level to deal full damage
+Con él compras mejoras y hechizos nuevos. Lo da el Tragón al comer cristales.,Con él compras mejoras y hechizos nuevos. Lo da el Tragón al comer cristales.,Buys upgrades and new spells. The Glutton makes it by eating crystals.
+CLIC O TAB: ABRIR EL CIELO DE MEJORAS,CLIC O TAB: ABRIR EL CIELO DE MEJORAS,CLICK OR TAB: OPEN THE SKY OF UPGRADES
+Los fragmentos que llevas. Acércate al Tragón y pulsa F para dárselos.,Los fragmentos que llevas. Acércate al Tragón y pulsa F para dárselos.,The shards you carry. Go to the Glutton and press F to feed it.
+Vale en maná,Vale en maná,Worth in mana
+Con las dos manos a la vez,Con las dos manos a la vez,With both hands at once
+Gasta de la Reserva,Gasta de la Reserva,Reserve cost
+Recarga,Recarga,Cooldown
+Listo en,Listo en,Ready in
+Estado,Estado,Status
+LISTO,LISTO,READY
+Tu primer fuego: rápido y siempre a mano.,Tu primer fuego: rápido y siempre a mano.,Your first fire: quick and always at hand.
+"Lenta y fría: congela el cristal, y ahí los otros golpes hacen el doble.","Lenta y fría: congela el cristal, y ahí los otros golpes hacen el doble.","Slow and cold: freezes the crystal, and other hits deal double there."
+Casi instantáneo: salta a otro punto del cristal.,Casi instantáneo: salta a otro punto del cristal.,Almost instant: jumps to another spot on the crystal.
+Rápido y ligero: cada golpe abre un tajo que cruza el cristal.,Rápido y ligero: cada golpe abre un tajo que cruza el cristal.,Quick and light: every hit opens a slash across the crystal.
+Lenta y pesada: arranca fragmentos más grandes.,Lenta y pesada: arranca fragmentos más grandes.,Slow and heavy: tears off bigger shards.
+Puro y extraño: cada disparo deja un eco que vuelve a golpear.,Puro y extraño: cada disparo deja un eco que vuelve a golpear.,Pure and strange: every shot leaves an echo that hits again.
 EL ENVÍO DIRECTO ES AHORA LA ÚLTIMA MEJORA: +%d DE MANÁ,EL ENVÍO DIRECTO ES AHORA LA ÚLTIMA MEJORA: +%d DE MANÁ,DIRECT DELIVERY IS NOW THE FINAL UPGRADE: +%d MANA
 ¡RECOGE LOS FRAGMENTOS CON [F]!,¡RECOGE LOS FRAGMENTOS CON [F]!,PICK UP THE SHARDS WITH [F]!
 ¡LLÉVALOS AL PILÓN DE MANÁ!,¡LLÉVALOS AL PILÓN DE MANÁ!,TAKE THEM TO THE MANA PYLON!
@@ -321,9 +359,7 @@ VÍDEO,VÍDEO,VIDEO
 AUDIO,AUDIO,AUDIO
 CONTROLES,CONTROLES,CONTROLS
 ACCESIBILIDAD,ACCESIBILIDAD,ACCESSIBILITY
-PILÓN DE MANÁ,PILÓN DE MANÁ,MANA PYLON
 ESPEJO DEL ARCHIMAGO,ESPEJO DEL ARCHIMAGO,ARCHMAGE'S MIRROR
-SIGUIENTE: %s,SIGUIENTE: %s,NEXT: %s
 TIEMPO JUGADO,TIEMPO JUGADO,TIME PLAYED
 MEJORAS COMPRADAS,MEJORAS COMPRADAS,UPGRADES BOUGHT
 HECHIZOS LANZADOS,HECHIZOS LANZADOS,SPELLS CAST
@@ -340,7 +376,6 @@ F / ESC CERRAR,F / ESC CERRAR,F / ESC CLOSE
 (Pilón %s),(Pilón %s),(Pylon %s)
 o Pilón %s,o Pilón %s,or Pylon %s
 ¡ERES %s!,¡ERES %s!,YOU ARE NOW %s!
-RANGO %d DE %d,RANGO %d DE %d,RANK %d OF %d
 RESERVA PEQUEÑA: ESTE HECHIZO PIDE %d. AMPLÍALA EN EL GRIMORIO,RESERVA PEQUEÑA: ESTE HECHIZO PIDE %d. AMPLÍALA EN EL GRIMORIO,RESERVE TOO SMALL: THIS SPELL NEEDS %d. EXPAND IT IN THE GRIMOIRE
 SIN RESERVA: DEJA DE LANZAR UN MOMENTO Y VUELVE SOLA,SIN RESERVA: DEJA DE LANZAR UN MOMENTO Y VUELVE SOLA,OUT OF RESERVE: STOP CASTING FOR A MOMENT AND IT COMES BACK
 ALTAR DEL RENACER,ALTAR DEL RENACER,ALTAR OF REBIRTH
@@ -354,7 +389,6 @@ MÁX,MÁX,MAX
 %d ECOS,%d ECOS,%d ECHOES
 "Gasta Ecos en mejoras eternas y renace: el cristal brota entero y tú, más fuerte.","Gasta Ecos en mejoras eternas y renace: el cristal brota entero y tú, más fuerte.","Spend Echoes on eternal upgrades and be reborn: the crystal grows back whole, and you stronger."
 AHORA: %s,AHORA: %s,NOW: %s
-Cristal destruido,Cristal destruido,Crystal destroyed
 Partida terminada,Partida terminada,Run finished
 Rapidez,Rapidez,Speed
 ECOS GANADOS,ECOS GANADOS,ECHOES EARNED

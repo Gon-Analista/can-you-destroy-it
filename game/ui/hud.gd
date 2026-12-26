@@ -188,6 +188,9 @@ func _ready() -> void:
 	Events.locale_changed.connect(_relocalize)
 	free_mouse = FreeMouse.new()
 	free_mouse.name = "FreeMouse"
+	var mouse_hint := FreeMouseHint.new()
+	mouse_hint.name = "FreeMouseHint"
+	add_child(mouse_hint)
 	add_child(free_mouse)
 	# El Grimorio, por encima de todo el HUD, y el menú (título y pausa) encima de todo.
 	_grimoire = Grimoire.new()
@@ -228,6 +231,10 @@ func set_intro(on: bool) -> void:
 	_spell_bar.visible = not on
 
 
+func in_intro() -> bool:
+	return _loop.intro
+
+
 func bind(camera: Camera3D, caster: SpellCaster) -> void:
 	_camera = camera
 	_caster = caster
@@ -237,6 +244,15 @@ func bind(camera: Camera3D, caster: SpellCaster) -> void:
 	_art_slots.arts = caster.arts if caster else null
 	free_mouse.bind(caster)
 	_rune_halo.hands = caster.hands if caster else null
+
+
+## Dónde está la esencia del cristal y en qué capa se está golpeando (fichas del ratón suelto).
+func essence_rect() -> Rect2:
+	return Rect2(220, 4, 200, 38) if _essence.visible else Rect2()
+
+
+func shown_layer() -> CrystalLayerDef:
+	return GameState.LAYERS[_shown_layer]
 
 
 ## Hay una pantalla abierta que se maneja con el ratón: un clic es para ella, no para la mira.
