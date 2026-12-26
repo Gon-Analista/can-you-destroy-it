@@ -1428,6 +1428,78 @@ def _(r, i):
     return _far(r, _hoot(r, ((0, 0.4, f), (0.75, 0.18, f), (1.0, 0.18, f * 1.01), (1.3, 0.75, f * 0.98))), 5.0, -6)
 
 
+# =================================================================== criaturas que cruzan el cielo
+def _song(notes, over=(1, 0.35, 0.16, 0.06)):
+    """Canto que resbala de una nota a otra: (inicio, dura, de, a) en semitonos desde La3."""
+    m = Mix(max(a + d for a, d, _, _ in notes) + 0.2)
+    for a, d, p, q in notes:
+        t = taxis(d) / d
+        f = hz(p + (q - p) * (t * t * (3 - 2 * t))) * (1 + 0.007 * np.sin(2 * np.pi * 4.5 * d * t) * t)
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        x = sum(k * np.sin((j + 1) * ph) for j, k in enumerate(over))
+        m.add(st(x * np.sin(np.pi * t) ** 0.7), a, 0)
+    return norm(m.x)
+
+
+@sfx("amb_sky_whale", 1, 3, mono=True)
+def _(r, i):
+    """Ballena: canto larguísimo que baja y vuelve, con un coro grave dentro."""
+    a = pick(r, (-12, -9, -14))
+    song = _song(((0, 2.0, a, a + 7), (1.7, 2.4, a + 7, a - 5), (4.2, 1.7, a - 5, a + 2)))
+    m = Mix(8.5).add(song, 0, 0).add(bend(fade(choir(r, a, 5.0, True), 0.8, 1.6), 1, -3), 0.3, -6)
+    m.add(fade(rate(wind_bed(r, 5.0), -5), 1.0, 2.0), 0, -16)
+    return m.done("valley", -5, 1, 2.0)
+
+
+@sfx("amb_sky_dragon", 1, 3, mono=True)
+def _(r, i):
+    """Dragón de las nubes: un bramido amable, mitad trompa y mitad garganta."""
+    a = pick(r, (-12, -10, -7))
+    m = Mix(5.5).add(play(r, "horn", a, 2.4), 0, -3).add(play(r, "horn", a + 7, 2.0), 0.5, -6)
+    m.add(fade(bend(src("oga/roar-2", 0, None, -3), 3, -4), 0.15, 0.6), 0.05, -9).add(_song(((0.1, 1.6, a + 12, a + 19), (1.5, 1.4, a + 19, a + 12))), 0, -9)
+    return m.done("valley", -6, 1, 1.5)
+
+
+@sfx("amb_sky_manta", 1, 3, mono=True)
+def _(r, i):
+    """Mantas: silbos cortos que se contestan, como copas frotadas."""
+    m = Mix(5.0)
+    for k in range(4):
+        n = 12 + pick(r, PENTA)
+        m.add(_song(((0, r.uniform(0.35, 0.7), n, n + pick(r, (3, 5, -4))),), (1, 0.12)), 0.45 * k + r.uniform(0, 0.15), -2 - 2 * (k % 2))
+    m.add(fade(glass_tone(r, 12, 2.6), 0.4, 1.2), 0, -10).add(bend(src(pick(r, AIR), 0, None, -7), 3, -4), 0.1, -12)
+    return m.done("valley", -5, 1, 1.4)
+
+
+@sfx("amb_sky_phoenix", 1, 3, mono=True)
+def _(r, i):
+    """Fénix: grito limpio que cae, con brasas detrás."""
+    a = pick(r, (24, 26, 21))
+    m = Mix(4.5).add(_song(((0, 0.32, a - 3, a + 5), (0.27, 1.1, a + 5, a - 5)), (1, 0.4, 0.22, 0.1)), 0, 0)
+    m.add(fade(src(f"oga/seagull-{int(r.integers(1, 4))}", 0, None, -4), 0.02, 0.2), 0.05, -11).add(play(r, "bell", a - 12, 1.8), 0.25, -10)
+    return m.add(fade(fire_bed(r, 2.2), 0.3, 1.2), 0.1, -13).done("valley", -6, 1, 1.2)
+
+
+@sfx("amb_sky_jelly", 1, 3, mono=True)
+def _(r, i):
+    """Medusas de luna: campanitas sueltas y una copa que zumba."""
+    m = Mix(5.5).add(fade(glass_tone(r, pick(r, (12, 7)), 3.6), 0.9, 1.8), 0, -8).add(fade(choir(r, 12, 3.4), 1.0, 1.6), 0.1, -10)
+    for k in range(5):
+        m.add(play(r, "chime", 12 + pick(r, PENTA), 1.6), 0.5 * k + r.uniform(0, 0.25), -5 - r.uniform(0, 5))
+    return m.done("valley", -5, 1, 1.5)
+
+
+@sfx("amb_sky_ship", 1, 3, mono=True)
+def _(r, i):
+    """Navío volador: dos toques de campana, madera que cruje y lona al viento."""
+    m = Mix(6.0)
+    for t in (0.0, 0.42):
+        m.add(bell(r, 9, 2.6, True), t, -1)
+    for k in range(3):
+        m.add(hit(f"rpg/creak{int(r.integers(1, 4))}", r.uniform(-7, -3)), 0.7 + 0.9 * k + r.uniform(0, 0.4), -9)
+    return m.add(fade(wind_bed(r, 4.5), 0.8, 2.0), 0, -13).done("valley", -7, 1, 1.4)
+
+
 # =================================================================== familiares
 @sfx("sfx_familiar_hoot", 2, 3, mono=True)
 def _(r, i):

@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="SkyVisitorDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/sky_visitor_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://sky_life/models/phoenix.glb" id="2_model"]
+[ext_resource type="AudioStream" path="res://audio/sfx/amb_sky_phoenix_01.ogg" id="3_voice"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"phoenix"
+model = ExtResource("2_model")
+scale = 23.0
+weight_day = 0.35
+weight_dusk = 2.2
+weight_night = 0.35
+height = Vector2(65, 110)
+distance = Vector2(100, 150)
+speed = 17.0
+reach = 330.0
+weave = 15.0
+bob = 6.0
+wave = Vector2(0.05, 0.09)
+wave_length = 1.6
+wave_from = 0.3
+wave_to = 1.7
+flap_deg = 36.0
+flap_hz = 0.62
+flap_lag = 1.0
+wing_root = 0.1
+glide = 1.0
+glow_day = 1.1
+glow_night = 2.4
+motes = 90
+mote_color = Color(1.6, 0.62, 0.16, 1)
+mote_size = 2.1
+mote_fall = 2.2
+voice_db = -6.0
+voice_every = Vector2(9, 16)
+voice = ExtResource("3_voice")
