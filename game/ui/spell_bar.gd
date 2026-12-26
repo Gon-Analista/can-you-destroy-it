@@ -52,7 +52,7 @@ const CYCLE_ACTIONS: Array[StringName] = [&"cycle_element_left", &"cycle_element
 
 var caster: SpellCaster
 ## Dónde está ahora cada hueco, por su acción (`cycle_element_left/right`, `cycle_staff` y la de
-## cada Arte). Los que no se ven no están. Con el ratón suelto se tocan: ver `click_rect`.
+## cada Arte). Los que no se ven no están. Con el ratón suelto se tocan: ver `slot_rect`.
 var rects: Dictionary[StringName, Rect2] = {}
 ## Hay más de un elemento: se enseñan las teclas que los cambian.
 var _cycles: bool = false
@@ -143,10 +143,8 @@ func layout() -> void:
 		rects[action].position += shift
 
 
-## Hueco que se toca para hacer `action` (vacío: no se ve o, con un solo elemento, no hay cambio).
-func click_rect(action: StringName) -> Rect2:
-	if CYCLE_ACTIONS.has(action) and not _cycles:
-		return Rect2()
+## Hueco de `action` (vacío: no se ve).
+func slot_rect(action: StringName) -> Rect2:
 	return rects.get(action, Rect2())
 
 

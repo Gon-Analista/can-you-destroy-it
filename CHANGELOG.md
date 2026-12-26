@@ -2,6 +2,18 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-26 · Alt para mirar tus hechizos con el ratón
+
+**Qué cambia** (pedido del equipo: "que con el ALT puedas activar el mouse y ver con hover los hechizos y cosas así").
+
+- **Aviso en pantalla**: Alt ya soltaba el ratón, pero nada lo decía. Ahora, arriba a la derecha, pone "RATÓN: MIRAR TUS HECHIZOS
+  [ALT]". Cuando ya se ha usado cuatro veces queda sólo la tecla (`FreeMouseHint`).
+- **Ficha de cada hechizo**: al señalar con el ratón suelto cada mano, la gema o un Arte sale qué hace, con qué se lanza, su daño, lo
+  que gasta, su recarga y si está listo. Con las dos manos dice también qué combinado sale, o "???" si aún no se ha descubierto.
+- **Y del resto de la pantalla**: retrato y rango, Reserva, Pilón, cristal, maná y bolsa. La barra del Pilón se ve mientras el ratón
+  está suelto. Si un clic hace algo, la ficha lo dice.
+- `HoverCard` dibuja la ficha y `HudInfo` la rellena. Captura: `docs/capturas/ficha_hechizo.png`.
+
 ## 2026-12-26 · Constelaciones reales, un cañón estelar gigante y el sol pega el doble
 
 **Qué cambia** (pedido del equipo: "el cañón estelar me refería al cielo de verdad y es muy poco espectacular aún y el sol sigue
