@@ -24,6 +24,7 @@ func _initialize() -> void:
 	await _settle()
 	await _learn(prog)
 	await _hold()
+	await _spoken()
 	await _cast(prog)
 	gs.call(&"reset")
 	print("doom_smoke: ", "OK" if _ok else "FALLO")
@@ -64,6 +65,9 @@ func _locked() -> void:
 	Input.action_press(&"cast_doom")
 	await _frames(100)
 	_check(_state() == 0, "la R no hace nada")
+	_doom().call(&"speak")
+	await _frames(3)
+	_check(_state() == 0, "ni decirlo")
 	Input.action_release(&"cast_doom")
 
 
@@ -94,12 +98,28 @@ func _hold() -> void:
 	_check(VariantCast.to_float(_doom().call(&"hold_ratio")) == 0.0, "y se vacía")
 
 
+## Dicho en voz alta: una vez avisa y se pasa solo; repetirlo es lo que lo lanza.
+func _spoken() -> void:
+	_doom().call(&"speak")
+	await _frames(100)
+	_check(_state() == 1, "decirlo una vez avisa")
+	_check(VariantCast.to_float(_doom().call(&"hold_ratio")) < 0.7, "pero no llega a llenar")
+	await _frames(100)
+	_check(_state() == 0, "y si no se repite, no pasa nada")
+
+
 func _cast(prog: Progression) -> void:
 	var casts: int = prog.spells_cast
-	Input.action_press(&"cast_doom")
-	await _frames(85)
-	Input.action_release(&"cast_doom")
-	_check(_state() == 2, "mantenida hasta el final, se acaba todo")
+	if OS.get_cmdline_user_args().has("--spoken"):
+		_doom().call(&"speak")
+		await _frames(30)
+		_doom().call(&"speak")
+		_check(_state() == 2, "dicho dos veces, se acaba todo")
+	else:
+		Input.action_press(&"cast_doom")
+		await _frames(85)
+		Input.action_release(&"cast_doom")
+		_check(_state() == 2, "mantenida hasta el final, se acaba todo")
 	_check(prog.spells_cast == casts + 1, "cuenta como hechizo")
 	var world: SubViewport = current_scene.get_node(^"WorldView/WorldViewport")
 	await _frames(30 * 13)

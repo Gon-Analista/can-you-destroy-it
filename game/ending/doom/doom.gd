@@ -25,6 +25,9 @@ const CANCEL_SFX: AudioStream = preload("res://audio/sfx/sfx_spark_fizzle_01.ogg
 const DOOM_SFX: AudioStream = preload("res://audio/sfx/sfx_doom_01.ogg")
 const SPACE_SIZE := Vector2i(640, 360)
 const HOLD_SEC: float = 2.6
+## Dicho en voz alta (VoiceSpells): avisa este tiempo, con la barra a medias, y hay que repetirlo.
+const SPOKEN_SEC: float = 6.0
+const SPOKEN_RATIO: float = 0.6
 ## Momentos (s desde que se lanza), los mismos que `sfx_doom` en tools/sfx/world.py.
 const BIRTH_AT: float = 1.7
 const SPACE_AT: float = 11.0
@@ -68,6 +71,7 @@ var _space: TextureRect
 var _space_view: SubViewport
 var _space_mat: ShaderMaterial
 var _hold: float = 0.0
+var _spoken_left: float = 0.0
 var _hold_player: AudioStreamPlayer
 var _t: float = 0.0
 var _born: bool = false
@@ -197,13 +201,29 @@ func _can_hold() -> bool:
 	)
 
 
+## Se ha dicho su nombre. La primera vez sólo avisa, como al empezar a mantener la tecla; si se
+## repite mientras avisa, se acaba todo. Si no se sabe, nada.
+func speak() -> void:
+	if state == State.CAST or state == State.DONE or not _can_hold():
+		return
+	if _spoken_left > 0.0:
+		cast()
+		return
+	_spoken_left = SPOKEN_SEC
+	Events.hint.emit(tr("DI DOOM OTRA VEZ SI QUIERES QUE SE ACABE TODO"), Color("#ff2a22"))
+
+
 func _update_hold(delta: float) -> void:
-	if Input.is_action_pressed(ACTION) and _can_hold():
+	var pressed: bool = Input.is_action_pressed(ACTION)
+	_spoken_left = maxf(0.0, _spoken_left - delta)
+	if (pressed or _spoken_left > 0.0) and _can_hold():
 		if state == State.IDLE:
 			state = State.HOLD
 			_hold_player.play()
 			_player.get_caster().hush()
 		_hold += delta
+		if not pressed:
+			_hold = minf(_hold, HOLD_SEC * SPOKEN_RATIO)
 		var k: float = hold_ratio()
 		_overlay.warn(maxf(k, 0.001))
 		_shake(delta * (0.6 + 2.4 * k))
@@ -213,6 +233,7 @@ func _update_hold(delta: float) -> void:
 	elif state == State.HOLD:
 		state = State.IDLE
 		_hold = 0.0
+		_spoken_left = 0.0
 		_hold_player.stop()
 		_overlay.warn(0.0)
 		AudioDirector.play_sfx(CANCEL_SFX, -6.0, 0.6)

@@ -37,11 +37,7 @@ func _on_heard(spell: Resource, known: bool) -> void:
 
 
 func _process(delta: float) -> void:
-	visible = (
-		voice != null
-		and voice.state != VoiceSpells.State.OFF
-		and voice.state != VoiceSpells.State.LOADING
-	)
+	visible = voice != null and voice.state != VoiceSpells.State.OFF
 	if visible:
 		_left = maxf(0.0, _left - HitStop.real(delta))
 		queue_redraw()
@@ -49,23 +45,41 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var color: Color = C_IDLE
-	if voice.state == VoiceSpells.State.NO_MIC:
+	if _broken():
 		color = C_FAIL
 	elif _left > 0.0:
 		color = _color
 	elif voice.is_listening() and voice.level > HEAR_LEVEL:
 		color = C_HEAR
 	_draw_mic(Vector2(0.0, size.y) + MIC_AT, color)
+	var note: String = ""
+	match voice.state:
+		VoiceSpells.State.DOWNLOADING:
+			note = tr("BAJANDO LA VOZ: %d %%") % roundi(voice.download * 100.0)
+		VoiceSpells.State.FAILED:
+			note = tr("NO SE PUDO BAJAR LA VOZ")
+		VoiceSpells.State.NO_MIC:
+			note = tr("NO HAY MICRÓFONO")
+	if note != "":
+		var by: Vector2 = Vector2(0.0, size.y) + MIC_AT + Vector2(10.0, 0.0)
+		_text(note, by, HORIZONTAL_ALIGNMENT_LEFT, C_IDLE.lightened(0.4))
 	if _left <= 0.0:
 		return
 	var at := Vector2(floorf(size.x * 0.5) - 200.0, floorf(size.y * 0.5) + NAME_Y)
-	var center := HORIZONTAL_ALIGNMENT_CENTER
+	_text(_name, at, HORIZONTAL_ALIGNMENT_CENTER, _color)
+
+
+func _broken() -> bool:
+	return voice.state == VoiceSpells.State.NO_MIC or voice.state == VoiceSpells.State.FAILED
+
+
+func _text(text: String, at: Vector2, align: HorizontalAlignment, color: Color) -> void:
 	var border: int = UiFonts.OUTLINE * 2
-	draw_string_outline(UiFonts.BOLD, at, _name, center, 400.0, UiFonts.SMALL, border, C_BACK)
-	draw_string(UiFonts.BOLD, at, _name, center, 400.0, UiFonts.SMALL, _color)
+	draw_string_outline(UiFonts.BOLD, at, text, align, 400.0, UiFonts.SMALL, border, C_BACK)
+	draw_string(UiFonts.BOLD, at, text, align, 400.0, UiFonts.SMALL, color)
 
 
-## Cápsula, arco y pie; tachado si no hay micrófono.
+## Cápsula, arco y pie; tachado si no funciona.
 func _draw_mic(at: Vector2, color: Color) -> void:
 	draw_rect(Rect2(at + Vector2(-4, -13), Vector2(9, 16)), C_BACK)
 	draw_rect(Rect2(at + Vector2(-1, -12), Vector2(3, 7)), color)
@@ -74,6 +88,6 @@ func _draw_mic(at: Vector2, color: Color) -> void:
 	draw_rect(Rect2(at + Vector2(-2, -4), Vector2(5, 1)), color)
 	draw_rect(Rect2(at + Vector2(0, -3), Vector2(1, 3)), color)
 	draw_rect(Rect2(at + Vector2(-2, 0), Vector2(5, 1)), color)
-	if voice.state == VoiceSpells.State.NO_MIC:
+	if _broken():
 		for i: int in 11:
 			draw_rect(Rect2(at + Vector2(i - 5, -11 + i), Vector2.ONE), color)

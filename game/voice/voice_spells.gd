@@ -2,18 +2,20 @@ class_name VoiceSpells
 extends Node
 ## Hechizos por voz: se dice el nombre de un hechizo y sale, sin tecla: un Arte, una combinación
 ## (Bola de Fuego) o un elemento (Rayo). Escucha mientras se juega, no en los menús ni con otra
-## ventana delante. Sólo existe si está la carpeta de voz (`pack_dir`) y la opción encendida; las
-## teclas de siempre siguen valiendo. Hijo de `SpellCaster`. El sonido no sale del ordenador ni se
-## guarda.
+## ventana delante. Se enciende en Opciones, que baja la carpeta de voz (`VoicePack`) la primera
+## vez; las teclas de siempre siguen valiendo. Hijo de `SpellCaster`. El sonido no sale del
+## ordenador ni se guarda.
 
 ## Se ha dicho el nombre de un hechizo (`known`: y se puede lanzar).
 signal heard(spell: Resource, known: bool)
 
-enum State { OFF, LOADING, READY, NO_MIC }
+enum State { OFF, DOWNLOADING, FAILED, LOADING, READY, NO_MIC }
 
-const PACK_NAME: String = "voz"
 ## Otras formas de entender un nombre, en español.
 const ALIASES: Dictionary[String, String] = {"arcana": "arcano"}
+## DOOM, que acaba la partida: aquí basta con que lo parezca, porque hay que decirlo dos veces
+## (`Doom.speak`).
+const DOOM_WORDS: PackedStringArray = ["doom", "dum"]
 ## Las palabras más corrientes (las que suenan a un hechizo, como "hace" con "haz", no están).
 const FILLERS_ES: String = (
 	"el la los las un una unos y o a en con por para que no sí se me te lo le es era hay mucho muy "
@@ -33,6 +35,12 @@ var level: float:
 	get:
 		return _worker.level if _worker else 0.0
 
+## 0..1 de la descarga de la carpeta de voz.
+var download: float:
+	get:
+		return _pack.progress()
+
+var _pack: VoicePack
 var _worker: VoiceEarWorker
 ## Frase -> lo que lanza: ArtDef, SpellRecipe o ElementDef.
 var _phrases: Dictionary[String, Resource] = {}
@@ -42,6 +50,8 @@ var _focused: bool = true
 func setup(p_caster: SpellCaster) -> void:
 	caster = p_caster
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_pack = VoicePack.shared(get_tree())
+	_pack.finished.connect(_on_downloaded)
 	Settings.changed.connect(_apply_option)
 	Events.locale_changed.connect(_reload)
 	_apply_option()
@@ -68,15 +78,6 @@ func is_listening() -> bool:
 	return state == State.READY and (always_listen or (_focused and FreeMouse.playing()))
 
 
-## Carpeta con el reconocedor y los modelos: junto al ejecutable, o la bajada ("" = no hay).
-static func pack_dir() -> String:
-	for dir: String in [OS.get_executable_path().get_base_dir(), OS.get_user_data_dir()]:
-		var path: String = dir.path_join(PACK_NAME)
-		if FileAccess.file_exists(path.path_join(VoiceEarWorker.EXTENSION_FILE)):
-			return path
-	return ""
-
-
 ## Nombre de un hechizo tal como se dice: en minúsculas y sin signos.
 static func spoken(text: String) -> String:
 	return " ".join(text.to_lower().replace("-", " ").split(" ", false))
@@ -96,19 +97,27 @@ static func spells() -> Array[Resource]:
 func _apply_option() -> void:
 	if Settings.voice_cast and state == State.OFF:
 		_open()
-	elif not Settings.voice_cast and state != State.OFF:
+	elif not Settings.voice_cast and state != State.OFF and state != State.DOWNLOADING:
 		_close()
 
 
+func _on_downloaded(ok: bool) -> void:
+	state = State.OFF if ok else State.FAILED
+	_apply_option()
+
+
 func _reload() -> void:
-	if state != State.OFF:
+	if _worker:
 		_close()
 		_apply_option()
 
 
 func _open() -> void:
-	var dir: String = pack_dir()
+	var dir: String = VoicePack.dir()
 	if dir == "":
+		if VoicePack.available():
+			state = State.DOWNLOADING
+			_pack.download()
 		return
 	# Sin modelo del idioma del juego, los nombres se dicen en español.
 	var locale: String = TranslationServer.get_locale().get_slice("_", 0)
@@ -132,6 +141,8 @@ func _open() -> void:
 	_worker.opened.connect(_on_opened.bind(mic == OK))
 	_worker.said.connect(_on_said)
 	var words := PackedStringArray(_phrases.keys())
+	words.append_array(DOOM_WORDS)
+	_worker.loose = DOOM_WORDS
 	if _worker.start(dir, model, words, fillers, AudioServer.get_input_mix_rate()):
 		state = State.LOADING
 	else:
@@ -160,6 +171,13 @@ func hear(frames: PackedVector2Array) -> void:
 
 func _on_said(phrase: String) -> void:
 	if not is_listening():
+		return
+	var doom: Doom = get_tree().get_first_node_in_group(&"doom") as Doom
+	if DOOM_WORDS.has(phrase):
+		if doom:
+			doom.speak()
+		return
+	if doom and doom.is_busy():
 		return
 	var spell: Resource = _phrases[phrase]
 	var known: bool = true

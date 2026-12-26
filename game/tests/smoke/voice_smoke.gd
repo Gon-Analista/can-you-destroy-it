@@ -1,13 +1,14 @@
 extends SceneTree
 ## Hechizos por voz (VoiceSpells). Sin la carpeta de voz, el juego va igual y la opción no sale.
 ## Con ella (y grabaciones con el id del hechizo delante: `solar_forge__x.wav`; `no__x.wav`, lo
-## que no es un hechizo), cada una lanza el suyo.
+## que no es un hechizo; `doom__x.wav`, que sólo se entiende), cada una lanza el suyo.
 ## godot --headless --path game --script res://tests/smoke/voice_smoke.gd -- --wavs=DIR
 
 var _ok: bool = true
 var _progression: Progression
 var _reserve: ManaReserve
 var _heard: Array[Resource] = []
+var _said: PackedStringArray = []
 
 
 func _initialize() -> void:
@@ -24,15 +25,20 @@ func _run() -> void:
 	var voice: Node = caster.get(&"voice")
 	var arts: Node = caster.get(&"arts")
 	arts.set(&"free_cast", true)
-	var script: Script = voice.get_script()
-	var states: Dictionary = script.get_script_constant_map()["State"]
-	if str(script.call(&"pack_dir")) == "":
+	var states: Dictionary = (voice.get_script() as Script).get_script_constant_map()["State"]
+	var settings: Node = root.get_node(^"Settings")
+	settings.set(&"voice_cast", false)
+	settings.emit_signal(&"changed")
+	_check(voice.get(&"state") == states["OFF"], "sin encenderla, no escucha")
+	settings.set(&"voice_cast", true)
+	if str((load("res://voice/voice_pack.gd") as GDScript).call(&"dir")) == "":
 		_check(voice.get(&"state") == states["OFF"], "sin carpeta de voz, apagado")
 		_check(not VariantCast.to_bool(voice.call(&"is_listening")), "y no escucha")
 	else:
 		var game: Node = root.get_node(^"GameState")
 		_progression = game.get(&"progression")
 		_reserve = game.get(&"reserve")
+		settings.emit_signal(&"changed")
 		var before: Dictionary = _progression.to_dict()
 		for el: ElementDef in (caster.get_script() as Script).get_script_constant_map()["ELEMENTS"]:
 			_progression.upgrade_levels[el.unlock_upgrade] = 1
@@ -52,6 +58,8 @@ func _with_pack(voice: Node, arts: Node, states: Dictionary) -> void:
 	_check(voice.get(&"state") != states["OFF"], "el modelo carga")
 	voice.set(&"state", states["READY"])
 	voice.connect(&"heard", func(spell: Resource, _known: bool) -> void: _heard.append(spell))
+	var worker: Object = voice.get(&"_worker")
+	worker.connect(&"said", func(phrase: String) -> void: _said.append(phrase))
 	_check(not VariantCast.to_bool(voice.call(&"is_listening")), "sin jugar no escucha")
 	voice.set(&"always_listen", true)
 	await process_frame
@@ -68,6 +76,9 @@ func _with_pack(voice: Node, arts: Node, states: Dictionary) -> void:
 		var got: Dictionary = await _say(voice, arts, _frames(dir.path_join(file)))
 		var spell: Resource = got["spell"]
 		var id: String = str(spell.get(&"id")) if spell else ""
+		if want == "doom":
+			_check(not _said.is_empty() and ["doom", "dum"].has(_said[-1]), file + ": entendido")
+			want = "no"
 		_check(
 			id == ("" if want.begins_with("no") else want),
 			"%s: %s, a %.2f s de callarse" % [file, id, got["delay"]]

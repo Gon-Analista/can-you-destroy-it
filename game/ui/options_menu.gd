@@ -183,7 +183,7 @@ func _build_controls(page: VBoxContainer) -> void:
 		Settings.invert_y,
 		func(on: bool) -> void: Settings.invert_y = on
 	)
-	if VoiceSpells.pack_dir() != "":
+	if VoicePack.available():
 		_switch(
 			page,
 			tr("HECHIZOS POR VOZ (DI SU NOMBRE)"),

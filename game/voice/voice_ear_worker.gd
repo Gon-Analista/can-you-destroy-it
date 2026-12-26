@@ -23,6 +23,8 @@ const POLL_MSEC: int = 8
 
 ## Volumen del micrófono (0..1).
 var level: float = 0.0
+## Palabras sueltas que valen sin estar seguro.
+var loose: PackedStringArray = []
 ## Apagado (menús, otra ventana), lo que se oye se tira.
 var active: bool = false
 
@@ -107,7 +109,7 @@ func _hear(frames: PackedVector2Array) -> void:
 		var phrase: String = match_phrase(str(heard["text"]), _phrases)
 		_last = ""
 		_settled = 0
-		if phrase != "" and _confidence(heard) >= MIN_CONFIDENCE:
+		if phrase != "" and (loose.has(phrase) or _confidence(heard) >= MIN_CONFIDENCE):
 			said.emit.call_deferred(phrase)
 		return
 	var now: String = str(heard.get("partial", ""))

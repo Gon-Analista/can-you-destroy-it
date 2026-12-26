@@ -24,6 +24,7 @@ NUEVA CAPA: %s,NUEVA CAPA: %s,NEW LAYER: %s
 ROMPE LOS SELLOS DEL NÚCLEO,ROMPE LOS SELLOS DEL NÚCLEO,BREAK THE CORE SEALS
 EL NÚCLEO NO CEDE,EL NÚCLEO NO CEDE,THE CORE WON'T GIVE
 EL NÚCLEO QUEDA EXPUESTO,EL NÚCLEO QUEDA EXPUESTO,THE CORE LIES EXPOSED
+DI DOOM OTRA VEZ SI QUIERES QUE SE ACABE TODO,DI DOOM OTRA VEZ SI QUIERES QUE SE ACABE TODO,SAY DOOM AGAIN IF YOU WANT IT ALL TO END
 GRACIAS.,GRACIAS.,THANK YOU.
 NO USAR,NO USAR,DO NOT USE
 MANTÉN %s SI QUIERES QUE SE ACABE TODO,MANTÉN %s SI QUIERES QUE SE ACABE TODO,HOLD %s IF YOU WANT EVERYTHING TO END
@@ -489,6 +490,9 @@ Todo cristal cuenta. Hasta ése.,Todo cristal cuenta. Hasta ése.,Every crystal 
 Tus mejoras son estrellas. Compra «Chispa»: 2 de daño.,Tus mejoras son estrellas. Compra «Chispa»: 2 de daño.,"Your upgrades are stars. Buy ""Spark"": 2 damage."
 "Lanzar gasta Reserva. Si se acaba, espera: vuelve sola.","Lanzar gasta Reserva. Si se acaba, espera: vuelve sola.","Casting uses Reserve. If it runs out, wait: it comes back."
 Compra la estrella «Bola de Fuego»: tus manos juntas.,Compra la estrella «Bola de Fuego»: tus manos juntas.,"Buy the ""Fireball"" star: your joined hands."
+BAJANDO LA VOZ: %d %%,BAJANDO LA VOZ: %d %%,DOWNLOADING VOICE: %d %%
+NO SE PUDO BAJAR LA VOZ,NO SE PUDO BAJAR LA VOZ,COULDN'T DOWNLOAD VOICE
+NO HAY MICRÓFONO,NO HAY MICRÓFONO,NO MICROPHONE
 ESE HECHIZO AÚN NO LO CONOCES,ESE HECHIZO AÚN NO LO CONOCES,YOU DON'T KNOW THAT SPELL YET
 [F] ABRIR LA PUERTA,[F] ABRIR LA PUERTA,[F] OPEN THE DOOR
 EL CRISTAL MADRE,EL CRISTAL MADRE,THE MOTHER CRYSTAL
