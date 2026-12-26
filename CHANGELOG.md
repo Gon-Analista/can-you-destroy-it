@@ -2,6 +2,25 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-26 · La Constelación vuelve al cielo
+
+**Qué cambia** (pedido del equipo: "¿ese constelation no debería salir del cielo?").
+
+- **La figura se arma arriba, en el cielo**, y desde allí bajan los cañonazos y la columna final. Antes flotaba delante del mago,
+  tapando el cristal.
+- **La cámara se mueve lo justo**: se busca el trozo de cielo despejado más cercano a donde se mira, y la mirada sube hasta que cabe
+  la figura. Al empezar la salva vuelve a ser de quien juega.
+- **Los aros del cañón** sólo se abren en el silencio, para que se reconozca la constelación; las franjas de cine son más finas.
+- Sigue apuntando sola a la parte más grande y pega lo mismo.
+
+**Cómo se probó:** `arts_smoke` comprueba que la figura está en alto y que el cristal no la tapa; `arts_sky_smoke`, que de espaldas
+también acierta; y el hechizo grabado en partida.
+**Pendiente:** justo debajo de una peña, donde no se ve cielo, la figura sale delante de ella.
+
+![Orión en el cielo](docs/capturas/arte_constelacion.jpg)
+
+![La columna baja del cielo](docs/capturas/arte_canon_estelar.jpg)
+
 ## 2026-12-26 · Cruel Sun espera a los dos clics y la Constelación es un cañón de verdad
 
 **Qué cambia** (pedido del equipo: "no me gusta el sonido de constellation y el efecto tampoco, y es algo débil también, el
