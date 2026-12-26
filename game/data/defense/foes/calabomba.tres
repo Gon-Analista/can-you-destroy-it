@@ -9,7 +9,7 @@
 script = ExtResource("4_citgn")
 id = &"calabomba"
 display_name = "Calabomba"
-tip = "Revienta contra la puerta. Si la haces estallar lejos, se lleva a los suyos."
+tip = "Revienta contra el escudo. Si la haces estallar lejos, se lleva a los suyos."
 critter = ExtResource("1_e3bmk")
 attack = 2
 icon = ExtResource("2_8ky86")

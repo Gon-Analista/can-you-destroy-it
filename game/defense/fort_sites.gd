@@ -1,20 +1,20 @@
 class_name FortSites
 extends Node
-## Los sitios del castillo donde se puede hacer algo con F: los seis solares, las dos puertas, la
-## torre, las runas de los caminos y la cama. De noche se construye (y se duerme); de día, sólo
-## levantar una puerta caída. Sabe cuál tiene el mago delante, qué cuesta y qué frase enseñar.
+## Los sitios del castillo donde se puede hacer algo con F: los seis solares, los obeliscos del
+## escudo y del cristal, las runas de los caminos y la cama. De noche se construye (y se duerme); de
+## día, sólo levantar el escudo caído. Sabe cuál tiene el mago delante, qué cuesta y qué frase enseñar.
 
 signal built(site: Site)
 signal sleep_asked
 signal refused(text: String)
 
-enum Kind { TURRET, GATE, KEEP, TRAP, BED }
+enum Kind { TURRET, SHIELD, KEEP, TRAP, BED }
 
 const BUILD_SFX: AudioStream = preload("res://audio/sfx/sfx_upgrade_buy_01.ogg")
 const DENY_SFX: AudioStream = preload("res://audio/sfx/sfx_ui_deny_01.ogg")
 const TICK_SFX: AudioStream = preload("res://audio/sfx/sfx_ui_tick_01.ogg")
 # i18n
-const GATE_NAMES: Array[String] = ["PUERTA SUR", "PUERTA ESTE"]
+const ROAD_NAMES: Array[String] = ["CAMINO DEL SUR", "CAMINO DEL ESTE"]
 
 
 class Site:
@@ -51,9 +51,9 @@ func setup(p_run: DefenseRun, p_cfg: DefenseConfig, p_fort: Fortress, player: Pl
 		var c: Vector3 = FortLayout.corner_frame(i).origin
 		_add(Kind.TURRET, i, c + Vector3.UP * (FortLayout.WALK_Y + 1.2), 6.6)
 	for r: int in FortLayout.GATES:
-		_add(Kind.GATE, r, FortLayout.road_dir(r) * FortLayout.APOTHEM + Vector3.UP * 2.2, 5.5)
 		_add(Kind.TRAP, r, FortLayout.trap_at(r) + Vector3.UP * 0.8, 5.0)
-	_add(Kind.KEEP, 0, Vector3(5.6, 1.8, 7.6), 3.6)
+	_add(Kind.SHIELD, 0, FortLayout.SHIELD_POST + Vector3.UP * 1.9, 3.8)
+	_add(Kind.KEEP, 0, FortLayout.CRYSTAL_POST + Vector3.UP * 1.9, 3.8)
 	_add(Kind.BED, 0, FortLayout.BED + Vector3.UP * 0.8, 2.3)
 
 
@@ -103,7 +103,7 @@ func _find(fits: Callable) -> Site:
 ## Se puede hacer algo ahí ahora mismo (aunque no llegue la piedra).
 func usable(s: Site) -> bool:
 	if not run.night:
-		return s.kind == Kind.GATE and not fort.gate_up(s.index)
+		return s.kind == Kind.SHIELD and not fort.shield_up()
 	return s.kind == Kind.BED or cost(s) >= 0
 
 
@@ -112,8 +112,8 @@ func cost(s: Site) -> int:
 	match s.kind:
 		Kind.TURRET:
 			return run.turret_cost(s.index)
-		Kind.GATE:
-			return run.gate_cost(s.index) if run.night else cfg.rebuild_cost
+		Kind.SHIELD:
+			return run.shield_cost() if run.night else cfg.rebuild_cost
 		Kind.KEEP:
 			return run.keep_cost()
 		Kind.TRAP:
@@ -150,21 +150,20 @@ func prompt() -> String:
 				tr("[F] MEJORAR %s A NIVEL %d  ·  %s")
 				% [tr(t.display_name).to_upper(), run.turret_levels[s.index] + 1, price]
 			)
-		Kind.GATE:
+		Kind.SHIELD:
 			if not run.night:
-				return tr("[F] LEVANTAR LA %s  ·  %s") % [tr(GATE_NAMES[s.index]), price]
+				return tr("[F] LEVANTAR EL ESCUDO  ·  %s") % price
 			return (
-				tr("[F] REFORZAR LA %s: %d > %d  ·  %s")
+				tr("[F] REFORZAR EL ESCUDO: %d > %d  ·  %s")
 				% [
-					tr(GATE_NAMES[s.index]),
-					roundi(run.gate_max_hp(s.index)),
-					roundi(cfg.gate_hp[run.gate_levels[s.index] + 1] * run.dream(&"walls")),
+					roundi(run.shield_max_hp()),
+					roundi(cfg.shield_hp[run.shield_level + 1] * run.dream(&"walls")),
 					price
 				]
 			)
 		Kind.KEEP:
 			return (
-				tr("[F] REFORZAR LA TORRE: %d > %d  ·  %s")
+				tr("[F] REFORZAR EL CRISTAL: %d > %d  ·  %s")
 				% [
 					roundi(run.keep_max_hp()),
 					roundi(cfg.keep_hp[run.keep_level + 1] * run.dream(&"walls")),
@@ -231,11 +230,11 @@ func act(s: Site) -> bool:
 	match s.kind:
 		Kind.TURRET:
 			done = run.upgrade_turret(s.index, choice)
-		Kind.GATE:
+		Kind.SHIELD:
 			if run.night:
-				done = run.upgrade_gate(s.index)
+				done = run.upgrade_shield()
 			elif run.pay(cfg.rebuild_cost):
-				fort.rebuild_gate(s.index)
+				fort.rebuild_shield()
 				done = true
 		Kind.KEEP:
 			done = run.upgrade_keep()

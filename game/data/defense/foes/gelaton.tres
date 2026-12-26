@@ -9,7 +9,7 @@
 script = ExtResource("4_t5y4i")
 id = &"gelaton"
 display_name = "Rey Gelatón"
-tip = "Salta y cae a plomo sobre la puerta. Al herirlo, escupe a los trasgos que se tragó."
+tip = "Salta y cae a plomo sobre el escudo. Al herirlo, escupe a los trasgos que se tragó."
 critter = ExtResource("1_oag7e")
 attack = 4
 icon = ExtResource("2_k53u7")

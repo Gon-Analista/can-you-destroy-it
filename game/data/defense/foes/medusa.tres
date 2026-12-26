@@ -9,7 +9,7 @@
 script = ExtResource("4_demed")
 id = &"medusa"
 display_name = "Medusa de tormenta"
-tip = "Flota por encima de la muralla con su escudo. Rómpelo con el elemento de su color."
+tip = "Llega flotando con su escudo puesto. Rómpelo con el elemento de su color."
 critter = ExtResource("1_crmed")
 attack = 3
 icon = ExtResource("2_icmed")

@@ -200,7 +200,7 @@ func _press(key: Key) -> void:
 
 func _sleep() -> void:
 	var run: Object = _game.get(&"run")
-	_check(float(_game.get(&"fort").get(&"keep_hp")) > 0.0, "la torre tiene aguante")
+	_check(float(_game.get(&"fort").get(&"keep_hp")) > 0.0, "el cristal tiene aguante")
 	run.call(&"upgrade_turret", PLOT, 0)
 	_game.call(&"sleep")
 	await create_timer(1.5).timeout

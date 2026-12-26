@@ -9,7 +9,7 @@
 script = ExtResource("4_dj27k")
 id = &"dragon"
 display_name = "Carbonilla, el Dragón"
-tip = "Su fuego derrite puertas y su bramido apaga las torretas. Rómpele la coraza primero."
+tip = "Su fuego derrite el escudo y su bramido apaga las torretas. Rómpele la coraza primero."
 critter = ExtResource("1_60j84")
 attack = 6
 icon = ExtResource("2_ehme7")

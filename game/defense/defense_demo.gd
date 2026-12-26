@@ -2,7 +2,7 @@ class_name DefenseDemo
 extends Node
 ## Modo demo del castillo (sólo debug, con `--autoplay`), para capturas y para medir el equilibrio:
 ## --day=N empieza la noche antes del día N; --stone=N, --mana=N; --up=id:nivel,...; --levels=N;
-## --discover=a,b; --turrets=0,1,2,3,-1,-1[:nivel] torretas ya puestas; --gates=N y --traps=N
+## --discover=a,b; --turrets=0,1,2,3,-1,-1[:nivel] torretas ya puestas; --shield=N y --traps=N
 ## niveles; --dreams=id:nivel,...; --go duerme y elige solo; --bot juega solo (compra,
 ## construye, dispara) y escribe cómo va cada día; --bot-weak=x dispara x veces más despacio;
 ## --days=N sale tras N días; --speed=N acelera; --warp=x,y,z --yaw= --pitch= cámara fija;
@@ -50,6 +50,8 @@ var _leaks: float = 1.0
 var _speed: float = 1.0
 var _blind: bool = false
 var _quit_at: float = INF
+## Lo que lleva yendo a levantar el escudo.
+var _walk_t: float = 0.0
 
 
 ## Antes de montar la escena: la partida que pidan los argumentos.
@@ -79,8 +81,8 @@ static func prepare(run: DefenseRun, _cfg: DefenseConfig, args: PackedStringArra
 			for i: int in mini(types.size(), DefenseRun.TURRETS):
 				run.turret_types[i] = int(types[i])
 				run.turret_levels[i] = level if int(types[i]) >= 0 else 0
-		elif a.begins_with("--gates="):
-			run.gate_levels.fill(int(v))
+		elif a.begins_with("--shield="):
+			run.shield_level = int(v)
 		elif a.begins_with("--traps="):
 			run.trap_levels.fill(int(v))
 		elif a.begins_with("--dreams="):
@@ -163,7 +165,7 @@ func _line_up(spec: String, at_r: float) -> void:
 			var f: Foe = game.horde.send(def, 0, at_r + float(k) * 0.9)
 			if f and not def.is_boss:
 				f.global_position.x = -7.0 + fmod(float(k) * 2.6, 14.0)
-				f._lane = f.global_position.x
+				f._route.lane = clampf(f.global_position.x, -2.1, 2.1)
 			k += 1
 
 
@@ -229,13 +231,13 @@ func _changed() -> void:
 	if _was == Defense.Phase.DAY:
 		print(
 			(
-				"DIA %d %s en %.0f s  torre %.0f%%  puertas %s  mano %d  mana %d  piedra %d  mago %.0f%%"
+				"DIA %d %s en %.0f s  cristal %.0f%%  escudo %d%%  mano %d  mana %d  piedra %d  mago %.0f%%"
 				% [
 					run.day - int(game.phase == Defense.Phase.DUSK),
 					"GANADO" if game.phase == Defense.Phase.DUSK else "PERDIDO",
 					_day_t,
 					_leaks * 100.0,
-					game.fort.gates.map(func(g: FortGate) -> int: return roundi(g.ratio() * 100.0)),
+					roundi(game.fort.shield.ratio() * 100.0),
 					roundi(game.fort.hand_damage),
 					GameState.progression.mana,
 					run.stone,
@@ -285,15 +287,24 @@ func _shop() -> void:
 		for i: int in order:
 			if roads_of[i] < roads and run.turret_levels[i] * 2 <= guard:
 				run.upgrade_turret(i, types[i])
-		for r: int in roads:
-			if run.gate_levels[r] * 2 <= guard:
-				run.upgrade_gate(r)
+		if run.shield_level <= guard:
+			run.upgrade_shield()
 		if run.keep_level * 3 <= guard:
 			run.upgrade_keep()
 		if run.stone == spent and guard > 8:
 			break
 	game.fort.refresh()
 	_pick_hands()
+
+
+func _post(danger: Foe) -> Vector3:
+	var p: Vector3 = danger.global_position
+	if danger.at_the_crystal() or (danger.flying() and danger.at_keep()):
+		return Vector3(-p.x, 0.0, -p.z).normalized() * 5.4 + Vector3.UP * (FortLayout.KEEP_H + 0.2)
+	var f: Transform3D = FortLayout.wall_frame(FortLayout.side_near(p))
+	# Asomado al pretil de fuera; si ya han entrado, al borde de dentro.
+	var z: float = -0.9 if FortLayout.inside_by(p) > 0.0 else 0.9
+	return f * Vector3(0.0, FortLayout.WALK_Y + 0.05, z)
 
 
 ## Las dos mejores manos distintas.
@@ -312,7 +323,8 @@ func _pick_hands() -> void:
 	caster.set_tier(caster.tier_index)
 
 
-## En lo alto de la puerta que más peligra, disparando al que más cerca está.
+## En el adarve del lado que más peligra (o en la azotea, si ya han subido), disparando al que más
+## cerca está de hacer daño.
 func _fight(delta: float) -> void:
 	var danger: Foe = null
 	var best: float = INF
@@ -324,15 +336,14 @@ func _fight(delta: float) -> void:
 	if danger == null:
 		return
 	if not _fixed:
-		var d: Vector3 = FortLayout.road_dir(danger.road)
-		# Asomado al pretil de fuera; si ya han entrado, al borde de dentro.
-		var inside: bool = danger.global_position.dot(d) < FortLayout.APOTHEM
-		var at_r: float = FortLayout.APOTHEM + (-0.9 if inside else 0.9)
-		player.global_position = d * at_r + Vector3.UP * (FortLayout.WALK_Y + 0.05)
+		player.global_position = _post(danger)
 		player.velocity = Vector3.ZERO
-		if game.run.stone >= game.cfg.rebuild_cost and not game.fort.gate_up(danger.road):
-			game.run.pay(game.cfg.rebuild_cost)
-			game.fort.rebuild_gate(danger.road)
+		if game.run.stone >= game.cfg.rebuild_cost and not game.fort.shield_up():
+			_walk_t += delta
+			# Lo que tarda una persona en bajar al patio.
+			if _walk_t > 4.0 and game.run.pay(game.cfg.rebuild_cost):
+				_walk_t = 0.0
+				game.fort.rebuild_shield()
 	var eye: Vector3 = player.get_camera().global_position
 	var to: Vector3 = danger.center() - eye
 	player.rotation.y = lerp_angle(player.rotation.y, atan2(-to.x, -to.z), minf(delta * 9.0, 1.0))

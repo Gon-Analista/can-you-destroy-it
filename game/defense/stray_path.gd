@@ -1,13 +1,13 @@
 class_name StrayPath
 extends RefCounted
-## Por dónde anda un bicho suelto: no viene por el camino, sale de cualquier parte del bosque y da
-## un rodeo por el prado, alrededor de la muralla, hasta la puerta que le toca. Si por el camino se
-## cruza con el mago fuera del castillo, va a por él. Cuentas puras: las usa `Foe`.
+## Por dónde entra un bicho que no está en el camino: con el escudo caído, da un rodeo por el prado,
+## por fuera del foso, hasta la puerta que le toca. Y cuándo ve al mago (si se lo cruza fuera del
+## castillo, va a por él). Cuentas puras: las usa `Foe`.
 
-## A esta distancia del centro rodea la muralla (sus torres de esquina llegan a 31 m).
-const RING: float = 40.0
+## A esta distancia del centro rodea el foso.
+const RING: float = 43.0
 ## Lo que cabecea hacia dentro y hacia fuera, y lo que adelanta (rad) en cada paso.
-const SWAY: float = 5.0
+const SWAY: float = 4.0
 const AHEAD: float = 0.32
 ## Más cerca que esto (m) del eje del camino, ya está en la puerta.
 const JOIN: float = 5.0

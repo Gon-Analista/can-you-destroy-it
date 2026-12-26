@@ -2,28 +2,24 @@ class_name Fortress
 extends Node3D
 ## El castillo del mago (modo de defensa): seis paños de muralla con su adarve, dos con puerta
 ## y cuatro con escaleras, seis torres de esquina (los solares de las torretas) y en medio la
-## torre del homenaje con la alcoba abierta al sur. Monta los modelos de
-## `tools/blender/fortress.py`, sus colisiones, las barreras (`FortGate`), las torretas
-## (`FortTurret`) y las runas de los caminos (`FortTrap`), y lleva el aguante de la torre: si
-## llega a cero, el día está perdido.
+## torre del homenaje, con la alcoba abierta al sur y el cristal en la azotea. Monta los modelos de
+## `tools/blender/fortress.py`, sus colisiones, el escudo que lo cubre todo (`FortShield`), el
+## cristal (`FortCrystal`), las torretas (`FortTurret`) y las runas de los caminos (`FortTrap`), y
+## lleva el aguante del cristal: si llega a cero, el día está perdido.
 
-signal gate_changed(road: int)
-signal gate_broken(road: int)
+signal shield_changed
+## Le han dado al escudo, en `at`.
+signal shield_hit(at: Vector3)
+signal shield_broken
 signal keep_changed
 signal keep_fallen
 
 const PARTS: PackedScene = preload("res://defense/models/fortress.glb")
 const ENGINES: PackedScene = preload("res://defense/models/engines.glb")
 const TOON: Shader = preload("res://fx/toon.gdshader")
-const KEEP_HIT_SFX: Array[AudioStream] = [
-	preload("res://audio/sfx/sfx_hit_rock_01.ogg"),
-	preload("res://audio/sfx/sfx_hit_rock_02.ogg"),
-	preload("res://audio/sfx/sfx_hit_rock_03.ogg"),
-]
 const FALL_SFX: AudioStream = preload("res://audio/sfx/sfx_titan_crumble_01.ogg")
 ## Los pretiles sólo paran al mago: hechizos y mira pasan por encima.
 const RAIL_LAYER: int = 1 << 5
-const KEEP_GLOW := Color("#ffd27a")
 const STAIR_Z: float = -2.35
 ## Lo que entra el pretil desde el borde de la muralla: poco, para poder asomarse y disparar a lo
 ## que golpea la puerta justo debajo.
@@ -33,12 +29,13 @@ var run: DefenseRun
 var cfg: DefenseConfig
 var target: HordeTarget
 var horde: Horde
-var gates: Array[FortGate] = []
+var shield: FortShield
+var crystal: FortCrystal
 var turrets: Array[FortTurret] = []
 var traps: Array[FortTrap] = []
 var keep_hp: float = 100.0
 var keep_max: float = 100.0
-## Hoy nadie ha tocado la torre.
+## Hoy nadie ha tocado el cristal.
 var untouched: bool = true
 ## Golpe de la mejor mano del mago: torretas y runas pegan en proporción.
 var hand_damage: float = 3.0
@@ -49,8 +46,6 @@ var works: FortWorks
 var _body: StaticBody3D
 var _rails: StaticBody3D
 var _smoke: GPUParticles3D
-var _last_hit_sfx: float = -1.0
-var _t: float = 0.0
 var _fallen: bool = false
 
 
@@ -79,13 +74,11 @@ func _ready() -> void:
 		_build_side(s)
 		_build_corner(s)
 	_build_keep()
+	shield = FortShield.new()
+	shield.name = "Shield"
+	add_child(shield)
+	shield.broken.connect(shield_broken.emit)
 	for r: int in FortLayout.GATES:
-		var g := FortGate.new()
-		g.name = "Gate%d" % r
-		add_child(g)
-		g.setup(r)
-		g.broken.connect(_on_gate_broken)
-		gates.append(g)
 		var t := FortTrap.new()
 		t.name = "Trap%d" % r
 		add_child(t)
@@ -105,13 +98,11 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_t += delta
+	crystal.set_shielded(shield.is_up(), delta)
 	var regen: float = run.dream(&"regen", 0.0)
-	if regen > 0.0 and not run.night:
-		for g: FortGate in gates:
-			if g.is_up() and g.ratio() < 1.0:
-				g.heal(g.max_hp * regen * delta)
-				gate_changed.emit(g.road)
+	if regen > 0.0 and not run.night and shield.is_up() and shield.ratio() < 1.0:
+		shield.heal(shield.max_hp * regen * delta)
+		shield_changed.emit()
 
 
 func _make_body(node_name: String, layer: int) -> StaticBody3D:
@@ -240,13 +231,63 @@ func _build_keep() -> void:
 	lamp.shadow_enabled = false
 	lamp.position = Vector3(0.0, 3.4, 2.6)
 	add_child(lamp)
+	_build_terrace()
 	_smoke = HdFx.smoke(18, 3.0, Color(0.25, 0.22, 0.28))
 	_smoke.one_shot = false
 	_smoke.explosiveness = 0.0
 	_smoke.lifetime = 2.6
-	_smoke.position = Vector3(0.0, FortLayout.KEEP_H * 0.8, 5.0)
+	_smoke.position = Vector3(0.0, FortLayout.KEEP_H + 1.0, 0.0)
 	_smoke.emitting = false
 	add_child(_smoke)
+
+
+## La azotea: el altar y el cristal, el pretil y las runas que suben hasta ella; y abajo, los dos
+## obeliscos desde los que se refuerzan el escudo y el cristal.
+func _build_terrace() -> void:
+	crystal = FortCrystal.new()
+	crystal.name = "Crystal"
+	add_child(crystal)
+	crystal.setup(toon)
+	var top: float = FortLayout.KEEP_H
+	# El altar, como un cono truncado: se sube andando.
+	var pts := PackedVector3Array()
+	for k: int in 12:
+		var a: float = TAU * float(k) / 12.0
+		var d := Vector3(cos(a), 0.0, sin(a))
+		pts.append(d * (FortLayout.ALTAR_R + 0.1))
+		pts.append(d * 1.9 + Vector3.UP * 0.74)
+	var altar := ConvexPolygonShape3D.new()
+	altar.points = pts
+	_shape(_body, altar, Transform3D(Basis.IDENTITY, Vector3.UP * top))
+	# El cristal para al mago, no a sus hechizos.
+	var heart := CylinderShape3D.new()
+	heart.radius = 1.5
+	heart.height = 7.0
+	_shape(_rails, heart, Transform3D(Basis.IDENTITY, FortLayout.CRYSTAL))
+	var k: float = FortLayout.KEEP_HALF
+	for i: int in 4:
+		var side := Transform3D(Basis(Vector3.UP, TAU * float(i) / 4.0), Vector3.ZERO)
+		_box(_rails, side, Vector3(-k, top, k - 0.45), Vector3(k, top + 0.9, k + 0.2))
+	for at: Vector3 in FortLayout.LIFTS:
+		var lift := FortLift.new()
+		lift.position = at
+		add_child(lift)
+	var gem := ShaderMaterial.new()
+	gem.shader = FortCrystal.SHARD
+	for at: Vector3 in [FortLayout.SHIELD_POST, FortLayout.CRYSTAL_POST]:
+		ModelKit.add(self, FortCrystal.HEART, &"Obelisk", toon, at)
+		var g: MeshInstance3D = ModelKit.add(
+			self, FortCrystal.HEART, &"ObeliskGem", gem, at + Vector3.UP * 3.25
+		)
+		g.set_instance_shader_parameter(
+			&"vein_glow", Color("#9d8bff") if at.x < 0.0 else FortCrystal.C_FULL
+		)
+		_box(
+			_body,
+			Transform3D(Basis.IDENTITY, at),
+			Vector3(-0.75, -0.2, -0.75),
+			Vector3(0.75, 2.6, 0.75)
+		)
 
 
 # --- Estado ---------------------------------------------------------------------------------
@@ -254,11 +295,10 @@ func _build_keep() -> void:
 
 ## Todo entero y según las obras hechas (al empezar la noche o al comprar una).
 func refresh(quiet: bool = false) -> void:
+	var before: float = shield.max_hp
+	var hp: float = run.shield_max_hp()
+	shield.raise(hp, run.shield_level, 1.0, not quiet and hp > before)
 	for r: int in FortLayout.GATES:
-		var before: float = gates[r].max_hp
-		var hp: float = run.gate_max_hp(r)
-		gates[r].raise(hp, run.gate_levels[r], 1.0, not quiet and hp > before)
-		gates[r].awake = run.road_open(r)
 		traps[r].refresh(run.trap_levels[r])
 	for i: int in turrets.size():
 		turrets[i].refresh(run.turret_types[i], run.turret_levels[i])
@@ -267,8 +307,8 @@ func refresh(quiet: bool = false) -> void:
 	untouched = true
 	_fallen = false
 	_smoke.emitting = false
-	for r: int in FortLayout.GATES:
-		gate_changed.emit(r)
+	crystal.restore()
+	shield_changed.emit()
 	keep_changed.emit()
 
 
@@ -283,44 +323,37 @@ func show_work(kind: FortSites.Kind, index: int) -> void:
 			var t: FortTrap = traps[index]
 			works.play(t.global_position, cfg.trap_radius * 0.62, 1.0, t.color(), false)
 			t.raise_up()
-		FortSites.Kind.GATE:
-			var g: FortGate = gates[index]
-			var at: Vector3 = FortLayout.road_dir(index) * FortLayout.WARD_R
-			at.y = Valley.ground_height(at.x, at.z)
-			works.play(at, FortLayout.WARD_HALF, FortLayout.GATE_TOP, g.color())
-			g.raise_up()
+		FortSites.Kind.SHIELD:
+			works.play(FortLayout.SHIELD_POST, 1.6, 4.0, shield.color())
+			shield.raise_up()
 		FortSites.Kind.KEEP:
-			works.play(Vector3.UP * 0.1, FortLayout.KEEP_HALF * 1.45, FortLayout.KEEP_H, KEEP_GLOW)
+			works.play(FortLayout.CRYSTAL_POST, 1.6, 4.0, crystal.color())
+			crystal.shine()
 
 
-func gate_up(road: int) -> bool:
-	return gates[road].is_up()
+func shield_up() -> bool:
+	return shield.is_up()
 
 
-func gates_up() -> int:
-	var n: int = 0
-	for g: FortGate in gates:
-		n += int(g.is_up())
-	return n
+## Ahí el escudo tapa de la horda (que está fuera).
+func shelters(p: Vector3) -> bool:
+	return shield.is_up() and FortLayout.under_dome(p)
 
 
 func keep_ratio() -> float:
 	return clampf(keep_hp / maxf(keep_max, 1.0), 0.0, 1.0)
 
 
-func hurt_gate(road: int, damage: float, at: Vector3) -> void:
-	gates[road].hurt(damage, at)
-	gate_changed.emit(road)
+func hurt_shield(damage: float, at: Vector3) -> void:
+	shield.hurt(damage, at)
+	shield_hit.emit(at)
+	shield_changed.emit()
 
 
-func _on_gate_broken(g: FortGate) -> void:
-	gate_broken.emit(g.road)
-
-
-## Levantar de día una puerta caída (a medias).
-func rebuild_gate(road: int) -> void:
-	gates[road].raise(run.gate_max_hp(road), run.gate_levels[road], cfg.rebuild_ratio, true)
-	gate_changed.emit(road)
+## Levantar de día el escudo caído (a medias).
+func rebuild_shield() -> void:
+	shield.raise(run.shield_max_hp(), run.shield_level, cfg.rebuild_ratio, true)
+	shield_changed.emit()
 
 
 func hurt_keep(damage: float, at: Vector3) -> void:
@@ -329,17 +362,15 @@ func hurt_keep(damage: float, at: Vector3) -> void:
 	untouched = false
 	keep_hp = maxf(0.0, keep_hp - damage)
 	_smoke.emitting = keep_ratio() < 0.5
-	if _t - _last_hit_sfx > 0.12:
-		_last_hit_sfx = _t
-		AudioDirector.play_sfx(
-			KEEP_HIT_SFX[randi() % KEEP_HIT_SFX.size()], -7.0, randf_range(0.7, 0.85)
-		)
+	crystal.set_health(keep_ratio())
+	crystal.hit()
 	horde.dust(at, 0.7)
 	keep_changed.emit()
 	if keep_hp <= 0.0:
 		_fallen = true
 		AudioDirector.play_sfx(FALL_SFX, 0.0, 0.8)
-		ScreenDistortion.shock(Vector3.UP * 4.0, 30.0, 1.0, 1.0)
+		crystal.shatter()
+		ScreenDistortion.shock(FortLayout.CRYSTAL, 34.0, 1.0, 1.0)
 		keep_fallen.emit()
 
 
@@ -351,6 +382,7 @@ func hush_turrets(sec: float) -> void:
 
 func heal(amount: float) -> void:
 	keep_hp = minf(keep_max, keep_hp + amount)
+	crystal.set_health(keep_ratio())
 	keep_changed.emit()
 
 

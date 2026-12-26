@@ -26,30 +26,34 @@ HOY LLEGAN POR UN CAMINO MÁS,HOY LLEGAN POR UN CAMINO MÁS,TODAY THEY COME DOWN
 DÍA %d,DÍA %d,DAY %d
 ¡ÚLTIMA OLEADA!,¡ÚLTIMA OLEADA!,LAST WAVE!
 ¡YA VIENEN!,¡YA VIENEN!,HERE THEY COME!
-¡ATACAN LA %s!,¡ATACAN LA %s!,%s UNDER ATTACK!
-¡CAE LA %s!,¡CAE LA %s!,%s HAS FALLEN!
-VE Y PULSA F PARA REPARARLA (%d DE PIEDRA),VE Y PULSA F PARA REPARARLA (%d DE PIEDRA),GO THERE AND PRESS F TO REPAIR IT (%d STONE)
-¡ATACAN LA TORRE!,¡ATACAN LA TORRE!,THE TOWER IS UNDER ATTACK!
+¡GOLPEAN EL ESCUDO POR DETRÁS DE TI!,¡GOLPEAN EL ESCUDO POR DETRÁS DE TI!,THEY ARE HITTING THE SHIELD BEHIND YOU!
+¡CAE EL ESCUDO!,¡CAE EL ESCUDO!,THE SHIELD IS DOWN!
+LEVÁNTALO CON F EN EL OBELISCO DEL PATIO (%d DE PIEDRA),LEVÁNTALO CON F EN EL OBELISCO DEL PATIO (%d DE PIEDRA),RAISE IT WITH F AT THE OBELISK IN THE YARD (%d STONE)
+¡ATACAN EL CRISTAL!,¡ATACAN EL CRISTAL!,THE CRYSTAL IS UNDER ATTACK!
 BICHOS REVENTADOS,BICHOS REVENTADOS,CRITTERS POPPED
 MANÁ,MANÁ,MANA
 PIEDRA,PIEDRA,STONE
-PUERTAS EN PIE,PUERTAS EN PIE,GATES STANDING
-%d DE %d,%d DE %d,%d OF %d
-¡NI UN RASGUÑO EN LA TORRE!,¡NI UN RASGUÑO EN LA TORRE!,NOT A SCRATCH ON THE TOWER!
+ESCUDO,ESCUDO,SHIELD
+¡NI UN RASGUÑO EN EL CRISTAL!,¡NI UN RASGUÑO EN EL CRISTAL!,NOT A SCRATCH ON THE CRYSTAL!
 DAÑO HECHO POR TI,DAÑO HECHO POR TI,DAMAGE DONE BY YOU
 DÍA %d SUPERADO,DÍA %d SUPERADO,DAY %d SURVIVED
 ¡EL CASTILLO RESISTE!,¡EL CASTILLO RESISTE!,THE CASTLE STANDS!
 HAS AGUANTADO 15 DÍAS. PUEDES SEGUIR JUGANDO,HAS AGUANTADO 15 DÍAS. PUEDES SEGUIR JUGANDO,YOU HELD FOR 15 DAYS. YOU CAN KEEP PLAYING
-LA TORRE HA CAÍDO,LA TORRE HA CAÍDO,THE TOWER HAS FALLEN
+SE HA ROTO EL CRISTAL,SE HA ROTO EL CRISTAL,THE CRYSTAL HAS SHATTERED
 REPITES EL DÍA CON +%s DE MANÁ Y +%d DE PIEDRA,REPITES EL DÍA CON +%s DE MANÁ Y +%d DE PIEDRA,YOU REPLAY THE DAY WITH +%s MANA AND +%d STONE
 +%d DE PIEDRA,+%d DE PIEDRA,+%d STONE
-TORRE  %d,TORRE  %d,TOWER  %d
+CRISTAL  %d,CRISTAL  %d,CRYSTAL  %d
+ESCUDO  %d,ESCUDO  %d,SHIELD  %d
+ESCUDO CAÍDO,ESCUDO CAÍDO,SHIELD DOWN
 "NOCHE  ·  MAÑANA, DÍA %d","NOCHE  ·  MAÑANA, DÍA %d","NIGHT  ·  TOMORROW, DAY %d"
 LA HORDA LLEGA EN %d,LA HORDA LLEGA EN %d,THE HORDE ARRIVES IN %d
 OLEADA %d DE %d  ·  LA SIGUIENTE EN %d,OLEADA %d DE %d  ·  LA SIGUIENTE EN %d,WAVE %d OF %d  ·  NEXT IN %d
 OLEADA %d DE %d  ·  QUEDAN %d,OLEADA %d DE %d  ·  QUEDAN %d,WAVE %d OF %d  ·  %d LEFT
 ESCUDOS DE MAÑANA:,ESCUDOS DE MAÑANA:,TOMORROW'S SHIELDS:
 %d M,%d M,%d M
+LEVANTA EL ESCUDO,LEVANTA EL ESCUDO,RAISE THE SHIELD
+EL CRISTAL,EL CRISTAL,THE CRYSTAL
+EL ESCUDO,EL ESCUDO,THE SHIELD
 ELIGE QUÉ SOÑAR,ELIGE QUÉ SOÑAR,CHOOSE YOUR DREAM
 TE DURA TODA LA PARTIDA,TE DURA TODA LA PARTIDA,IT LASTS THE WHOLE RUN
 PULSA F PARA CONSTRUIR UNA TORRETA,PULSA F PARA CONSTRUIR UNA TORRETA,PRESS F TO BUILD A TURRET
@@ -64,15 +68,15 @@ CONSTRUYE UNA TORRETA ANTES DE DORMIR,CONSTRUYE UNA TORRETA ANTES DE DORMIR,BUIL
 [F] DORMIR HASTA EL DÍA %d,[F] DORMIR HASTA EL DÍA %d,[F] SLEEP UNTIL DAY %d
 [F] LEVANTAR TORRETA DE %s  ·  %s,[F] LEVANTAR TORRETA DE %s  ·  %s,[F] BUILD %s TURRET  ·  %s
 [F] MEJORAR %s A NIVEL %d  ·  %s,[F] MEJORAR %s A NIVEL %d  ·  %s,[F] UPGRADE %s TO LEVEL %d  ·  %s
-[F] LEVANTAR LA %s  ·  %s,[F] LEVANTAR LA %s  ·  %s,[F] REBUILD THE %s  ·  %s
-[F] REFORZAR LA %s: %d > %d  ·  %s,[F] REFORZAR LA %s: %d > %d  ·  %s,[F] REINFORCE THE %s: %d > %d  ·  %s
-[F] REFORZAR LA TORRE: %d > %d  ·  %s,[F] REFORZAR LA TORRE: %d > %d  ·  %s,[F] REINFORCE THE TOWER: %d > %d  ·  %s
+[F] LEVANTAR EL ESCUDO  ·  %s,[F] LEVANTAR EL ESCUDO  ·  %s,[F] RAISE THE SHIELD  ·  %s
+[F] REFORZAR EL ESCUDO: %d > %d  ·  %s,[F] REFORZAR EL ESCUDO: %d > %d  ·  %s,[F] STRENGTHEN THE SHIELD: %d > %d  ·  %s
+[F] REFORZAR EL CRISTAL: %d > %d  ·  %s,[F] REFORZAR EL CRISTAL: %d > %d  ·  %s,[F] STRENGTHEN THE CRYSTAL: %d > %d  ·  %s
 [F] GRABAR UNA RUNA EN EL CAMINO  ·  %s,[F] GRABAR UNA RUNA EN EL CAMINO  ·  %s,[F] CARVE A RUNE ON THE ROAD  ·  %s
 [F] MEJORAR LA RUNA A NIVEL %d  ·  %s,[F] MEJORAR LA RUNA A NIVEL %d  ·  %s,[F] UPGRADE THE RUNE TO LEVEL %d  ·  %s
 TE FALTAN %d DE PIEDRA,TE FALTAN %d DE PIEDRA,YOU NEED %d MORE STONE
 [Q] [E] OTRA,[Q] [E] OTRA,[Q] [E] ANOTHER
-PUERTA SUR,PUERTA SUR,SOUTH GATE
-PUERTA ESTE,PUERTA ESTE,EAST GATE
+CAMINO DEL SUR,CAMINO DEL SUR,SOUTH ROAD
+CAMINO DEL ESTE,CAMINO DEL ESTE,EAST ROAD
 ESE ESCUDO SÓLO LO ROMPE: %s  ·  Q / E CAMBIAN DE ELEMENTO,ESE ESCUDO SÓLO LO ROMPE: %s  ·  Q / E CAMBIAN DE ELEMENTO,ONLY THIS BREAKS THAT SHIELD: %s  ·  Q / E SWITCH ELEMENT
 "¡ATURDIDO! SIN RESERVA, SUS GOLPES TE DEJAN SIN LANZAR","¡ATURDIDO! SIN RESERVA, SUS GOLPES TE DEJAN SIN LANZAR","DAZED! WITH NO RESERVE, THEIR HITS STOP YOU CASTING"
 ¡EL CRISTAL SE RESQUEBRAJA!,¡EL CRISTAL SE RESQUEBRAJA!,THE CRYSTAL IS CRACKING!
@@ -673,37 +677,37 @@ Todos tus hechizos hacen %s más de daño.,Todos tus hechizos hacen %s más de d
 Lluvia de maná,Lluvia de maná,Mana Rain
 La horda suelta %s más de maná.,La horda suelta %s más de maná.,The horde drops %s more mana.
 Muros vivos,Muros vivos,Living Walls
-Las puertas en pie recuperan %s de su aguante cada segundo.,Las puertas en pie recuperan %s de su aguante cada segundo.,Standing gates recover %s of their health every second.
+El escudo en pie recupera %s de su aguante cada segundo.,El escudo en pie recupera %s de su aguante cada segundo.,"While it stands, the shield regains %s of its strength every second."
 Piedra antigua,Piedra antigua,Ancient Stone
-Puertas y torre aguantan %s más.,Puertas y torre aguantan %s más.,Gates and tower have %s more health.
+El escudo y el cristal aguantan %s más.,El escudo y el cristal aguantan %s más.,The shield and the crystal withstand %s more.
 Cantera de sueños,Cantera de sueños,Dream Quarry
 Ganas %s más de piedra cada día.,Ganas %s más de piedra cada día.,You earn %s more stone every day.
 Torres insomnes,Torres insomnes,Sleepless Towers
 Las torretas disparan %s más deprisa.,Las torretas disparan %s más deprisa.,Turrets fire %s faster.
 Centinelas,Centinelas,Sentinels
 Las torretas pegan %s más fuerte.,Las torretas pegan %s más fuerte.,Turrets hit %s harder.
-Puertas con espinas,Puertas con espinas,Thorned Gates
-Quien golpea una puerta se hace %s del daño de tu mano.,Quien golpea una puerta se hace %s del daño de tu mano.,Whoever hits a gate takes %s of your hand's damage.
+Púas de luz,Púas de luz,Spikes of light
+Quien golpea el escudo se hace %s del daño de tu mano.,Quien golpea el escudo se hace %s del daño de tu mano.,Whoever hits the shield takes %s of your hand's damage.
 A dos manos,A dos manos,Two-Handed
 Los combinados hacen %s más de daño.,Los combinados hacen %s más de daño.,Combined spells deal %s more damage.
 Su armadura se come la mitad del golpe. La Tierra y el Arcano la parten.,Su armadura se come la mitad del golpe. La Tierra y el Arcano la parten.,Its armor eats half of every hit. Earth and Arcane crack it.
 "Primero el escudo, luego la armadura. La Tierra y el Arcano la parten.","Primero el escudo, luego la armadura. La Tierra y el Arcano la parten.","First the shield, then the armor. Earth and Arcane split it."
-"Revienta contra la puerta. Si la haces estallar lejos, se lleva a los suyos.","Revienta contra la puerta. Si la haces estallar lejos, se lleva a los suyos.",Blows up against the gate. Set it off far away and it takes its friends along.
+"Revienta contra el escudo. Si la haces estallar lejos, se lleva a los suyos.","Revienta contra el escudo. Si la haces estallar lejos, se lleva a los suyos.",Blows up against the shield. Set it off far away and it takes its friends along.
 "Caracolosa, la Torre Andante","Caracolosa, la Torre Andante","Snailhold, the Walking Tower"
 "Bombardea desde lejos, por encima de la muralla. Sal a buscarla.","Bombardea desde lejos, por encima de la muralla. Sal a buscarla.","Bombards from afar, over the wall. Go out and get her."
 Carcomas en tropel,Carcomas en tropel,Woodworm Swarm
-"Roen puertas, corren mucho y aguantan poco. Los combinados las barren.","Roen puertas, corren mucho y aguantan poco. Los combinados las barren.","They gnaw gates, run fast and pop easily. Combined spells sweep them away."
+"Roen el escudo, corren mucho y aguantan poco. Los combinados las barren.","Roen el escudo, corren mucho y aguantan poco. Los combinados las barren.","They gnaw at the shield, run fast and die easily. Combos sweep them away."
 Les pone escudos a los demás. Acaba con él primero.,Les pone escudos a los demás. Acaba con él primero.,Puts shields on the others. Take it down first.
 "Carbonilla, el Dragón","Carbonilla, el Dragón","Cinders, the Dragon"
-Su fuego derrite puertas y su bramido apaga las torretas. Rómpele la coraza primero.,Su fuego derrite puertas y su bramido apaga las torretas. Rómpele la coraza primero.,Its fire melts gates and its roar shuts turrets down. Break its armor first.
+Su fuego derrite el escudo y su bramido apaga las torretas. Rómpele la coraza primero.,Su fuego derrite el escudo y su bramido apaga las torretas. Rómpele la coraza primero.,Its fire melts the shield and its roar silences the turrets. Break its armor first.
 Rueda hecho una bola. Lleva escudo: cambia de elemento antes de que llegue.,Rueda hecho una bola. Lleva escudo: cambia de elemento antes de que llegue.,Rolls up into a ball. It has a shield: switch element before it arrives.
-"Salta y cae a plomo sobre la puerta. Al herirlo, escupe a los trasgos que se tragó.","Salta y cae a plomo sobre la puerta. Al herirlo, escupe a los trasgos que se tragó.",Leaps and slams down on the gate. Hurt him and he spits out the goblins he swallowed.
+"Salta y cae a plomo sobre el escudo. Al herirlo, escupe a los trasgos que se tragó.","Salta y cae a plomo sobre el escudo. Al herirlo, escupe a los trasgos que se tragó.",He leaps and slams down on the shield. Hurt him and he spits out the goblins he swallowed.
 "Su escudo aguanta mucho. Con el elemento correcto en un combinado, cae antes.","Su escudo aguanta mucho. Con el elemento correcto en un combinado, cae antes.","Its shield holds a lot. With the right element in a combo, it falls sooner."
-Van a por la puerta a garrotazos. Con cualquier hechizo basta.,Van a por la puerta a garrotazos. Con cualquier hechizo basta.,They club the gate down. Any spell will do.
+Van a por el escudo a garrotazos. Con cualquier hechizo basta.,Van a por el escudo a garrotazos. Con cualquier hechizo basta.,They club the shield. Any spell will do.
 "Vienen en manada, sueltos y muy deprisa. Si te ven abajo, van a por ti.","Vienen en manada, sueltos y muy deprisa. Si te ven abajo, van a por ti.","They come in packs, off the road and very fast. If they see you on the ground, they go for you."
-Flota por encima de la muralla con su escudo. Rómpelo con el elemento de su color.,Flota por encima de la muralla con su escudo. Rómpelo con el elemento de su color.,Floats over the wall with its shield. Break it with the element of its color.
-Pasa por encima de la muralla y va derecho a la torre.,Pasa por encima de la muralla y va derecho a la torre.,Flies over the wall straight to the tower.
-Escupe a la puerta desde lejos. Sal a por él o ponle una torreta.,Escupe a la puerta desde lejos. Sal a por él o ponle una torreta.,Spits at the gate from afar. Go after it or put a turret nearby.
+Llega flotando con su escudo puesto. Rómpelo con el elemento de su color.,Llega flotando con su escudo puesto. Rómpelo con el elemento de su color.,Floats in with its shield up. Break it with the element of its color.
+"Vuela. Si cae el escudo, va derecho al cristal de la azotea.","Vuela. Si cae el escudo, va derecho al cristal de la azotea.","It flies. If the shield falls, it goes straight for the crystal on the roof."
+Escupe al escudo desde lejos. Sal a por él o ponle una torreta.,Escupe al escudo desde lejos. Sal a por él o ponle una torreta.,Spits at the shield from afar. Go out after it or give it a turret.
 Va lento y aguanta muchísimo. Congélalo o atúrdelo.,Va lento y aguanta muchísimo. Congélalo o atúrdelo.,Slow and very tough. Freeze it or stun it.
 Brasas,Brasas,Embers
 Dispara rápido y deja ardiendo.,Dispara rápido y deja ardiendo.,Fires fast and sets foes ablaze.

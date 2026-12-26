@@ -40,17 +40,18 @@ extends Resource
 @export var start_mana: int = 40
 @export var start_stone: int = 5
 @export var stone_per_day: int = 6
-## Piedra de más por cada puerta en pie y por no recibir ni un golpe en la torre.
-@export var stone_per_gate: int = 1
-## Los escombros de la torre caída: algo de piedra para volver a intentarlo mejor.
+## Piedra de más por acabar con el escudo en pie y por no recibir ni un golpe en el cristal.
+@export var stone_shield: int = 2
+## Los pedazos del cristal roto: algo de piedra para volver a intentarlo mejor.
 @export var stone_fall: int = 5
 @export var stone_untouched: int = 2
 ## Al perder se repite el día con esta parte del maná recogido.
 @export_range(0.0, 1.0) var retry_mana: float = 0.6
 
 @export_group("Las obras")
-@export var gate_hp: PackedFloat32Array = PackedFloat32Array()
-@export var gate_costs: PackedInt32Array = PackedInt32Array()
+@export var shield_hp: PackedFloat32Array = PackedFloat32Array()
+@export var shield_costs: PackedInt32Array = PackedInt32Array()
+## El cristal de la azotea.
 @export var keep_hp: PackedFloat32Array = PackedFloat32Array()
 @export var keep_costs: PackedInt32Array = PackedInt32Array()
 ## Construir una torreta y sus mejoras; el daño y la cadencia de cada nivel.
@@ -62,8 +63,8 @@ extends Resource
 @export var trap_power: PackedFloat32Array = PackedFloat32Array()
 @export var trap_sec: float = 7.0
 @export var trap_radius: float = 4.2
-## Levantar de día una puerta rota.
-@export var rebuild_cost: int = 2
+## Levantar de día el escudo caído.
+@export var rebuild_cost: int = 3
 @export var rebuild_ratio: float = 0.5
 
 @export_group("Los hechizos contra la horda")

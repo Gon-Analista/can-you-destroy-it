@@ -2,6 +2,37 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-26 · El castillo tiene un cristal que defender y un escudo que lo cubre entero
+
+**Qué cambia** (pedido del equipo: "que el mapa también no sea tan feo y que el escudo mágico cubra todo el castillo, no solo las
+puertas y que el objetivo de los enemigos sea un cristal que está arriba o algo así").
+
+- **El escudo es una cúpula** sobre todo el castillo. La horda lo golpea por donde llegue, también la que vuela, y se ve dónde le dan.
+  Cuanto menos aguanta, más rojo y con más huecos. Bajo él no te pueden pegar. Si cae, se levanta con F en el obelisco del patio.
+- **El objetivo es un cristal** que flota en la azotea de la torre. Sin escudo, los enemigos entran por las puertas y saltan a la azotea
+  a romperlo, los que vuelan lo rodean y los jefes le pegan desde abajo. Si se rompe, se repite el día.
+- **Dos runas del patio te lanzan a la azotea** para defenderlo. A quien empujes fuera se cae y tiene que volver a subir.
+- **El castillo y sus alrededores, rehechos**: foso con agua y puentes, plaza de losas con fuente y arriates, calzadas empedradas,
+  portales de donde sale la horda, islas flotantes con cristales, menhires con runas, ruinas, campos de lavanda y trigo y árboles en
+  flor. Son 36 piezas nuevas de Blender.
+- **El mapa de la esquina** enseña el foso, las calzadas, el cristal y el escudo, y marca por dónde lo golpean.
+- **Escudo y cristal, cada uno con su barra**. El escudo se mejora una vez, no por puertas. Las partidas guardadas conservan el nivel de
+  la mejor puerta y recuperan la piedra de las demás.
+- **Dificultad**: reajustada para los quince días con el objetivo nuevo.
+
+![El castillo bajo su escudo](docs/capturas/defensa_escudo.jpg)
+![El cristal de la azotea](docs/capturas/defensa_cristal.jpg)
+![La horda contra el escudo](docs/capturas/defensa_escudo_horda.jpg)
+![Sin escudo, a por el cristal](docs/capturas/defensa_asalto.jpg)
+![De noche](docs/capturas/defensa_castillo_noche.jpg)
+
+**Cómo se probó:** las 56 pruebas del proyecto, con casos nuevos en `defense` (cada especie golpea el escudo por fuera, llega al cristal si cae y
+vuelve a subir si la empujan). El juego exportado, con `pack_check`. Un bot jugó los días 1 a 13 a ritmo normal: los ganó todos, con
+dos derrotas en el día 8, que luego se suavizó sin volver a simularlo. Con tres veces menos daño perdió el día 15. Los hechizos hacen
+entre el 59 y el 97 % del daño según el día.
+
+**Pendiente:** que lo juegue una persona, sobre todo los días 8, 14 y 15; y medir los FPS en un equipo con gráfica.
+
 ## 2026-12-26 · Seis enemigos nuevos y escudos elementales
 
 **Qué cambia** (pedido del equipo: "haz más variedad de enemigos y que los más avanzados tengan escudos elementales que tienes que
