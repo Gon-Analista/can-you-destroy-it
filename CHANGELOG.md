@@ -30,7 +30,7 @@ para comprar al mismo precio de nivel 1").
 **Cómo se probó:** `defense_smoke` comprueba además que todos los días traen sueltos, que ninguno atraviesa la muralla, que llegan a las
 dos puertas y persiguen al mago si no vuela, que el resumen se quita con un clic, la devolución de piedra y los precios. Las 55
 pruebas de humo y `pack_check` sobre el paquete exportado. Partidas que se juegan solas: a ritmo normal gana los quince días
-sin perder ninguno y los hechizos hacen entre el 61 y el 94 % del daño (el día 13, el 42 %); disparando tres veces más despacio
+sin perder ninguno y los hechizos hacen entre el 56 y el 94 % del daño (el día 13, el 42 %); disparando tres veces más despacio
 repite el día 13. En el modo del cristal, `balance_sim` a ritmo normal acaba en 155
 minutos (antes 167); el rato más largo sin poder comprar nada pasa de 364 a 464 s, y en la primera hora baja de 200 a 166 s.
 **Pendiente:** los sueltos persiguen al mago pero aún no le pegan: el ataque llega con la mejora de los monstruos. Que lo juegue una
