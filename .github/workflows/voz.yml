@@ -27,8 +27,8 @@ jobs:
       - shell: bash
         run: |
           curl -fsSL -o g.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip
-          unzip -q g.zip -d "peña"
+          /c/Windows/System32/tar.exe -xf g.zip -C "peña"
           G="$(ls peña/*console.exe)"
           "$G" --headless --path game --import > import.log 2>&1 || tail import.log
-          "$G" --headless --path game --script res://tests/smoke/voice_smoke.gd -- --wavs="$PWD/tools/voice/muestras" 2>&1 | tee voz.log
+          "$G" --headless --path game --script res://tests/smoke/voice_smoke.gd -- --wavs="$(pwd -W)/tools/voice/muestras" 2>&1 | tee voz.log
           grep -q "el modelo carga" voz.log && grep -q "voice_smoke: OK" voz.log
