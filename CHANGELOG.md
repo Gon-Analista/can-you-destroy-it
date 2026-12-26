@@ -2,6 +2,24 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-26 · La voz, encendida de serie
+
+**Qué cambia** (pedido del equipo: "¿por qué tiene que activar los comandos de voz el jugador y descargarlo? que esté por
+defecto").
+
+- **Los hechizos por voz vienen encendidos**, también para quien ya tenía el juego. Se apagan en Opciones, Controles.
+- **La carpeta de voz (95 MB) se baja sola** la primera vez que se abre el juego, de fondo: se puede ir jugando.
+- **El tutorial enseña las dos maneras**, con los clics o con la voz: en los primeros hechizos, con cada Arte nueva ("PULSA Z O DI:
+  ...") y, a quien ya lo pasó, una vez cuando la voz está lista. Sólo si la voz escucha de verdad.
+- **"Cruel Sun"** (el nombre nuevo de la Forja Solar) se entiende dicho a la española, "cruel san", "cruel sun" o "cruel son"; "Forja
+  Solar" sigue valiendo.
+- **Decir DOOM ya lo lanza** ("no se puede usar por micrófono, llega a la mitad y se devuelve"): antes había que decirlo dos veces.
+  Carga como con la R mantenida y un clic lo para a tiempo.
+- **Junto al micrófono sale lo que ha entendido**, sea o no un hechizo (pedido del equipo).
+- **Sin micrófono o sin internet** se avisa unos segundos y se juega como siempre.
+
+**Cómo se probó:** `tutorial_smoke`, `settings_smoke`, `voice_smoke` y `voice_pack_smoke` (en Windows, la descarga como al abrir el juego).
+
 ## 2026-12-26 · El inglés, a la vista y completo
 
 **Qué cambia** (pedido del equipo: "hay que dar opcion de jugar en ingles").

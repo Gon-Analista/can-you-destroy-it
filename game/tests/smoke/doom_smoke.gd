@@ -98,23 +98,25 @@ func _hold() -> void:
 	_check(VariantCast.to_float(_doom().call(&"hold_ratio")) == 0.0, "y se vacía")
 
 
-## Dicho en voz alta: una vez avisa y se pasa solo; repetirlo es lo que lo lanza.
+## Dicho en voz alta: carga solo, como con la tecla mantenida, y un clic lo para.
 func _spoken() -> void:
 	_doom().call(&"speak")
+	await _frames(40)
+	_check(_state() == 1, "decirlo avisa y va cargando")
+	Input.action_press(&"cast_left")
+	await _frames(3)
+	Input.action_release(&"cast_left")
+	_check(_state() == 0, "un clic lo para")
 	await _frames(100)
-	_check(_state() == 1, "decirlo una vez avisa")
-	_check(VariantCast.to_float(_doom().call(&"hold_ratio")) < 0.7, "pero no llega a llenar")
-	await _frames(100)
-	_check(_state() == 0, "y si no se repite, no pasa nada")
+	_check(_state() == 0, "y no vuelve")
 
 
 func _cast(prog: Progression) -> void:
 	var casts: int = prog.spells_cast
 	if OS.get_cmdline_user_args().has("--spoken"):
 		_doom().call(&"speak")
-		await _frames(30)
-		_doom().call(&"speak")
-		_check(_state() == 2, "dicho dos veces, se acaba todo")
+		await _frames(85)
+		_check(_state() == 2, "dicho una vez, se acaba todo")
 	else:
 		Input.action_press(&"cast_doom")
 		await _frames(85)

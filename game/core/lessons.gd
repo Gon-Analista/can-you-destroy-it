@@ -10,6 +10,8 @@ const ELEMENT: StringName = &"lesson_element"
 const MIX: StringName = &"lesson_mix"
 ## Soltar el ratón con Alt. La apunta `FreeMouse` la primera vez que se hace.
 const FREE_MOUSE: StringName = &"lesson_free_mouse"
+## Que los hechizos también se dicen. Llega cuando la voz está lista (`VoiceSpells`).
+const VOICE: StringName = &"lesson_voice"
 ## Una por Arte, con el id de su mejora detrás ("lesson_art_solar_forge").
 const ART_PREFIX: String = "lesson_"
 const ART_UPGRADES: Array[StringName] = [
@@ -51,7 +53,7 @@ static func for_upgrade(prog: Progression, id: StringName, elements: int) -> Arr
 
 ## Todo sabido: al renacer, en el modo demo y al comprarlo todo desde la depuración.
 static func mark_all(prog: Progression) -> void:
-	for key: StringName in [HARD_LAYER, ELEMENT, MIX, FREE_MOUSE]:
+	for key: StringName in [HARD_LAYER, ELEMENT, MIX, FREE_MOUSE, VOICE]:
 		prog.learned[key] = 1
 	for id: StringName in ART_UPGRADES:
 		prog.learned[art_key(id)] = 1
