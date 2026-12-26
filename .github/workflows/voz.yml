@@ -3,7 +3,7 @@
 name: Carpeta de voz
 on:
   push:
-    branches: [main, claude/project-thread-accbau]
+    branches: [main]
     paths: ["tools/voice/**", "game/voice/**", ".github/workflows/voz.yml"]
   workflow_dispatch:
 permissions:
