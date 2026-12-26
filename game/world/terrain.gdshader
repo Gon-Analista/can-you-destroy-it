@@ -34,6 +34,7 @@ const float terrain_calm_mix = 0.8;
 uniform float bend = 0.0;
 
 #include "res://fx/world_shock.gdshaderinc"
+#include "res://ending/doom/doom_pull.gdshaderinc"
 #include "res://fx/art_style/art_style.gdshaderinc"
 
 varying vec3 v_world;
@@ -100,6 +101,7 @@ void vertex() {
 		vec3 anchor = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 		VERTEX = world_shock_bend(VERTEX, anchor, MODEL_MATRIX, bend);
 	}
+	VERTEX = doom_pull(VERTEX, MODEL_MATRIX);
 }
 
 void fragment() {
@@ -232,6 +234,8 @@ void fragment() {
 	// Pintado: manchas de pintura, polvo y suciedad en espacio de mundo.
 	c = art_paint(c, v_world, n, art_style * 0.8);
 	ALBEDO = to_linear(c);
+	EMISSION = doom_ember(v_world, ALBEDO);
+	ALBEDO *= doom_char(v_world);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

@@ -137,7 +137,10 @@ func _tell_direct_send_returned() -> void:
 		await get_tree().process_frame
 	await get_tree().create_timer(1.0).timeout
 	_push_hint(
-		tr("EL ENVÍO DIRECTO ES AHORA LA ÚLTIMA MEJORA: +%d DE MANÁ") % GameState.direct_send_returned,
+		(
+			tr("EL ENVÍO DIRECTO ES AHORA LA ÚLTIMA MEJORA: +%d DE MANÁ")
+			% GameState.direct_send_returned
+		),
 		C_GOLD
 	)
 	GameState.direct_send_returned = 0
@@ -321,6 +324,9 @@ func _update_prompt() -> void:
 	var vitrine: StaffVitrine = get_tree().get_first_node_in_group(&"staff_vitrine") as StaffVitrine
 	if vitrine and vitrine.player_in_range():
 		_show_prompt(vitrine.prompt(), vitrine.prompt_icon())
+	var doom: DoomScroll = get_tree().get_first_node_in_group(&"doom_scroll") as DoomScroll
+	if doom and doom.player_in_range():
+		_show_prompt(doom.prompt(), false)
 
 
 func _show_prompt(text: String, icon: bool) -> void:

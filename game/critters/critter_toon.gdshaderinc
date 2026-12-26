@@ -27,6 +27,7 @@ instance uniform vec3 drag = vec3(0.0);
 instance uniform float breeze = 1.0;
 
 #include "res://fx/art_style/art_style.gdshaderinc"
+#include "res://ending/doom/doom_pull.gdshaderinc"
 
 #ifdef FACE_BEND
 #include "res://pylon/glutton_face.gdshaderinc"
@@ -107,6 +108,7 @@ void vertex() {
 		vec3 air = vec3(sin(TIME * 2.3 + phase), 0.0, cos(TIME * 1.7 + phase)) * 0.022 * breeze;
 		VERTEX += UV.x * (drag + air);
 	}
+	VERTEX = doom_pull(VERTEX, MODEL_MATRIX);
 }
 
 void fragment() {

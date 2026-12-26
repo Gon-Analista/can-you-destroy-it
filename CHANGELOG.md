@@ -2,6 +2,26 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-26 · DOOM, el hechizo que no hay que usar
+
+**Qué cambia** (pedido del equipo: "que al romper el núcleo en vez de ese pilar que sale caiga un pergamino del hechizo DOOM",
+"el más espectacular de todos", "si decides usarlo se acaba todo ya que absorbe todo el planeta y a ti mismo").
+
+- **Adiós al pilar de luz del final.** Del Núcleo reventado cae un pergamino maldito que se abre delante de ti: DOOM, NO USAR.
+  Si sales sin cogerlo, espera en el valle al volver.
+- **DOOM se lanza manteniendo la R** 2,6 s (tecla libre desde que el báculo está apagado), con la pantalla pidiendo que no.
+  Soltarla a tiempo no hace nada. Tiene su hueco en la barra, con una calavera.
+- **Se acaba todo:** se abre un agujero negro que dobla la luz, el cielo se rasga y el valle entero sube en remolino contigo;
+  desde el espacio, vacía el planeta y luego te traga. Dura 30 s y no se puede parar.
+- **Es lo que hace renacer:** acaba en el Altar del Renacer, sin VOLVER. La pantalla final ya no tiene botón RENACER; el del
+  menú de pausa sigue.
+
+![DOOM](docs/capturas/doom.jpg)
+
+**Cómo se probó:** `tests/smoke/doom_smoke.gd` (nueva) recorre pergamino, aviso, lanzamiento, altar y renacido;
+`tests/tools/doom_shots.gd` lo graba en partida.
+**Pendiente:** medirlo en una tarjeta gráfica floja (aquí sólo hay dibujado por software).
+
 ## 2026-12-25 · Los hechizos gastan más maná y el cristal duro da más
 
 **Qué cambia** (pedido del equipo: "hay que hacer que los hechizos gasten más maná" y "los cristales más duros deben dar

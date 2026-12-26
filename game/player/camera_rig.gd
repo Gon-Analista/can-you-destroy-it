@@ -11,6 +11,8 @@ extends Camera3D
 
 ## 0..1: cuánto se está corriendo (abre el campo de visión).
 var sprint: float = 0.0
+## Grados de más en el campo de visión mientras DOOM se lo lleva todo (ver `Doom`).
+var stretch: float = 0.0
 ## Cabeceo al andar (lo marca el jugador con la fase de los pasos).
 var bob: Vector2 = Vector2.ZERO
 
@@ -96,7 +98,7 @@ func _process(delta: float) -> void:
 
 
 func _apply_fov() -> void:
-	fov = Settings.fov + _fov_kick + _fov_push + sprint * 7.0
+	fov = Settings.fov + _fov_kick + _fov_push + sprint * 7.0 + stretch
 
 
 ## Aterrizar: la cámara se hunde y rebota, más cuanto más fuerte la caída.
