@@ -19,6 +19,12 @@ const C_GREEN := Color("#7ee05a")
 const C_NIGHT := Color("#c7b6ff")
 const MAP_C := Vector2(590, 50)
 const MAP_R: float = 40.0
+## El parte de la noche: bichos por fila, ancho de cada uno y alto de la fila.
+const CENSUS_ROW: int = 7
+const CENSUS_W: float = 52.0
+const CENSUS_H: float = 25.0
+## Lado de los iconos de los escudos.
+const WARD_ICON: float = 18.0
 ## Altura del cartel de la lección.
 const LESSON_Y: float = 66.0
 ## Metros por píxel del plano fuera de la muralla.
@@ -55,6 +61,12 @@ var _detail: Label
 var _lesson: Label
 var _boss: Label
 var _census: Array[Label] = []
+## «ESCUDOS DE MAÑANA:», delante de sus iconos.
+var _wards: Label
+## Los elementos de los escudos que vienen (de noche, los de mañana).
+var _ward_ids: Array[StringName] = []
+## Lo que bajan los escudos cuando el parte ocupa dos filas.
+var _wards_drop: float = 0.0
 var _gate_hit: PackedFloat32Array = [0.0, 0.0]
 var _keep_flash: float = 0.0
 var _keep_lag: float = 1.0
@@ -82,7 +94,8 @@ func _ready() -> void:
 	_detail = _label(UiFonts.BOLD, UiFonts.SMALL, C_CYAN, Rect2(40, 228, 560, 12), 1)
 	_lesson = _label(UiFonts.BOLD, UiFonts.SMALL, C_TEXT, Rect2(60, LESSON_Y, 520, 12), 1)
 	_boss = _label(UiFonts.BOLD, UiFonts.SMALL, C_GOLD, Rect2(170, 46, 300, 12), 1)
-	for i: int in 10:
+	_wards = _label(UiFonts.BOLD, UiFonts.SMALL, C_TEXT, Rect2(120, 60, 400, 12), 0)
+	for i: int in 16:
 		_census.append(_label(UiFonts.BOLD, UiFonts.SMALL, C_TEXT, Rect2(0, 0, 60, 12), 0))
 
 
@@ -169,6 +182,7 @@ func _process(delta: float) -> void:
 		)
 	_lesson.text = _lesson_line() if free and _big_t <= 0.0 else ""
 	_tick_census()
+	_tick_wards()
 	queue_redraw()
 
 
@@ -233,17 +247,47 @@ func _tick_census() -> void:
 	var i: int = 0
 	if on:
 		var c: Dictionary[FoeDef, int] = plan.census(cfg)
-		var w: float = 52.0
-		var x: float = 320.0 - float(c.size()) * w * 0.5
 		for f: FoeDef in c:
 			if i >= _census.size():
 				break
 			_census[i].text = "x%d" % c[f]
-			_census[i].position = Vector2(roundf(x + float(i) * w) + 28.0, 38.0)
+			@warning_ignore("integer_division")
+			var row: int = i / CENSUS_ROW
+			var many: int = mini(c.size() - row * CENSUS_ROW, CENSUS_ROW)
+			var x: float = 320.0 + (float(i % CENSUS_ROW) - float(many) * 0.5) * CENSUS_W
+			_census[i].position = Vector2(roundf(x) + 28.0, 38.0 + float(row) * CENSUS_H)
 			_census[i].visible = true
 			i += 1
+	_wards_drop = CENSUS_H if i > CENSUS_ROW else 0.0
 	for k: int in range(i, _census.size()):
 		_census[k].visible = false
+
+
+## Los elementos de los escudos: de noche, los de mañana con lo que ya se ha despertado (cambian al
+## comprar otro); de día, los de hoy.
+func _tick_wards() -> void:
+	_ward_ids.clear()
+	if plan != null and not sheet.is_open and plan.has_wards(cfg):
+		if run.night:
+			_ward_ids.append_array(FoeWard.elements_for(cfg, run.day, FoeWard.owned_elements()))
+		else:
+			_ward_ids.append_array(horde.ward_elements())
+	_wards.visible = run.night and not _ward_ids.is_empty()
+	if _wards.visible:
+		_wards.text = tr("ESCUDOS DE MAÑANA:")
+		_wards.position = Vector2(_wards_x() - _wards_text() - 6.0, 60.0 + _wards_drop)
+
+
+func _wards_text() -> float:
+	return UiFonts.BOLD.get_string_size(_wards.text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFonts.SMALL).x
+
+
+## Donde empiezan sus iconos.
+func _wards_x() -> float:
+	var icons: float = float(_ward_ids.size()) * WARD_ICON
+	if run.night:
+		return roundf(320.0 + (_wards_text() + 6.0 - icons) * 0.5)
+	return roundf(320.0 - icons * 0.5)
 
 
 # --- Dibujo ---------------------------------------------------------------------------------
@@ -260,6 +304,7 @@ func _draw() -> void:
 		else:
 			_draw_keep_bar()
 			_draw_boss_bar()
+		_draw_wards()
 		_draw_map()
 		GameIcons.draw(self, &"stone", Vector2(628.0 - _stone_width() - 23.0, 315.0), 19.0)
 		_draw_arrows()
@@ -320,7 +365,29 @@ func _draw_boss_bar() -> void:
 	var b: Foe = _boss_foe()
 	if b == null:
 		return
-	_bar(Rect2(220, 60, 200, 6), clampf(b.hp / b.max_hp, 0.0, 1.0), b._lag, Color("#ff7a3a"))
+	var box := Rect2(220, 60, 200, 6)
+	_bar(box, clampf(b.hp / b.max_hp, 0.0, 1.0), b._lag, Color("#ff7a3a"))
+	if not b.ward.is_up():
+		return
+	# Con su escudo delante, la vida no se toca: la barra es la del escudo, por golpes.
+	var col: Color = FoeWard.element_def(b.ward.element).color
+	var k: float = b.ward.left / b.ward.full
+	_bar(box, k, k, col)
+	for i: int in range(1, roundi(b.ward.full)):
+		var x: float = roundf(box.position.x + box.size.x * float(i) / b.ward.full)
+		draw_rect(Rect2(x, box.position.y, 1, box.size.y), C_BG)
+	var icon: StringName = GrimoireIcons.ELEMENTS[b.ward.element]
+	GameIcons.draw(self, icon, Vector2(box.position.x - 22.0, 53.0), 20.0)
+
+
+## Los elementos que rompen los escudos de hoy (o de mañana).
+func _draw_wards() -> void:
+	var at := Vector2(_wards_x(), 57.0 + _wards_drop if run.night else 54.0)
+	if _boss.visible:
+		at.y = 70.0
+	for id: StringName in _ward_ids:
+		GameIcons.draw(self, GrimoireIcons.ELEMENTS[id], at, WARD_ICON - 2.0)
+		at.x += WARD_ICON
 
 
 func _draw_census() -> void:

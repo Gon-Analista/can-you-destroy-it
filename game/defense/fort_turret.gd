@@ -8,6 +8,8 @@ const LEVEL_SCALE: float = 0.12
 const HEAD_Y: float = 1.15
 const SHOTS: int = 4
 const ARC_LIFE: float = 0.28
+## El elemento de cada torreta (en el orden de `TurretDef.Kind`): decide contra qué escudos puede.
+const ELEMENTS: Array[StringName] = [&"spark", &"frost", &"bolt", &"earth"]
 
 
 class Shot:
@@ -262,6 +264,9 @@ func _pick() -> Foe:
 		var k: float = f.left_to_go()
 		if def.kind == TurretDef.Kind.FROST and f._slow_t > 0.4:
 			k += 20.0
+		if f.ward.is_up() and f.ward.element != ELEMENTS[def.kind]:
+			# Contra ese escudo no puede: sólo si no hay otro.
+			k += 200.0
 		if k < best_k:
 			best_k = k
 			best = f

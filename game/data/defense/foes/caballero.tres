@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="FoeDef" format=3]
+
+[ext_resource type="Resource" path="res://data/defense/critters/caballero.tres" id="1_crcab"]
+[ext_resource type="Texture2D" path="res://defense/icons/caballero_small.png" id="2_iccab"]
+[ext_resource type="Texture2D" path="res://defense/icons/caballero.png" id="3_pocab"]
+[ext_resource type="Script" path="res://data/defs/foe_def.gd" id="4_decab"]
+
+[resource]
+script = ExtResource("4_decab")
+id = &"caballero"
+display_name = "Caballero hueco"
+tip = "Primero el escudo, luego la armadura. La Tierra y el Arcano la parten."
+critter = ExtResource("1_crcab")
+icon = ExtResource("2_iccab")
+portrait = ExtResource("3_pocab")
+hp = 2.8
+armor = 0.5
+control = 0.5
+ward = 2
+ward_day = 14
+speed = 2.6
+scale = 2.0
+damage = 17.0
+attack_sec = 1.9
+reach = 1.3
+swing_sec = 0.8
+weight = 9.0
+first_day = 14
+often = 1.1
+icon_color = Color(0.478431, 0.909804, 1, 1)
+claw_damage = 18.0
+claw_reach = 2.6
+claw_sec = 0.8
+claw_every = 1.8
+claw_push = 14.0

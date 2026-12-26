@@ -8,6 +8,10 @@ extends SceneTree
 const MIX: PackedStringArray = [
 	"grumo", "grumo", "carcoma", "carcoma", "sapo", "ariete", "calabomba", "murcigordo", "trol"
 ]
+## Con `--late`: la horda de los últimos días, con las especies nuevas y la mitad con escudo.
+const LATE: PackedStringArray = [
+	"grumo", "lobo", "carcoma", "chaman", "medusa", "erizo", "golem", "caballero", "trol"
+]
 const COUNT: int = 50
 const FRAMES: int = 240
 
@@ -29,11 +33,16 @@ func _run() -> void:
 
 func _send(horde: Node, boss: bool) -> void:
 	horde.set(&"day_hp", 1.0e6)
+	var late: bool = OS.get_cmdline_user_args().has("--late")
+	var mix: PackedStringArray = LATE if late else MIX
 	for i: int in COUNT:
-		var id: StringName = StringName(MIX[i % MIX.size()])
+		var id: StringName = StringName(mix[i % mix.size()])
 		var f: Node3D = horde.call(&"send", _cfg.call(&"foe", id), 0, 34.0 + float(i) * 0.8)
 		if f:
 			f.position.x += float(i % 7) * 2.0 - 6.0
+			if late and i % 2 == 0:
+				var ward: Node = f.get(&"ward")
+				ward.call(&"wrap", f, &"frost", 3)
 	if boss:
 		horde.call(&"send", _cfg.call(&"foe", &"dragon"), 0, 62.0)
 

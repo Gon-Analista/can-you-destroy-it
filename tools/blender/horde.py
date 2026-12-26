@@ -4,11 +4,11 @@
 
 `--portraits` saca además las caras del marcador -> game/defense/icons/<especie>.png y _small.png
 
-Siete papeles que se distinguen por la silueta y tres jefes. Colores, tamaño y ojos salen de
+Trece papeles que se distinguen por la silueta y tres jefes. Colores, tamaño y ojos salen de
 `game/data/defense/critters/<especie>.tres`. Cada uno es una sola malla con esqueleto y sus
 animaciones (más Armor, que se cae al romperla). Repartido así:
 
-- `horde_small.py` y `horde_bosses.py`: el modelo, los huesos y las animaciones de cada especie.
+- `horde_small.py`, `horde_elite.py` y `horde_bosses.py`: el modelo, los huesos y las animaciones de cada especie.
 - `horde_parts.py`: piezas que comparten (cuernos, colmillos, orejas, rocas) y colores.
 - `horde_rig.py`: esqueleto, pesos, poses y el .glb. `horde_clips.py`: pasos y curvas de animación.
 
@@ -23,12 +23,13 @@ import bpy  # noqa: F401  (antes que los demás: trae mathutils)
 import numpy as np
 
 import horde_bosses
+import horde_elite
 import horde_rig
 import horde_small
 from horde_parts import DATA, ICONS, OUT
 from kit import preview
 
-SPECIES = {**horde_small.SPECIES, **horde_bosses.SPECIES}
+SPECIES = {**horde_small.SPECIES, **horde_elite.SPECIES, **horde_bosses.SPECIES}
 
 # --- Retratos --------------------------------------------------------------------------------
 

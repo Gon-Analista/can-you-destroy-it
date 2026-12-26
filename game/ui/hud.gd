@@ -497,6 +497,11 @@ func _on_impact(hit: SpellHit) -> void:
 		return
 	# Sin carteles en el centro (2026-12-05, molestaban a cada rato): el número flotante ya dice
 	# si fue resonante o si la zona estaba debilitada.
+	if hit.ward != SpellHit.Ward.NONE:
+		var cracked: bool = hit.ward == SpellHit.Ward.CRACKED
+		f.text = tr("¡CRAC!") if cracked else tr("REBOTA")
+		f.add_theme_color_override(&"font_color", C_GOLD if cracked else C_DULL)
+		return
 	if hit.weakened and not hit.resonant:
 		f.text = "-%d  x%s" % [hit.damage, str(roundi(hit.weak_mult))]
 		f.add_theme_color_override(&"font_color", Color("#a5f0ff"))

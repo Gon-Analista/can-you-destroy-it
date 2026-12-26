@@ -66,6 +66,8 @@ var spent: bool = false
 var shell: FoeBody
 ## El último golpe se lo dio el castillo.
 var by_castle: bool = false
+## Su escudo elemental (vacío si no lleva).
+var ward: FoeWard
 var _horde: Horde
 var _lane: float = 0.0
 var _hit_t: float = 0.0
@@ -107,6 +109,9 @@ var _call_t: float = 0.0
 var _tint_was := Color(-1, 0, 0, 0)
 var _flash_was: float = -1.0
 var _bar: MeshInstance3D
+## Lo que le falta (s) para escudar a uno de los suyos y por dónde va el gesto (-1 = no está).
+var _bless_t: float = 0.0
+var _bless_k: float = -1.0
 
 
 func setup(herd: CritterHerd, index: int) -> void:
@@ -126,6 +131,10 @@ func setup(herd: CritterHerd, index: int) -> void:
 	_bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_bar.custom_aabb = AABB(Vector3(-1.5, -1, -1.5), Vector3(3, 2, 3))
 	add_child(_bar)
+	ward = FoeWard.new()
+	ward.name = "Ward"
+	ward.raised.connect(_on_ward_up)
+	add_child(ward)
 
 
 ## Su cuerpo se lo presta la horda al salir.
@@ -162,6 +171,9 @@ func march(p_foe: FoeDef, p_road: int, p_hp: float, at: Vector3, p_stray: bool =
 	_claw_t = -1.0
 	_claw_cool = _rng.randf_range(0.2, 0.8)
 	_call_t = _rng.randf_range(1.0, 7.0)
+	_bless_t = foe.bless_sec * 0.5
+	_bless_k = -1.0
+	ward.drop()
 	_wear(foe.critter)
 	_lane = 0.0 if foe.is_boss else _rng.randf_range(-LANE_MAX, LANE_MAX)
 	spawn(foe.critter, at, false, Vector3.ZERO)
@@ -244,20 +256,45 @@ func left_to_go() -> float:
 	return Vector2(global_position.x, global_position.z).length() - (0.0 if _inside else -5.0)
 
 
+# --- El escudo ------------------------------------------------------------------------------
+
+
+## Se lo acaban de poner: se apaga lo que ardiera y manda el icono, no la barra.
+func _on_ward_up() -> void:
+	_burn_t = 0.0
+	_show_bar()
+
+
+## Un golpe contra el escudo. Devuelve si lo para (y si es el que lo rompe, pasa).
+func _ward_stops(element: StringName, hits: float, p_push: Vector3, castle: bool) -> bool:
+	var worth: float = hits * (_horde.cfg.ward_castle_hits if castle else 1.0)
+	var got: FoeWard.Result = ward.take(element, worth, -p_push)
+	_horde.ward_struck(self, got, castle)
+	if got != FoeWard.Result.BROKEN:
+		return true
+	hp = maxf(1.0, hp - _horde.shatter(self, castle))
+	stun(_horde.cfg.ward_stun_sec)
+	return false
+
+
 # --- Daño y castigos ------------------------------------------------------------------------
 
 
 ## Le quita `amount` de vida (la mitad mientras lleve la armadura) y devuelve lo que ha perdido.
-## `castle`: lo hacen las torretas, las runas o los sueños, no los hechizos del mago.
+## `castle`: lo hacen las torretas, las runas o los sueños, no los hechizos del mago. `ward_hits`:
+## por cuántos golpes vale contra un escudo, que lo para todo mientras no se rompa.
 func hurt(
 	amount: float,
 	p_flavor: Flavor,
 	element: StringName,
 	p_by_player: bool,
 	p_push: Vector3,
-	castle: bool = false
+	castle: bool = false,
+	ward_hits: float = 1.0
 ) -> int:
 	if not is_alive() or amount <= 0.0:
+		return 0
+	if ward.is_up() and _ward_stops(element, ward_hits, p_push, castle):
 		return 0
 	var took: float = amount
 	if armor > 0.0:
@@ -305,7 +342,10 @@ func _call_help() -> void:
 	_swing_t = -1.0
 	_claw_t = -1.0
 	_hit_t = maxf(_hit_t, 1.2)
+	_bless_k = -1.0
 	_horde.boss_roar(self)
+	if foe.ward_again:
+		_horde.ward_up(self, q)
 
 
 ## Muere sin que nadie lo mate (estalla contra la puerta, se acaba el día).
@@ -319,10 +359,14 @@ func expire(p_flavor: Flavor) -> void:
 
 func _release_look() -> void:
 	_bar.visible = false
+	ward.drop()
 	_set_tint(Color(1, 1, 1, 0), 0.0)
 
 
+## Con el escudo puesto no hay quemadura, frío ni golpe que lo aturda.
 func burn(dps: float, sec: float, castle: bool = false) -> void:
+	if ward.is_up():
+		return
 	if _burn_t <= 0.0 or dps >= _burn_dps:
 		_burn_castle = castle
 	_burn_dps = maxf(_burn_dps if _burn_t > 0.0 else 0.0, dps)
@@ -330,15 +374,21 @@ func burn(dps: float, sec: float, castle: bool = false) -> void:
 
 
 func chill(k: float, sec: float) -> void:
+	if ward.is_up():
+		return
 	_slow = lerpf(1.0, k, lerpf(0.4, 1.0, foe.control))
 	_slow_t = maxf(_slow_t, sec)
 
 
 func freeze(sec: float) -> void:
+	if ward.is_up():
+		return
 	_freeze_t = maxf(_freeze_t, sec * foe.control)
 
 
 func stun(sec: float) -> void:
+	if ward.is_up():
+		return
 	_stun_t = maxf(_stun_t, sec * foe.control)
 
 
@@ -369,6 +419,7 @@ func tick(delta: float, cam: Vector3, player: Vector3) -> void:
 		_tick_eyes(delta, cam)
 		_apply_pose(delta)
 		return
+	ward.tick(delta)
 	_tick_afflictions(delta)
 	if not is_alive():
 		return
@@ -396,6 +447,7 @@ func tick(delta: float, cam: Vector3, player: Vector3) -> void:
 func _act_out(delta: float, player: Vector3) -> void:
 	if _stun_t > 0.0:
 		_claw_t = -1.0
+		_bless_k = -1.0
 		_do(&"stun", delta)
 		_cross_eyed = 1.0
 		_mouth_open = 1.8
@@ -403,9 +455,38 @@ func _act_out(delta: float, player: Vector3) -> void:
 			_move(Vector3.ZERO)
 	elif _roar_t > 0.0:
 		_tick_roar(delta)
-	elif not _claw(delta, player):
+	elif not _bless(delta) and not _claw(delta, player):
 		_think(delta)
 		_chatter(delta)
+
+
+## El chamán: de vez en cuando se para, alza el báculo y le pone un escudo a uno de los suyos.
+func _bless(delta: float) -> bool:
+	if foe.bless_sec <= 0.0:
+		return false
+	_bless_t -= delta
+	if _bless_k < 0.0:
+		if _bless_t > 0.0 or _swing_t >= 0.0 or _claw_t >= 0.0:
+			return false
+		if _horde.ward_friend(self) == null:
+			_bless_t = 1.0
+			return false
+		_bless_k = 0.0
+		_marks = 0
+		shell.act(&"attack", 0.12, true)
+		_horde.cries.play(self, FoeVoices.Kind.CALL, true)
+	_bless_k += delta / foe.swing_sec
+	_act = &"attack"
+	_turns = delta / foe.swing_sec
+	_glow_power = 4.0
+	if flying():
+		_move(Vector3.ZERO)
+	if _bless_k >= HIT_AT and _once(1):
+		_horde.bless(self)
+	if _bless_k >= 1.0:
+		_bless_k = -1.0
+		_bless_t = foe.bless_sec
+	return true
 
 
 ## La animación `id`, a su ritmo (los pasos y los golpes ponen el suyo).
@@ -907,7 +988,9 @@ func _place_pupil(_i: int) -> void:
 
 
 func _show_bar() -> void:
-	var on: bool = is_alive() and (hp < max_hp or armor < armor_max or foe.is_boss)
+	var hurt_once: bool = hp < max_hp or armor < armor_max or foe.is_boss
+	# Con el escudo puesto, encima va su icono: la barra, después.
+	var on: bool = is_alive() and hurt_once and not ward.is_up()
 	_bar.visible = on
 	if not on:
 		return

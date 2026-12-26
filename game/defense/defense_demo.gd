@@ -14,6 +14,8 @@ extends Node
 
 ## Cada cuánto suelta el bot un combinado (s).
 const COMBO_EVERY: float = 3.0
+## Lo que tarda en cambiar de elemento cuando un escudo pide otro (s).
+const SWAP_SEC: float = 0.9
 
 var game: Defense
 var player: Player
@@ -27,6 +29,7 @@ var _fire_t: float = 0.0
 var _charge_t: float = 0.0
 var _combo_t: float = 0.0
 var _side: int = 0
+var _swap_t: float = SWAP_SEC
 var _night_t: float = 0.0
 var _was: Defense.Phase = Defense.Phase.NIGHT
 var _go: bool = false
@@ -344,6 +347,8 @@ func _fight(delta: float) -> void:
 			caster.try_release_combine()
 			_fire_t = 0.25 * _weak
 		return
+	if _bot and danger.ward.is_up():
+		_answer(caster, danger.ward.element)
 	_fire_t -= delta
 	_combo_t -= delta
 	if _fire_t > 0.0:
@@ -355,5 +360,27 @@ func _fight(delta: float) -> void:
 			_combo_t = COMBO_EVERY * sqrt(_weak)
 		return
 	_fire_t = 0.16 * _weak
-	caster.try_cast(_side % 2)
+	var side: int = _side % 2
+	if _bot and danger.ward.is_up():
+		# Contra un escudo, sólo la mano que lo rompe.
+		for s: int in 2:
+			if caster.element_of(s).id == danger.ward.element:
+				side = s
+	caster.try_cast(side)
 	_side += 1
+
+
+## El escudo que tiene delante pide `id`: si no lo lleva, lo pone en la izquierda (al rato: a una
+## persona también le cuesta).
+func _answer(caster: SpellCaster, id: StringName) -> void:
+	if caster.element_of(0).id == id or caster.element_of(1).id == id:
+		_swap_t = SWAP_SEC
+		return
+	_swap_t -= get_process_delta_time()
+	if _swap_t > 0.0:
+		return
+	_swap_t = SWAP_SEC
+	for i: int in SpellCaster.ELEMENTS.size():
+		if SpellCaster.ELEMENTS[i].id == id:
+			caster.hand_element[0] = i
+	caster.set_tier(caster.tier_index)

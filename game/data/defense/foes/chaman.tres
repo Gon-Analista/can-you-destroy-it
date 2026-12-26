@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="FoeDef" format=3]
+
+[ext_resource type="Resource" path="res://data/defense/critters/chaman.tres" id="1_crcha"]
+[ext_resource type="Texture2D" path="res://defense/icons/chaman_small.png" id="2_iccha"]
+[ext_resource type="Texture2D" path="res://defense/icons/chaman.png" id="3_pocha"]
+[ext_resource type="Script" path="res://data/defs/foe_def.gd" id="4_decha"]
+
+[resource]
+script = ExtResource("4_decha")
+id = &"chaman"
+display_name = "Chamán de hueso"
+tip = "Les pone escudos a los demás. Acaba con él primero."
+critter = ExtResource("1_crcha")
+attack = 1
+icon = ExtResource("2_iccha")
+portrait = ExtResource("3_pocha")
+hp = 1.6
+bless_sec = 9.0
+speed = 2.3
+scale = 1.6
+damage = 8.0
+attack_sec = 3.0
+swing_sec = 0.9
+weight = 3.4
+first_day = 8
+often = 0.8
+icon_color = Color(0.490196, 1, 0.690196, 1)
+claw_reach = 1.8
+claw_range = 15.0
+claw_every = 2.8
+claw_push = 8.0

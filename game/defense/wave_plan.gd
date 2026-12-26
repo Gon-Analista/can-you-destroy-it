@@ -17,6 +17,8 @@ class Spawn:
 	## Va suelto por el prado: sale del bosque mirando a `angle` (rad) y `road` es su puerta.
 	var stray: bool = false
 	var angle: float = 0.0
+	## Los del mismo grupo llevan el escudo del mismo elemento.
+	var group: int = 0
 
 
 class Wave:
@@ -90,6 +92,14 @@ func census(cfg: DefenseConfig, road: int = -1) -> Dictionary[FoeDef, int]:
 	return out
 
 
+## Hoy viene alguno con escudo elemental (o quien se los pone a los demás).
+func has_wards(cfg: DefenseConfig) -> bool:
+	for f: FoeDef in census(cfg):
+		if f.bless_sec > 0.0 or (f.ward > 0 and f.ward_day <= day):
+			return true
+	return false
+
+
 ## Los papeles que se estrenan este día.
 func debuts(cfg: DefenseConfig) -> Array[FoeDef]:
 	var out: Array[FoeDef] = []
@@ -132,15 +142,16 @@ func _fill(cfg: DefenseConfig, rng: RandomNumberGenerator, budget: float, w: int
 	var stray_weight: float = 0.0
 	while left > 0.4 and groups < 60:
 		var f: FoeDef = _pick(pool, rng)
-		# El que se estrena abre la segunda oleada y la última, para que se le vea venir.
-		if fresh and groups % 2 == 0 and w >= 1:
+		# El que se estrena abre la segunda oleada y la última, para que se le vea venir. Los que
+		# traen escudo, con más calma: hay que aprender a romperlo.
+		if fresh and groups % (3 if fresh.ward > 0 or fresh.bless_sec > 0.0 else 2) == 0 and w >= 1:
 			f = fresh
 		if f.weight > left + 0.6:
 			f = _lightest(pool)
 		var size: int = clampi(floori(left / f.weight), 1, maxi(1, roundi(GROUP_MAX / f.weight)))
 		var road: int = (groups + w) % roads
 		# Los sueltos no vienen en fila: cada grupo sale por su lado del bosque.
-		var stray: bool = stray_weight < (budget - left) * cfg.stray_share(day)
+		var stray: bool = f.prowls or stray_weight < (budget - left) * cfg.stray_share(day)
 		if stray:
 			stray_weight += f.weight * float(size)
 		var gate_dir: Vector3 = FortLayout.road_dir(road)
@@ -151,6 +162,7 @@ func _fill(cfg: DefenseConfig, rng: RandomNumberGenerator, budget: float, w: int
 			s.at = t + float(k) * GROUP_GAP
 			s.foe = f
 			s.road = road
+			s.group = groups + w
 			if stray:
 				s.stray = true
 				s.angle = from + rng.randf_range(-STRAY_SPREAD, STRAY_SPREAD)

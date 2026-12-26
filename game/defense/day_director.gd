@@ -106,9 +106,9 @@ func _spawn() -> void:
 			return
 		var s: WavePlan.Spawn = list[_next]
 		if s.stray:
-			horde.send_stray(s.foe, s.road, s.angle)
+			horde.send_stray(s.foe, s.road, s.angle, s.group)
 		else:
-			horde.send(s.foe, s.road)
+			horde.send(s.foe, s.road, FortLayout.SPAWN_R, s.group)
 		_next += 1
 
 

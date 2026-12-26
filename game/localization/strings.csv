@@ -48,6 +48,7 @@ TORRE  %d,TORRE  %d,TOWER  %d
 LA HORDA LLEGA EN %d,LA HORDA LLEGA EN %d,THE HORDE ARRIVES IN %d
 OLEADA %d DE %d  ·  LA SIGUIENTE EN %d,OLEADA %d DE %d  ·  LA SIGUIENTE EN %d,WAVE %d OF %d  ·  NEXT IN %d
 OLEADA %d DE %d  ·  QUEDAN %d,OLEADA %d DE %d  ·  QUEDAN %d,WAVE %d OF %d  ·  %d LEFT
+ESCUDOS DE MAÑANA:,ESCUDOS DE MAÑANA:,TOMORROW'S SHIELDS:
 %d M,%d M,%d M
 ELIGE QUÉ SOÑAR,ELIGE QUÉ SOÑAR,CHOOSE YOUR DREAM
 TE DURA TODA LA PARTIDA,TE DURA TODA LA PARTIDA,IT LASTS THE WHOLE RUN
@@ -72,6 +73,7 @@ TE FALTAN %d DE PIEDRA,TE FALTAN %d DE PIEDRA,YOU NEED %d MORE STONE
 [Q] [E] OTRA,[Q] [E] OTRA,[Q] [E] ANOTHER
 PUERTA SUR,PUERTA SUR,SOUTH GATE
 PUERTA ESTE,PUERTA ESTE,EAST GATE
+ESE ESCUDO SÓLO LO ROMPE: %s  ·  Q / E CAMBIAN DE ELEMENTO,ESE ESCUDO SÓLO LO ROMPE: %s  ·  Q / E CAMBIAN DE ELEMENTO,ONLY THIS BREAKS THAT SHIELD: %s  ·  Q / E SWITCH ELEMENT
 "¡ATURDIDO! SIN RESERVA, SUS GOLPES TE DEJAN SIN LANZAR","¡ATURDIDO! SIN RESERVA, SUS GOLPES TE DEJAN SIN LANZAR","DAZED! WITH NO RESERVE, THEIR HITS STOP YOU CASTING"
 ¡EL CRISTAL SE RESQUEBRAJA!,¡EL CRISTAL SE RESQUEBRAJA!,THE CRYSTAL IS CRACKING!
 ROMPE LOS SELLOS DEL NÚCLEO,ROMPE LOS SELLOS DEL NÚCLEO,BREAK THE CORE SEALS
@@ -304,6 +306,8 @@ EL CRISTAL MADRE YA NO EXISTE,EL CRISTAL MADRE YA NO EXISTE,THE MOTHER CRYSTAL I
 +%d MANÁ,+%d MANÁ,+%d MANA
 [F] RECOGER %s,[F] RECOGER %s,[F] PICK UP %s
 ¡RESONANTE!,¡RESONANTE!,RESONANT!
+¡CRAC!,¡CRAC!,CRACK!
+REBOTA,REBOTA,BOUNCES
 FURIA +%d %%,FURIA +%d %%,FURY +%d %%
 ¡COMBINACIÓN TRIPLE!,¡COMBINACIÓN TRIPLE!,TRIPLE COMBINATION!
 %d / %d  ·  B LIBRO,%d / %d  ·  B LIBRO,%d / %d  ·  B BOOK
@@ -639,12 +643,18 @@ Rayo,Rayo,Lightning
 Tierra,Tierra,Earth
 Arcano,Arcano,Arcane
 Carnero ariete,Carnero ariete,Battering Ram
+Caballero hueco,Caballero hueco,Haunted Knight
 Calabomba,Calabomba,Pumpkaboom
 Caracolosa,Caracolosa,Snailhold
 Carcoma,Carcoma,Woodworm
+Chamán de hueso,Chamán de hueso,Bone Shaman
 Dragón Carbonilla,Dragón Carbonilla,Cinders the Dragon
+Erizo rodador,Erizo rodador,Rolling Urchin
 Rey Gelatón,Rey Gelatón,King Jellybelly
+Gólem de geoda,Gólem de geoda,Geode Golem
 Trasgo,Trasgo,Goblin
+Lobo de niebla,Lobo de niebla,Mist Wolf
+Medusa de tormenta,Medusa de tormenta,Storm Jellyfish
 Murcigordo,Murcigordo,Fatbat
 Sapo escupidor,Sapo escupidor,Spitting Toad
 Trol de cantera,Trol de cantera,Quarry Troll
@@ -677,15 +687,21 @@ Quien golpea una puerta se hace %s del daño de tu mano.,Quien golpea una puerta
 A dos manos,A dos manos,Two-Handed
 Los combinados hacen %s más de daño.,Los combinados hacen %s más de daño.,Combined spells deal %s more damage.
 Su armadura se come la mitad del golpe. La Tierra y el Arcano la parten.,Su armadura se come la mitad del golpe. La Tierra y el Arcano la parten.,Its armor eats half of every hit. Earth and Arcane crack it.
+"Primero el escudo, luego la armadura. La Tierra y el Arcano la parten.","Primero el escudo, luego la armadura. La Tierra y el Arcano la parten.","First the shield, then the armor. Earth and Arcane split it."
 "Revienta contra la puerta. Si la haces estallar lejos, se lleva a los suyos.","Revienta contra la puerta. Si la haces estallar lejos, se lleva a los suyos.",Blows up against the gate. Set it off far away and it takes its friends along.
 "Caracolosa, la Torre Andante","Caracolosa, la Torre Andante","Snailhold, the Walking Tower"
 "Bombardea desde lejos, por encima de la muralla. Sal a buscarla.","Bombardea desde lejos, por encima de la muralla. Sal a buscarla.","Bombards from afar, over the wall. Go out and get her."
 Carcomas en tropel,Carcomas en tropel,Woodworm Swarm
 "Roen puertas, corren mucho y aguantan poco. Los combinados las barren.","Roen puertas, corren mucho y aguantan poco. Los combinados las barren.","They gnaw gates, run fast and pop easily. Combined spells sweep them away."
+Les pone escudos a los demás. Acaba con él primero.,Les pone escudos a los demás. Acaba con él primero.,Puts shields on the others. Take it down first.
 "Carbonilla, el Dragón","Carbonilla, el Dragón","Cinders, the Dragon"
 Su fuego derrite puertas y su bramido apaga las torretas. Rómpele la coraza primero.,Su fuego derrite puertas y su bramido apaga las torretas. Rómpele la coraza primero.,Its fire melts gates and its roar shuts turrets down. Break its armor first.
+Rueda hecho una bola. Lleva escudo: cambia de elemento antes de que llegue.,Rueda hecho una bola. Lleva escudo: cambia de elemento antes de que llegue.,Rolls up into a ball. It has a shield: switch element before it arrives.
 "Salta y cae a plomo sobre la puerta. Al herirlo, escupe a los trasgos que se tragó.","Salta y cae a plomo sobre la puerta. Al herirlo, escupe a los trasgos que se tragó.",Leaps and slams down on the gate. Hurt him and he spits out the goblins he swallowed.
+"Su escudo aguanta mucho. Con el elemento correcto en un combinado, cae antes.","Su escudo aguanta mucho. Con el elemento correcto en un combinado, cae antes.","Its shield holds a lot. With the right element in a combo, it falls sooner."
 Van a por la puerta a garrotazos. Con cualquier hechizo basta.,Van a por la puerta a garrotazos. Con cualquier hechizo basta.,They club the gate down. Any spell will do.
+"Vienen en manada, sueltos y muy deprisa. Si te ven abajo, van a por ti.","Vienen en manada, sueltos y muy deprisa. Si te ven abajo, van a por ti.","They come in packs, off the road and very fast. If they see you on the ground, they go for you."
+Flota por encima de la muralla con su escudo. Rómpelo con el elemento de su color.,Flota por encima de la muralla con su escudo. Rómpelo con el elemento de su color.,Floats over the wall with its shield. Break it with the element of its color.
 Pasa por encima de la muralla y va derecho a la torre.,Pasa por encima de la muralla y va derecho a la torre.,Flies over the wall straight to the tower.
 Escupe a la puerta desde lejos. Sal a por él o ponle una torreta.,Escupe a la puerta desde lejos. Sal a por él o ponle una torreta.,Spits at the gate from afar. Go after it or put a turret nearby.
 Va lento y aguanta muchísimo. Congélalo o atúrdelo.,Va lento y aguanta muchísimo. Congélalo o atúrdelo.,Slow and very tough. Freeze it or stun it.

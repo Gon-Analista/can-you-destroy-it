@@ -1659,6 +1659,36 @@ FOES = {
         "attack": ((("oga/roar-4", "oga/roar-5"), -7, 3, 0, 0), (("oga/hiss-3",), -9, 0, -4, 0.05)),
         "hurt": ((("oga/roar-5", "oga/roar-4"), -4, -7, 0, 0), (("oga/zombie-2",), -9, -3, -5, 0)),
     },
+    "lobo": {  # Lobo: aullido corto y gruñido de perro grande.
+        "call": ((("oga/dog-2", "oga/dog-1"), -6, 5, 0, 0), (("oga/cow-1",), 7, -5, -7, 0.1)),
+        "attack": ((("oga/dog-3", "oga/dog-4"), -5, -3, 0, 0), (("oga/roar-2",), 3, -3, -6, 0.0)),
+        "hurt": ((("oga/dog-4", "oga/dog-1"), 4, 6, 0, 0), (("oga/slap-1",), 0, 0, -9, 0)),
+    },
+    "chaman": {  # Chamán: letanía de garganta y huesos que chocan.
+        "call": ((("oga/zombie-2", "oga/zombie-1"), 3, 4, 0, 0), (("oga/frog-1",), -9, 3, -6, 0.05), (("oga/chain-1",), 9, 0, -10, 0.2)),
+        "attack": ((("oga/zombie-5", "oga/zombie-3"), 2, 6, 0, 0), (("oga/hiss-3",), -3, 5, -5, 0.05)),
+        "hurt": ((("oga/zombie-4", "oga/zombie-5"), 3, -4, 0, 0), (("oga/chain-2",), 8, 0, -7, 0)),
+    },
+    "medusa": {  # Medusa: burbujas y un canto de ballena pequeña.
+        "call": ((("oga/seagull-4", "oga/cow-1"), -9, 6, 0, 0), (("oga/bubbles-3",), 3, 4, -3, 0.1)),
+        "attack": ((("oga/cat-1", "oga/seagull-4"), -7, 9, 0, 0), (("oga/bubbles-3",), 7, 7, -4, 0.0), (("oga/hiss-4",), 5, 0, -8, 0.1)),
+        "hurt": ((("oga/squish-2", "oga/squish-3"), 5, 4, 0, 0), (("oga/seagull-4",), -4, -6, -4, 0)),
+    },
+    "erizo": {  # Erizo: bufido y chillido de roedor cabezota.
+        "call": ((("oga/cat-2", "oga/cat-1"), 3, 3, 0, 0), (("oga/breath-2",), 5, 0, -5, 0.15)),
+        "attack": ((("oga/hiss-2", "oga/hiss-3"), 3, -4, 0, 0), (("oga/dog-3",), 7, 3, -3, 0.0)),
+        "hurt": ((("oga/cat-2", "oga/dog-4"), 7, -5, 0, 0), (("oga/slap-1",), 3, 0, -8, 0)),
+    },
+    "golem": {  # Gólem: piedra que se arrastra y un gruñido desde dentro de la montaña.
+        "call": ((("oga/roar-1", "oga/roar-2"), -12, -2, 0, 0), (("oga/chain-3",), -14, 0, -4, 0.05)),
+        "attack": ((("oga/roar-5", "oga/roar-4"), -12, 3, 0, 0), (("oga/drum-1",), -6, 0, -3, 0.1)),
+        "hurt": ((("oga/zombie-5", "oga/zombie-4"), -14, -3, 0, 0), (("oga/chain-1",), -10, 0, -4, 0)),
+    },
+    "caballero": {  # Caballero: voz de lata vacía, cadenas y aire.
+        "call": ((("oga/zombie-1", "oga/zombie-2"), -5, 2, 0, 0), (("oga/chain-1", "oga/chain-3"), -2, 0, -5, 0.05), (("oga/breath-2",), -7, 0, -6, 0.2)),
+        "attack": ((("oga/zombie-3", "oga/zombie-5"), -6, 4, 0, 0), (("oga/chain-2",), 0, 0, -5, 0.0)),
+        "hurt": ((("oga/chain-2", "oga/chain-1"), 2, -3, 0, 0), (("oga/zombie-4",), -6, -3, -3, 0)),
+    },
 }
 GIANTS = ("gelaton", "caracolosa", "dragon")
 
@@ -1697,6 +1727,40 @@ def _(r, i):
     """La pisada de un gigante: golpe hondo y tierra que salta."""
     m = Mix(1.6).add(boom(r, 0.6, 1.4), 0, 0).add(rock_slam(r, 0.6, 1.2), 0.01, -5).add(hit(pick(r, PUNCH), -9), 0, -2)
     return m.add(debris(r, 1.0, 14), 0.08, -12).done("valley", -15, 1.5, 0.4)
+
+
+@sfx("sfx_ward_bounce", 3, lvl="ward")
+def _(r, i):
+    """El golpe que rebota en un escudo: cristal macizo, seco, sin cola."""
+    m = Mix(0.7).add(play(r, "chime", 9 + 2 * i, 0.4), 0, -3).add(hit(pick(r, ICE), r.uniform(3, 6), 0.18), 0, -6)
+    return m.add(bend(glass_tone(r, 14 + i, 0.4), 0, -5), 0, -8).done("room", -18, 1.4, 0.1)
+
+
+@sfx("sfx_ward_crack", 3, lvl="ward")
+def _(r, i):
+    """El golpe acertado: el escudo se resquebraja, y cada vez más agudo."""
+    m = Mix(1.0).add(hit(pick(r, ICE), r.uniform(-4, -1)), 0, 0).add(ice_creak(r, 0.35), 0.01, -5)
+    return m.add(play(r, "bell", 12 + 3 * i, 0.7), 0.0, -7).add(hit(pick(r, PUNCH), -3), 0, -6).done("room", -15, 1.5, 0.25)
+
+
+@sfx("sfx_ward_break", 3, lvl="ward_break")
+def _(r, i):
+    """El escudo se hace añicos: estallido de cristal, acorde que se abre y esquirlas que llueven."""
+    m = Mix(2.6).add(boom(r, 0.35, 0.9), 0, -3).add(hit(pick(r, ICE), -7), 0, 0).add(hit(pick(r, ICE), 1), 0.03, -3)
+    for j, n in enumerate((0, 7, 12, 16, 19)):
+        m.add(play(r, "chime", n + 5 + r.uniform(-0.1, 0.1), 1.2), 0.03 * j, -7 - j, 0.4 * (-1) ** j)
+    for j in range(8):
+        m.add(hit(pick(r, ICE), r.uniform(6, 13), 0.2), 0.12 + 0.09 * j + r.uniform(0, 0.05), -11 - 1.4 * j, r.uniform(-0.6, 0.6))
+    return m.done("plate", -13, 1.4, 0.8)
+
+
+@sfx("sfx_ward_up", 1, lvl="ward")
+def _(r, i):
+    """El chamán levanta un escudo: un acorde de cristal que sube y se cierra."""
+    m = Mix(1.8).add(swell(glass_tone(r, 7, 0.9), 0.7), 0, -4)
+    for j, n in enumerate((0, 5, 12, 17)):
+        m.add(play(r, "chime", n + 4, 0.9), 0.12 * j, -6)
+    return m.add(sub(60, 120, 0.7, 0.2, 0.2), 0, -8).done("plate", -12, 1.3, 0.6)
 
 
 @sfx("sfx_mage_hurt", 1, 4, lvl="foe_mage")
