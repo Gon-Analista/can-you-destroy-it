@@ -3,7 +3,8 @@ extends RefCounted
 ## De qué se viste el Ojo del Huracán con cada elemento (ver `HurricaneEye.charm`).
 
 ## Por elemento: `style` del embudo, color, encendido, sombra, lo que ruge y si sus lanzas son peñas
-## (`rock`: 0 no, 1 frías, 2 al rojo). `sky`: el del cielo, si no es el mismo.
+## (`rock`: 0 no, 1 frías, 2 al rojo). `sky`: el del cielo, si no es el mismo. Su nombre, en `NAMES`
+## (en el orden de `style`, desde 1).
 const ALL: Dictionary[StringName, Dictionary] = {
 	&"spark":
 	{
@@ -13,7 +14,6 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"shade": Color(0.2, 0.02, 0.015),
 		"rock": 2,
 		"loop": preload("res://audio/sfx/amb_charge_firestorm_loop.ogg"),
-		"name": "¡TORNADO DE FUEGO!",
 	},
 	&"frost":
 	{
@@ -23,7 +23,6 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"shade": Color(0.03, 0.12, 0.32),
 		"rock": 0,
 		"loop": preload("res://audio/sfx/amb_charge_blizzard_loop.ogg"),
-		"name": "¡VENTISCA!",
 	},
 	&"bolt":
 	{
@@ -34,7 +33,6 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"rock": 0,
 		"loop": preload("res://audio/sfx/amb_charge_thunder_loop.ogg"),
 		"sky": Color(0.5, 0.42, 0.95),
-		"name": "¡TORMENTA ELÉCTRICA!",
 	},
 	&"earth":
 	{
@@ -44,7 +42,6 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"shade": Color(0.17, 0.09, 0.05),
 		"rock": 1,
 		"loop": preload("res://audio/sfx/amb_charge_sandstorm_loop.ogg"),
-		"name": "¡TORMENTA DE ARENA!",
 	},
 	&"arcane":
 	{
@@ -54,9 +51,16 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"shade": Color(0.07, 0.02, 0.17),
 		"rock": 0,
 		"loop": preload("res://audio/sfx/amb_charge_gravity_loop.ogg"),
-		"name": "¡VÓRTICE ARCANO!",
 	},
 }
+# i18n
+const NAMES: Array[String] = [
+	"¡TORNADO DE FUEGO!",
+	"¡VENTISCA!",
+	"¡TORMENTA ELÉCTRICA!",
+	"¡TORMENTA DE ARENA!",
+	"¡VÓRTICE ARCANO!",
+]
 const WIND_SHADE := Color(0.02, 0.07, 0.13)
 
 

@@ -193,10 +193,23 @@ func enter(art: SpellArt, sky: Backdrop, toward: Vector3, depth: float) -> void:
 	m.set_shader_parameter(&"hot", art.tone_hot())
 	var focus: Vector3 = toward - arts.camera.global_position
 	m.set_shader_parameter(&"focus", focus.normalized() if focus.length() > 0.1 else Vector3.UP)
+	m.set_shader_parameter(&"whirl", 0.0)
 	_mood_mat.set_shader_parameter(&"tint", art.tone().darkened(0.72))
 	_sky.visible = true
 	_mood.visible = true
 	set_process(true)
+
+
+## El cielo entero gira alrededor de `at` (global) como una galaxia, 0..1 (Cañón Estelar).
+func whirl(at: Vector3, amount: float) -> void:
+	var m: ShaderMaterial = SpellArt.mat(_sky)
+	m.set_shader_parameter(&"focus", (at - arts.camera.global_position).normalized())
+	m.set_shader_parameter(&"whirl", amount)
+
+
+## Un fogonazo del cielo entero.
+func flare(amount: float) -> void:
+	_flash = maxf(_flash, amount)
 
 
 ## `art` cambia de color en plena faena: tiñe el cielo y el valle con `color`, `k` (0..1) lo teñido.

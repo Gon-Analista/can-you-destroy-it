@@ -90,6 +90,8 @@
 "sfx_bolt_impact_01": -19.2,
 "sfx_book_close_01": -14.6,
 "sfx_book_open_01": -14.6,
+"sfx_cannon_charge_01": -5.5,
+"sfx_cannon_fire_01": -3.5,
 "sfx_charge_full_01": -8.8,
 "sfx_charge_stage_01": -10.5,
 "sfx_charge_stage_02": -10.3,
