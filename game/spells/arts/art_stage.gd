@@ -188,14 +188,26 @@ func enter(art: SpellArt, sky: Backdrop, toward: Vector3, depth: float) -> void:
 	_depth = depth
 	var m: ShaderMaterial = SpellArt.mat(_sky)
 	m.set_shader_parameter(&"mode", int(sky))
-	m.set_shader_parameter(&"color", art.def.color)
-	m.set_shader_parameter(&"hot", art.def.hot)
+	m.set_shader_parameter(&"tinted", 0.0)
+	m.set_shader_parameter(&"color", art.tone())
+	m.set_shader_parameter(&"hot", art.tone_hot())
 	var focus: Vector3 = toward - arts.camera.global_position
 	m.set_shader_parameter(&"focus", focus.normalized() if focus.length() > 0.1 else Vector3.UP)
-	_mood_mat.set_shader_parameter(&"tint", art.def.color.darkened(0.72))
+	_mood_mat.set_shader_parameter(&"tint", art.tone().darkened(0.72))
 	_sky.visible = true
 	_mood.visible = true
 	set_process(true)
+
+
+## `art` cambia de color en plena faena: tiñe el cielo y el valle con `color`, `k` (0..1) lo teñido.
+func tint(art: SpellArt, color: Color, hot: Color, k: float) -> void:
+	if _owner_art != art:
+		return
+	var m: ShaderMaterial = SpellArt.mat(_sky)
+	m.set_shader_parameter(&"color", color)
+	m.set_shader_parameter(&"hot", hot)
+	m.set_shader_parameter(&"tinted", k)
+	_mood_mat.set_shader_parameter(&"tint", color.darkened(0.72))
 
 
 ## `art` suelta el escenario dentro de `delay` s (si nadie se lo ha quitado).
@@ -276,8 +288,8 @@ static func finale_radius(level: int) -> float:
 ## El golpe final de `art` en `at`, sobre una cara que mira a `normal`: `power` 0..1 lo encoge (un
 ## sol a medio hacer).
 func finale(art: SpellArt, at: Vector3, normal: Vector3, power: float = 1.0) -> void:
-	var color: Color = art.def.color
-	var hot: Color = art.def.hot
+	var color: Color = art.tone()
+	var hot: Color = art.tone_hot()
 	_radius = finale_radius(art.level) * lerpf(0.5, 1.0, power)
 	_boom = 0.0
 	_flash = 1.0
@@ -336,6 +348,28 @@ func _throw_chunks(at: Vector3, normal: Vector3, level: int) -> void:
 		c.mesh.visible = true
 
 
+## Un golpe que no es el remate pero se tiene que notar: `count` trozos de cristal de hasta `size` m
+## salen despedidos de `at`.
+func chip(at: Vector3, normal: Vector3, count: int, size: float) -> void:
+	var shards := get_tree().get_first_node_in_group(&"shard_pool") as ShardPool
+	var crystal: MotherCrystal = arts.crystal()
+	if shards == null or crystal == null:
+		return
+	for i: int in count:
+		var c: Chunk = _chunks[_next_chunk]
+		c.mesh.mesh = shards.debris_mesh(_next_chunk)
+		c.mesh.material_override = shards.debris_material(crystal.hit_layer())
+		_next_chunk = (_next_chunk + 1) % CHUNKS
+		var spread := Vector3(randf_range(-1, 1), randf_range(-0.3, 1), randf_range(-1, 1))
+		c.at = at + normal * 2.0 + spread * size
+		c.vel = (normal + spread * 0.8 + Vector3.UP * 0.4) * randf_range(12.0, 30.0)
+		c.spin = Vector3(randf(), randf(), randf()).normalized()
+		c.size = size * randf_range(0.35, 1.0)
+		c.age = 0.0
+		c.mesh.visible = true
+	set_process(true)
+
+
 ## Una pieza de cristal de `radius` m se rompe contra el suelo en `at`: polvo a ras de tierra y
 ## cascotes pesados que apenas saltan. Ni luces ni cúpula: es piedra que cae, no una explosión.
 func crumble(at: Vector3, radius: float, layer: int) -> void:
@@ -373,8 +407,8 @@ func rain(art: SpellArt, at: Vector3, radius: float, sec: float) -> void:
 	_rain_left = sec
 	_rain_next = 0.0
 	for s: Streak in _streaks:
-		SpellArt.mat(s.mesh).set_shader_parameter(&"color", art.def.color)
-		SpellArt.mat(s.mesh).set_shader_parameter(&"hot", art.def.hot)
+		SpellArt.mat(s.mesh).set_shader_parameter(&"color", art.tone())
+		SpellArt.mat(s.mesh).set_shader_parameter(&"hot", art.tone_hot())
 	set_process(true)
 
 

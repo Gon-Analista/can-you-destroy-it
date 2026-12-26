@@ -7,17 +7,22 @@ Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev
 **Qué cambia** (pedido del equipo: "hay que hacer una ultimate para cada rama, igual o más espectaculares de los que hay
 ahora"). Faltaban dos ramas; ahora las seis tienen la suya.
 
-- **Titán de Piedra (T, Tierra):** el cielo se vuelve roca con vetas de ámbar y del prado se levanta un coloso de peñas
-  sueltas. Con los clics (o dejándolos apretados) sus puños pegan donde miras, de 6 a 15 golpes según el nivel. Al acabar
-  arranca una montaña del suelo y la tira: revienta en púas y en ocho peñas que caen alrededor.
+- **Titán de Piedra (T, Tierra):** el cielo se vuelve roca con vetas de ámbar y del prado se levanta un coloso con cuernos,
+  mandíbula y un hogar encendido en el pecho. Se pone al lado del blanco, de cara al mago y donde nada lo tape. Con los
+  clics (o dejándolos apretados) sus puños pegan donde miras, de 6 a 15 golpes según el nivel: cada uno para el mundo un
+  instante, arranca trozos y le enciende más vetas de lava, y el último vale por tres. Al acabar arranca una montaña, que
+  se pone al rojo, y la tira: revienta en púas y en ocho peñas que caen alrededor.
 - **Ojo del Huracán (G, Viento):** girando el ratón en círculos baja un embudo de las nubes que arranca trozos del
-  cristal; cuantas más vueltas (hasta 8), más grande. Al soltar llega la calma, los trozos se vuelven lanzas de hielo, caen
-  en ráfaga y las remata una columna de viento.
+  cristal; cuantas más vueltas (hasta 8), más grande. **Con un clic le lanzas el hechizo de esa mano y toda la tormenta se
+  vuelve de su elemento** (pedido del equipo: "que puedas tirarle un hechizo para que cambie a un elemento"): tornado de
+  fuego, ventisca, tormenta eléctrica, de arena o vórtice arcano, con su cielo, su sonido y sus lanzas. Se puede cambiar
+  las veces que quieras (Q y E siguen eligiendo elemento) y no cambia el daño. Al soltar llega la calma, los trozos se
+  afilan, caen en ráfaga y los remata una columna de viento.
 - **Se aprenden en el Cielo Interior**, detrás de la Potencia de su rama: 15.000 y 10.000 de maná.
-- **Daño a la altura de las otras cuatro, sin pasar a la Forja Solar que sube a la vez** (PR 77; `trim_by_level`, medido con `arts_measure.gd`).
-  Esencia por lanzamiento a nivel 1, 5, 8, 11, 13, 14 y 15:
-  Titán 130, 491, 2.359, 13.090, 155.431, 364.544 y 490.103;
-  Huracán 143, 498, 2.143, 12.604, 106.641, 357.213 y 590.483.
+- **Daño por lanzamiento** (`trim_by_level`, medido con `arts_measure.gd`), en esencia a nivel 1, 5, 8, 11, 13, 14 y 15.
+  Las dos quedan por debajo de la Forja Solar nueva; el Titán pega bastante más que el Huracán hasta el nivel 14:
+  Titán 187, 847, 3.616, 24.855, 255.719, 419.984 y 563.114;
+  Huracán 143, 498, 2.059, 15.088, 104.600, 341.106 y 593.491.
 - **Las rocas y el hielo lejanos pasan por detrás de las manos** (`behind_hands`, `hands_cover.gdshaderinc`).
 - **La tecla de depuración de maná gratis pasa de G a H.**
 - **Simulador:** sólo cuentan las Artes que rinden más que seguir lanzando (`worthy_arts`); usarlas todas siempre, con seis,
