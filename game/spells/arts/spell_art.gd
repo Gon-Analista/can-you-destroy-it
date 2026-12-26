@@ -70,6 +70,15 @@ func pointer_text() -> String:
 	return ""
 
 
+## Color y color encendido con los que se pinta ahora mismo (el Huracán los cambia sobre la marcha).
+func tone() -> Color:
+	return def.color
+
+
+func tone_hot() -> Color:
+	return def.hot
+
+
 ## Se dibuja o crece algo delante de la mira: el HUD aparta hacia abajo lo que tapa.
 func needs_view() -> bool:
 	return false

@@ -31,6 +31,11 @@ uniform float seed = 0.0;
 // Musgo en lo que mira al cielo (el Titán lleva encima el prado del que sale).
 uniform vec4 moss_color : source_color = vec4(0.24, 0.42, 0.13, 1.0);
 uniform float moss = 0.0;
+// Vetas de lava finas y seguidas por toda la piedra, que laten desde el centro hacia fuera (el Titán).
+uniform float veins = 0.0;
+// Contraluz del cielo en el borde: recorta lo enorme contra el fondo.
+uniform vec4 rim_color : source_color = vec4(1.0, 0.8, 0.5, 1.0);
+uniform float rim_light = 0.0;
 
 varying vec3 obj_pos;
 varying vec3 world_n;
@@ -67,6 +72,17 @@ void fragment() {
 	float deep = smoothstep(0.35, 0.95, crack + (flow - 0.5) * 0.35);
 	vec3 lava = mix(hot_color.rgb, crack_color.rgb, deep);
 	col = mix(col, lava * crack_energy * pulse, smoothstep(0.08, 0.4, crack) * heat);
+	if (veins > 0.0) {
+		vec3 q = obj_pos * 1.5 + vec3(seed);
+		float ridge = 1.0 - abs(hd_noise(q + vec3(hd_noise(q * 2.3)) * 0.7) * 2.0 - 1.0);
+		float where = smoothstep(0.35, 0.6, hd_noise(q * 0.8 + 9.0) + 0.25 * veins);
+		float beat = 0.65 + 0.35 * sin(TIME * 4.0 - length(obj_pos) * 5.0);
+		float glow = smoothstep(0.84, 1.0, ridge) * where;
+		float line = smoothstep(0.962, 0.992, ridge) * where;
+		col += hot_color.rgb * glow * 0.4 * veins * beat;
+		col = mix(col, mix(hot_color.rgb, crack_color.rgb, line) * crack_energy * (0.7 + 0.5 * beat), line * min(veins * 1.4, 1.0));
+	}
+	col += rim_color.rgb * rim * rim_light * (0.35 + 0.65 * lit);
 	// Tapado por el valle con borde suave (ver world_occlusion.gdshaderinc).
 	float world_fade = world_soft_fade(SCREEN_UV, VERTEX, INV_PROJECTION_MATRIX, 0.5);
 	world_fade *= 1.0 - hands_cover(SCREEN_UV) * behind_hands;

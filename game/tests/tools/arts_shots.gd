@@ -67,7 +67,7 @@ func _run() -> void:
 	for name: String in _arg("arts", "dimensional_cut").split(","):
 		var level: int = int(_arg("level", "8"))
 		caster.call(&"set_debug_level", level)
-		_dir = _arg("out", "/tmp/artes").path_join("%s_%d" % [name, level])
+		_dir = _arg("out", "/tmp/artes").path_join("%s_%d" % [name + _arg("charm", ""), level])
 		DirAccess.make_dir_recursive_absolute(_dir)
 		_shot = 0
 		var home: Vector3 = head.rotation
@@ -135,10 +135,21 @@ func _play_stone_titan(titan: Node, _head: Node3D) -> void:
 ## Ocho vueltas de ratón, con su cursor.
 func _play_hurricane_eye(storm: Node, _head: Node3D) -> void:
 	await _shoot(20)
-	for k: int in 145:
+	# `--charm=spark,bolt`: los hechizos que se le lanzan, a intervalos iguales; con más de dos, gira
+	# más despacio para que dé tiempo a verlos.
+	var charms: PackedStringArray = _arg("charm", "").split(",", false)
+	var slow: float = maxf(1.0, float(charms.size()) * 0.45)
+	var each: int = roundi(110.0 * slow / float(maxi(charms.size(), 1)))
+	for k: int in roundi(145.0 * slow):
 		var event := InputEventMouseMotion.new()
-		event.relative = Vector2.from_angle(float(k) * 0.36) * 18.0
+		event.relative = Vector2.from_angle(float(k) * 0.36 / slow) * 18.0
 		storm.call(&"input", event)
+		if k >= 25 and (k - 25) % each == 0 and (k - 25) / each < charms.size():
+			var caster: Node = _arts.get(&"caster")
+			var els: Array = (caster.get_script() as Script).get_script_constant_map()["ELEMENTS"]
+			for el: ElementDef in els:
+				if el.id == StringName(charms[(k - 25) / each]):
+					storm.call(&"charm", el, caster.call(&"palm_point", 1))
 		await _shoot(1)
 	_arts.call(&"finish")
 

@@ -271,6 +271,11 @@ func aim_point() -> Dictionary:
 	return _aim()
 
 
+## Para las Artes: de dónde sale lo que lanza la mano `side`.
+func palm_point(side: int) -> Vector3:
+	return _hand_origin(side)
+
+
 func circles() -> MagicCircles:
 	return _circles
 
