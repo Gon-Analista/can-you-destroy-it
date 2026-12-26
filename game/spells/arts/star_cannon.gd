@@ -32,7 +32,7 @@ const RINGS: int = 5
 const RISE_SEC: float = 0.8
 const BUILD_SEC: float = 1.6
 const SALVO_SEC: float = 1.7
-const FLY_SEC: float = 0.24
+const FLY_SEC: float = 0.34
 const HUSH_SEC: float = 0.65
 const BEAM_SEC: float = 1.5
 const FADE_SEC: float = 1.2
@@ -46,26 +46,31 @@ const CARVE_STEP: float = 0.05
 ## Luz de estrella: azul que en el centro es blanco. El oro queda para los sellos y los filos.
 const STAR := Color(0.42, 0.6, 1.0)
 const STAR_HOT := Color(0.93, 0.96, 1.0)
-## La figura sale delante del mago, encima de donde apunta: a cuántos radianes por encima del
-## blanco, su radio (parte de la distancia) y a qué distancia, siempre por delante del cristal.
-const ABOVE: float = 0.42
-const SPAN: float = 0.3
-const FAR: float = 180.0
-const NEAREST: float = 9.0
-## La mirada sólo se corrige si el blanco o la figura se salen: cuánto puede quedar el blanco a un
-## lado, y entre cuánto y cuánto por debajo del centro de la pantalla (rad).
-const ASIDE: float = 0.3
-const BELOW := Vector2(0.18, 0.34)
+## La figura está en el cielo, nunca delante del cristal: su radio (parte de la distancia) y el
+## hueco despejado que necesita (veces su radio). A qué distancia (m): la mayor desde la que se ve
+## el blanco, para que los tiros no crucen el cristal por detrás.
+const FARS: PackedFloat32Array = [300.0, 220.0, 160.0, 120.0, 90.0, 65.0, 45.0]
+const CLEAR_TO: float = 420.0
+const SPAN: float = 0.17
+const CLEAR: float = 1.15
+## Dónde se busca hueco: a cuánto a los lados del blanco y a qué altura (rad), y cuántos sitios.
+const SKY_ASIDE: float = 1.2
+const SKY_HIGH := Vector2(0.4, 1.35)
+const SKY_COLS: int = 17
+const SKY_ROWS: int = 13
+## Lo que cabe en la pantalla desde su centro (rad): el centro de la figura, a un lado y por encima,
+## y el blanco, a un lado y por debajo.
+const VIEW_FIGURE := Vector2(0.5, 0.22)
+const VIEW_TARGET := Vector2(0.45, 0.34)
 ## Aros del ánima: hueco entre ellos (parte del camino al blanco) y radio de cada uno (del de la
 ## figura). La columna se ve más ancha de lo que rompe.
 const RING_STEP: float = 0.165
 const RING_WIDE: Array[float] = [1.28, 0.62, 0.45, 0.32, 0.21]
 const BEAM_SHOW: float = 4.6
-## Viene de más arriba que la figura (veces lo que hay de ella al blanco) y nace algo más estrecha.
-const BEAM_FROM: float = 1.7
-const BEAM_START: float = 0.6
+## Ancho con el que sale de la figura (parte de su radio).
+const BEAM_BORN: float = 0.3
 ## Franjas negras de cine (parte del alto de la pantalla).
-const BARS: float = 0.09
+const BARS: float = 0.045
 ## A qué altura de la pantalla va el nombre: encima del rótulo del Arte.
 const NAME_Y: float = 0.77
 ## Con qué ganas sigue la mirada a la escena (por segundo).
@@ -270,34 +275,83 @@ func launch(
 	set_process(true)
 
 
-## Pone la figura en el cielo que ya se está viendo, por encima del blanco. La mirada se queda donde
-## está si caben los dos; si no, se corrige lo justo.
+## Busca en el cielo el hueco despejado para el que menos haya que mover la mirada: ahí va la
+## figura. La mirada se corrige lo justo para que quepan ella y el blanco.
 func _place() -> void:
 	var eye: Vector3 = arts.camera.global_position
 	var ahead: Vector3 = -arts.camera.global_basis.z
 	var to: Vector3 = (_target - eye).normalized()
-	var yaw_to: float = atan2(-to.x, -to.z)
-	var yaw: float = (
-		yaw_to + clampf(angle_difference(yaw_to, atan2(-ahead.x, -ahead.z)), -ASIDE, ASIDE)
-	)
-	var low: float = asin(clampf(to.y, -1.0, 1.0))
-	var pitch: float = clampf(asin(clampf(ahead.y, -1.0, 1.0)), low + BELOW.x, low + BELOW.y)
-	pitch = minf(pitch, 1.3)
-	_gaze = _way(yaw, pitch)
-	var sky: Vector3 = _way(yaw_to, minf(low + ABOVE, 1.45))
-	# Por delante de todo lo que la taparía, bordes incluidos.
+	var now := Vector2(atan2(-ahead.x, -ahead.z), asin(clampf(ahead.y, -1.0, 1.0)))
+	var low := Vector2(atan2(-to.x, -to.z), asin(clampf(to.y, -1.0, 1.0)))
+	var best: float = INF
+	var up := Vector3.UP
+	for row: int in SKY_ROWS:
+		for col: int in SKY_COLS:
+			var sky := Vector2(
+				low.x + SKY_ASIDE * (float(col) / float(SKY_COLS - 1) * 2.0 - 1.0),
+				lerpf(SKY_HIGH.x, SKY_HIGH.y, float(row) / float(SKY_ROWS - 1))
+			)
+			var look: Vector2 = _look(now, sky, low)
+			var turn: float = ahead.angle_to(_way(look.x, look.y))
+			# Lo que se saldría de la pantalla aun mirando ahí cuesta mucho más.
+			var out: Vector2 = _outside(look, sky, VIEW_FIGURE) + _outside(look, low, VIEW_TARGET)
+			var cost: float = turn + 2.5 * (out.x + out.y)
+			if cost >= best:
+				continue
+			cost += 3.0 * _hidden(eye, _way(sky.x, sky.y))
+			if cost < best:
+				best = cost
+				_gaze = _way(look.x, look.y)
+				up = _way(sky.x, sky.y)
+	var far: float = FARS[FARS.size() - 1]
+	for d: float in FARS:
+		var from: Vector3 = eye + up * d
+		var ray: Dictionary = arts.cast_ray(from, from.lerp(_target, 0.97))
+		if ray.is_empty():
+			far = d
+			break
+	# Debajo de una peña no hay cielo: entonces, por delante de ella.
+	var roof: Dictionary = arts.cast_ray(eye, eye + up * far)
+	if not roof.is_empty():
+		var over: Vector3 = roof["position"]
+		far = eye.distance_to(over) * 0.85
+	_at = eye + up * far
+	_size = far * SPAN
+
+
+## A dónde mirar (giro y altura) para ver a la vez la figura y el blanco, moviéndose lo menos
+## posible.
+static func _look(now: Vector2, sky: Vector2, low: Vector2) -> Vector2:
+	var out := Vector2.ZERO
+	for k: int in 2:
+		var a: float = sky[k] - VIEW_FIGURE[k]
+		var b: float = low[k] + VIEW_TARGET[k]
+		if k == 0:
+			a = maxf(a, low.x - VIEW_TARGET.x)
+			b = minf(b, sky.x + VIEW_FIGURE.x)
+		var from: float = low[k] + angle_difference(low[k], now[k])
+		out[k] = clampf(from, a, b) if a <= b else lerpf(b, a, 0.65)
+	return out
+
+
+## Cuánto se sale `at` de lo que se ve (`half`) mirando a `look`.
+static func _outside(look: Vector2, at: Vector2, half: Vector2) -> Vector2:
+	return ((at - look).abs() - half - Vector2.ONE * 0.001).max(Vector2.ZERO)
+
+
+## Qué parte de la figura taparía el cristal si estuviera hacia `sky` (0..1).
+func _hidden(eye: Vector3, sky: Vector3) -> float:
 	var side: Vector3 = sky.cross(Vector3.UP).normalized()
 	var over: Vector3 = side.cross(sky)
-	var far: float = FAR
-	for off: Vector2 in [Vector2.ZERO, Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-		var way: Vector3 = (sky + (side * off.x + over * off.y) * SPAN * 1.2).normalized()
-		var ray: Dictionary = arts.cast_ray(eye, eye + way * FAR)
-		if not ray.is_empty():
-			var at: Vector3 = ray["position"]
-			far = minf(far, eye.distance_to(at) * 0.85)
-	far = maxf(far, NEAREST)
-	_at = eye + sky * far
-	_size = far * SPAN
+	var hits: int = 0
+	for i: int in 9:
+		var off := (
+			Vector2.from_angle(TAU * float(i) / 8.0) * SPAN * CLEAR if i < 8 else Vector2.ZERO
+		)
+		var way: Vector3 = (sky + side * off.x + over * off.y).normalized()
+		if not arts.cast_ray(eye, eye + way * CLEAR_TO).is_empty():
+			hits += 1
+	return float(hits) / 9.0
 
 
 static func _way(yaw: float, pitch: float) -> Vector3:
@@ -368,7 +422,7 @@ func _process(delta: float) -> void:
 	_shoot()
 	var pose: Transform3D = _pose(aimed)
 	_draw_figure(pose, gather, hush, gone)
-	_draw_rings(pose, gather, aimed, gone)
+	_draw_rings(pose, gather, hush, gone)
 	_draw_salvo(pose)
 	_draw_beam(hush, gone)
 	# La salva oscurece el valle, el silencio lo apaga y el disparo lo enciende de golpe.
@@ -522,7 +576,8 @@ func _draw_figure(pose: Transform3D, gather: float, hush: float, gone: float) ->
 	sm.set_shader_parameter(&"reach", _size * 3.2)
 
 
-## El sello detrás de la figura y los aros del ánima, que salen hacia el blanco cada vez menores.
+## El sello detrás de la figura y los aros del ánima, que en el silencio salen hacia el blanco,
+## cada vez menores.
 func _draw_rings(pose: Transform3D, gather: float, charge: float, gone: float) -> void:
 	var path: Vector3 = _target - _at
 	var axis: Vector3 = path.normalized()
@@ -573,14 +628,13 @@ func _draw_beam(hush: float, gone: float) -> void:
 	var half: float = _width * BEAM_SHOW * open
 	var reach: float = smoothstep(0.0, HIT_SEC, since)
 	var pts := PackedVector3Array()
-	var top: Vector3 = _at + (_at - _target) * BEAM_FROM
 	for k: int in 33:
 		# Se mete en el cristal: la punta, redonda, no queda a la vista.
-		pts.append(top.lerp(_target, float(k) / 32.0 * reach * 1.04))
-	SpellArt.draw_ribbon(_beam, pts, half, eye, false, BEAM_START)
+		pts.append(_at.lerp(_target, float(k) / 32.0 * reach * 1.04))
+	SpellArt.draw_ribbon(_beam, pts, half, eye, false, _size * BEAM_BORN * open / maxf(half, 0.01))
 	SpellArt.mat(_beam).set_shader_parameter(&"clock", _clock)
 	SpellArt.mat(_beam).set_shader_parameter(&"burst", kick * flash)
-	SpellArt.mat(_beam).set_shader_parameter(&"tall", top.distance_to(_target) / 200.0)
+	SpellArt.mat(_beam).set_shader_parameter(&"tall", _at.distance_to(_target) / 200.0)
 	SpellArt.mat(_beam).set_shader_parameter(&"energy", lerpf(0.75, 1.0, flash))
 	FireGlow.put(self, _target + (eye - _target).normalized() * 12.0, 190.0, STAR, minf(open, 1.0))
 	_hit.global_position = _target

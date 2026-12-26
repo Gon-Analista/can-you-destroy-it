@@ -145,6 +145,12 @@ func _constellation(i: int) -> void:
 	var firing: Callable = func() -> bool: return VariantCast.to_bool(cannon.call(&"is_busy"))
 	_check(VariantCast.to_bool(firing.call()), "la figura cerrada sube al cielo y arma el cañón")
 	_check(_progression.essence == before, "mientras se construye no golpea")
+	var eye: Vector3 = (_arts.get(&"camera") as Camera3D).global_position
+	var figure: Vector3 = cannon.get(&"_at")
+	var way: Vector3 = (figure - eye).normalized()
+	_check(way.y > 0.35, "la figura está arriba, en el cielo (%.2f)" % way.y)
+	var hidden: float = cannon.call(&"_hidden", eye, way)
+	_check(hidden < 0.12, "y no la tapa el cristal (%.2f)" % hidden)
 	_check(not _begin(i), "con el cañón en marcha no se dibuja otra")
 	await _until(func() -> bool: return _progression.essence < before, 8.0)
 	_check(_progression.essence < before, "el cañón estelar graba la figura en el cristal")
