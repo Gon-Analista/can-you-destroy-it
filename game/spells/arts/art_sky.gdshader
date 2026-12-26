@@ -21,6 +21,8 @@ uniform float clock = 0.0;
 uniform float reflection = 0.7;
 // Sólo la noche (2): 0..1, el cielo gira alrededor de `focus` y se arma una galaxia.
 uniform float whirl = 0.0;
+// 0..1: el cielo se apaga (las estrellas, las últimas).
+uniform float dim = 0.0;
 // Modo 5: lo que ha girado la tormenta (rad); lo mueve el Arte.
 uniform float turn = 0.0;
 // Modo 5: 0..1, lo que la tormenta ha tomado el color de un hechizo (0: nubes y cielo de verdad).
@@ -143,6 +145,7 @@ void fragment() {
 		}
 		c += hot.rgb * stars(d, 60.0, 0.97) * 0.8;
 	}
+	c = mix(c, c * c * 0.35, dim);
 	c += hot.rgb * rim * 1.4 + mix(color.rgb, hot.rgb, 0.4) * flash * (0.25 + 0.9 * exp(-away * 5.0));
 	// El cristal hace de espejo: de cerca llena casi todo el cielo, así que el Arte se refleja en él.
 	float sky = 1.0;

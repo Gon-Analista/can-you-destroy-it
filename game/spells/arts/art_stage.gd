@@ -60,6 +60,7 @@ var _owner_art: SpellArt
 var _leaving: float = -1.0
 var _clock: float = 0.0
 var _flash: float = 0.0
+var _dim: float = 0.0
 var _depth: float = 0.6
 var _dome: MeshInstance3D
 var _rings: Array[MeshInstance3D] = []
@@ -194,6 +195,7 @@ func enter(art: SpellArt, sky: Backdrop, toward: Vector3, depth: float) -> void:
 	var focus: Vector3 = toward - arts.camera.global_position
 	m.set_shader_parameter(&"focus", focus.normalized() if focus.length() > 0.1 else Vector3.UP)
 	m.set_shader_parameter(&"whirl", 0.0)
+	dim(0.0)
 	_mood_mat.set_shader_parameter(&"tint", art.tone().darkened(0.72))
 	_sky.visible = true
 	_mood.visible = true
@@ -205,6 +207,12 @@ func whirl(at: Vector3, amount: float) -> void:
 	var m: ShaderMaterial = SpellArt.mat(_sky)
 	m.set_shader_parameter(&"focus", (at - arts.camera.global_position).normalized())
 	m.set_shader_parameter(&"whirl", amount)
+
+
+## Apaga el cielo y el valle, 0..1 (el silencio de antes del Cañón Estelar).
+func dim(amount: float) -> void:
+	_dim = amount
+	SpellArt.mat(_sky).set_shader_parameter(&"dim", amount)
 
 
 ## Un fogonazo del cielo entero.
@@ -260,7 +268,9 @@ func _light_sky(dt: float) -> void:
 	m.set_shader_parameter(&"amount", 1.0 - pow(1.0 - _open, 2.0))
 	m.set_shader_parameter(&"flash", _flash * HdFx.flash_scale)
 	m.set_shader_parameter(&"clock", _clock)
-	_mood_mat.set_shader_parameter(&"amount", _open * _depth * (1.0 - 0.8 * minf(_flash, 1.0)))
+	_mood_mat.set_shader_parameter(
+		&"amount", _open * lerpf(_depth, 0.97, _dim) * (1.0 - 0.8 * minf(_flash, 1.0))
+	)
 
 
 # --- La pantalla partida --------------------------------------------------------------------------

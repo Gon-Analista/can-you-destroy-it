@@ -308,7 +308,7 @@ godot --path game --write-movie /tmp/captura/f.png --fixed-fps 60 --quit-after 1
   es también su vuelo), tres lanzamientos y tres impactos. Una combinación nueva añade su voz en `tools/sfx/spells.py`;
   `tests/smoke/sounds_smoke.gd` falla si comparte alguno con otra.
 - **Las Artes (Z, X, C, V, T, G) son lo más espectacular del juego**: ningún combinado suena más fuerte ni más largo que sus finales
-  (`sfx_cut_rift`, `sfx_sun_burst`, `sfx_star_final`, `sfx_dragon_burst`, `sfx_titan_burst`, `sfx_hurricane_burst`).
+  (`sfx_cut_rift`, `sfx_sun_burst`, `sfx_cannon_fire`, `sfx_dragon_burst`, `sfx_titan_burst`, `sfx_hurricane_burst`).
 - Los sonidos nuevos salen de `tools/sfx/`, sólo con grabaciones **CC0**, y los `*_loop` se importan con `loop=true`.
 - La música añade capas con cada rango de mago (Aprendiz -> Leyenda): `AudioDirector.set_music_layers(n)`.
   Las capas se generan con `tools/music_synth.py`; todas deben durar exactamente lo mismo y tener `loop=true` en su

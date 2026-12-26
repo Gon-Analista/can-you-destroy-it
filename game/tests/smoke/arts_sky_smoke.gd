@@ -62,8 +62,25 @@ func _stars(i: int) -> void:
 		await _frames(1)
 	_check(said.size() == 4, "cada paso dice algo distinto (%d)" % said.size())
 	_check(VariantCast.to_bool(stars.get(&"closed")), "la figura se completa en el aire")
+	var before: int = _essence()
 	await _until(func() -> bool: return not stars.is_processing(), 8.0)
 	_check(not stars.is_processing(), "y descarga hasta el final")
+	var cannon: Node = stars.get(&"_cannon")
+	await _until(func() -> bool: return not VariantCast.to_bool(cannon.call(&"is_busy")), 10.0)
+	_check(_essence() < before, "aun de espaldas, el cañón busca solo el cristal")
+	_look_away()
+
+
+## El cañón ha vuelto la mirada hacia el cristal: otra vez de espaldas.
+func _look_away() -> void:
+	var player: Node3D = get_first_node_in_group(&"player")
+	player.rotation.y = PI
+	_head.rotation.x = deg_to_rad(40.0)
+
+
+func _essence() -> int:
+	var progression: Progression = root.get_node(^"GameState").get(&"progression")
+	return progression.essence
 
 
 func _cut(i: int) -> void:
@@ -86,8 +103,9 @@ func _cut(i: int) -> void:
 
 func _sun(i: int) -> void:
 	var sun: Node = _arts.call(&"art", &"solar_forge")
-	_check(_begin(i), "Forja Solar: empieza mirando al cielo")
+	_check(_begin(i), "Cruel Sun: empieza mirando al cielo")
 	sun.call(&"feed", true)
+	sun.call(&"press", true)
 	await _wait(0.4)
 	_arts.call(&"finish")
 	await _until(func() -> bool: return VariantCast.to_int(sun.get(&"phase")) == 0, 8.0)

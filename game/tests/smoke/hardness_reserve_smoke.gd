@@ -12,7 +12,7 @@ const EARLY_LEVEL: int = 3
 const EARLY_DAMAGE: float = 19.0
 ## Lo más hondo (m) que puede llegar ese agujero: la Corteza y poco más.
 const EARLY_DEPTH: float = 9.0
-## Lo más que se lleva del cristal un solo golpe de la Forja Solar de nivel 15 contra la Corteza.
+## Lo más que se lleva del cristal un solo golpe de Cruel Sun de nivel 15 contra la Corteza.
 const NUKE_MAX_RATIO: float = 0.05
 
 var _ok: bool = true
