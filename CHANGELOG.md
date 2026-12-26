@@ -33,7 +33,7 @@ puedas decir DOOM para el hechizo final").
   tecla. Las combinaciones toman los elementos y se cargan solas; un clic las suelta antes.
 - **En español o en inglés**, según el idioma del juego ("Fireball!"), y al cambiarlo cambia también la voz (pedido del equipo).
 - **DOOM, dos veces**: la primera avisa y la segunda, antes de 6 segundos, acaba con todo.
-- **Viene apagado**: se enciende en Opciones, Controles. La primera vez baja 91 MB (se ve cuánto lleva). Sólo en Windows.
+- **Viene apagado**: se enciende en Opciones, Controles. La primera vez baja 95 MB (se ve cuánto lleva). Sólo en Windows.
 - **Todo en el PC del jugador**: el sonido no se envía ni se guarda, y sólo se escucha mientras se juega.
 
 **Cómo se probó:** `voice_smoke` y `voice_pack_smoke` (nuevas), también en Windows. Escuchando seguido, 581 de 600 hechizos en español y el 95 % en inglés, y dos

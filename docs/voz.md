@@ -5,7 +5,7 @@ elementos. En una combinación las manos toman los elementos que haga falta y se
 suelta antes). Las teclas de siempre siguen valiendo. Todo se reconoce en el PC del jugador: el sonido no se envía ni se
 guarda.
 
-Viene **apagado**, porque encenderlo abre el micrófono y baja 91 MB: Opciones, Controles, HECHIZOS POR VOZ. Sólo en Windows de
+Viene **apagado**, porque encenderlo abre el micrófono y baja 95 MB: Opciones, Controles, HECHIZOS POR VOZ. Sólo en Windows de
 64 bits.
 
 ## Cómo funciona
