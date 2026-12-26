@@ -28,7 +28,8 @@ caminos a la vista (Orcs Must Die), subir, reventar y dejar respirar (el Directo
 que se entiende con verlo (Plants vs. Zombies). Lo propio: es el mismo mago, con sus dos manos y todos sus hechizos.
 
 ![Defender el castillo](docs/capturas/defensa.gif)
-![La horda y los jefes](docs/capturas/defensa_horda.jpg)
+![La horda](docs/capturas/defensa_horda.jpg)
+![De noche, a construir](docs/capturas/defensa_noche.jpg)
 
 **Cómo se probó:** `defense_smoke` (reglas, oleadas, guardado, sueños, enemigos y jefes) y `defense_spells_smoke` (cada elemento,
 combinación y Arte contra la horda), nuevas; el resto de pruebas, y partidas enteras que se juegan solas para medir el equilibrio
