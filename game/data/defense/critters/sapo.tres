@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CritterDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/critter_def.gd" id="1_cdef"]
+[ext_resource type="PackedScene" path="res://defense/models/horde/sapo.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_cdef")
+id = &"sapo"
+display_name = "Sapo escupidor"
+model = ExtResource("2_model")
+shape = 0
+gait = 0
+size = 1.15
+body_color = Color(0.7882, 0.5412, 0.1725, 1)
+belly_color = Color(1, 0.898, 0.6039, 1)
+accent_color = Color(0.4275, 0.2902, 0.1098, 1)
+goo_color = Color(0.8392, 1, 0.2275, 1)
+cheek_color = Color(0.8784, 0.4157, 0.2275, 1)
+iris_color = Color(0.7216, 1, 0.2275, 1)
+eye_radius = 0.15
+pupil_ratio = 0.6
+lid_open_deg = 46.0
+lid_tilt_deg = 6.0
+hop_height = 0.45
+voice_pitch = 0.8
+chunks = 11
+drops_tooth = false
+drops_bone = true

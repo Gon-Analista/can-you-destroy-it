@@ -39,6 +39,8 @@ const C_ASLEEP := Color("#7f8ac6")
 const C_SHADOW := Color("#070a1e")
 
 var is_open: bool = false
+## Con texto, Tab no abre el cielo y lo dice (modo de defensa: de día no se ven las estrellas).
+var sealed_text: String = ""
 ## Se inscribe lejos del atril (`BalanceConfig.grimoire_buy_anywhere`).
 var buy_anywhere: bool = GameState.BALANCE.grimoire_buy_anywhere
 
@@ -227,6 +229,12 @@ func _click(at: Vector2) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_open or _closing:
 		if event.is_action_pressed(&"open_grimoire"):
+			if sealed_text != "":
+				# Modo de defensa: de día no hay estrellas que mirar.
+				AudioDirector.play_sfx(DENY_SFX, -6.0)
+				Events.hint.emit(sealed_text, GameMenu.C_CYAN)
+				get_viewport().set_input_as_handled()
+				return
 			var sanctum: Sanctum = get_tree().get_first_node_in_group(&"sanctum") as Sanctum
 			GameState.progression.learn(&"sky")
 			open(sanctum != null and sanctum.player_in_range())

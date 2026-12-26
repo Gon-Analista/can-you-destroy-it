@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="FoeDef" format=3]
+
+[ext_resource type="Resource" path="res://data/defense/critters/trol.tres" id="1_og4hm"]
+[ext_resource type="Texture2D" path="res://defense/icons/trol_small.png" id="2_bwccc"]
+[ext_resource type="Texture2D" path="res://defense/icons/trol.png" id="3_io0i3"]
+[ext_resource type="Script" path="res://data/defs/foe_def.gd" id="4_c6obg"]
+
+[resource]
+script = ExtResource("4_c6obg")
+id = &"trol"
+display_name = "Trol de cantera"
+tip = "Lento y durísimo. Congelarlo o aturdirlo gana tiempo."
+critter = ExtResource("1_og4hm")
+icon = ExtResource("2_bwccc")
+portrait = ExtResource("3_io0i3")
+hp = 6.0
+control = 0.45
+speed = 1.9
+scale = 1.9
+damage = 24.0
+attack_sec = 2.2
+reach = 1.2
+swing_sec = 0.9
+arm_windup = 2.5
+arm_hit = 0.9
+weight = 5.0
+first_day = 9
+often = 0.8
+icon_color = Color(0.34509805, 0.72156864, 0.78431374, 1)

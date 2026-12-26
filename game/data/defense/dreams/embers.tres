@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DreamDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/dream_def.gd" id="1_6ivta"]
+
+[resource]
+script = ExtResource("1_6ivta")
+id = &"embers"
+display_name = "Ascuas vivas"
+description = "Lo que quema, quema %s más."
+stat = &"burn"
+values = PackedFloat32Array(1.6, 2.3)
+shown = PackedStringArray("+60 %", "+130 %")
+color = Color(1, 0.5411765, 0.16470589, 1)
+icon = &"flame"

@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="DefenseConfig" format=3]
+
+[ext_resource type="Script" path="res://data/defs/dream_def.gd" id="1_w2p1i"]
+[ext_resource type="Resource" path="res://data/defense/dreams/old_stone.tres" id="2_qji1y"]
+[ext_resource type="Resource" path="res://data/defense/dreams/quarry.tres" id="3_6h7wk"]
+[ext_resource type="Resource" path="res://data/defense/dreams/mana_rain.tres" id="4_twia2"]
+[ext_resource type="Resource" path="res://data/defense/dreams/sentinels.tres" id="5_wof24"]
+[ext_resource type="Resource" path="res://data/defense/dreams/restless.tres" id="6_2pe40"]
+[ext_resource type="Resource" path="res://data/defense/dreams/deep_runes.tres" id="7_e81at"]
+[ext_resource type="Resource" path="res://data/defense/dreams/lucid.tres" id="8_gdwhn"]
+[ext_resource type="Resource" path="res://data/defense/dreams/two_hands.tres" id="9_5oabo"]
+[ext_resource type="Resource" path="res://data/defense/dreams/embers.tres" id="10_ctmgl"]
+[ext_resource type="Resource" path="res://data/defense/dreams/long_winter.tres" id="11_i8toh"]
+[ext_resource type="Resource" path="res://data/defense/dreams/mending.tres" id="12_0a1bb"]
+[ext_resource type="Resource" path="res://data/defense/dreams/thorns.tres" id="13_3qia5"]
+[ext_resource type="Resource" path="res://data/defense/dreams/last_breath.tres" id="14_phg72"]
+[ext_resource type="Resource" path="res://data/defense/dreams/guardian_star.tres" id="15_y1f24"]
+[ext_resource type="Script" path="res://data/defs/foe_def.gd" id="16_1dkwm"]
+[ext_resource type="Resource" path="res://data/defense/foes/grumo.tres" id="17_xs082"]
+[ext_resource type="Resource" path="res://data/defense/foes/carcoma.tres" id="18_ev3tr"]
+[ext_resource type="Resource" path="res://data/defense/foes/sapo.tres" id="19_lbiq6"]
+[ext_resource type="Resource" path="res://data/defense/foes/ariete.tres" id="20_a6epp"]
+[ext_resource type="Resource" path="res://data/defense/foes/calabomba.tres" id="21_3c0wm"]
+[ext_resource type="Resource" path="res://data/defense/foes/murcigordo.tres" id="22_wxw4t"]
+[ext_resource type="Resource" path="res://data/defense/foes/trol.tres" id="23_x1npg"]
+[ext_resource type="Resource" path="res://data/defense/foes/gelaton.tres" id="24_ri4fb"]
+[ext_resource type="Resource" path="res://data/defense/foes/caracolosa.tres" id="25_k6q3d"]
+[ext_resource type="Resource" path="res://data/defense/foes/dragon.tres" id="26_hjl5k"]
+[ext_resource type="Script" path="res://data/defs/defense_config.gd" id="27_w6n34"]
+[ext_resource type="Script" path="res://data/defs/turret_def.gd" id="28_nt3oq"]
+[ext_resource type="Resource" path="res://data/defense/turrets/ember.tres" id="29_6cq0p"]
+[ext_resource type="Resource" path="res://data/defense/turrets/frost.tres" id="30_1cui6"]
+[ext_resource type="Resource" path="res://data/defense/turrets/storm.tres" id="31_ck63n"]
+[ext_resource type="Resource" path="res://data/defense/turrets/rock.tres" id="32_6pd17"]
+
+[resource]
+script = ExtResource("27_w6n34")
+foes = Array[ExtResource("16_1dkwm")]([ExtResource("17_xs082"), ExtResource("18_ev3tr"), ExtResource("19_lbiq6"), ExtResource("20_a6epp"), ExtResource("21_3c0wm"), ExtResource("22_wxw4t"), ExtResource("23_x1npg"), ExtResource("24_ri4fb"), ExtResource("25_k6q3d"), ExtResource("26_hjl5k")])
+turrets = Array[ExtResource("28_nt3oq")]([ExtResource("29_6cq0p"), ExtResource("30_1cui6"), ExtResource("31_ck63n"), ExtResource("32_6pd17")])
+dreams = Array[ExtResource("1_w2p1i")]([ExtResource("2_qji1y"), ExtResource("3_6h7wk"), ExtResource("4_twia2"), ExtResource("5_wof24"), ExtResource("6_2pe40"), ExtResource("7_e81at"), ExtResource("8_gdwhn"), ExtResource("9_5oabo"), ExtResource("10_ctmgl"), ExtResource("11_i8toh"), ExtResource("12_0a1bb"), ExtResource("13_3qia5"), ExtResource("14_phg72"), ExtResource("15_y1f24")])
+foe_hp_by_day = PackedFloat32Array(6, 10, 15, 21, 30, 40, 52, 70, 88, 112, 175, 245, 325, 390, 420)
+weight_by_day = PackedFloat32Array(20, 30, 38, 44, 46, 56, 64, 72, 80, 72, 88, 96, 104, 112, 104)
+waves_by_day = PackedInt32Array(3, 3, 4, 4, 4, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6)
+roads_by_day = PackedInt32Array(1, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3)
+mana_by_day = PackedInt32Array(220, 600, 1500, 3500, 8000, 13000, 21000, 33000, 50000, 80000, 100000, 140000, 190000, 260000, 350000)
+gate_hp = PackedFloat32Array(110, 170, 250, 350, 480)
+gate_costs = PackedInt32Array(5, 8, 12, 16)
+keep_hp = PackedFloat32Array(160, 230, 320, 430, 560)
+keep_costs = PackedInt32Array(6, 10, 15, 20)
+turret_costs = PackedInt32Array(4, 6, 9, 13)
+turret_power = PackedFloat32Array(1, 1.5, 2.1, 2.9)
+turret_haste = PackedFloat32Array(1, 1.1, 1.2, 1.35)
+trap_costs = PackedInt32Array(4, 7, 11)
+trap_power = PackedFloat32Array(3, 5, 8)

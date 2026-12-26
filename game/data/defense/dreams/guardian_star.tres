@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DreamDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/dream_def.gd" id="1_u85ro"]
+
+[resource]
+script = ExtResource("1_u85ro")
+id = &"guardian_star"
+display_name = "Estrella de la guarda"
+description = "En cada oleada cae %s sobre el más fuerte."
+stat = &"star"
+values = PackedFloat32Array(1, 2)
+shown = PackedStringArray("una estrella", "dos estrellas")
+color = Color(1, 0.9411765, 0.627451, 1)
+icon = &"comet"

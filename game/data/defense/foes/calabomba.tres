@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FoeDef" format=3]
+
+[ext_resource type="Resource" path="res://data/defense/critters/calabomba.tres" id="1_e3bmk"]
+[ext_resource type="Texture2D" path="res://defense/icons/calabomba_small.png" id="2_8ky86"]
+[ext_resource type="Texture2D" path="res://defense/icons/calabomba.png" id="3_cfdbs"]
+[ext_resource type="Script" path="res://data/defs/foe_def.gd" id="4_citgn"]
+
+[resource]
+script = ExtResource("4_citgn")
+id = &"calabomba"
+display_name = "Calabomba"
+tip = "Revienta contra la puerta. Si la haces estallar lejos, se lleva a los suyos."
+critter = ExtResource("1_e3bmk")
+attack = 2
+icon = ExtResource("2_8ky86")
+portrait = ExtResource("3_cfdbs")
+hp = 0.8
+speed = 3.6
+damage = 34.0
+attack_sec = 1.0
+swing_sec = 0.8
+blast_radius = 4.2
+weight = 1.5
+first_day = 6
+often = 1.2
+icon_color = Color(1, 0.5411765, 0.16470589, 1)

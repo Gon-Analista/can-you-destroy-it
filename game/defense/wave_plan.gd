@@ -1,0 +1,172 @@
+class_name WavePlan
+extends RefCounted
+## El plan de un día del modo de defensa: qué viene, por qué camino y en qué oleada. Es siempre el
+## mismo para el mismo día (así el parte de la noche anterior no miente y repetir un día perdido es
+## repetir el mismo problema). Lógica pura: se prueba sin escena.
+##
+## El ritmo es el de los buenos juegos de hordas: cada oleada pesa más que la anterior, la última es
+## el golpe fuerte, y entre una y otra se respira. Un papel nuevo manda en el día en que se estrena.
+
+
+class Spawn:
+	extends RefCounted
+	## Segundo de la oleada en que sale, quién y por qué camino (0..2).
+	var at: float = 0.0
+	var foe: FoeDef
+	var road: int = 0
+
+
+class Wave:
+	extends RefCounted
+	var spawns: Array[Spawn] = []
+
+
+const ROADS: int = 3
+## Bichos de un mismo grupo que salen seguidos y segundos entre uno y otro.
+const GROUP_MAX: int = 6
+const GROUP_GAP: float = 0.55
+## Cuánto pesa la primera oleada respecto a la última.
+const FIRST_WAVE: float = 0.5
+
+var day: int = 1
+var waves: Array[Wave] = []
+## Peso de toda la horda (el maná del día se reparte por peso).
+var total_weight: float = 0.0
+
+
+static func build(cfg: DefenseConfig, p_day: int) -> WavePlan:
+	var plan := WavePlan.new()
+	plan.day = p_day
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9173 + p_day * 7919
+	var n: int = cfg.waves(p_day)
+	var share_sum: float = 0.0
+	for w: int in n:
+		share_sum += plan._share(w, n)
+	var chief: FoeDef = plan.boss(cfg) if cfg.is_boss_day(p_day) else null
+	for w: int in n:
+		var budget: float = cfg.day_weight(p_day) * plan._share(w, n) / share_sum
+		var last: bool = w == n - 1
+		if last and chief:
+			budget *= 0.65
+		var wave: Wave = plan._fill(cfg, rng, budget, w)
+		if last and chief:
+			var b := Spawn.new()
+			b.at = cfg.wave_spread_sec * 0.4
+			b.foe = chief
+			b.road = rng.randi() % cfg.roads(p_day)
+			wave.spawns.append(b)
+		wave.spawns.sort_custom(func(a: Spawn, b: Spawn) -> bool: return a.at < b.at)
+		plan.waves.append(wave)
+		for s: Spawn in wave.spawns:
+			plan.total_weight += s.foe.weight
+	return plan
+
+
+func count() -> int:
+	var n: int = 0
+	for w: Wave in waves:
+		n += w.spawns.size()
+	return n
+
+
+## Cuántos vienen de cada papel (en el orden de la lista de papeles) por el camino `road`, o por
+## todos (-1).
+func census(cfg: DefenseConfig, road: int = -1) -> Dictionary[FoeDef, int]:
+	var out: Dictionary[FoeDef, int] = {}
+	for f: FoeDef in cfg.foes:
+		var n: int = 0
+		for w: Wave in waves:
+			for s: Spawn in w.spawns:
+				if s.foe == f and (road < 0 or s.road == road):
+					n += 1
+		if n > 0:
+			out[f] = n
+	return out
+
+
+## Los papeles que se estrenan este día.
+func debuts(cfg: DefenseConfig) -> Array[FoeDef]:
+	var out: Array[FoeDef] = []
+	for f: FoeDef in census(cfg):
+		if f.first_day == day:
+			out.append(f)
+	return out
+
+
+func _share(w: int, n: int) -> float:
+	return lerpf(FIRST_WAVE, 1.0, float(w) / float(maxi(n - 1, 1)))
+
+
+## Cada jefe a su turno.
+func boss(cfg: DefenseConfig) -> FoeDef:
+	var bosses: Array[FoeDef] = []
+	for f: FoeDef in cfg.foes:
+		if f.is_boss:
+			bosses.append(f)
+	if bosses.is_empty():
+		return null
+	@warning_ignore("integer_division")
+	return bosses[(day / cfg.boss_every - 1) % bosses.size()]
+
+
+func _fill(cfg: DefenseConfig, rng: RandomNumberGenerator, budget: float, w: int) -> Wave:
+	var wave := Wave.new()
+	var pool: Array[FoeDef] = []
+	var fresh: FoeDef = null
+	for f: FoeDef in cfg.foes:
+		if f.is_boss or f.first_day > day:
+			continue
+		pool.append(f)
+		if f.first_day == day and day > 1:
+			fresh = f
+	var roads: int = cfg.roads(day)
+	var t: float = 0.0
+	var left: float = budget
+	var groups: int = 0
+	while left > 0.4 and groups < 60:
+		var f: FoeDef = _pick(pool, rng)
+		# El que se estrena abre la segunda oleada y la última, para que se le vea venir.
+		if fresh and groups % 2 == 0 and w >= 1:
+			f = fresh
+		if f.weight > left + 0.6:
+			f = _lightest(pool)
+		var size: int = clampi(floori(left / f.weight), 1, maxi(1, roundi(GROUP_MAX / f.weight)))
+		var road: int = (groups + w) % roads
+		for k: int in size:
+			var s := Spawn.new()
+			s.at = t + float(k) * GROUP_GAP
+			s.foe = f
+			s.road = road
+			wave.spawns.append(s)
+		left -= f.weight * float(size)
+		groups += 1
+		t += rng.randf_range(1.4, 3.2)
+	# Que la oleada entera quepa en su tiempo, venga lo que venga.
+	var longest: float = 0.01
+	for s: Spawn in wave.spawns:
+		longest = maxf(longest, s.at)
+	var squeeze: float = minf(1.0, cfg.wave_spread_sec / longest)
+	for s: Spawn in wave.spawns:
+		s.at *= squeeze
+	return wave
+
+
+func _pick(pool: Array[FoeDef], rng: RandomNumberGenerator) -> FoeDef:
+	var total: float = 0.0
+	for f: FoeDef in pool:
+		total += f.often
+	var roll: float = rng.randf() * total
+	for f: FoeDef in pool:
+		roll -= f.often
+		if roll <= 0.0:
+			return f
+	return pool[0]
+
+
+func _lightest(pool: Array[FoeDef]) -> FoeDef:
+	var best: FoeDef = pool[0]
+	for f: FoeDef in pool:
+		if f.weight < best.weight:
+			best = f
+	return best

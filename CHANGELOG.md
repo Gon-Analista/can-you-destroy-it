@@ -2,6 +2,40 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-26 · Defender el castillo, un modo nuevo
+
+**Qué cambia** (pedido del equipo: "en vez de destruir un cristal hay que defender tu castillo de mago de hordas durante el día
+para por la noche dormir y comprar las mejoras", "para los enemigos usa blender de la misma calidad [...] y bosses también").
+
+- **DEFENDER EL CASTILLO en el título**, con su partida y sus mejoras aparte: la del cristal no se toca.
+- **De día, la horda**: baja por uno, dos o tres caminos y rompe las puertas para llegar a la torre. Valen todos los hechizos,
+  combinaciones y Artes. Cada bicho reventado suelta maná, que vuela solo hasta el mago. A él no lo matan: lo empujan y le
+  vacían la Reserva. Si cae la torre era una pesadilla: se repite el día con parte del maná y algo de piedra.
+- **De noche, se construye y se compra**: con la piedra del día, torretas (Brasas, Escarcha, Trueno y Roca) en las seis torres,
+  puertas más duras, la torre y runas en los caminos (F). Con el maná, las constelaciones de siempre (Tab). Arriba se ve quién
+  viene mañana y por dónde.
+- **Al dormir, un sueño**: se elige uno de tres y dura toda la partida (14 en total: torretas que no duermen, puertas con espinas,
+  una estrella que cae sobre el más fuerte...).
+- **Siete enemigos, cada uno con su truco**: trasgo, carcomas en tropel, sapo que escupe de lejos, carnero con armadura, calabomba,
+  murcigordo que pasa la muralla y trol de cantera. Se presentan de uno en uno, con su retrato y cómo pararlos.
+- **Tres jefes**: el **Rey Gelatón** (día 5) salta y cae a plomo sobre la puerta; **Caracolosa, la Torre Andante** (día 10),
+  bombardea desde lejos; **Carbonilla, el Dragón** (día 15), derrite puertas y su bramido apaga las torretas. Los tres piden
+  ayuda cada vez que pierden un cuarto de vida.
+- **Quince días y luego sin fin.** Todo en español y en inglés.
+
+De los buenos del género: el día y la noche y saber siempre qué viene (Thronefall), pelear uno mismo entre trampas con los
+caminos a la vista (Orcs Must Die), subir, reventar y dejar respirar (el Director de Left 4 Dead) y un enemigo nuevo cada vez,
+que se entiende con verlo (Plants vs. Zombies). Lo propio: es el mismo mago, con sus dos manos y todos sus hechizos.
+
+![Defender el castillo](docs/capturas/defensa.gif)
+![La horda y los jefes](docs/capturas/defensa_horda.jpg)
+
+**Cómo se probó:** `defense_smoke` (reglas, oleadas, guardado, sueños, enemigos y jefes) y `defense_spells_smoke` (cada elemento,
+combinación y Arte contra la horda), nuevas; el resto de pruebas, y partidas enteras que se juegan solas para medir el equilibrio
+(@@BOT@@).
+**Pendiente:** jugarlo de verdad con ratón y en una tarjeta gráfica (aquí sólo hay dibujado por software); el equilibrio está medido
+con un bot que dispara bien y no usa Artes, trampas ni combinados largos.
+
 ## 2026-12-26 · El inglés, a la vista y completo
 
 **Qué cambia** (pedido del equipo: "hay que dar opcion de jugar en ingles").

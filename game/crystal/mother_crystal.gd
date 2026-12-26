@@ -662,6 +662,21 @@ func is_crumbling() -> bool:
 	return _aftershocks.is_busy()
 
 
+## Un golpe de Arte que va a caer (`HordeTarget` lo lleva hasta la horda si iba al suelo vacío).
+func guide_art(_hit: SpellHit) -> void:
+	pass
+
+
+## Se le pueden arrancar bloques enteros (Corte Dimensional). En el modo de defensa, no.
+func cleaves() -> bool:
+	return true
+
+
+## Adónde corre la onda del Terremoto si no la para la cara del cristal ({}: que la busque).
+func ground_target(_cam: Camera3D) -> Dictionary:
+	return {}
+
+
 ## Para CrystalCombos: zona debilitada (congelada) en `at`.
 func add_weak_zone(at: Vector3, radius: float, mult: float, sec: float) -> void:
 	_add_weak(at, radius, mult, sec, false, 1.0, &"frost")

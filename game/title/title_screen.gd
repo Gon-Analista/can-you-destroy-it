@@ -23,6 +23,10 @@ var _play_after_check: bool = false
 var _updater: Updater
 var _version: Label
 var _confirm_new: bool = false
+## Se está mirando el menú del modo de defensa.
+var _castle: bool = false
+## Pulsó jugar a la defensa mientras se buscaban novedades (-1 = no; 1 = de cero).
+var _castle_after_check: int = -1
 var _motes: Array[Vector4] = []
 var _glints: Array[Vector3] = []
 var _rng := RandomNumberGenerator.new()
@@ -94,6 +98,8 @@ func _start_loading() -> void:
 		return
 	if _play_after_check:
 		SceneFlow.to_game(get_tree())
+	elif _castle_after_check >= 0:
+		SceneFlow.to_defense(get_tree(), _castle_after_check == 1)
 	else:
 		SceneFlow.preload_game()
 
@@ -108,7 +114,7 @@ func _install(news: Dictionary) -> bool:
 		Updates.restart()
 		return true
 	_updater.progressed.disconnect(cover.set_progress)
-	if not _play_after_check:
+	if not _play_after_check and _castle_after_check < 0:
 		cover.finish()
 		_leaving = false
 	return false
@@ -148,17 +154,51 @@ func _rebuild() -> void:
 		_main_box.add_child(q)
 		_button("SÍ, BORRAR LA PARTIDA", _new_game)
 		_button("NO, VOLVER", _cancel_new, true)
+	elif _castle:
+		_build_castle_menu()
 	else:
 		var save: bool = has_save()
 		if save:
 			_button("CONTINUAR", _play, true)
 		_button("NUEVA PARTIDA", _ask_new_game, not save)
+		_button("DEFENDER EL CASTILLO", _ask_castle)
 		_button("OPCIONES", _show_options)
 		_button("SALIR", get_tree().quit)
 		var languages := LanguagePicker.new()
 		_main_box.add_child(languages)
 		languages.picked.connect(_pick_language)
 	_focus_first.call_deferred()
+
+
+## El otro modo de juego, con su partida aparte: seguir por la noche guardada o empezar de cero.
+func _build_castle_menu() -> void:
+	var title: Label = _label("DEFENDER EL CASTILLO")
+	title.custom_minimum_size = Vector2(160, 20)
+	_main_box.add_child(title)
+	var day: int = DefenseSave.saved_day()
+	if day > 0:
+		_button(tr("CONTINUAR EL DÍA %d") % day, _defend.bind(false), true)
+	_button("NUEVA DEFENSA", _defend.bind(true), day <= 0)
+	_button("VOLVER", _leave_castle)
+
+
+func _ask_castle() -> void:
+	_castle = true
+	_rebuild()
+
+
+func _leave_castle() -> void:
+	_castle = false
+	_rebuild()
+
+
+func _defend(fresh: bool) -> void:
+	_leaving = true
+	if _updater.status == Updater.Status.CHECKING:
+		_castle_after_check = 1 if fresh else 0
+		LoadingCover.open(get_tree(), true).set_progress(0.02, "BUSCANDO NOVEDADES")
+	else:
+		SceneFlow.to_defense(get_tree(), fresh)
 
 
 func _focus_first() -> void:
@@ -266,6 +306,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _options_box.visible:
 		AudioDirector.play_sfx(GameMenu.TICK_SFX, -10.0)
 		_show_main()
+		get_viewport().set_input_as_handled()
+	elif _castle:
+		_leave_castle()
 		get_viewport().set_input_as_handled()
 	elif _confirm_new:
 		_cancel_new()

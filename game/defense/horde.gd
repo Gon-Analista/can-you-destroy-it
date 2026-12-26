@@ -1,0 +1,666 @@
+class_name Horde
+extends CritterHerd
+## La horda del modo de defensa: el rebaño de bichos (`CritterHerd`: sus materiales, voces y
+## reventones de caricatura) puesto a marchar contra el castillo. Aquí está el pool de `Foe`, las
+## búsquedas que usan hechizos y torretas, los golpes a puertas y torre, los escupitajos y el maná
+## que sueltan. Quién sale y cuándo lo decide `DayDirector`.
+
+signal foe_killed(foe: Foe)
+signal foe_left(foe: Foe)
+
+const FROST: ElementDef = preload("res://data/elements/frost.tres")
+const EARTH: ElementDef = preload("res://data/elements/earth.tres")
+const FOE_POOL: int = 46
+const GLOBS: int = 10
+const GLOB_SEC: float = 0.75
+const BOULDER: PackedScene = preload("res://defense/models/engines.glb")
+const TOON: Shader = preload("res://fx/toon.gdshader")
+const HELMET_SFX: AudioStream = preload("res://audio/sfx/sfx_shard_break_02.ogg")
+const STOMP_SFX: AudioStream = preload("res://audio/sfx/sfx_stone_titan_impact_01.ogg")
+const LAUNCH_SFX: AudioStream = preload("res://audio/sfx/sfx_titan_swing_01.ogg")
+const LAND_SFX: AudioStream = preload("res://audio/sfx/sfx_titan_punch_01.ogg")
+const ROAR_SFX: AudioStream = preload("res://audio/sfx/sfx_titan_roar_01.ogg")
+const FIRE_SFX: AudioStream = preload("res://audio/sfx/sfx_titan_burst_01.ogg")
+const BOOM_SFX: AudioStream = preload("res://audio/sfx/sfx_hit_fire_02.ogg")
+## Estallido de un bomba: a la puerta y, si lo revienta el mago lejos de ella, a los suyos (en
+## vidas de un gelatín).
+const BOMB_TO_FOES: float = 1.6
+const SPREAD_EVERY: int = 3
+const ROCKS: int = 4
+const ROCK_SEC: float = 1.7
+## Uno de cada tantos peñascos pasa por encima de la muralla y va a la torre.
+const ROCK_OVER: int = 3
+const SCRAPS: int = 4
+const SCRAP_SEC: float = 1.3
+## Hasta dónde empuja al mago la caída del Rey (m).
+const SLAM_R: float = 11.0
+const BREATH_TICK: float = 0.25
+
+
+class Glob:
+	extends RefCounted
+	var mesh: MeshInstance3D
+	var from: Vector3
+	var to: Vector3
+	var t: float = -1.0
+	var damage: float = 0.0
+	var road: int = 0
+	var at_keep: bool = false
+	var sec: float = GLOB_SEC
+	var arc: float = 2.6
+
+
+## Una armadura rota, por los aires.
+class Scrap:
+	extends RefCounted
+	var mesh: MeshInstance3D
+	var vel: Vector3
+	var t: float = -1.0
+
+
+var target: HordeTarget
+var fort: Fortress
+var cfg: DefenseConfig
+var run: DefenseRun
+var motes: ManaMotes
+var day_hp: float = 6.0
+var day_damage: float = 1.0
+## Maná por unidad de peso (el del día entre lo que pesa su horda).
+var mana_per_weight: float = 1.0
+
+## Por debajo de esta parte de su vida, revientan (sueño Último suspiro; a los gigantes no).
+var execute_at: float = 0.0
+
+var _foes: Array[Foe] = []
+var _alive: Array[Foe] = []
+var _globs: Array[Glob] = []
+var _rocks: Array[Glob] = []
+var _scraps: Array[Scrap] = []
+var _breath: FireBreath
+var _last_breath: float = -10.0
+var _throws: int = 0
+var _tick_i: int = 0
+var _mana_rest: float = 0.0
+var _last_thud: float = -10.0
+
+
+func bind(p_target: HordeTarget, p_fort: Fortress, p_cfg: DefenseConfig, p_run: DefenseRun) -> void:
+	target = p_target
+	fort = p_fort
+	cfg = p_cfg
+	run = p_run
+
+
+func _ready() -> void:
+	_instance = self
+	ambient = false
+	add_to_group(&"critter_herd")
+	_rng.randomize()
+	_build_materials()
+	# Vienen a contraluz por el camino del sur: que se les vea la cara.
+	body_material.set_shader_parameter("self_light", 0.52)
+	voices = CritterVoices.new()
+	voices.name = "Voices"
+	add_child(voices)
+	gore = CritterGore.new()
+	gore.name = "Gore"
+	add_child(gore)
+	gore.setup(config, voices, self)
+	_hd = HdImpact.new()
+	_hd.name = "HdImpact"
+	_hd.pool_size = 4
+	add_child(_hd)
+	_fx = ImpactFx.new()
+	_fx.name = "ImpactFx"
+	_fx.pool_size = 6
+	add_child(_fx)
+	motes = ManaMotes.new()
+	motes.name = "ManaMotes"
+	add_child(motes)
+	for i: int in FOE_POOL:
+		var f := Foe.new()
+		f.name = "Foe%d" % i
+		add_child(f)
+		f.setup(self, i)
+		_foes.append(f)
+		_critters.append(f)
+	for i: int in GLOBS:
+		_globs.append(_make_glob())
+	var stone := ShaderMaterial.new()
+	stone.shader = TOON
+	for i: int in ROCKS:
+		var g := Glob.new()
+		g.mesh = ModelKit.add(self, BOULDER, &"Boulder", stone)
+		g.mesh.top_level = true
+		g.mesh.visible = false
+		g.sec = ROCK_SEC
+		g.arc = 13.0
+		_rocks.append(g)
+	for i: int in SCRAPS:
+		var s := Scrap.new()
+		s.mesh = MeshInstance3D.new()
+		s.mesh.material_override = body_material
+		s.mesh.top_level = true
+		s.mesh.visible = false
+		add_child(s.mesh)
+		_scraps.append(s)
+	_breath = FireBreath.new()
+	_breath.name = "FireBreath"
+	add_child(_breath)
+
+
+func _process(delta: float) -> void:
+	_now += delta
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	if cam:
+		_cam_pos = cam.global_position
+	if not is_instance_valid(_player):
+		_player = get_tree().get_first_node_in_group(&"player") as Node3D
+	if _player:
+		_player_pos = _player.global_position
+	_refresh()
+	_tick_i += 1
+	for i: int in _foes.size():
+		var f: Foe = _foes[i]
+		if f.state == Critter.State.HIDDEN:
+			continue
+		if (i + _tick_i) % SPREAD_EVERY == 0 and f.is_alive():
+			f.set_spread(_push_apart(f))
+		f.tick(delta, _cam_pos, _player_pos)
+	_tick_globs(delta)
+	_tick_scraps(delta)
+
+
+func _refresh() -> void:
+	_alive.clear()
+	for f: Foe in _foes:
+		if f.is_alive():
+			_alive.append(f)
+
+
+# --- Quién hay ------------------------------------------------------------------------------
+
+
+## Los que siguen en pie.
+func standing() -> Array[Foe]:
+	var out: Array[Foe] = []
+	for f: Foe in _foes:
+		if f.is_alive():
+			out.append(f)
+	return out
+
+
+func count_alive() -> int:
+	return standing().size()
+
+
+func has_room() -> bool:
+	if count_alive() >= cfg.max_alive:
+		return false
+	return _free_foe() != null
+
+
+func player_position() -> Vector3:
+	return _player_pos
+
+
+## Los que pilla un golpe de radio `radius`, del más cercano al más lejano.
+func foes_near(at: Vector3, radius: float) -> Array[Foe]:
+	var out: Array[Foe] = []
+	var dist: Dictionary[Foe, float] = {}
+	for f: Foe in _foes:
+		if f.is_alive():
+			var d: float = f.center().distance_to(at) - f.body_radius()
+			if d <= radius:
+				dist[f] = d
+				out.append(f)
+	out.sort_custom(func(a: Foe, b: Foe) -> bool: return dist[a] < dist[b])
+	return out
+
+
+func nearest(at: Vector3, radius: float) -> Foe:
+	var best: Foe = null
+	var best_d: float = radius
+	for f: Foe in _foes:
+		if f.is_alive():
+			var d: float = f.center().distance_to(at) - f.body_radius()
+			if d < best_d:
+				best_d = d
+				best = f
+	return best
+
+
+# --- Salir ----------------------------------------------------------------------------------
+
+
+func start_day(day: int, plan: WavePlan) -> void:
+	execute_at = run.dream(&"execute", 0.0)
+	day_hp = cfg.foe_hp(day)
+	day_damage = pow(cfg.foe_damage_growth, float(day - 1))
+	mana_per_weight = float(cfg.day_mana(day)) / maxf(plan.total_weight, 1.0)
+	_mana_rest = 0.0
+
+
+func _free_foe() -> Foe:
+	for f: Foe in _foes:
+		if f.state == Critter.State.HIDDEN:
+			return f
+	return null
+
+
+func send(def: FoeDef, road: int, at_r: float = FortLayout.SPAWN_R) -> Foe:
+	var f: Foe = _free_foe()
+	if f == null:
+		return null
+	var at: Vector3 = FortLayout.road_dir(road) * at_r
+	at += FortLayout.road_side(road) * (0.0 if def.is_boss else _rng.randf_range(-2.4, 2.4))
+	f.march(def, road, maxf(1.0, day_hp * def.hp), at)
+	if def.is_boss:
+		voices.play(CritterVoices.Kind.KAZOO, at, 8.0, 0.4)
+		AudioDirector.play_sfx(ROAR_SFX, -6.0, def.critter.voice_pitch * 1.6)
+	return f
+
+
+## Se acabó el día (o el castillo): los que quedan revientan solos o se esconden.
+func clear(loud: bool) -> void:
+	for f: Foe in _foes:
+		if f.is_alive() and loud:
+			f.expire(Critter.Flavor.ARCANE)
+		elif f.state != Critter.State.HIDDEN:
+			f.hide_now()
+	for g: Glob in _globs + _rocks:
+		g.t = -1.0
+		g.mesh.visible = false
+
+
+## Los de un mismo camino no se pisan: se apartan de los que tienen pegados.
+func _push_apart(f: Foe) -> Vector3:
+	var out := Vector3.ZERO
+	var p: Vector3 = f.global_position
+	var r: float = f.body_radius()
+	for o: Foe in _alive:
+		if o == f or o.road != f.road or o.flying() != f.flying():
+			continue
+		var d := Vector3(p.x - o.global_position.x, 0.0, p.z - o.global_position.z)
+		var gap: float = r + o.body_radius() + 0.1
+		var l2: float = d.length_squared()
+		if l2 >= gap * gap:
+			continue
+		var l: float = sqrt(l2)
+		if l < 0.05:
+			d = Vector3(_rng.randf_range(-1, 1), 0.0, _rng.randf_range(-1, 1))
+			l = maxf(d.length(), 0.1)
+		out += d / l * (gap - l) * 3.0
+	# Sobre todo hacia los lados: empujar hacia delante aceleraba a los de cabeza.
+	var side: Vector3 = FortLayout.road_side(f.road)
+	return (side * out.dot(side) + out * 0.25).limit_length(2.5)
+
+
+# --- Los golpes de los hechizos -------------------------------------------------------------
+
+
+## Los bichos del valle se quedaban los hechizos; aquí los reparte el `HordeTarget`.
+func on_spell_arrived(_hit: SpellHit, _collider: Object) -> bool:
+	return false
+
+
+func frighten(at: Vector3, radius: float) -> void:
+	for f: Foe in _alive:
+		if f.global_position.distance_to(at) < radius + 3.0:
+			f._kick_pupils(0.6)
+
+
+static func _tier(el: ElementDef, level: int) -> SpellTier:
+	el.ensure_levels()
+	return el.tiers[clampi(level, 1, el.tiers.size()) - 1]
+
+
+func count_damage(n: int) -> void:
+	target.dealt += n
+
+
+## La armadura salta por los aires.
+func armor_off(f: Foe, armor: MeshInstance3D) -> void:
+	AudioDirector.play_sfx(HELMET_SFX, -6.0, 0.8)
+	_fx.play(f.center() + Vector3.UP * 0.5, Vector3.UP, _tier(SPARK, 5), false, 0.6)
+	for s: Scrap in _scraps:
+		if s.t >= 0.0:
+			continue
+		s.t = 0.0
+		s.mesh.mesh = armor.mesh
+		s.mesh.global_transform = armor.global_transform
+		s.mesh.visible = true
+		s.vel = f.global_basis.z * 4.0 + Vector3(_rng.randf_range(-2, 2), 8.5, 0.0)
+		return
+
+
+func _tick_scraps(delta: float) -> void:
+	for s: Scrap in _scraps:
+		if s.t < 0.0:
+			continue
+		s.t += delta / SCRAP_SEC
+		s.vel.y -= 20.0 * delta
+		s.mesh.global_position += s.vel * delta
+		s.mesh.rotate_x(delta * 7.0)
+		s.mesh.rotate_z(delta * 3.0)
+		if s.t >= 1.0:
+			s.t = -1.0
+			s.mesh.visible = false
+
+
+func on_killed(f: Foe) -> void:
+	run.kills += 1
+	foe_killed.emit(f)
+
+
+# --- Los golpes de la horda -----------------------------------------------------------------
+
+
+## `f` descarga su golpe: contra la torre o contra la puerta de su camino.
+func strike(f: Foe, at_keep: bool) -> void:
+	var dmg: float = f.foe.damage * day_damage
+	if f.foe.attack == FoeDef.Attack.SPIT:
+		_spit(f, dmg, at_keep)
+		return
+	if f.foe.attack == FoeDef.Attack.THROW:
+		_hurl(f, dmg, at_keep)
+		return
+	var at: Vector3 = f.center() - f.global_basis.z * f.body_radius()
+	_deal(dmg, f.road, at_keep, at)
+	var thorns: float = run.dream(&"thorns", 0.0)
+	if thorns > 0.0 and not at_keep:
+		fort.smite(f, thorns * fort.hand_damage, Critter.Flavor.GOO, &"", f.global_basis.z)
+	if f.foe.attack == FoeDef.Attack.SLAM:
+		_slam_down(f)
+	elif f.foe.is_boss and f.is_alive():
+		stomp(f, 1.0)
+
+
+func _deal(dmg: float, road: int, at_keep: bool, at: Vector3) -> void:
+	if at_keep:
+		fort.hurt_keep(dmg, at)
+	else:
+		fort.hurt_gate(road, dmg, at)
+
+
+## El Rey cae a plomo: una onda en la hierba que levanta al mago si está fuera, cerca.
+func _slam_down(f: Foe) -> void:
+	var at: Vector3 = f.global_position
+	stomp(f, 1.2)
+	AudioDirector.play_sfx(LAND_SFX, -2.0, 0.7)
+	ScreenDistortion.shock(at + Vector3.UP * 0.5, SLAM_R, 0.6, 0.6)
+	_hd.play(at + Vector3.UP * 0.4, Vector3.UP, _tier(EARTH, 6), false, true, 0.8, ImpactStyle.ROCK)
+	for k: int in 8:
+		var a: float = TAU * float(k) / 8.0
+		dust(at + Vector3(cos(a), 0.05, sin(a)) * f.body_radius() * 1.4, 1.2)
+	var d: Vector3 = _player_pos - at
+	if d.y < 1.5 and Vector2(d.x, d.z).length() < SLAM_R:
+		bump_player(f)
+
+
+## La catapulta de la torre andante: a la puerta, y uno de cada tres por encima, a la torre.
+func _hurl(f: Foe, dmg: float, at_keep: bool) -> void:
+	for g: Glob in _rocks:
+		if g.t >= 0.0:
+			continue
+		_throws += 1
+		g.t = 0.0
+		g.from = f.sling_at()
+		g.damage = dmg
+		g.road = f.road
+		g.at_keep = at_keep or _throws % ROCK_OVER == 0
+		var d: Vector3 = FortLayout.road_dir(f.road)
+		if g.at_keep:
+			g.to = d * (FortLayout.KEEP_HALF + 1.0) + Vector3.UP * _rng.randf_range(3.5, 7.0)
+		else:
+			g.to = d * (FortLayout.APOTHEM + FortLayout.WALL_FRONT) + Vector3.UP * 2.0
+		g.mesh.global_position = g.from
+		g.mesh.visible = true
+		AudioDirector.play_sfx(LAUNCH_SFX, -4.0, 0.8)
+		return
+
+
+## El dragón coge aire: se oye y se ve venir.
+func inhale(f: Foe) -> void:
+	voices.play(CritterVoices.Kind.INFLATE, f.center(), 6.0, 0.35)
+
+
+## El chorro de fuego, mientras dura: repartido en mordiscos pequeños.
+func breathe(f: Foe, at_keep: bool, first: bool) -> void:
+	var from: Vector3 = f.mouth_at()
+	var d: Vector3 = FortLayout.road_dir(f.road)
+	var to: Vector3 = d * (FortLayout.APOTHEM + FortLayout.WALL_FRONT) + Vector3.UP * 1.8
+	if at_keep:
+		to = d * (FortLayout.KEEP_HALF + 0.5) + Vector3.UP * 3.0
+	_breath.pour(from, to, get_process_delta_time())
+	if first:
+		AudioDirector.play_sfx(FIRE_SFX, -2.0, 0.85)
+		_last_breath = _now
+	_shake(0.02)
+	if _now - _last_breath < BREATH_TICK:
+		return
+	_last_breath = _now
+	var share: float = BREATH_TICK / (f.foe.swing_sec * 0.58)
+	_deal(f.foe.damage * day_damage * share, f.road, at_keep, to)
+	# Meterse en el chorro es mala idea.
+	var near: Vector3 = Geometry3D.get_closest_point_to_segment(_player_pos + Vector3.UP, from, to)
+	if near.distance_to(_player_pos + Vector3.UP) < 2.2:
+		bump_player(f)
+
+
+## Cada cuarto de vida: bramido, torretas mudas un momento y los suyos que acuden.
+func boss_roar(f: Foe) -> void:
+	AudioDirector.play_sfx(ROAR_SFX, 0.0, f.def.voice_pitch * 1.6)
+	voices.play(CritterVoices.Kind.KAZOO, f.center(), 8.0, f.def.voice_pitch)
+	ScreenDistortion.shock(f.center(), 16.0, 0.5, 0.7)
+	_shake(0.5)
+	if f.foe.roar_sec > 0.0:
+		fort.hush_turrets(f.foe.roar_sec)
+	var pal: FoeDef = cfg.foe(f.foe.minions) if f.foe.minions != &"" else null
+	if pal == null:
+		return
+	var out: float = Vector2(f.global_position.x, f.global_position.z).length()
+	for i: int in f.foe.minion_count:
+		var m: Foe = send(pal, f.road, maxf(out + 1.5, FortLayout.APOTHEM + 5.0))
+		if m == null:
+			return
+		# No sueltan maná: así no renta dejar vivo al jefe.
+		m.spent = true
+		m.shove(FortLayout.road_side(f.road) * _rng.randf_range(-5.0, 5.0))
+		dust(m.global_position, 0.8)
+
+
+func _spit(f: Foe, dmg: float, at_keep: bool) -> void:
+	for g: Glob in _globs:
+		if g.t >= 0.0:
+			continue
+		g.t = 0.0
+		g.from = f.center() - f.global_basis.z * f.body_radius()
+		if at_keep:
+			var d: Vector3 = f.global_position.normalized()
+			g.to = Vector3(d.x * 7.4, _rng.randf_range(2.0, 6.0), d.z * 7.4)
+		else:
+			g.to = (
+				FortLayout.road_dir(f.road) * (FortLayout.APOTHEM + FortLayout.WALL_FRONT)
+				+ FortLayout.road_side(f.road) * _rng.randf_range(-2.0, 2.0)
+				+ Vector3.UP * _rng.randf_range(1.0, 2.8)
+			)
+		g.damage = dmg
+		g.road = f.road
+		g.at_keep = at_keep
+		g.mesh.visible = true
+		(g.mesh.material_override as StandardMaterial3D).albedo_color = f.def.goo_color
+		voices.play(CritterVoices.Kind.SNEEZE, g.from, -4.0, f.def.voice_pitch)
+		return
+
+
+func _make_glob() -> Glob:
+	var g := Glob.new()
+	g.mesh = MeshInstance3D.new()
+	var s := SphereMesh.new()
+	s.radius = 0.32
+	s.height = 0.64
+	s.radial_segments = 12
+	s.rings = 6
+	g.mesh.mesh = s
+	var m := StandardMaterial3D.new()
+	m.roughness = 0.3
+	m.emission_enabled = true
+	m.emission = Color(0.12, 0.2, 0.05)
+	g.mesh.material_override = m
+	g.mesh.visible = false
+	g.mesh.top_level = true
+	add_child(g.mesh)
+	return g
+
+
+func _tick_globs(delta: float) -> void:
+	for g: Glob in _rocks:
+		if g.t < 0.0:
+			continue
+		_fly(g, delta)
+		g.mesh.rotate_x(delta * 4.0)
+		if g.t >= 1.0:
+			g.t = -1.0
+			g.mesh.visible = false
+			AudioDirector.play_sfx(LAND_SFX, -3.0, 0.9)
+			_hd.play(g.to, Vector3.UP, _tier(EARTH, 7), false, true, 1.1, ImpactStyle.ROCK)
+			_shake(0.25)
+			_deal(g.damage, g.road, g.at_keep, g.to)
+	for g: Glob in _globs:
+		if g.t < 0.0:
+			continue
+		_fly(g, delta)
+		g.mesh.scale = Vector3(1.0, 1.0 + 0.3 * sin(g.t * 20.0), 1.0)
+		if g.t >= 1.0:
+			g.t = -1.0
+			g.mesh.visible = false
+			voices.play(CritterVoices.Kind.SPLORCH, g.to, -8.0, 1.5)
+			_deal(g.damage, g.road, g.at_keep, g.to)
+
+
+func _fly(g: Glob, delta: float) -> void:
+	g.t += delta / g.sec
+	g.mesh.global_position = g.from.lerp(g.to, g.t) + Vector3.UP * sin(g.t * PI) * g.arc
+
+
+## Las pisadas de los grandes: polvo, temblor y, los gigantes, su golpazo.
+func stomp(f: Foe, power: float = 0.35) -> void:
+	if f.foe.scale < 1.5:
+		return
+	dust(f.global_position + Vector3.UP * 0.2, f.foe.scale * 0.8)
+	var d: float = f.global_position.distance_to(_player_pos)
+	if f.foe.is_boss and d < 60.0:
+		_shake(power * (1.0 - d / 60.0) * 0.5)
+		if _now - _last_thud > 0.3:
+			_last_thud = _now
+			AudioDirector.play_sfx(
+				STOMP_SFX, lerpf(-8.0, -22.0, d / 60.0), _rng.randf_range(0.6, 0.75)
+			)
+
+
+func bump_player(f: Foe) -> void:
+	var p: Player = _player as Player
+	if p == null:
+		return
+	var away: Vector3 = p.global_position - f.global_position
+	away.y = 0.0
+	away = away.normalized() if away.length_squared() > 0.001 else f.global_basis.z
+	p.knockback(away * 7.0 + Vector3.UP * 3.0)
+	GameState.reserve.value = maxf(0.0, GameState.reserve.value - cfg.player_drain)
+	voices.play(CritterVoices.Kind.BOINK, f.center(), 0.0, 1.0)
+	_shake(0.3)
+
+
+func _shake(amount: float) -> void:
+	var cam: Camera3D = (_player as Player).get_camera() if _player is Player else null
+	if cam is CameraRig:
+		(cam as CameraRig).add_trauma(amount)
+
+
+# --- Reventar -------------------------------------------------------------------------------
+
+
+func burst(c: Critter) -> void:
+	var f: Foe = c as Foe
+	var at: Vector3 = f.center()
+	var gore_on: bool = Settings.cartoon_gore
+	gore.burst(f, gore_on)
+	var pitch: float = f.def.voice_pitch * _rng.randf_range(0.9, 1.12) / sqrt(f.foe.scale)
+	voices.play(
+		CritterVoices.Kind.SPLORCH if gore_on else CritterVoices.Kind.CONFETTI, at, -1.0, pitch
+	)
+	if f.foe.attack == FoeDef.Attack.BLAST:
+		_explode(f, at)
+	if f.foe.is_boss:
+		_fx.play(at, Vector3.UP, _tier(SPARK, 12), true, 2.0)
+		_hd.play(at, Vector3.UP, _tier(SPARK, 10), true, true, 2.4, ImpactStyle.FIRE)
+		HitStop.trigger(get_tree(), 0.16)
+		_shake(0.8)
+	if not f.spent:
+		_pay(f, at)
+	f.hide_now()
+	Events.critter_popped.emit(at, f.def.id)
+	foe_left.emit(f)
+	if f.by_player and not f.spent:
+		_count_pop(f.def)
+		if _now - _last_stop > 0.3:
+			_last_stop = _now
+			_shake(0.1)
+
+
+## El maná del día se reparte por lo que pesa cada uno; los picos pasan al siguiente.
+func _pay(f: Foe, at: Vector3) -> void:
+	var worth: float = f.foe.weight * mana_per_weight * run.dream(&"mana") + _mana_rest
+	var whole: int = floori(worth)
+	_mana_rest = worth - float(whole)
+	if whole > 0:
+		motes.drop(at, whole, 8 if f.foe.is_boss else 1)
+
+
+## La cuenta de reventados es de la otra partida; aquí sólo el combo.
+func _count_pop(_def: CritterDef) -> void:
+	popped += 1
+
+
+## La bomba: a la puerta si llegó; a los suyos, siempre (reventarla lejos es media oleada).
+func _explode(f: Foe, at: Vector3) -> void:
+	_hd.play(at, Vector3.UP, _tier(SPARK, 7), false, true, 1.3, ImpactStyle.FIRE)
+	_fx.play(at, Vector3.UP, _tier(SPARK, 7), false, 1.4)
+	AudioDirector.play_sfx(BOOM_SFX, -4.0, _rng.randf_range(0.8, 0.95))
+	_shake(0.25)
+	var by_gate: float = f.global_position.dot(FortLayout.road_dir(f.road)) - FortLayout.APOTHEM
+	if by_gate < f.foe.blast_radius + 1.0:
+		var at_keep: bool = by_gate < -3.0
+		_deal(f.foe.damage * day_damage * (1.0 if f.spent else 0.5), f.road, at_keep, at)
+	for o: Foe in foes_near(at, f.foe.blast_radius):
+		var got: int = o.hurt(
+			day_hp * BOMB_TO_FOES, Critter.Flavor.FIRE, &"spark", true, o.center() - at
+		)
+		count_damage(got)
+		Events.crystal_burned.emit(got, o.center() + Vector3.UP * 0.4)
+
+
+## El impacto de una torreta o de una runa del castillo.
+func puff(at: Vector3, kind: TurretDef.Kind, splash: float) -> void:
+	var big: bool = splash > 0.0
+	match kind:
+		TurretDef.Kind.EMBER:
+			_fx.play(at, Vector3.UP, _tier(SPARK, 4), false, 0.5)
+		TurretDef.Kind.FROST:
+			_hd.play(at, Vector3.UP, _tier(FROST, 5), false, false, 0.7, ImpactStyle.ICE)
+		_:
+			_hd.play(at, Vector3.UP, _tier(EARTH, 6), false, big, 0.35 * splash, ImpactStyle.ROCK)
+			dust(at, splash * 0.5)
+
+
+func warm_up(at: Vector3) -> void:
+	var f: Foe = _free_foe()
+	if f == null:
+		return
+	f.march(cfg.foes[0], 0, 1.0, Vector3(at.x, 0.0, at.z))
+	f.state = Critter.State.STARTLED
+	gore.warm_up(at, f)
+	_fx.play(at, Vector3.UP, _tier(SPARK, 1), false)
+	_hd.play(at, Vector3.UP, _tier(SPARK, 1), false, true)
+	get_tree().create_timer(0.4).timeout.connect(f.hide_now)

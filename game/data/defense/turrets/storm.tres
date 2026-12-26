@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TurretDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/turret_def.gd" id="1_iqufm"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_arc_crackle_01.ogg" id="2_c7v3w"]
+
+[resource]
+script = ExtResource("1_iqufm")
+id = &"storm"
+display_name = "Trueno"
+tip = "El rayo salta de uno a otro. Ideal contra voladores."
+kind = 2
+color = Color(1, 0.89411765, 0.3529412, 1)
+power = 0.4
+interval_sec = 1.8
+radius = 31.0
+jumps = 2
+shot_speed = 0.0
+shot_sfx = ExtResource("2_c7v3w")

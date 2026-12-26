@@ -37,6 +37,8 @@ const GRABBER: PackedStringArray = [
 ]
 
 var mode: Mode = Mode.HIDDEN
+## En el modo de defensa no hay menú de depuración (sus trucos son de la otra partida).
+var defense: bool = false
 
 var _main_box: VBoxContainer
 var _options_box: OptionsMenu
@@ -153,7 +155,8 @@ func _rebuild_main() -> void:
 	# El menú de depuración también desde aquí: Alt+F1 no llega
 	# en todos los PC (la superposición de NVIDIA lo usa para capturas; en portátiles F1 suele
 	# ser una tecla multimedia sin Fn).
-	_button("DEPURACIÓN", _open_debug)
+	if not defense:
+		_button("DEPURACIÓN", _open_debug)
 	_button("MENÚ PRINCIPAL", _to_title)
 	_button("GUARDAR Y SALIR", _quit)
 	var languages := LanguagePicker.new()

@@ -20,6 +20,50 @@ FRAGMENTOS RESONANTES: VALEN x5,FRAGMENTOS RESONANTES: VALEN x5,RESONANT SHARDS:
 ESTA VENA ES DÉBIL A: %s,ESTA VENA ES DÉBIL A: %s,THIS VEIN IS WEAK TO: %s
 ¡FACETA ROTA!  -%s,¡FACETA ROTA!  -%s,FACET BROKEN!  -%s
 NUEVA CAPA: %s,NUEVA CAPA: %s,NEW LAYER: %s
+ACÉRCATE A UNA TORRE DE ESQUINA Y LEVANTA UNA TORRETA CON F,ACÉRCATE A UNA TORRE DE ESQUINA Y LEVANTA UNA TORRETA CON F,GO TO A CORNER TOWER AND BUILD A TURRET WITH F
+PULSA TAB: GASTA EL MANÁ EN LAS ESTRELLAS,PULSA TAB: GASTA EL MANÁ EN LAS ESTRELLAS,PRESS TAB: SPEND YOUR MANA ON THE STARS
+VUELVE A LA ALCOBA Y DUERME: AL ALBA VIENE LA HORDA,VUELVE A LA ALCOBA Y DUERME: AL ALBA VIENE LA HORDA,GO BACK TO BED AND SLEEP: THE HORDE COMES AT DAWN
+DE DÍA NO SE VEN LAS ESTRELLAS,DE DÍA NO SE VEN LAS ESTRELLAS,YOU CAN'T SEE THE STARS BY DAY
+HOY LLEGAN POR UN CAMINO MÁS,HOY LLEGAN POR UN CAMINO MÁS,TODAY THEY COME DOWN ONE MORE ROAD
+DÍA %d,DÍA %d,DAY %d
+¡ÚLTIMA OLEADA!,¡ÚLTIMA OLEADA!,LAST WAVE!
+¡YA VIENEN!,¡YA VIENEN!,HERE THEY COME!
+¡ATACAN LA %s!,¡ATACAN LA %s!,%s UNDER ATTACK!
+¡CAE LA %s!,¡CAE LA %s!,%s HAS FALLEN!
+"LEVÁNTALA CON F Y %d DE PIEDRA, O PÁRALOS DENTRO","LEVÁNTALA CON F Y %d DE PIEDRA, O PÁRALOS DENTRO","REBUILD IT WITH F AND %d STONE, OR STOP THEM INSIDE"
+¡ATACAN LA TORRE!,¡ATACAN LA TORRE!,THE TOWER IS UNDER ATTACK!
+¡EL CASTILLO RESISTE!,¡EL CASTILLO RESISTE!,THE CASTLE STANDS!
+QUINCE DÍAS EN PIE. LA HORDA SEGUIRÁ VINIENDO: ¿HASTA DÓNDE LLEGAS?,QUINCE DÍAS EN PIE. LA HORDA SEGUIRÁ VINIENDO: ¿HASTA DÓNDE LLEGAS?,FIFTEEN DAYS STANDING. THE HORDE WILL KEEP COMING: HOW FAR CAN YOU GO?
+DÍA %d SUPERADO,DÍA %d SUPERADO,DAY %d SURVIVED
+BICHOS REVENTADOS: %d,BICHOS REVENTADOS: %d,CRITTERS POPPED: %d
+MANÁ: +%s,MANÁ: +%s,MANA: +%s
+PIEDRA: +%d,PIEDRA: +%d,STONE: +%d
+PUERTAS EN PIE: %d DE %d,PUERTAS EN PIE: %d DE %d,GATES STANDING: %d OF %d
+¡NI UN RASGUÑO EN LA TORRE! +%d,¡NI UN RASGUÑO EN LA TORRE! +%d,NOT A SCRATCH ON THE TOWER! +%d
+LA TORRE HA CAÍDO,LA TORRE HA CAÍDO,THE TOWER HAS FALLEN
+ERA UNA PESADILLA. DESPIERTAS CON %s DE MANÁ Y %d DE PIEDRA MÁS,ERA UNA PESADILLA. DESPIERTAS CON %s DE MANÁ Y %d DE PIEDRA MÁS,IT WAS A NIGHTMARE. YOU WAKE WITH %s MORE MANA AND %d MORE STONE
++%d DE PIEDRA,+%d DE PIEDRA,+%d STONE
+TORRE  %d,TORRE  %d,TOWER  %d
+"NOCHE  ·  MAÑANA, DÍA %d","NOCHE  ·  MAÑANA, DÍA %d","NIGHT  ·  TOMORROW, DAY %d"
+LA HORDA LLEGA EN %d,LA HORDA LLEGA EN %d,THE HORDE ARRIVES IN %d
+OLEADA %d DE %d  ·  LA SIGUIENTE EN %d,OLEADA %d DE %d  ·  LA SIGUIENTE EN %d,WAVE %d OF %d  ·  NEXT IN %d
+OLEADA %d DE %d  ·  QUEDAN %d,OLEADA %d DE %d  ·  QUEDAN %d,WAVE %d OF %d  ·  %d LEFT
+ELIGE QUÉ SOÑAR,ELIGE QUÉ SOÑAR,CHOOSE YOUR DREAM
+EL SUEÑO SE QUEDA CONTIGO TODA LA PARTIDA,EL SUEÑO SE QUEDA CONTIGO TODA LA PARTIDA,THE DREAM STAYS WITH YOU FOR THE WHOLE RUN
+%d DE PIEDRA,%d DE PIEDRA,%d STONE
+[F] DORMIR HASTA EL DÍA %d,[F] DORMIR HASTA EL DÍA %d,[F] SLEEP UNTIL DAY %d
+[F] LEVANTAR TORRETA DE %s  ·  %s,[F] LEVANTAR TORRETA DE %s  ·  %s,[F] BUILD %s TURRET  ·  %s
+[F] MEJORAR %s A NIVEL %d  ·  %s,[F] MEJORAR %s A NIVEL %d  ·  %s,[F] UPGRADE %s TO LEVEL %d  ·  %s
+[F] LEVANTAR LA %s  ·  %s,[F] LEVANTAR LA %s  ·  %s,[F] REBUILD THE %s  ·  %s
+[F] REFORZAR LA %s: %d > %d  ·  %s,[F] REFORZAR LA %s: %d > %d  ·  %s,[F] REINFORCE THE %s: %d > %d  ·  %s
+[F] REFORZAR LA TORRE: %d > %d  ·  %s,[F] REFORZAR LA TORRE: %d > %d  ·  %s,[F] REINFORCE THE TOWER: %d > %d  ·  %s
+[F] GRABAR UNA RUNA EN EL CAMINO  ·  %s,[F] GRABAR UNA RUNA EN EL CAMINO  ·  %s,[F] CARVE A RUNE ON THE ROAD  ·  %s
+[F] MEJORAR LA RUNA A NIVEL %d  ·  %s,[F] MEJORAR LA RUNA A NIVEL %d  ·  %s,[F] UPGRADE THE RUNE TO LEVEL %d  ·  %s
+[Q] [E] OTRA,[Q] [E] OTRA,[Q] [E] ANOTHER
+TE FALTAN %d DE PIEDRA,TE FALTAN %d DE PIEDRA,YOU NEED %d MORE STONE
+PUERTA SUR,PUERTA SUR,SOUTH GATE
+PUERTA ESTE,PUERTA ESTE,EAST GATE
+PUERTA OESTE,PUERTA OESTE,WEST GATE
 ¡EL CRISTAL SE RESQUEBRAJA!,¡EL CRISTAL SE RESQUEBRAJA!,THE CRYSTAL IS CRACKING!
 ROMPE LOS SELLOS DEL NÚCLEO,ROMPE LOS SELLOS DEL NÚCLEO,BREAK THE CORE SEALS
 EL NÚCLEO NO CEDE,EL NÚCLEO NO CEDE,THE CORE WON'T GIVE
@@ -93,8 +137,12 @@ GRAVEDAD: %d FRAGMENTOS,GRAVEDAD: %d FRAGMENTOS,GRAVITY: %d SHARDS
 "NO, VOLVER","NO, VOLVER","NO, GO BACK"
 CONTINUAR,CONTINUAR,CONTINUE
 NUEVA PARTIDA,NUEVA PARTIDA,NEW GAME
+DEFENDER EL CASTILLO,DEFENDER EL CASTILLO,DEFEND THE CASTLE
 OPCIONES,OPCIONES,OPTIONS
 SALIR,SALIR,QUIT
+CONTINUAR EL DÍA %d,CONTINUAR EL DÍA %d,CONTINUE DAY %d
+NUEVA DEFENSA,NUEVA DEFENSA,NEW DEFENSE
+VOLVER,VOLVER,BACK
 VERSIÓN %s,VERSIÓN %s,VERSION %s
 BUSCANDO NOVEDADES,BUSCANDO NOVEDADES,CHECKING FOR UPDATES
 AL DÍA,AL DÍA,UP TO DATE
@@ -307,6 +355,7 @@ TALLANDO EL CRISTAL,TALLANDO EL CRISTAL,CARVING THE CRYSTAL
 DESPERTANDO EL VALLE,DESPERTANDO EL VALLE,WAKING THE VALLEY
 ENCENDIENDO EL PILÓN,ENCENDIENDO EL PILÓN,LIGHTING THE PYLON
 ABRIENDO EL SANTUARIO,ABRIENDO EL SANTUARIO,OPENING THE SANCTUM
+LEVANTANDO LAS MURALLAS,LEVANTANDO LAS MURALLAS,RAISING THE WALLS
 VOLVIENDO AL TÍTULO,VOLVIENDO AL TÍTULO,BACK TO THE TITLE
 ¡LISTO!,¡LISTO!,READY!
 JUNTA LAS DOS MANOS PARA COMBINAR SUS ELEMENTOS,JUNTA LAS DOS MANOS PARA COMBINAR SUS ELEMENTOS,BRING BOTH HANDS TOGETHER TO COMBINE THEIR ELEMENTS
@@ -323,7 +372,6 @@ LA MESA DE RUNAS DESPIERTA CON EL PILÓN AL 10 %,LA MESA DE RUNAS DESPIERTA CON 
 EL ESPEJO DEL SANTUARIO GUARDA TUS CIFRAS DE MAGO,EL ESPEJO DEL SANTUARIO GUARDA TUS CIFRAS DE MAGO,THE SANCTUM MIRROR KEEPS YOUR WIZARD STATS
 "ESC ABRE EL MENÚ: OPCIONES, FOV Y CONTROLES","ESC ABRE EL MENÚ: OPCIONES, FOV Y CONTROLES","ESC OPENS THE MENU: OPTIONS, FOV AND CONTROLS"
 RESTAURAR VALORES,RESTAURAR VALORES,RESTORE DEFAULTS
-VOLVER,VOLVER,BACK
 CAMPO DE VISIÓN,CAMPO DE VISIÓN,FIELD OF VIEW
 PANTALLA COMPLETA,PANTALLA COMPLETA,FULLSCREEN
 SINCRONÍA VERTICAL (VSYNC),SINCRONÍA VERTICAL (VSYNC),VERTICAL SYNC (VSYNC)
@@ -577,6 +625,64 @@ Escarcha,Escarcha,Frost
 Rayo,Rayo,Lightning
 Tierra,Tierra,Earth
 Arcano,Arcano,Arcane
+Carnero ariete,Carnero ariete,Battering Ram
+Calabomba,Calabomba,Pumpkaboom
+Caracolosa,Caracolosa,Snailhold
+Carcoma,Carcoma,Woodworm
+Dragón Carbonilla,Dragón Carbonilla,Cinders the Dragon
+Rey Gelatón,Rey Gelatón,King Jellybelly
+Trasgo,Trasgo,Goblin
+Murcigordo,Murcigordo,Fatbat
+Sapo escupidor,Sapo escupidor,Spitting Toad
+Trol de cantera,Trol de cantera,Quarry Troll
+Runas hondas,Runas hondas,Deep Runes
+Las runas del camino pegan %s más.,Las runas del camino pegan %s más.,Road runes hit %s harder.
+Ascuas vivas,Ascuas vivas,Live Embers
+"Lo que quema, quema %s más.","Lo que quema, quema %s más.","Whatever burns, burns %s more."
+Estrella de la guarda,Estrella de la guarda,Guardian Star
+En cada oleada cae %s sobre el más fuerte.,En cada oleada cae %s sobre el más fuerte.,"Every wave, %s falls on the strongest foe."
+Último suspiro,Último suspiro,Last Breath
+Los que quedan por debajo del %s de vida revientan.,Los que quedan por debajo del %s de vida revientan.,Foes below %s health pop.
+Invierno largo,Invierno largo,Long Winter
+Frenar y congelar dura %s más.,Frenar y congelar dura %s más.,Slows and freezes last %s longer.
+Sueño lúcido,Sueño lúcido,Lucid Dream
+Todos tus hechizos hacen %s más de daño.,Todos tus hechizos hacen %s más de daño.,All your spells deal %s more damage.
+Lluvia de maná,Lluvia de maná,Mana Rain
+La horda suelta %s más de maná.,La horda suelta %s más de maná.,The horde drops %s more mana.
+Muro que respira,Muro que respira,Breathing Wall
+Las puertas en pie recuperan %s de su aguante cada segundo.,Las puertas en pie recuperan %s de su aguante cada segundo.,Standing gates recover %s of their health every second.
+Piedra antigua,Piedra antigua,Ancient Stone
+Puertas y torre aguantan %s más.,Puertas y torre aguantan %s más.,Gates and tower have %s more health.
+Cantera de sueños,Cantera de sueños,Dream Quarry
+Ganas %s más de piedra cada día.,Ganas %s más de piedra cada día.,You earn %s more stone every day.
+Torres insomnes,Torres insomnes,Sleepless Towers
+Las torretas disparan %s más deprisa.,Las torretas disparan %s más deprisa.,Turrets fire %s faster.
+Centinelas,Centinelas,Sentinels
+Las torretas pegan %s más fuerte.,Las torretas pegan %s más fuerte.,Turrets hit %s harder.
+Puertas con espinas,Puertas con espinas,Thorned Gates
+Quien golpea una puerta se hace %s del daño de tu mano.,Quien golpea una puerta se hace %s del daño de tu mano.,Whoever hits a gate takes %s of your hand's damage.
+"Dos manos, un sueño","Dos manos, un sueño","Two Hands, One Dream"
+Los combinados hacen %s más de daño.,Los combinados hacen %s más de daño.,Combined spells deal %s more damage.
+Su armadura se come la mitad del golpe. La Tierra y el Arcano la parten.,Su armadura se come la mitad del golpe. La Tierra y el Arcano la parten.,Its armor eats half of every hit. Earth and Arcane crack it.
+"Revienta contra la puerta. Si la haces estallar lejos, se lleva a los suyos.","Revienta contra la puerta. Si la haces estallar lejos, se lleva a los suyos.",Blows up against the gate. Set it off far away and it takes its friends along.
+"Caracolosa, la Torre Andante","Caracolosa, la Torre Andante","Snailhold, the Walking Tower"
+"Bombardea desde lejos, por encima de la muralla. Sal a buscarla.","Bombardea desde lejos, por encima de la muralla. Sal a buscarla.","Bombards from afar, over the wall. Go out and get her."
+Carcomas en tropel,Carcomas en tropel,Woodworm Swarm
+"Roen puertas, corren mucho y aguantan poco. Los combinados las barren.","Roen puertas, corren mucho y aguantan poco. Los combinados las barren.","They gnaw gates, run fast and pop easily. Combined spells sweep them away."
+"Carbonilla, el Dragón","Carbonilla, el Dragón","Cinders, the Dragon"
+Su fuego derrite puertas y su bramido apaga las torretas. Rómpele la coraza primero.,Su fuego derrite puertas y su bramido apaga las torretas. Rómpele la coraza primero.,Its fire melts gates and its roar shuts turrets down. Break its armor first.
+"Salta y cae a plomo sobre la puerta. Al herirlo, escupe a los trasgos que se tragó.","Salta y cae a plomo sobre la puerta. Al herirlo, escupe a los trasgos que se tragó.",Leaps and slams down on the gate. Hurt him and he spits out the goblins he swallowed.
+Van a por la puerta a garrotazos. Con cualquier hechizo basta.,Van a por la puerta a garrotazos. Con cualquier hechizo basta.,They club the gate down. Any spell will do.
+Pasa por encima de la muralla y va derecho a la torre.,Pasa por encima de la muralla y va derecho a la torre.,Flies over the wall straight to the tower.
+Escupe a la puerta desde lejos: sal a por él o ponle una torreta.,Escupe a la puerta desde lejos: sal a por él o ponle una torreta.,Spits at the gate from afar: go after it or give it a turret.
+Lento y durísimo. Congelarlo o aturdirlo gana tiempo.,Lento y durísimo. Congelarlo o aturdirlo gana tiempo.,Slow and very tough. Freeze or stun it to buy time.
+Brasas,Brasas,Embers
+Dispara rápido y deja ardiendo.,Dispara rápido y deja ardiendo.,Fires fast and sets foes ablaze.
+Frena a todo un grupo.,Frena a todo un grupo.,Slows a whole group.
+Roca,Roca,Rock
+Lanza peñascos muy lejos. No alcanza a los que vuelan.,Lanza peñascos muy lejos. No alcanza a los que vuelan.,Hurls boulders very far. Can't reach flyers.
+Trueno,Trueno,Thunder
+El rayo salta de uno a otro. Ideal contra voladores.,El rayo salta de uno a otro. Ideal contra voladores.,Lightning jumps from foe to foe. Great against flyers.
 Viento,Viento,Wind
 Familiar hechicero,Familiar hechicero,Sorcerer familiar
 Familiar recolector,Familiar recolector,Gatherer familiar
@@ -857,7 +963,6 @@ Dos saltos,Dos saltos,Two jumps
 "Rocas más grandes y más pesadas. Desde el nivel 6 salen de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","Rocas más grandes y más pesadas. Desde el nivel 6 salen de la mano con círculos de runas. Con el cristal cada vez más roto se abren la Ascensión (11), la Apoteosis (12) y las tres bombas: Cataclismo (13), Extinción (14) y Fin del Mundo (15).","Bigger, heavier rocks. From level 6 they leave your hand through rune circles. As more of the crystal breaks, Ascension (11), Apotheosis (12) and the three bombs open: Cataclysm (13), Extinction (14) and World's End (15)."
 Guijarro,Guijarro,Pebble
 Piedra,Piedra,Stone
-Roca,Roca,Rock
 Peñasco,Peñasco,Boulder
 Monolito,Monolito,Monolith
 Montaña,Montaña,Mountain

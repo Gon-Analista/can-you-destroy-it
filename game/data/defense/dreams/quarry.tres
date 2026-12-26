@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DreamDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/dream_def.gd" id="1_wq283"]
+
+[resource]
+script = ExtResource("1_wq283")
+id = &"quarry"
+display_name = "Cantera de sueños"
+description = "Ganas %s más de piedra cada día."
+stat = &"stone"
+values = PackedFloat32Array(1.25, 1.5)
+shown = PackedStringArray("+25 %", "+50 %")
+color = Color(0.8509804, 0.7254902, 0.5411765, 1)
+icon = &"stone"

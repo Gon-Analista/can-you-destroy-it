@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="FoeDef" format=3]
+
+[ext_resource type="Resource" path="res://data/defense/critters/murcigordo.tres" id="1_3cgt4"]
+[ext_resource type="Texture2D" path="res://defense/icons/murcigordo_small.png" id="2_tkr7s"]
+[ext_resource type="Texture2D" path="res://defense/icons/murcigordo.png" id="3_kr5bs"]
+[ext_resource type="Script" path="res://data/defs/foe_def.gd" id="4_wcyn7"]
+
+[resource]
+script = ExtResource("4_wcyn7")
+id = &"murcigordo"
+display_name = "Murcigordo"
+tip = "Pasa por encima de la muralla y va derecho a la torre."
+critter = ExtResource("1_3cgt4")
+attack = 3
+icon = ExtResource("2_tkr7s")
+portrait = ExtResource("3_kr5bs")
+hp = 0.9
+speed = 3.4
+scale = 1.15
+attack_sec = 1.4
+weight = 1.6
+first_day = 7
+often = 1.3
+icon_color = Color(0.627451, 0.47843137, 0.9098039, 1)

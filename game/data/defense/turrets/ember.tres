@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TurretDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/turret_def.gd" id="1_0nv78"]
+[ext_resource type="AudioStream" path="res://audio/sfx/sfx_spark_cast_01.ogg" id="2_xo20n"]
+
+[resource]
+script = ExtResource("1_0nv78")
+id = &"ember"
+display_name = "Brasas"
+tip = "Dispara rápido y deja ardiendo."
+power = 0.3
+interval_sec = 0.85
+radius = 34.0
+shot_speed = 36.0
+shot_sfx = ExtResource("2_xo20n")

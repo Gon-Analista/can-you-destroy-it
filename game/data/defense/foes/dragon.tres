@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="FoeDef" format=3]
+
+[ext_resource type="Resource" path="res://data/defense/critters/dragon.tres" id="1_60j84"]
+[ext_resource type="Texture2D" path="res://defense/icons/dragon_small.png" id="2_ehme7"]
+[ext_resource type="Texture2D" path="res://defense/icons/dragon.png" id="3_yk21v"]
+[ext_resource type="Script" path="res://data/defs/foe_def.gd" id="4_dj27k"]
+
+[resource]
+script = ExtResource("4_dj27k")
+id = &"dragon"
+display_name = "Carbonilla, el Dragón"
+tip = "Su fuego derrite puertas y su bramido apaga las torretas. Rómpele la coraza primero."
+critter = ExtResource("1_60j84")
+attack = 6
+icon = ExtResource("2_ehme7")
+portrait = ExtResource("3_yk21v")
+hp = 12.0
+armor = 4.0
+control = 0.12
+is_boss = true
+speed = 1.6
+scale = 4.6
+damage = 66.0
+attack_sec = 5.0
+reach = 1.8
+swing_sec = 3.6
+arm_windup = 1.4
+arm_hit = 0.3
+minions = &"murcigordo"
+minion_count = 3
+roar_sec = 4.0
+weight = 16.0
+first_day = 15
+often = 0.0
+icon_color = Color(0.8784314, 0.3137255, 0.22745098, 1)

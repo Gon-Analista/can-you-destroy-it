@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FoeDef" format=3]
+
+[ext_resource type="Resource" path="res://data/defense/critters/ariete.tres" id="1_42ltm"]
+[ext_resource type="Texture2D" path="res://defense/icons/ariete_small.png" id="2_r43sc"]
+[ext_resource type="Texture2D" path="res://defense/icons/ariete.png" id="3_fl2bh"]
+[ext_resource type="Script" path="res://data/defs/foe_def.gd" id="4_o628e"]
+
+[resource]
+script = ExtResource("4_o628e")
+id = &"ariete"
+display_name = "Carnero ariete"
+tip = "Su armadura se come la mitad del golpe. La Tierra y el Arcano la parten."
+critter = ExtResource("1_42ltm")
+icon = ExtResource("2_r43sc")
+portrait = ExtResource("3_fl2bh")
+hp = 1.9
+armor = 1.5
+control = 0.7
+speed = 2.3
+scale = 1.15
+damage = 13.0
+attack_sec = 1.5
+reach = 0.9
+weight = 2.5
+first_day = 4
+often = 1.5
+icon_color = Color(0.7882353, 0.8235294, 0.9019608, 1)

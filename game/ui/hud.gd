@@ -220,6 +220,17 @@ func set_intro(on: bool) -> void:
 	_spell_bar.visible = not on
 
 
+## Modo de defensa del castillo: sin esencia arriba ni nada del bucle del cristal (el marcador del
+## castillo es otro, `DefenseHud`), sin tutorial del valle y sin menú de depuración.
+func enter_defense() -> void:
+	_loop.intro = false
+	_loop.defense = true
+	menu.defense = true
+	tutorial.process_mode = Node.PROCESS_MODE_DISABLED
+	tutorial.visible = false
+	debug_menu.process_mode = Node.PROCESS_MODE_DISABLED
+
+
 func bind(camera: Camera3D, caster: SpellCaster) -> void:
 	_camera = camera
 	_caster = caster
@@ -568,7 +579,11 @@ func _process(delta: float) -> void:
 	)
 	_crosshair.visible = captured and not menu.is_open()
 	var hide_top: bool = (
-		_loop.intro or _grimoire.is_open or mirror_screen.is_open or rune_screen.is_open
+		_loop.defense
+		or _loop.intro
+		or _grimoire.is_open
+		or mirror_screen.is_open
+		or rune_screen.is_open
 	)
 	_essence.visible = not hide_top
 	_essence_title.visible = not hide_top

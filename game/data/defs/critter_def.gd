@@ -13,6 +13,8 @@ enum Gait { HOP, WADDLE, SCURRY, SLIDE }
 @export var id: StringName
 ## Nombre de la especie (en español; se traduce con tr()). "Gelatín", "Dientón"...
 @export var display_name: String
+## Su modelo, si no es de los del valle (`CritterRig.MODELS`): los de la horda traen el suyo.
+@export var model: PackedScene
 @export var shape: Shape = Shape.BLOB
 @export var gait: Gait = Gait.HOP
 ## Alto del cuerpo (m).

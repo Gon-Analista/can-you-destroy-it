@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FoeDef" format=3]
+
+[ext_resource type="Resource" path="res://data/defense/critters/caracolosa.tres" id="1_4h4yw"]
+[ext_resource type="Texture2D" path="res://defense/icons/caracolosa_small.png" id="2_rdu16"]
+[ext_resource type="Texture2D" path="res://defense/icons/caracolosa.png" id="3_wklek"]
+[ext_resource type="Script" path="res://data/defs/foe_def.gd" id="4_3n1cy"]
+
+[resource]
+script = ExtResource("4_3n1cy")
+id = &"caracolosa"
+display_name = "Caracolosa, la Torre Andante"
+tip = "Bombardea desde lejos, por encima de la muralla. Sal a buscarla."
+critter = ExtResource("1_4h4yw")
+attack = 5
+icon = ExtResource("2_rdu16")
+portrait = ExtResource("3_wklek")
+hp = 13.0
+control = 0.15
+is_boss = true
+speed = 1.5
+scale = 4.6
+damage = 32.0
+attack_sec = 3.6
+reach = 1.8
+swing_sec = 1.5
+arm_windup = 0.25
+arm_hit = -1.9
+minions = &"carcoma"
+minion_count = 5
+weight = 12.0
+first_day = 10
+often = 0.0
+icon_color = Color(0.627451, 0.8, 0.3137255, 1)
