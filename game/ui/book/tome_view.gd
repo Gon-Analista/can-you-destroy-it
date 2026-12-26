@@ -131,9 +131,9 @@ func _ready() -> void:
 
 func _build_pages() -> void:
 	for i: int in Face.size():
-		var page := BookPage.new()
-		_ports.append(_canvas(page, BookPage.PAGE))
-		_pages.append(page)
+		var sheet := BookPage.new()
+		_ports.append(_canvas(sheet, BookPage.PAGE))
+		_pages.append(sheet)
 
 
 ## Un lienzo 2D del que sale una textura. Se dibuja sólo cuando cambia (`UPDATE_ONCE`).
@@ -258,13 +258,13 @@ func _build_dust() -> void:
 # --- Mandos ---------------------------------------------------------------------------------
 
 
-## Lo pone delante, cerrado y abriéndose por el pliego `spread`.
-func begin(spread: int, night: float) -> void:
+## Lo pone delante, cerrado y abriéndose por el pliego `at`.
+func begin(at: int, night: float) -> void:
 	visible = true
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_dust.emitting = true
-	_spread = spread
-	_to = spread
+	_spread = at
+	_to = at
 	_flying = 0
 	_k = 0.0
 	for port: SubViewport in _cover_ports:

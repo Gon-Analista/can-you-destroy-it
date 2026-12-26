@@ -383,6 +383,8 @@ godot --headless --path game --script res://tests/smoke/progression_smoke.gd
   `tests/smoke/core_tears_smoke.gd`, las Lágrimas (sólo en el Corazón, piedad, contador, nodos que cuestan Lágrimas);
   `tests/smoke/ending_smoke.gd`, el final (Núcleo expuesto e inmune, Gran Convergencia, pantalla final, guardado);
   `tests/smoke/staff_smoke.gd`, el Báculo y las triples (gema, recetas, Tormenta, Supernova, libro, bichos);
+  `tests/smoke/book_smoke.gd`, el Libro de Hechizos (índice, páginas, ratón, teclado, página de DOOM); se mira con
+  `tests/tools/book_shots.gd` (`--film`, `--only=`, `--back=`), que tarda segundos porque no carga el valle;
   `tests/smoke/ranks_smoke.gd`, los rangos (umbrales, ceremonia una vez, capas de música, cifras, Espejo);
   `tests/smoke/critters_smoke.gd`, los bichos: zonas de aparición, tope, reventón por el camino real de la mira,
   que no roban golpes al cristal, el coscorrón sin daño, el Rayo encadenado y la opción sin sangre;

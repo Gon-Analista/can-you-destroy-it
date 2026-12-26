@@ -35,6 +35,7 @@ func _run() -> void:
 	_check(entries.size() == TOTAL + (5 if staff else 0), "están todos (%d)" % entries.size())
 	_check_texts(entries)
 	_book.call(&"open")
+	entries = _book.call(&"entries")  # se rehacen al abrir
 	_settle()
 	for lang: String in TranslationServer.get_loaded_locales():
 		TranslationServer.set_locale(lang)
@@ -72,16 +73,19 @@ func _check_index(entries: Array, lang: String) -> void:
 	for side: int in 2:
 		var links: Array = _links(side)
 		for i: int in links.size():
-			var rect: Rect2 = (links[i] as Object).get(&"rect")
-			var entry: int = VariantCast.to_int((links[i] as Object).get(&"entry"))
+			var link: Object = links[i]
+			var rect: Rect2 = link.get(&"rect")
+			var entry: int = VariantCast.to_int(link.get(&"entry"))
 			_check(not seen.has(entry), "%s: sale una sola vez" % entry)
 			seen[entry] = true
 			_check(rect.position.y > 0.0 and rect.end.y < 288.0, "%s: cabe en la página" % entry)
 			for j: int in i:
-				var other: Rect2 = (links[j] as Object).get(&"rect")
+				var other_link: Object = links[j]
+				var other: Rect2 = other_link.get(&"rect")
 				_check(not rect.grow(-0.7).intersects(other.grow(-0.7)), "%d no pisa a %d" % [i, j])
 			# Los iconos y, en las Artes, la tecla: 26 y 16 px.
-			var title: String = str((entries[entry] as Object).get(&"title"))
+			var named: Object = entries[entry]
+			var title: String = str(named.get(&"title"))
 			var text: String = str(TranslationServer.translate(title)).to_upper()
 			var w: float = (
 				UiFonts.BOLD.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFonts.SMALL).x
@@ -105,10 +109,9 @@ func _check_clicks(entries: Array) -> void:
 		_settle()
 		var number: int = VariantCast.to_int(_book.call(&"index_pages")) + i
 		var page: Object = _tome.call(&"page", number % 2)
-		_check(
-			page.call(&"entry") == entries[i],
-			"pulsar '%s' abre su página" % (entries[i] as Object).get(&"title")
-		)
+		var wanted: Object = entries[i]
+		var shown: Object = page.call(&"entry")
+		_check(shown == wanted, "pulsar '%s' abre su página" % wanted.get(&"title"))
 
 
 func _check_keys() -> void:
@@ -157,7 +160,8 @@ func _check_doom() -> void:
 	_book.call(&"open")
 	_settle()
 	var after: Array = _book.call(&"entries")
-	_check(after.size() == before.size() + 1 and _is_doom(after[-1]), "con el pergamino, sale")
+	var last: Object = after[-1]
+	_check(after.size() == before.size() + 1 and _is_doom(last), "con el pergamino, sale")
 	_check_index(after, "DOOM")
 
 

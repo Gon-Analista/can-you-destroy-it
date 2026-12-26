@@ -188,15 +188,18 @@ func _initialize() -> void:
 	book.call(&"open")
 	book.call(&"open_page", 1)
 	await process_frame
-	var triples: Array = (book.call(&"entries") as Array).filter(
+	var entries: Array = book.call(&"entries")
+	var triples: Array = entries.filter(
 		func(e: Object) -> bool:
 			var r: SpellRecipe = e.get(&"recipe")
 			return r != null and r.is_triple()
 	)
 	_check(triples.size() == 5, "el Libro tiene 5 triples")
 	# BookEntry.State: 0 FOUND, 1 UNKNOWN, 2 LOCKED.
-	_check(_state_of(triples[0]) == 0, "la Tormenta, descubierta")
-	_check(_state_of(triples[3]) == 1, "con báculo, lo no descubierto ya no tiene candado")
+	var storm_page: Object = triples[0]
+	var hidden_page: Object = triples[3]
+	_check(_state_of(storm_page) == 0, "la Tormenta, descubierta")
+	_check(_state_of(hidden_page) == 1, "con báculo, lo no descubierto ya no tiene candado")
 	book.call(&"close")
 	# Las dos triples que faltan, contra el cristal.
 	_set_hands(4, 4, 0)
@@ -423,7 +426,8 @@ func _check_disabled(gs: Node) -> void:
 	var staff: RefCounted = _caster.get(&"staff")
 	_check(VariantCast.to_int(staff.get(&"element_index")) < 0, "R no enciende ninguna gema")
 	var book: Node = main.get_node(BOOK_PATH)
-	for e: Object in book.call(&"entries") as Array:
+	var entries: Array = book.call(&"entries")
+	for e: Object in entries:
 		var r: SpellRecipe = e.get(&"recipe")
 		_check(r == null or not r.is_triple(), "el Libro no enseña triples (%s)" % e.get(&"id"))
 	print("staff_smoke: ", "OK" if _ok else "FALLO")

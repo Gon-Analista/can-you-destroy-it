@@ -26,7 +26,7 @@ const ELEMENTS: Array[ElementDef] = [
 	preload("res://data/elements/wind.tres"),
 ]
 ## Todas las combinaciones (una por pareja de elementos) y las reacciones (no se lanzan; se
-## descubren en el cristal). El Libro de Combinaciones las enseña en este orden.
+## descubren en el cristal). El Libro de Hechizos las enseña en este orden.
 const RECIPES: Array[SpellRecipe] = [
 	RECIPE,
 	preload("res://data/spells/recipe_thermal_shock.tres"),

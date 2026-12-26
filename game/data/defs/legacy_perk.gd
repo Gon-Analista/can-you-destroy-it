@@ -13,7 +13,7 @@ extends Resource
 ## - `legacy_star`: Estrella fugaz, segundos entre estrellas (0 = ninguna).
 ## - `legacy_interest`: Hucha encantada, fracción del maná guardado que se suma cada minuto.
 ## - `legacy_mana`: maná con el que empieza la partida.
-## - `legacy_memory`: 1 = el Libro de Combinaciones recuerda lo descubierto.
+## - `legacy_memory`: 1 = el Libro de Hechizos recuerda lo descubierto.
 ## - `legacy_grant`: niveles regalados de la mejora del Grimorio `grants` al empezar.
 
 enum Group { GIFT, HERITAGE }

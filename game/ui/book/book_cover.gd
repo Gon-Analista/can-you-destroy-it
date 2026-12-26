@@ -46,7 +46,8 @@ func _corner(at: Vector2) -> void:
 		var tri: PackedVector2Array = [
 			from, from + Vector2(dir.x * reach, 0.0), from + Vector2(0.0, dir.y * reach)
 		]
-		draw_colored_polygon(tri, [C_GOLD_DARK, C_GOLD_LIGHT, C_GOLD][ring] as Color)
+		var gold: Color = [C_GOLD_DARK, C_GOLD_LIGHT, C_GOLD][ring]
+		draw_colored_polygon(tri, gold)
 	draw_circle(from + dir * 10.0, 4.0, C_GOLD_DARK)
 	draw_circle(from + dir * 10.0 - Vector2(1, 1), 2.0, C_GOLD_LIGHT)
 
