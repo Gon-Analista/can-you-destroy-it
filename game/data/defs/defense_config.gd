@@ -11,15 +11,15 @@ extends Resource
 ## Días hasta la victoria; después se puede seguir sin fin.
 @export var last_day: int = 15
 ## Vida de un gelatín cada día.
-@export var foe_hp_by_day: PackedFloat32Array = []
+@export var foe_hp_by_day: PackedFloat32Array = PackedFloat32Array()
 @export var foe_hp_growth: float = 1.3
 ## Cuánto pesa la horda de cada día (en gelatines).
-@export var weight_by_day: PackedFloat32Array = []
+@export var weight_by_day: PackedFloat32Array = PackedFloat32Array()
 @export var weight_growth: float = 1.06
 ## Lo que crece cada día el daño que hacen al castillo.
 @export var foe_damage_growth: float = 1.05
-@export var waves_by_day: PackedInt32Array = []
-@export var roads_by_day: PackedInt32Array = []
+@export var waves_by_day: PackedInt32Array = PackedInt32Array()
+@export var roads_by_day: PackedInt32Array = PackedInt32Array()
 ## Cada cuántos días viene un gigante.
 @export var boss_every: int = 5
 ## Lo que tarda en salir una oleada entera y el respiro como mucho entre dos.
@@ -32,7 +32,7 @@ extends Resource
 
 @export_group("El botín")
 ## Maná que suelta la horda entera de cada día.
-@export var mana_by_day: PackedInt32Array = []
+@export var mana_by_day: PackedInt32Array = PackedInt32Array()
 @export var mana_growth: float = 1.3
 @export var start_mana: int = 40
 @export var start_stone: int = 5
@@ -46,17 +46,17 @@ extends Resource
 @export_range(0.0, 1.0) var retry_mana: float = 0.6
 
 @export_group("Las obras")
-@export var gate_hp: PackedFloat32Array = []
-@export var gate_costs: PackedInt32Array = []
-@export var keep_hp: PackedFloat32Array = []
-@export var keep_costs: PackedInt32Array = []
+@export var gate_hp: PackedFloat32Array = PackedFloat32Array()
+@export var gate_costs: PackedInt32Array = PackedInt32Array()
+@export var keep_hp: PackedFloat32Array = PackedFloat32Array()
+@export var keep_costs: PackedInt32Array = PackedInt32Array()
 ## Construir una torreta y sus mejoras; el daño y la cadencia de cada nivel.
-@export var turret_costs: PackedInt32Array = []
-@export var turret_power: PackedFloat32Array = []
-@export var turret_haste: PackedFloat32Array = []
-@export var trap_costs: PackedInt32Array = []
+@export var turret_costs: PackedInt32Array = PackedInt32Array()
+@export var turret_power: PackedFloat32Array = PackedFloat32Array()
+@export var turret_haste: PackedFloat32Array = PackedFloat32Array()
+@export var trap_costs: PackedInt32Array = PackedInt32Array()
 ## La runa del camino: daño (en golpes de la mano), segundos entre estallidos y radio.
-@export var trap_power: PackedFloat32Array = []
+@export var trap_power: PackedFloat32Array = PackedFloat32Array()
 @export var trap_sec: float = 7.0
 @export var trap_radius: float = 4.2
 ## Levantar de día una puerta rota.

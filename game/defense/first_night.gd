@@ -78,23 +78,23 @@ func _process(delta: float) -> void:
 			spot = FortLayout.corner_frame(FIRST_PLOT).origin + Vector3.UP * FortLayout.WALK_Y
 			beam = true
 			if _game.sites.on_empty_plot():
-				text = tr("PULSA F: LEVANTA TU PRIMERA TORRETA")
+				text = tr("PULSA F PARA CONSTRUIR UNA TORRETA")
 				spot = Vector3.INF
 			else:
 				text = tr("VE A LA TORRE DEL HAZ DE LUZ")
 		Step.STARS:
 			count = "2/3"
-			text = tr("PULSA TAB: GASTA EL MANÁ EN LAS ESTRELLAS")
+			text = tr("PULSA TAB Y GASTA TU MANÁ")
 		Step.SLEEP:
 			count = "3/3"
 			spot = FortLayout.BED + Vector3.DOWN * 0.3
-			text = tr("VUELVE A LA CAMA Y DUERME CON F: AL ALBA VIENE LA HORDA")
+			text = tr("VUELVE A LA CAMA Y PULSA F PARA DORMIR")
 		Step.CLIMB:
 			beam = true
 			spot = _way_up()
-			text = tr("SUBE A LA MURALLA DEL SUR: LA HORDA VIENE POR AHÍ")
+			text = tr("SUBE A LA MURALLA SUR, QUE VIENEN POR AHÍ")
 		Step.FIGHT:
-			text = tr("¡DISPÁRALES! LA DEFENSA ERES TÚ: LAS TORRETAS SÓLO AYUDAN")
+			text = tr("¡DISPÁRALES!")
 	_game.sites.bed_waits = step == Step.BUILD and _game.run.day == 1
 	_show_beam(beam)
 
@@ -108,7 +108,8 @@ func _current() -> Step:
 		return Step.FIGHT if on_wall or _game.director.wave >= 0 else Step.CLIMB
 	if _game.phase != Defense.Phase.NIGHT or run.day > 2:
 		return Step.NONE
-	if not run.built_any() and run.stone >= run.turret_cost(FIRST_PLOT):
+	var price: int = run.turret_cost(FIRST_PLOT)
+	if not run.built_any() and price >= 0 and run.stone >= price:
 		return Step.BUILD
 	if not _looked_up and GameState.cheapest_affordable() != null:
 		return Step.STARS

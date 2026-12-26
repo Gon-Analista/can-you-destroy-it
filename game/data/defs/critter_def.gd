@@ -56,7 +56,7 @@ enum Gait { HOP, WADDLE, SCURRY, SLIDE }
 ## Tono de sus chillidos (1 = normal; los pequeños, más agudos).
 @export var voice_pitch: float = 1.0
 ## Gestos que hace a veces (ver Critter.Emote): 0 lengua, 1 estornudo, 2 bostezo, 3 baile.
-@export var emotes: PackedInt32Array = [0, 1, 2, 3]
+@export var emotes: PackedInt32Array = PackedInt32Array([0, 1, 2, 3])
 
 @export_group("Aparición")
 ## Peso al elegir especie (más = más frecuente).

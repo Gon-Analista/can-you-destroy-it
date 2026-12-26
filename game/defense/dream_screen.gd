@@ -77,7 +77,7 @@ func open(run: DefenseRun, dreams: Array[DreamDef]) -> void:
 	is_open = true
 	visible = true
 	_title.text = tr("ELIGE QUÉ SOÑAR")
-	_foot.text = tr("EL SUEÑO SE QUEDA CONTIGO TODA LA PARTIDA")
+	_foot.text = tr("TE DURA TODA LA PARTIDA")
 	for i: int in 3:
 		var on: bool = i < dreams.size()
 		_names[i].visible = on

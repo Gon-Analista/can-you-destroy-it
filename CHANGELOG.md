@@ -2,6 +2,29 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-26 · La primera torreta ya se puede construir en el juego publicado
+
+**Qué cambia** (pedido del equipo: "estoy aquí pero no pasa nada", al lado del haz de luz; y "demasiado IA el texto que sale al
+empezar el día 1, quítalo o cámbialo").
+
+- **Arreglado: "Defender el castillo" no funcionaba en el juego publicado.** Al empaquetar se perdían las tablas del modo (precios,
+  vida de las puertas y la torre, oleadas): salía "TORRE 0", no se podía construir y no llegaba nadie. En el proyecto iba bien, y
+  todo se había probado ahí. También se perdían los valores de los catorce sueños y los gestos de Babosín y Pelusín.
+- **El paquete se prueba antes de publicarse**: se comparan sus 227 ficheros de datos con los del proyecto y el mago juega con él la
+  primera noche: llega andando a la torre por la escalera, por la muralla y por el patio, construye con F, duerme y ve llegar la
+  horda. Si algo falla, no se publica. `check_parzel.py` avisa además de la forma de escribir que lo provocaba.
+- **Fuera el texto del principio** ("De día paras a la horda con tus hechizos..."). Otros dieciséis textos del modo son más cortos y
+  directos, en español y en inglés.
+- **Un error por fotograma menos**: sin las tablas, el mapa fallaba varias veces en cada fotograma y lo apuntaba en el registro.
+
+![El cartel de la primera torreta](docs/capturas/defensa_primera_torreta.jpg)
+
+**Cómo se probó:** `pack_check.gd` sobre el paquete exportado: falla con lo que estaba publicado y pasa con este. `defense_smoke`,
+`localization_smoke` y `progression_smoke`.
+**Pendiente:** el equipo jugaba a 19 FPS y sin tarjeta gráfica no se puede medir aquí. El castillo dibuja menos que el valle (unas
+250-335 llamadas de dibujo frente a 2026, y la quinta parte de triángulos) y el haz de luz no se nota; falta saber cuánto va con
+este parche.
+
 ## 2026-12-26 · La primera noche se entiende y la defensa eres tú
 
 **Qué cambia** (pedido del equipo: "no entiendo el tutorial de construir la primera torre, me acerqué a esos círculos pero no pude

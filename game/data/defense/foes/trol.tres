@@ -9,7 +9,7 @@
 script = ExtResource("4_c6obg")
 id = &"trol"
 display_name = "Trol de cantera"
-tip = "Lento y durísimo. Congelarlo o aturdirlo gana tiempo."
+tip = "Va lento y aguanta muchísimo. Congélalo o atúrdelo."
 critter = ExtResource("1_og4hm")
 icon = ExtResource("2_bwccc")
 portrait = ExtResource("3_io0i3")
