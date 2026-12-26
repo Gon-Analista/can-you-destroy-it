@@ -36,7 +36,6 @@ func _check_persistence() -> void:
 	a.set(&"damage_numbers", false)
 	a.set(&"screen_shake", 0.25)
 	a.set(&"mouse_sensitivity", 1.7)
-	a.set(&"menu_hint_seen", true)
 	a.set(&"art_style", 0)
 	a.set(&"hand_style", 0)
 	a.set(&"crystal_regrow", true)
@@ -61,7 +60,6 @@ func _check_persistence() -> void:
 		is_equal_approx(VariantCast.to_float(b.get(&"mouse_sensitivity")), 1.7),
 		"sensibilidad guardada"
 	)
-	_check(VariantCast.to_bool(b.get(&"menu_hint_seen")), "ayuda del menú vista guardada")
 	_check(VariantCast.to_int(b.get(&"art_style")) == 0, "estilo gráfico guardado")
 	_check(VariantCast.to_int(b.get(&"hand_style")) == 0, "estilo de las manos guardado")
 	_check(VariantCast.to_bool(b.get(&"crystal_regrow")), "regenerar el cristal guardado")

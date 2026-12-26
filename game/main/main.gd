@@ -232,10 +232,6 @@ func _setup_autoplay() -> void:
 		look.tween_property(_player, ^"rotation:y", yaw0, 0.7)
 		look.tween_interval(0.8)
 	_hud.force_captured_look = true
-	# --menu-hint: enseña "ESC: MENÚ Y OPCIONES" aunque ya se haya abierto el menú alguna vez.
-	_hud.show_menu_hint = args.has("--menu-hint")
-	if _hud.show_menu_hint:
-		Settings.menu_hint_seen = false
 	# Estado de partida para probar el bucle: --mana=N, --bag=N (astillas), --warp=x,z.
 	for a: String in args:
 		if a.begins_with("--mana="):

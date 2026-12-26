@@ -74,8 +74,6 @@ var hand_style: int = HANDS_BLENDER
 ## Truco del menú de depuración: el cristal se regenera solo (CrystalRegrowth). Se guarda: una vez
 ## activado, sigue así hasta que se apague.
 var crystal_regrow: bool = false
-## Ya se abrió alguna vez el menú con Esc (deja de enseñarse la ayuda "ESC: MENÚ").
-var menu_hint_seen: bool = false
 ## Código del idioma elegido ("" = el del sistema si lo tenemos, si no inglés).
 var locale: String = ""
 var bus_volumes: Dictionary[String, float] = default_bus_volumes()
@@ -276,7 +274,6 @@ func save_settings() -> void:
 	cfg.set_value("video", "hand_style", hand_style)
 	cfg.set_value("debug", "crystal_regrow", crystal_regrow)
 	cfg.set_value("general", "locale", locale)
-	cfg.set_value("general", "menu_hint_seen", menu_hint_seen)
 	cfg.set_value("audio", "defaults_version", AUDIO_DEFAULTS_VERSION)
 	for bus_name: String in bus_volumes:
 		cfg.set_value("audio", bus_name, bus_volumes[bus_name])
@@ -326,7 +323,6 @@ func load_settings() -> void:
 	)
 	crystal_regrow = VariantCast.to_bool(cfg.get_value("debug", "crystal_regrow", crystal_regrow))
 	locale = str(cfg.get_value("general", "locale", locale))
-	menu_hint_seen = VariantCast.to_bool(cfg.get_value("general", "menu_hint_seen", menu_hint_seen))
 	var audio_version: int = VariantCast.to_int(cfg.get_value("audio", "defaults_version", 1))
 	for bus_name: String in bus_volumes:
 		var saved: float = VariantCast.to_float(

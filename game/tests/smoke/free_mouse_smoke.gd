@@ -74,9 +74,18 @@ func _screens() -> void:
 
 func _playing() -> void:
 	_check(not _loose() and not _bar.visible, "jugando, el ratón es la mira")
+	# El paso del tutorial que enseña Alt se cumple al volver a la mira.
+	var tut: Control = _hud.get_node(^"Tutorial")
+	var alt_step: int = (tut.get(&"Step") as Dictionary)["FREE_MOUSE"]
+	var before: int = tut.get(&"step")
+	tut.call(&"jump_to", alt_step)
 	await _tap_alt()
 	_check(_loose() and _bar.visible, "un toque de Alt lo suelta")
+	_check(tut.visible and tut.get(&"step") == alt_step, "el tutorial espera mientras se mira")
 	await _tap_alt()
+	await process_frame
+	_check(tut.get(&"step") != alt_step, "y al volver sigue con lo suyo")
+	tut.call(&"_set_step", before)
 	_check(not _loose() and not _bar.visible, "otro toque vuelve a la mira")
 	# Mantenida: sólo mientras se aprieta.
 	_key(KEY_ALT, true)

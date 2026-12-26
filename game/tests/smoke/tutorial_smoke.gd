@@ -8,6 +8,7 @@ extends SceneTree
 ## godot --headless --path game --script res://tests/smoke/tutorial_smoke.gd
 
 const BUY_FIREBALL_STEP: int = 11
+const ALT_STEP: int = 12
 
 var _ok: bool = true
 
@@ -133,7 +134,15 @@ func _initialize() -> void:
 		gs.call(&"take_for_delivery")
 	gs.call(&"deliver", 1)
 	await process_frame
-	_check(VariantCast.to_int(tut.get(&"step")) == 7, "entregado: juntar maná")
+	_check(VariantCast.to_int(tut.get(&"step")) == ALT_STEP, "entregado: pulsa Alt")
+	_check(_text(tut, &"_title").contains("ALT"), "el panel dice la tecla")
+	prog.call(&"load_dict", prog.call(&"to_dict"))
+	_check(VariantCast.to_int(tut.call(&"_initial_step")) == ALT_STEP, "se reanuda en Alt")
+	# Soltar el ratón de verdad lo prueba `free_mouse_smoke`: aquí basta con lo que apunta.
+	prog.call(&"learn", Lessons.FREE_MOUSE)
+	await process_frame
+	await process_frame
+	_check(VariantCast.to_int(tut.get(&"step")) == 7, "sabido el Alt: juntar maná")
 	gs.call(&"deliver", 2)
 	await process_frame
 	_check(VariantCast.to_int(tut.get(&"step")) == 8, "con 3 de maná: a mirar al cielo")
@@ -277,6 +286,11 @@ func _check_lessons(tut: Node, caster: Node, grimoire: Node) -> void:
 	_check(
 		Lessons.for_upgrade(reborn, &"art_frost_dragon", 1).is_empty(), "al renacer no se repiten"
 	)
+	# Quien terminó el tutorial antes de que enseñara Alt lo ve una vez.
+	prog.learned.erase(Lessons.FREE_MOUSE)
+	tut.call(&"_teach", Lessons.FREE_MOUSE)
+	await process_frame
+	_check(_text(tut, &"_title").contains("ALT"), "lección de Alt para partidas de antes")
 	# Cada Arte del juego tiene su lección.
 	var arts_script: Script = arts.get_script()
 	var defs: Array = arts_script.get_script_constant_map()["DEFS"]

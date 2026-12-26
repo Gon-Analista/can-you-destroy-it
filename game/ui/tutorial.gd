@@ -6,8 +6,10 @@ extends Control
 ## 2. El otro clic: la otra mano, igual de lamentable.
 ## 3. Los dos clics a la vez: juntas los hechizos. Sigue siendo malo, pero hace 1 de daño y
 ##    cae un pedacito. (Si juntas las manos antes, los pasos 1 y 2 se dan por sabidos.)
-## 4. Recógelo y dáselo al Tragón. 5. Junta maná para Potencia y la primera mejora de Bola de
-##    Fuego, que se compran mirando al cielo (Tab): el cielo se abre por la estrella que toca.
+## 4. Recógelo y dáselo al Tragón. Con el primer maná, Alt: suelta el ratón y cada cosa se
+##    lee al señalarla (los botones no se explican).
+## 5. Junta maná para Potencia y la primera mejora de Bola de Fuego, que se compran mirando al
+##    cielo (Tab): el cielo se abre por la estrella que toca.
 ## 6. Recomienda la Bolsa de aprendiz y termina.
 ## El panel dice QUÉ hacer; el CÓMO de cada tecla lo enseña el aviso junto a la mira cuando toca
 ## (y deja de hacerlo cuando ya se sabe), y la guía de objetivos (`ObjectiveGuide`) dice ADÓNDE
@@ -30,7 +32,8 @@ enum Step {
 	BUY,
 	DONE,
 	EARN_FIREBALL,
-	BUY_FIREBALL
+	BUY_FIREBALL,
+	FREE_MOUSE
 }
 
 const OK_SFX: AudioStream = preload("res://audio/sfx/sfx_spark_ready_01.ogg")
@@ -71,6 +74,7 @@ const GUIDE_PHASES: Array[int] = [
 	Guidance.Phase.DONE,
 	Guidance.Phase.EARN,
 	Guidance.Phase.BUY,
+	Guidance.Phase.EARN,
 ]
 ## Primera mejora (la que hace que tu magia haga daño de verdad).
 const FIRST_UPGRADE: UpgradeNode = preload("res://data/upgrades/spark_power.tres")
@@ -120,6 +124,8 @@ func _ready() -> void:
 	_watch_door.call_deferred()
 	_refresh()
 	_on_mana(GameState.progression.mana)
+	if step == Step.DONE and not _knows_alt():
+		_teach(Lessons.FREE_MOUSE)
 
 
 ## La casucha la crea Main después del HUD: se busca un fotograma más tarde.
@@ -168,13 +174,13 @@ func skip() -> void:
 
 ## Modo demo (capturas): salta al paso `s` (con `--tutorial --tutorial-step=N`).
 func jump_to(s: int) -> void:
-	_set_step(clampi(s, Step.APPROACH, Step.BUY_FIREBALL))
+	_set_step(clampi(s, Step.APPROACH, Step.FREE_MOUSE))
 
 
 ## Reanuda el paso guardado y recupera compras guardadas antes de avanzar el tutorial.
 func _initial_step() -> int:
 	var prog: Progression = GameState.progression
-	var saved_step: int = clampi(prog.tutorial_step, Step.DOOR, Step.BUY_FIREBALL)
+	var saved_step: int = clampi(prog.tutorial_step, Step.DOOR, Step.FREE_MOUSE)
 	if (
 		saved_step == Step.DOOR
 		and (prog.pylon_progress > 0 or GameState.total_upgrade_levels() > 0)
@@ -182,7 +188,10 @@ func _initial_step() -> int:
 		return Step.DONE
 	if saved_step >= Step.EARN and prog.get_level(FIREBALL_UPGRADE.id) > 0:
 		return Step.DONE
-	if saved_step in [Step.EARN, Step.BUY] and prog.get_level(FIRST_UPGRADE.id) > 0:
+	if (
+		saved_step in [Step.FREE_MOUSE, Step.EARN, Step.BUY]
+		and prog.get_level(FIRST_UPGRADE.id) > 0
+	):
 		return Step.EARN_FIREBALL
 	return saved_step
 
@@ -222,10 +231,13 @@ func _reach(s: int) -> void:
 				_on_mana(GameState.progression.mana)
 		Step.BUY_FIREBALL:
 			_finish()
+		Step.CRUSH when not _knows_alt():
+			_set_step(Step.FREE_MOUSE)
+		Step.CRUSH, Step.FREE_MOUSE:
+			_set_step(Step.EARN)
+			_on_mana(GameState.progression.mana)
 		_:
 			_set_step(s + 1)
-			if step == Step.EARN:
-				_on_mana(GameState.progression.mana)
 
 
 func _on_upgrade_bought(id: StringName, _level: int) -> void:
@@ -235,7 +247,7 @@ func _on_upgrade_bought(id: StringName, _level: int) -> void:
 			known += int(_caster.is_unlocked(el))
 		for key: StringName in Lessons.for_upgrade(GameState.progression, id, known):
 			_teach(key)
-	if id == FIRST_UPGRADE.id and step in [Step.EARN, Step.BUY]:
+	if id == FIRST_UPGRADE.id and step in [Step.FREE_MOUSE, Step.EARN, Step.BUY]:
 		_set_step(Step.BUY)
 		_reach(Step.BUY)
 	elif id == FIREBALL_UPGRADE.id and step in [Step.EARN_FIREBALL, Step.BUY_FIREBALL]:
@@ -253,6 +265,11 @@ func _finish() -> void:
 
 
 # --- Lecciones -----------------------------------------------------------------------------------
+
+
+## Ya se ha soltado alguna vez el ratón con Alt.
+func _knows_alt() -> bool:
+	return Lessons.is_done(GameState.progression, Lessons.FREE_MOUSE)
 
 
 func _find_nodes() -> bool:
@@ -294,9 +311,11 @@ func _end_lesson(learned: bool) -> void:
 	_start_lesson()
 
 
-## Con el cielo abierto el panel no se ve: la lección espera.
+## Con el cielo abierto el panel no se ve: la lección espera. La de Alt, también en los menús.
 func _tick_lesson(delta: float) -> void:
 	if lesson() == &"" or not _find_nodes() or _grimoire.is_open:
+		return
+	if lesson() == Lessons.FREE_MOUSE and not FreeMouse.playing():
 		return
 	_lesson_t += delta
 	if _lesson_done(lesson()):
@@ -306,6 +325,8 @@ func _tick_lesson(delta: float) -> void:
 
 
 func _lesson_done(key: StringName) -> bool:
+	if key == Lessons.FREE_MOUSE:
+		return _knows_alt() and not FreeMouse.active
 	if key == Lessons.ELEMENT:
 		return Vector2i(_caster.hand_element[0], _caster.hand_element[1]) != _hands_were
 	var i: int = _art_index(key)
@@ -353,6 +374,8 @@ func _lesson_title(key: StringName) -> String:
 			)
 		Lessons.MIX:
 			return tr("JUNTA DOS ELEMENTOS DISTINTOS")
+		Lessons.FREE_MOUSE:
+			return tr("PULSA ALT")
 	var i: int = _art_index(key)
 	if i < 0:
 		return ""
@@ -368,6 +391,8 @@ func _lesson_sub(key: StringName) -> String:
 			return tr("Una mano para cada uno. O los dos iguales.")
 		Lessons.MIX:
 			return tr("Los dos clics a la vez. Se apunta en el Libro (B).")
+		Lessons.FREE_MOUSE:
+			return tr("Sale el ratón: señala lo que quieras y lo lees.")
 		&"":
 			return ""
 	return tr("Gasta mucha Reserva y tarda en volver. Merece la pena.")
@@ -450,6 +475,7 @@ func _refresh() -> void:
 		Step.COMBINE: tr("LOS DOS CLICS A LA VEZ"),
 		Step.PICKUP: tr("RECOGE EL PEDACITO"),
 		Step.CRUSH: tr("DÁSELO AL TRAGÓN"),
+		Step.FREE_MOUSE: tr("PULSA ALT"),
 		Step.EARN: _mana_goal(FIRST_UPGRADE),
 		Step.BUY: tr("PULSA TAB Y MIRA AL CIELO"),
 		Step.EARN_FIREBALL: _mana_goal(FIREBALL_UPGRADE),
@@ -462,6 +488,7 @@ func _refresh() -> void:
 		Step.COMBINE: tr("Junta tus hechizos: mantén para cargar y suelta."),
 		Step.PICKUP: tr("Todo cristal cuenta. Hasta ése."),
 		Step.CRUSH: tr("Es ese hámster enorme. Cristal entra, maná sale."),
+		Step.FREE_MOUSE: tr("Sale el ratón: señala lo que quieras y lo lees."),
 		Step.EARN: tr("Junta las manos, recoge y dale de comer. Otra vez."),
 		Step.BUY: tr("Tus mejoras son estrellas. Compra «Chispa»: 2 de daño."),
 		Step.EARN_FIREBALL: tr("Lanzar gasta Reserva. Si se acaba, espera: vuelve sola."),
@@ -515,6 +542,9 @@ func _process(delta: float) -> void:
 			)
 		):
 			_reach(Step.APPROACH)
+	# Se cumple al volver a la mira: mientras tanto se puede leer todo con calma.
+	elif step == Step.FREE_MOUSE and _knows_alt() and not FreeMouse.active:
+		_reach(Step.FREE_MOUSE)
 	queue_redraw()
 
 
@@ -541,6 +571,8 @@ func _draw() -> void:
 			_mouse(icon_at, blink, blink)
 		Step.APPROACH, Step.PICKUP, Step.CRUSH:
 			_icon(SHARD_ICON, icon_at + Vector2(1, 4 - (1 if blink else 0)), C_CYAN)
+		Step.FREE_MOUSE:
+			_key_cap(icon_at + Vector2(-2, 4 - (1 if blink else 0)), "ALT", C_GOLD)
 		Step.EARN, Step.EARN_FIREBALL:
 			_icon(MANA_ICON, icon_at + Vector2(1, 4 - (1 if blink else 0)), C_PINK)
 		_:
@@ -556,6 +588,8 @@ func _draw_lesson_icon(key: StringName, at: Vector2, blink: bool) -> void:
 			_key_cap(at + Vector2(0, 4 - (1 if blink else 0)), SpellBar.key_of(side), C_GOLD)
 		Lessons.MIX:
 			_mouse(at, blink, blink)
+		Lessons.FREE_MOUSE:
+			_key_cap(at + Vector2(-2, 4 - (1 if blink else 0)), "ALT", C_GOLD)
 		_:
 			var i: int = _art_index(key)
 			if i >= 0:
@@ -564,15 +598,18 @@ func _draw_lesson_icon(key: StringName, at: Vector2, blink: bool) -> void:
 				_key_cap(at + up, SpellBar.key_of(d.action), d.color if blink else C_TEXT)
 
 
-## Tecla pixel art con su letra.
+## Tecla pixel art con su letra (o su nombre, más pequeño y en una tecla más ancha).
 func _key_cap(at: Vector2, text: String, col: Color) -> void:
-	draw_rect(Rect2(at, Vector2(18, 20)), C_BG)
-	draw_rect(Rect2(at + Vector2(1, 1), Vector2(16, 18)), col.darkened(0.35))
-	draw_rect(Rect2(at + Vector2(1, 1), Vector2(16, 15)), col)
-	var font: Font = UiFonts.TITLE
-	var w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFonts.HEAD).x
-	var pen: Vector2 = at + Vector2(roundf(9.0 - w * 0.5), 13)
-	draw_string(font, pen, text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFonts.HEAD, C_BG)
+	var long: bool = text.length() > 1
+	var font: Font = UiFonts.BOLD if long else UiFonts.TITLE
+	var px: int = UiFonts.SMALL if long else UiFonts.HEAD
+	var w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var wide: float = maxf(18.0, ceilf(w) + 6.0)
+	draw_rect(Rect2(at, Vector2(wide, 20)), C_BG)
+	draw_rect(Rect2(at + Vector2(1, 1), Vector2(wide - 2.0, 18)), col.darkened(0.35))
+	draw_rect(Rect2(at + Vector2(1, 1), Vector2(wide - 2.0, 15)), col)
+	var pen: Vector2 = at + Vector2(roundf((wide - w) * 0.5), 12 if long else 13)
+	draw_string(font, pen, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, C_BG)
 
 
 ## Ratón pixel art con el botón izquierdo / derecho encendido.
