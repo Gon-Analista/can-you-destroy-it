@@ -5,7 +5,7 @@ elementos. En una combinación las manos toman los elementos que haga falta y se
 suelta antes). Las teclas de siempre siguen valiendo. Todo se reconoce en el PC del jugador: el sonido no se envía ni se
 guarda.
 
-Viene **apagado**, porque encenderlo abre el micrófono y baja 54 MB: Opciones, Controles, HECHIZOS POR VOZ. Sólo en Windows de
+Viene **apagado**, porque encenderlo abre el micrófono y baja 91 MB: Opciones, Controles, HECHIZOS POR VOZ. Sólo en Windows de
 64 bits.
 
 ## Cómo funciona
@@ -18,12 +18,31 @@ Viene **apagado**, porque encenderlo abre el micrófono y baja 54 MB: Opciones, 
 | `game/ui/voice_badge.gd` | El micrófono, abajo a la izquierda, cómo va la descarga y el hechizo dicho, bajo la mira. |
 | `tools/voice/` | `VoiceEar`, la GDExtension que une Godot con [Vosk](https://alphacephei.com/vosk/), y `build.py`, que la compila. |
 
-La carpeta de voz (`voz/`: `VoiceEar`, Vosk y el modelo de español) **no va en el proyecto**: se carga al vuelo si está junto
+La carpeta de voz (`voz/`: `VoiceEar`, Vosk y los modelos de español e inglés) **no va en el proyecto**: se carga al vuelo si está junto
 al ejecutable o en `user://voz/<versión>`. Los nombres salen de su `display_name`:
-uno nuevo ya se puede decir. En otro idioma harían falta su modelo (`modelo-en`) y medirlo; sin él, se dicen en español.
+uno nuevo ya se puede decir.
 
 El micrófono está abierto mientras la opción está encendida, pero sólo se reconoce mientras se juega: en los menús o con otra
 ventana delante, lo que se oye se tira.
+
+## En inglés
+
+Se escucha en el idioma del juego, y al cambiarlo en Opciones cambia también la voz. Se dice lo que sale en pantalla: la columna
+inglesa de `strings.csv`. Al cambiar ahí el nombre de un hechizo hay que volver a medir, y mirar que el modelo conozca sus
+palabras: si falta una, Vosk avisa con "Ignoring word missing in vocabulary" y se pone en `RESPELL` cómo suena
+("stalactite", "act tight").
+
+Medido escuchando seguido, con 12 voces sintéticas inglesas y americanas:
+
+| | |
+|---|---|
+| Hechizos dichos | 95 % (con y sin el juego sonando); una vez salió otro de más |
+| 27 minutos de charla, con muchas de las palabras puestas adrede | 1 hechizo solo ("Stone Titan") |
+| 10 minutos de música y efectos del juego | ninguno |
+| DOOM | 4 de cada 5 veces |
+
+Con acento español muy cerrado (voces españolas leyendo "fáierbol") baja a cerca del 75 %. En otro idioma harían falta su modelo
+(`modelo-xx`), sus palabras corrientes (`FILLERS`) y medirlo; sin él, los nombres se dicen en español.
 
 ## DOOM
 
@@ -31,23 +50,23 @@ Acaba la partida, así que hay que decirlo **dos veces**. La primera avisa como 
 medias; si se repite antes de 6 segundos, se lanza (`Doom.speak`). Callarse lo cancela. Si aún no se sabe, no pasa nada.
 Mientras avisa no sale ningún otro hechizo.
 
-Es una palabra inglesa y el modelo es de español: vale con "doom" o "dum" y con cualquier confianza, siempre sola. Con las voces
+Es una palabra inglesa y el modelo es de español: vale con "doom" o "dum" (en inglés, "doom" o "dome") y con cualquier confianza, siempre sola. Con las voces
 sintéticas se entendió 41 de 72 veces, y ninguna por error en 17 minutos de charla. Falta oír cómo va con voces de verdad.
 
 ## Que no salgan solos
 
 Escuchando siempre, una charla cualquiera lanzaba hechizos (35 en 10 minutos). Se evita con cuatro reglas:
 
-- El reconocedor conoce también unas 120 palabras corrientes (`FILLERS_ES`): entiende la charla como charla.
+- El reconocedor conoce también unas 120 palabras corrientes (`FILLERS`): entiende la charla como charla.
 - Un nombre de varias palabras vale con 2 palabras delante como mucho ("dale, bola de fuego").
 - Uno de una sola palabra ("rayo") tiene que decirse solo, entre silencios, y con confianza de 0,8. Por eso tarda más.
-- Un nombre de varias palabras espera 0,25 s sin cambios (`SETTLE_SEC`): con menos salía otro a media palabra.
+- Un nombre de varias palabras espera 0,3 s sin cambios (`SETTLE_SEC`): con menos salía otro a media palabra.
 
 Medido escuchando seguido, con 6 voces sintéticas:
 
 | | |
 |---|---|
-| Hechizos dichos, la mitad con el juego sonando por los altavoces | 583 de 600 (97 %); ninguna vez salió otro |
+| Hechizos dichos, la mitad con el juego sonando por los altavoces | 581 de 600 (97 %); ninguna vez salió otro |
 | Demora tras callarse | varias palabras, 0,1 a 0,3 s; una palabra, 0,7 a 0,9 s |
 | 17 minutos de charla, con muchas de las palabras puestas adrede | 2 hechizos solos ("viento" y "escarcha") |
 | 12 minutos de música y efectos del juego | ninguno |
@@ -66,7 +85,7 @@ Medido frase a frase con 6 voces **sintéticas** a tres velocidades.
 ## Entrega
 
 - **El código** llega como siempre: con la actualización automática y con Parzel, que en `game/` sólo ve GDScript.
-- **La carpeta de voz** es una versión aparte de GitHub (`voz-1`, `voz-windows.zip`). La baja `VoicePack` al encender la opción,
+- **La carpeta de voz** es una versión aparte de GitHub (`voz-2`, `voz-windows.zip`). La baja `VoicePack` al encender la opción,
   comprueba su huella (SHA-256) y sólo la usa si está entera. Si falla, el micrófono sale tachado; se reintenta apagando y
   encendiendo la opción o al volver a jugar.
 
@@ -80,7 +99,7 @@ versión publicada no se cambia ni se borra**: hay juegos que la piden. Para cam
 
 ```bash
 python3 tools/voice/build.py windows build/PruebaVoz --game   # juego de prueba
-godot --headless --path game --script res://tests/smoke/voice_smoke.gd -- --wavs=$PWD/tools/voice/muestras
+godot --headless --path game --script res://tests/smoke/voice_smoke.gd -- --lang=en --wavs=$PWD/tools/voice/muestras/en
 godot --headless --path game --script res://tests/smoke/voice_pack_smoke.gd -- --net   # la descarga
 ```
 

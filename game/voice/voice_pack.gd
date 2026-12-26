@@ -9,7 +9,7 @@ signal finished(ok: bool)
 const FOLDER: String = "voz"
 ## La publica .github/workflows/voz.yml. Al cambiar algo de tools/voice/ se sube su VERSION y, ya
 ## publicada, se ponen aquí el número, el tamaño y la huella.
-const VERSION: int = 1
+const VERSION: int = 2
 const RELEASES: String = "https://github.com/Gon-Analista/can-you-destroy-it/releases/download"
 const SIZE: int = 54040354
 const SHA256: String = "1aae91890701cca4c79272a642619981420b616282f09a2961bc13dca01ad011"

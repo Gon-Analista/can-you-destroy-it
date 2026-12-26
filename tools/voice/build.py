@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compila la carpeta de voz (reconocedor VoiceEar + Vosk + modelo en español) y, con --game, un juego de
+"""Compila la carpeta de voz (reconocedor VoiceEar + Vosk + modelos de español e inglés) y, con --game, un juego de
 prueba para Windows que ya la trae. Ver docs/voz.md.
 
 Uso (Linux; necesita scons y, para Windows, g++-mingw-w64-x86-64-posix):
@@ -25,6 +25,7 @@ URLS = {
     "godot-cpp.tgz": "https://codeload.github.com/godotengine/godot-cpp/tar.gz/10.0.0-rc1",
     "vosk_api.h": "https://raw.githubusercontent.com/alphacep/vosk-api/v0.3.45/src/vosk_api.h",
     "modelo-es.zip": "https://alphacephei.com/vosk/models/vosk-model-small-es-0.42.zip",
+    "modelo-en.zip": "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip",
     "windows.whl": PYPI + "vosk-0.3.45-py3-none-win_amd64.whl",
     "linux.whl": PYPI + "vosk-0.3.45-py3-none-manylinux_2_12_x86_64.manylinux2010_x86_64.whl",
 }
@@ -83,11 +84,11 @@ def build_pack(platform: str, out: Path) -> None:
         shutil.copy(lib, out)
     shutil.copy(HERE / "voice_ear.gdextension", out)
     shutil.copy(HERE / "LICENCIAS.txt", out)
-    model = out / "modelo-es"
-    if not model.exists():
-        with zipfile.ZipFile(fetch("modelo-es.zip")) as z:
-            z.extractall(out)
-        (out / "vosk-model-small-es-0.42").rename(model)
+    for name in ("modelo-es", "modelo-en"):
+        if not (out / name).exists():
+            with zipfile.ZipFile(fetch(name + ".zip")) as z:
+                z.extractall(out)
+            (out / Path(URLS[name + ".zip"]).stem).rename(out / name)
 
 
 def write_zip(platform: str, out: Path) -> None:

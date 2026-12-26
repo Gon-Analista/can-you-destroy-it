@@ -3,7 +3,7 @@
 name: Carpeta de voz
 on:
   push:
-    branches: [main]
+    branches: [main, claude/project-thread-accbau]
     paths: ["tools/voice/**", "game/voice/**", ".github/workflows/voz.yml"]
   workflow_dispatch:
 permissions:
@@ -39,8 +39,10 @@ jobs:
           $TAR -xf g.zip -C "peña"
           G="$(ls peña/*console.exe)"
           "$G" --headless --path game --import > import.log 2>&1 || tail import.log
-          "$G" --headless --path game --script res://tests/smoke/voice_smoke.gd -- --wavs="$(pwd -W)/tools/voice/muestras" 2>&1 | tee voz.log
-          grep -q "el modelo carga" voz.log && grep -q "voice_smoke: OK" voz.log
+          for l in es en; do
+            "$G" --headless --path game --script res://tests/smoke/voice_smoke.gd -- --lang=$l --wavs="$(pwd -W)/tools/voice/muestras/$l" 2>&1 | tee voz.log
+            grep -q "el modelo carga" voz.log && grep -q "voice_smoke: OK" voz.log
+          done
 
   publicar:
     needs: reconocer
