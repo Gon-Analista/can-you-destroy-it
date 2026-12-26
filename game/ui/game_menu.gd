@@ -93,12 +93,6 @@ func _open() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Events.menu_opened.emit()
 	get_tree().paused = true
-	# Ya sabe dónde está el menú: el HUD deja de enseñar "ESC: MENÚ".
-	# En modo demo (no se guarda la partida) tampoco se tocan las opciones del jugador.
-	if not Settings.menu_hint_seen:
-		Settings.menu_hint_seen = true
-		if SaveSystem.enabled:
-			Settings.save_settings()
 
 
 func _close() -> void:
