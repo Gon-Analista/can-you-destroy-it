@@ -5,12 +5,12 @@ extends SceneTree
 ##   godot --headless --fixed-fps 60 --main-pack juego.zip --script <ruta>/pack_check.gd \
 ##       -- --compare=/tmp/datos.json
 ## La primera apunta lo que vale cada dato del proyecto; la segunda lo compara con el del paquete y
-## juega la primera noche del castillo: el mago llega andando a la torre por cada camino, levanta la
-## torreta con F, duerme y empieza el día 1.
+## juega la primera noche del castillo: el mago llega andando a la torre por la escalera y por el
+## adarve, levanta la torreta con F, duerme y empieza el día 1.
 
 const FREE_MOUSE: String = "res://ui/free_mouse.gd"
 const DEFENSE: String = "res://defense/defense.tscn"
-const PLOT: int = 5
+const PLOT: int = 2
 const WALK_SEC: float = 14.0
 const DAWN_SEC: int = 60
 
@@ -141,16 +141,15 @@ func _close() -> void:
 ## Los caminos hasta la torre señalada: nombre, dónde se sale y por dónde se pasa.
 func _routes() -> Array[Array]:
 	var y: float = _layout.WALK_Y
-	var west: Transform3D = _layout.wall_frame(PLOT)
-	var south: Transform3D = _layout.wall_frame(0)
-	var tower: Vector3 = _layout.corner_frame(PLOT).origin
+	var tower: Vector3 = _layout.tower_foot(PLOT)
 	var hall := Vector3(0.0, 0.2, 10.0)
-	var foot: Vector3 = west * Vector3(10.0, 0.0, -2.35)
-	var top: Vector3 = west * Vector3(0.0, y, -1.8)
+	var stair: float = _layout.STAIR_Z
+	var foot := Vector3(_layout.STAIR_X + _layout.STAIR_RUN * 0.5 + 1.2, 0.0, stair)
+	var top := Vector3(_layout.STAIR_X - _layout.STAIR_RUN * 0.5 + 1.1, y, stair)
+	var walk := Vector3(top.x, y, _layout.WALL_Z)
 	return [
-		["por la escalera", _layout.WAKE, hall, foot, top, west * Vector3(0.0, y, 0.0), tower],
-		["por la muralla", south * Vector3(0.0, y + 0.2, 0.0), tower],
-		["por el patio", _layout.WAKE, hall, tower * 0.8],
+		["por la escalera", _layout.WAKE, hall, Vector3(foot.x, 0.0, 14.0), foot, top, walk, tower],
+		["por la muralla", Vector3(-3.0, y + 0.2, _layout.WALL_Z), tower],
 	]
 
 
@@ -179,12 +178,13 @@ func _walk(route: Array) -> void:
 	_check(int(run.get(&"stone")) < stone, "%s: y cuesta piedra" % at)
 
 
-## Al último punto basta con llegar a donde sale el cartel de construir.
+## Al último punto basta con llegar a donde sale el cartel de construir, y algo dentro.
 func _near(at: Vector3, last: bool) -> bool:
-	if last:
-		return _game.get(&"sites").call(&"on_empty_plot")
 	var d: Vector3 = at - _player.global_position
-	return Vector2(d.x, d.z).length() < 0.6
+	var l: float = Vector2(d.x, d.z).length()
+	if last:
+		return l < 3.4 and _game.get(&"sites").call(&"on_empty_plot")
+	return l < 0.6
 
 
 func _press(key: Key) -> void:

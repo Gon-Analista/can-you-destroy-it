@@ -2,19 +2,17 @@ class_name Horde
 extends CritterHerd
 ## La horda del modo de defensa: el rebaño de bichos (`CritterHerd`: sus materiales, voces y
 ## reventones de caricatura) puesto a marchar contra el castillo. Aquí está el pool de `Foe`, las
-## búsquedas que usan hechizos y torretas, los golpes al escudo y al cristal, los escupitajos y el maná
-## que sueltan. Quién sale y cuándo lo decide `DayDirector`; lo que le pasa al mago cuando le pegan,
-## `MageHurt`, y sus gruñidos y pisadas, `FoeVoices`.
+## búsquedas que usan hechizos y torretas, los golpes al escudo y al cristal, los escupitajos y el
+## maná que sueltan. Quién sale y cuándo lo decide `DayDirector`; lo que le pasa al mago cuando le
+## pegan, `MageHurt`, y sus gruñidos y pisadas, `FoeVoices`.
 
 signal foe_killed(foe: Foe)
 signal foe_left(foe: Foe)
 
 const FROST: ElementDef = preload("res://data/elements/frost.tres")
 const EARTH: ElementDef = preload("res://data/elements/earth.tres")
-const FOE_POOL: int = 56
-## De dónde salen los sueltos (m del centro): el borde del bosque.
-const STRAY_R := Vector2(72.0, 84.0)
-const GLOBS: int = 10
+const FOE_POOL: int = 128
+const GLOBS: int = 18
 const GLOB_SEC: float = 0.75
 const BOULDER: PackedScene = preload("res://defense/models/engines.glb")
 const TOON: Shader = preload("res://fx/toon.gdshader")
@@ -28,6 +26,9 @@ const BOOM_SFX: AudioStream = preload("res://audio/sfx/sfx_hit_fire_02.ogg")
 ## vidas de un gelatín).
 const BOMB_TO_FOES: float = 1.6
 const SPREAD_EVERY: int = 3
+## Para no comparar a todos con todos: calles de tantos metros en las que se reparten.
+const CELL: float = 5.0
+const CELLS: int = 18
 const ROCKS: int = 4
 const ROCK_SEC: float = 1.7
 ## A qué altura del escudo dan los peñascos y el fuego.
@@ -50,7 +51,7 @@ const HEAVY: float = 2.0
 const SPIT_R: float = 1.7
 const BOULDER_SCALE: float = 1.6
 ## Cuerpos de cada especie que se dejan hechos (uno por fotograma, sin tirones): los jefes, uno.
-const BODIES_READY: int = 5
+const BODIES_READY: int = 9
 
 
 class Glob:
@@ -98,6 +99,10 @@ var castle_share: float = 0.0
 
 var _foes: Array[Foe] = []
 var _alive: Array[Foe] = []
+## Los que andan por cada calle del campo, y los jefes, que ocupan varias.
+var _cells: Array[Array] = []
+var _giants: Array[Foe] = []
+var _ash: GPUParticles3D
 var _globs: Array[Glob] = []
 var _rocks: Array[Glob] = []
 var _scraps: Array[Scrap] = []
@@ -131,7 +136,7 @@ func _ready() -> void:
 	add_to_group(&"critter_herd")
 	_rng.randomize()
 	_build_materials()
-	# Vienen a contraluz por el camino del sur: que se les vea la cara.
+	# Vienen a contraluz: que se les vea la cara.
 	body_material.set_shader_parameter("self_light", 0.52)
 	foe_material = ShaderMaterial.new()
 	foe_material.shader = SKIN
@@ -167,6 +172,8 @@ func _ready() -> void:
 		f.setup(self, i)
 		_foes.append(f)
 		_critters.append(f)
+	for i: int in CELLS:
+		_cells.append([])
 	for i: int in GLOBS:
 		_globs.append(_make_glob())
 	var stone := ShaderMaterial.new()
@@ -216,7 +223,7 @@ func _process(delta: float) -> void:
 			continue
 		if (i + _tick_i) % SPREAD_EVERY == 0 and f.is_alive():
 			f.set_spread(_push_apart(f))
-		f.tick(delta, _cam_pos, _player_pos)
+		f.tick(delta, _cam_pos, _player_pos, i + _tick_i)
 	_tick_globs(delta)
 	_tick_scraps(delta)
 
@@ -275,9 +282,20 @@ func _exit_tree() -> void:
 
 func _refresh() -> void:
 	_alive.clear()
+	_giants.clear()
+	for c: Array in _cells:
+		c.clear()
 	for f: Foe in _foes:
 		if f.is_alive():
 			_alive.append(f)
+			if f.foe.is_boss:
+				_giants.append(f)
+			else:
+				_cells[_cell(f.global_position.x)].append(f)
+
+
+static func _cell(x: float) -> int:
+	return clampi(floori(x / CELL) + CELLS / 2, 0, CELLS - 1)
 
 
 # --- Quién hay ------------------------------------------------------------------------------
@@ -337,8 +355,8 @@ func nearest(at: Vector3, radius: float) -> Foe:
 
 func start_day(day: int, plan: WavePlan) -> void:
 	execute_at = run.dream(&"execute", 0.0)
-	day_hp = cfg.foe_hp(day)
-	day_damage = pow(cfg.foe_damage_growth, float(day - 1))
+	day_hp = cfg.foe_hp(day) / cfg.crowd
+	day_damage = pow(cfg.foe_damage_growth, float(day - 1)) / cfg.crowd
 	_order_bodies(day)
 	_ward_elements = FoeWard.elements_for(cfg, day, FoeWard.owned_elements())
 	_ward_next = 0
@@ -356,28 +374,19 @@ func _free_foe() -> Foe:
 	return null
 
 
-## `group`: los que salen juntos llevan el escudo del mismo elemento (-1 = el que toque).
-func send(def: FoeDef, road: int, at_r: float = FortLayout.SPAWN_R, group: int = -1) -> Foe:
+## Sale por la calle `x` del campo. `group`: los que salen juntos llevan el escudo del mismo
+## elemento (-1 = el que toque). Los sueltos culebrean y, si ven al mago, van a por él.
+func send(
+	def: FoeDef, x: float, z: float = FortLayout.SPAWN_Z, group: int = -1, stray: bool = false
+) -> Foe:
 	var f: Foe = _free_foe()
 	if f == null:
 		return null
-	var at: Vector3 = FortLayout.road_dir(road) * at_r
-	at += FortLayout.road_side(road) * (0.0 if def.is_boss else _rng.randf_range(-2.4, 2.4))
-	f.march(def, road, maxf(1.0, day_hp * def.hp), at)
+	var hp: float = day_hp * def.hp * (cfg.crowd if def.is_boss else 1.0)
+	f.march(def, x, maxf(1.0, hp), Vector3(x, 0.0, z), stray)
 	ward_up(f, group)
 	if def.is_boss:
 		cries.play(f, FoeVoices.Kind.CALL, true)
-	return f
-
-
-## Sale suelto, de entre los árboles, mirando al castillo desde `angle`.
-func send_stray(def: FoeDef, road: int, angle: float, group: int = -1) -> Foe:
-	var f: Foe = _free_foe()
-	if f == null:
-		return null
-	var at := Vector3(sin(angle), 0.0, cos(angle)) * _rng.randf_range(STRAY_R.x, STRAY_R.y)
-	f.march(def, road, maxf(1.0, day_hp * def.hp), at, true)
-	ward_up(f, group)
 	return f
 
 
@@ -395,27 +404,38 @@ func clear(loud: bool) -> void:
 
 ## No se pisan: se apartan de los que tienen pegados.
 func _push_apart(f: Foe) -> Vector3:
+	var p: Vector3 = f.global_position
+	var out: Vector3 = _apart_from(f, _giants)
+	var c: int = _cell(p.x)
+	for i: int in range(maxi(c - 1, 0), mini(c + 1, CELLS - 1) + 1):
+		out += _apart_from(f, _cells[i])
+	if f.stray or FortLayout.gap(p) < 9.0:
+		return out.limit_length(2.5)
+	# De marcha, sobre todo hacia los lados: empujar hacia delante aceleraba a los de cabeza.
+	return Vector3(out.x, 0.0, out.z * 0.25).limit_length(2.5)
+
+
+func _apart_from(f: Foe, list: Array) -> Vector3:
 	var out := Vector3.ZERO
 	var p: Vector3 = f.global_position
-	var r: float = f.body_radius()
-	for o: Foe in _alive:
-		if o == f or o.at_the_crystal() != f.at_the_crystal() or o.flying() != f.flying():
+	var r: float = f.body_radius() + 0.1
+	for o: Foe in list:
+		var dz: float = p.z - o.global_position.z
+		var gap: float = r + o.body_radius()
+		if absf(dz) >= gap or o == f:
 			continue
-		var d := Vector3(p.x - o.global_position.x, 0.0, p.z - o.global_position.z)
-		var gap: float = r + o.body_radius() + 0.1
+		var d := Vector3(p.x - o.global_position.x, 0.0, dz)
 		var l2: float = d.length_squared()
-		if l2 >= gap * gap:
+		if l2 >= gap * gap or not o.is_alive():
+			continue
+		if o.at_the_crystal() != f.at_the_crystal() or o.flying() != f.flying():
 			continue
 		var l: float = sqrt(l2)
 		if l < 0.05:
 			d = Vector3(_rng.randf_range(-1, 1), 0.0, _rng.randf_range(-1, 1))
 			l = maxf(d.length(), 0.1)
 		out += d / l * (gap - l) * 3.0
-	if f.stray or f.at_the_crystal() or FortLayout.flat_length(p) < FoeRoute.FAN_FROM:
-		return out.limit_length(2.5)
-	# Sobre todo hacia los lados: empujar hacia delante aceleraba a los de cabeza.
-	var side: Vector3 = FortLayout.road_side(f.road)
-	return (side * out.dot(side) + out * 0.25).limit_length(2.5)
+	return out
 
 
 # --- Los golpes de los hechizos -------------------------------------------------------------
@@ -447,7 +467,7 @@ func tally(lost: float, castle: bool) -> void:
 		castle_share += lost
 	else:
 		mage_share += lost
-		GameState.reserve.refund(cfg.reserve_per_foe * lost / maxf(day_hp, 1.0))
+		GameState.reserve.refund(cfg.reserve_per_foe * lost / maxf(day_hp * cfg.crowd, 1.0))
 
 
 ## Qué parte del daño de hoy es del mago (0..1).
@@ -582,9 +602,14 @@ func on_killed(f: Foe) -> void:
 # --- Los golpes de la horda -----------------------------------------------------------------
 
 
+## Lo que pega hoy `f`: los del montón se lo reparten, los jefes no.
+func _bite(f: Foe) -> float:
+	return f.foe.damage * day_damage * (cfg.crowd if f.foe.is_boss else 1.0)
+
+
 ## `f` descarga su golpe: contra el escudo o, si ya lo ha pasado, contra el cristal.
 func strike(f: Foe, at_keep: bool) -> void:
-	var dmg: float = f.foe.damage * day_damage
+	var dmg: float = _bite(f)
 	if f.foe.attack == FoeDef.Attack.SPIT:
 		_spit(f, dmg, at_keep)
 		return
@@ -667,7 +692,7 @@ func breathe(f: Foe, at_keep: bool, first: bool) -> void:
 		return
 	_last_breath = _now
 	var share: float = BREATH_TICK / (f.foe.swing_sec * 0.58)
-	_deal(f.foe.damage * day_damage * share, at_keep, to)
+	_deal(_bite(f) * share, at_keep, to)
 	# Meterse en el chorro es mala idea.
 	var near: Vector3 = Geometry3D.get_closest_point_to_segment(_player_pos + Vector3.UP, from, to)
 	if _exposed() and near.distance_to(_player_pos + Vector3.UP) < BREATH_R:
@@ -684,14 +709,15 @@ func boss_roar(f: Foe) -> void:
 	var pal: FoeDef = cfg.foe(f.foe.minions) if f.foe.minions != &"" else null
 	if pal == null:
 		return
-	var out: float = Vector2(f.global_position.x, f.global_position.z).length()
+	var at: Vector3 = f.global_position
 	for i: int in f.foe.minion_count:
-		var m: Foe = send(pal, f.road, maxf(out + 1.5, FortLayout.DOME_R + 3.0))
+		var x: float = at.x + (float(i) - float(f.foe.minion_count - 1) * 0.5) * 2.6
+		x = clampf(x, -FortLayout.FIELD_HALF, FortLayout.FIELD_HALF)
+		var m: Foe = send(pal, x, maxf(at.z + 1.5, FortLayout.DOME_D + 4.0))
 		if m == null:
 			return
 		# No sueltan maná: así no renta dejar vivo al jefe.
 		m.spent = true
-		m.shove(FortLayout.road_side(f.road) * _rng.randf_range(-5.0, 5.0))
 		dust(m.global_position, 0.8)
 
 
@@ -705,9 +731,9 @@ func _spit(f: Foe, dmg: float, at_keep: bool) -> void:
 		if at_keep:
 			g.to = FortLayout.CRYSTAL + Vector3.UP * _rng.randf_range(-2.0, 1.5)
 		else:
-			var a: float = _rng.randf_range(-0.05, 0.05)
 			g.to = FortLayout.dome_point(
-				f.global_position.rotated(Vector3.UP, a), _rng.randf_range(1.5, 6.0)
+				f.global_position + Vector3.RIGHT * _rng.randf_range(-2.0, 2.0),
+				_rng.randf_range(1.5, 6.0)
 			)
 		g.damage = dmg
 		g.at_keep = at_keep
@@ -791,7 +817,7 @@ func _fly(g: Glob, delta: float) -> void:
 func stomp(f: Foe, power: float = 0.35) -> void:
 	var d: float = f.global_position.distance_to(_player_pos)
 	cries.step(f, d)
-	if f.foe.scale < HEAVY or d > 90.0:
+	if f.foe.scale < HEAVY or d > 90.0 or (d > 45.0 and not f.foe.is_boss):
 		return
 	dust(f.global_position + Vector3.UP * 0.2, minf(f.foe.scale * 0.6, 4.0))
 	if f.foe.is_boss and d < 60.0:
@@ -836,9 +862,52 @@ func burst(c: Critter) -> void:
 			_shake(0.1)
 
 
+## El rayo del cañón le quita `amount`; el que cae se va en ceniza de luz, sin trozos.
+func disintegrate(f: Foe, amount: float) -> void:
+	var at: Vector3 = f.center()
+	count_damage(f.vaporize(amount))
+	if f.hp > 0.0 or f.state != Critter.State.DOOMED or f.foe.is_boss:
+		return
+	_ashes(at, f.body_radius())
+	if not f.spent:
+		_pay(f, at)
+	f.hide_now()
+	Events.critter_popped.emit(at, f.def.id)
+	foe_left.emit(f)
+	popped += 1
+
+
+## Un solo emisor para todos: el rayo se lleva a decenas a la vez.
+func _ashes(at: Vector3, r: float) -> void:
+	if _ash == null:
+		_ash = HdFx.sparks(
+			900,
+			1.5,
+			0.26,
+			PackedColorArray([Color(2.4, 2.0, 3.0), Color("#b06bff"), Color("#5ad7ff")])
+		)
+		_ash.one_shot = false
+		_ash.emitting = false
+		_ash.top_level = true
+		_ash.lifetime = 1.2
+		_ash.visibility_aabb = AABB(Vector3(-60, -10, -20), Vector3(120, 60, 180))
+		(_ash.process_material as ParticleProcessMaterial).gravity = Vector3.UP * 5.0
+		add_child(_ash)
+	for i: int in clampi(roundi(10.0 * r), 8, 26):
+		var d := Vector3(_rng.randf_range(-1, 1), _rng.randf_range(-1, 1), _rng.randf_range(-1, 1))
+		var v := Vector3(d.x * 3.0, 3.0 + absf(d.y) * 6.0, d.z * 3.0 + 5.0)
+		_ash.emit_particle(
+			Transform3D(Basis.IDENTITY, at + d * r),
+			v,
+			Color.WHITE,
+			Color.WHITE,
+			GPUParticles3D.EMIT_FLAG_POSITION | GPUParticles3D.EMIT_FLAG_VELOCITY
+		)
+
+
 ## El maná del día se reparte por lo que pesa cada uno; los picos pasan al siguiente.
 func _pay(f: Foe, at: Vector3) -> void:
-	var worth: float = f.foe.weight * mana_per_weight * run.dream(&"mana") + _mana_rest
+	var worth: float = f.foe.weight * f.bounty * mana_per_weight * run.dream(&"mana") + _mana_rest
 	var whole: int = floori(worth)
 	_mana_rest = worth - float(whole)
 	if whole > 0:
@@ -850,16 +919,17 @@ func _count_pop(_def: CritterDef) -> void:
 	popped += 1
 
 
-## La bomba: al escudo o al cristal si llegó; a los suyos, siempre (reventarla lejos es media oleada).
+## La bomba: al escudo o al cristal si llegó; a los suyos, siempre (reventarla lejos es media
+## oleada).
 func _explode(f: Foe, at: Vector3) -> void:
 	_hd.play(at, Vector3.UP, _tier(SPARK, 7), false, true, 1.3, ImpactStyle.FIRE)
 	_fx.play(at, Vector3.UP, _tier(SPARK, 7), false, 1.4)
 	AudioDirector.play_sfx(BOOM_SFX, -4.0, _rng.randf_range(0.8, 0.95))
 	_shake(0.25)
 	var at_keep: bool = f.at_the_crystal()
-	var gap: float = FortLayout.flat_length(f.global_position) - FortLayout.DOME_R
+	var gap: float = FortLayout.gap(f.global_position)
 	if at_keep or (fort.shield_up() and gap > 0.0 and gap < f.foe.blast_radius + 1.0):
-		_deal(f.foe.damage * day_damage * (1.0 if f.spent else 0.5), at_keep, at)
+		_deal(_bite(f) * (1.0 if f.spent else 0.5), at_keep, at)
 	for o: Foe in foes_near(at, f.foe.blast_radius):
 		var got: int = o.hurt(
 			day_hp * BOMB_TO_FOES, Critter.Flavor.FIRE, &"spark", true, o.center() - at, f.by_castle
@@ -886,7 +956,7 @@ func warm_up(at: Vector3) -> void:
 	var f: Foe = _free_foe()
 	if f == null:
 		return
-	f.march(cfg.foes[0], 0, 1.0, Vector3(at.x, 0.0, at.z))
+	f.march(cfg.foes[0], at.x, 1.0, Vector3(at.x, 0.0, at.z))
 	f.state = Critter.State.STARTLED
 	gore.warm_up(at, f)
 	_fx.play(at, Vector3.UP, _tier(SPARK, 1), false)

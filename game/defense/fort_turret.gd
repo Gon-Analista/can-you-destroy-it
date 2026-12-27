@@ -52,8 +52,7 @@ var _new_ring: int = 0
 func setup(p_fort: Fortress, i: int) -> void:
 	fort = p_fort
 	index = i
-	transform = FortLayout.corner_frame(i)
-	position.y = FortLayout.WALK_Y
+	position = FortLayout.tower_top(i)
 	_look = PI
 	_plot = ModelKit.add(self, Fortress.ENGINES, &"Plot", fort.toon)
 	_base = ModelKit.add(self, Fortress.ENGINES, &"Base", fort.toon)

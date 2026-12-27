@@ -2,6 +2,56 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-27 · La defensa, con un solo frente, campana y cañón desintegrador
+
+**Qué cambia** (pedido del equipo: "que sea como una base, defender de una sola línea y que lo demás esté tapado, pero la línea debe ser
+más ancha y que tenga torres más altas; que vengan siempre de enfrente pero salgan un montón; una campana mágica para llamar o acumular
+hordas disparándole; que por el día también se pueda construir; y un cañón desintegrador que se use una vez por ronda, se mejore y tarde
+en cargarse, con kick e impact frames").
+
+- **El castillo cierra un desfiladero**: una muralla recta de 80 m entre dos acantilados, con seis torres de 13 a 19 m, foso y baluarte. Por
+  detrás y por los lados sólo hay roca.
+- **La horda viene siempre de frente**, por tres portales, en filas, cuñas, columnas y enjambres. Son 2,4 veces más, y se reparten la vida y los
+  golpes. Sin escudo ya no buscan la puerta: saltan la muralla y suben a por el cristal.
+- **La campana**: cada hechizo que le des llama a una oleada más. Se acumulan y a los tres segundos de la última campanada salen todas
+  juntas. Los llamados dejan más maná (un 20 % por oleada) y cada oleada llamada da una piedra más.
+- **De día se construye**: torres, escudo, cristal, runas y cañón, con la horda encima. La piedra va cayendo según la derribas. Mejorar no
+  cura lo que ya estaba roto.
+- **El cañón desintegrador**: F para subirse, 4,4 segundos de carga, silencio, fotogramas de tinta, retroceso y un rayo que se barre
+  con la mirada y deshace a quien pilla. A los jefes les quita como mucho una parte de su vida. Un disparo al día; bajarse antes de que
+  dispare no lo gasta. Cuatro mejoras: más ancho, más largo y más daño a los jefes.
+- **El mapa de la esquina** ahora es el desfiladero: portales arriba y castillo abajo.
+- **Partidas guardadas**: se conservan. La tercera runa y el cañón empiezan sin mejorar.
+
+![El frente](docs/capturas/defensa_frente.jpg)
+![El tropel y la campana, desde la muralla](docs/capturas/defensa_tropel.jpg)
+![Tres oleadas llamadas](docs/capturas/defensa_campana.jpg)
+![El cañón cargando](docs/capturas/defensa_canon_carga.jpg)
+![El disparo](docs/capturas/defensa_canon_tinta.jpg)
+![El rayo](docs/capturas/defensa_canon_rayo.jpg)
+
+**Cómo se probó:** las 57 pruebas del proyecto, con una nueva, `defense_castle` (nadie atraviesa el escudo ni la roca, un hechizo de verdad hace sonar
+la campana, las oleadas se acumulan, construir de día no cura, el cañón deshace el pasillo una vez al día y se puede cancelar). El juego
+exportado, con `pack_check`. Un bot ganó los quince días a ritmo normal; con tres veces menos daño cayó el día 12. Después se
+suavizaron los tres primeros días. 120 enemigos a la vez cuestan 2,8 ms de guion por fotograma.
+
+**Pendiente:** que lo juegue una persona, y medir los FPS en un equipo con gráfica.
+
+## 2026-12-27 · Iconos pintados
+
+**Qué cambia** (pedido del equipo: "los encuentro muy feos, usa SpriteCook para hacer los iconos").
+
+- **Todos los iconos, pintados a mano**: elementos, Artes, mejoras del Grimorio, runas, dones, sueños, rangos, recursos, ratón y
+  micrófono. El estilo lo eligió el equipo entre tres y es el mismo que en «Are u a wizard?».
+- **El mago del marcador tiene cara**: barba, sombrero y túnica distintos en cada rango, y los ojos se le encienden al cargar.
+- Los oscuros se aclaran y todos llevan un filo de tinta, para que se lean en pequeño.
+
+![Los iconos pintados](docs/capturas/iconos_pintados.jpg)
+
+**Cómo se probó:** capturas en el juego (HUD, runas, Espejo, Altar), `icons_smoke` y las pruebas de las pantallas tocadas, y el
+paquete exportado con `pack_check`.
+**Pendiente:** las caras de los bichos siguen saliendo de sus modelos 3D.
+
 ## 2026-12-26 · El castillo tiene un cristal que defender y un escudo que lo cubre entero
 
 **Qué cambia** (pedido del equipo: "que el mapa también no sea tan feo y que el escudo mágico cubra todo el castillo, no solo las

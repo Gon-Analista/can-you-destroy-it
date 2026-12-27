@@ -1,9 +1,8 @@
 """El castillo del modo de defensa   (python tools/blender/fortress.py)
--> game/defense/models/fortress.glb (murallas, torres de esquina, torre del homenaje, escaleras...)
+-> game/defense/models/fortress.glb (la torre del homenaje con su alcoba)
 -> game/defense/models/engines.glb  (peana y cabezas de las torretas, cama y estandartes)
 
-Cada paño de muralla nace centrado en el origen con la cara de fuera hacia +Z; el juego los
-reparte en hexágono (`defense/fortress.gd`, con las mismas medidas que las de aquí abajo).
+La muralla y las torres del frente están en `bulwark.py`, que toma de aquí los sillares y la escalera.
 """
 
 import math
@@ -16,13 +15,7 @@ from land import (
 )
 from sanctum import GOLD_L, moon, polar
 
-APOTHEM = 24.0
-SIDE = 2 * APOTHEM * math.tan(math.pi / 6)
-TOWER_R = 3.6
-HALF = SIDE / 2 - TOWER_R * 0.75  # medio paño visible (el resto, dentro de la torre)
-WALK = 5.0  # altura del adarve
-FRONT, BACK = 1.3, -1.3  # caras de la muralla
-GATE_W, GATE_H = 6.0, 3.9
+KEEP_H = 18.0  # la azotea
 PLUM, PLUM_D = rgb("#6b4fb0"), rgb("#46307f")
 ICE, ICE_L = rgb("#8fdcff"), rgb("#e2fbff")
 EMBER, EMBER_L = rgb("#ff8a2a"), rgb("#ffd36a")
@@ -39,135 +32,13 @@ def ashlars(rng, x0, x1, y0, y1, z, step=1.0, k=0.16):
     return out
 
 
-def rampart(rng, x0, x1, inner=True):
-    """Muralla lisa entre `x0` y `x1`: zócalo, cuerpo, matacanes, adarve de losas y almenas."""
-    w, m = x1 - x0, (x0 + x1) / 2
-    d = FRONT - BACK
-    n = max(2, int(w / 1.6))
-    p = [
-        courses(slab((m, (WALK - 0.3) / 2, 0), (w, WALK - 0.3, d - 0.3), STONE_1, n, 6, 2, 0.05, rng), rng, 0.06, 0.8),
-        box((m, 0.45, 0), (w, 1.1, d + 0.3), STONE_2, 0.12),
-        box((m, WALK - 0.55, FRONT + 0.1), (w, 0.35, 0.5), STONE_2, 0.06),
-    ]
-    k = max(2, int(w / 1.5))
-    for i in range(k):
-        x = x0 + w * (i + 0.5) / k
-        p.append(box((x, WALK - 0.95, FRONT + 0.12), (0.42, 0.5, 0.42), STONE_2, 0.05, top=(1.0, 1.5)))
-    # Adarve de losas.
-    k = max(2, int(w / 1.3))
-    for i in range(k):
-        x = x0 + w * (i + 0.5) / k
-        for z, dz in ((-0.62, 1.3), (0.68, 1.26)):
-            p.append(box((x, WALK - 0.13, z), (w / k - 0.05, 0.28, dz), vary(rng, STONE_2, 0.06), 0.03))
-    # Antepecho y almenas, bajas: desde el adarve hay que ver el camino por encima.
-    p.append(box((m, WALK - 0.1, FRONT + 0.12), (w, 0.6, 0.42), STONE_1, 0.05))
-    k = max(1, round(w / 1.9))
-    for i in range(k):
-        x = x0 + w * (i + 0.5) / k
-        p.append(box((x, WALK + 0.41, FRONT + 0.12), (1.05, 0.5, 0.46), vary(rng, STONE_1, 0.04), 0.07))
-        p.append(box((x, WALK + 0.7, FRONT + 0.12), (1.17, 0.14, 0.58), SLATE_BL, 0.04))
-    p += ashlars(rng, x0, x1, 1.0, WALK - 1.2, FRONT - 0.12)
-    if inner:
-        p += ashlars(rng, x0, x1, 1.0, WALK - 1.0, BACK + 0.12)
-    return p
-
-
-def wall_solid(root, rng):
-    p = rampart(rng, -HALF, HALF)
-    for s in (-1, 0, 1):
-        # Contrafuertes con tejadillo, para que el paño tenga ritmo.
-        x = s * 6.6
-        p.append(box((x, 1.7, FRONT + 0.35), (1.3, 3.4, 0.9), STONE_2, 0.08, top=(0.86, 0.7)))
-        p.append(box((x, 3.5, FRONT + 0.25), (1.35, 0.25, 0.8), SLATE_B, 0.05))
-    for s in (-1, 1):
-        p.append(rod((s * 3.3 - 0.9, 4.0, FRONT + 0.35), (s * 3.3 + 0.9, 4.0, FRONT + 0.35), 0.07, GOLD, 6, gloss=GOLD_GLOSS))
-        p.append(place(cloth(1.5, 2.7, PLUM, 0.05, -0.5), (s * 3.3, 3.95, FRONT + 0.4)))
-        p.append(moon(0.34, 0.07, GOLD_L, (s * 3.3, 2.95, FRONT + 0.5), gloss=0.4))
-    put("WallSolid", join(p), root, reach=0.9, strength=0.5, ground=0.0)
-
-
-def wall_gate(root, rng):
-    g = GATE_W / 2
-    p = rampart(rng, -HALF, -g - 0.6) + rampart(rng, g + 0.6, HALF)
-    d = FRONT - BACK
-    # Jambas, arco de dovelas y lo que hay encima.
-    for s in (-1, 1):
-        p.append(box((s * (g + 0.35), 1.5, 0), (0.75, 3.0, d + 0.5), STONE_2, 0.08))
-    n = 11
-    for k in range(n):
-        a0, a1 = math.pi * k / n, math.pi * (k + 1) / n
-        q = []
-        for r in (1.0, 1.24):
-            for a in (a0 + 0.012, a1 - 0.012):
-                q.append((math.cos(a) * g * r, 2.0 + math.sin(a) * (GATE_H - 2.0) * (r + 0.05 * (r > 1))))
-        quad = [q[0], q[2], q[3], q[1]]
-        p.append(extrude(quad, d + 0.56, vary(rng, GOLD if k == n // 2 else STONE_2, 0.05), gloss=0.5 if k == n // 2 else 0.0))
-    # Relleno sobre el arco hasta el adarve.
-    arc = [(math.cos(a) * g * 1.1, 2.0 + math.sin(a) * (GATE_H - 2.0) * 1.1) for a in np.linspace(0, math.pi, 15)]
-    p.append(extrude([(g + 0.7, 2.0), (g + 0.7, WALK - 0.27), (-g - 0.7, WALK - 0.27), (-g - 0.7, 2.0)] + arc[::-1], d - 0.1, STONE_1))
-    k = 6
-    for i in range(k):
-        x = -g - 0.6 + (GATE_W + 1.2) * (i + 0.5) / k
-        for z, dz in ((-0.62, 1.3), (0.68, 1.26)):
-            p.append(box((x, WALK - 0.13, z), ((GATE_W + 1.2) / k - 0.05, 0.28, dz), vary(rng, STONE_2, 0.06), 0.03))
-    p.append(box((0, WALK - 0.1, FRONT + 0.12), (GATE_W + 1.2, 0.6, 0.42), STONE_1, 0.05))
-    # Sólo a los lados: el hueco del medio es para asomarse a lo que golpea la barrera.
-    for x in (-2.75, 2.75):
-        p.append(box((x, WALK + 0.41, FRONT + 0.12), (1.0, 0.5, 0.46), STONE_1, 0.07))
-        p.append(box((x, WALK + 0.7, FRONT + 0.12), (1.12, 0.14, 0.58), SLATE_BL, 0.04))
-    # Escudo de la luna sobre la clave.
-    p.append(lathe([(0.0, 0.0), (0.6, 0.02), (0.67, 0.12), (0.56, 0.22), (0.0, 0.26)], 18, PLUM, (0, WALK - 0.6, FRONT + 0.2), Z, gloss=0.3))
-    p.append(hoop(0.63, 0.08, GOLD, (0, WALK - 0.6, FRONT + 0.32), Z, 20, 6, GOLD_GLOSS))
-    p.append(moon(0.4, 0.1, GOLD_L, (0, WALK - 0.6, FRONT + 0.47), gloss=0.5))
-    # Torreones que flanquean la puerta, por fuera.
-    for s in (-1, 1):
-        x = s * (g + 1.75)
-        at = (x, 0, FRONT + 0.1)
-        p.append(lathe([(1.38, 0), (1.36, 0.8), (1.2, 1.1), (1.15, 5.6), (1.38, 6.0), (1.38, 6.9)], 14, np.array([STONE_2, STONE_2, STONE_1, STONE_2, STONE_1]), at, angle=40))
-        p += [place(b, at) for b in battlement_ring(1.42, 6.85, 7, STONE_1, 0.3, 0.5)]
-        roof = [(1.55, 7.0), (0.95, 8.3), (0.42, 9.5), (0.05, 10.9)]
-        p.append(lathe(roof, 14, np.array([SLATE_B, SLATE_BL, SLATE_B]), at, angle=30))
-        p.append(lathe([(0.08, 10.7), (0.16, 10.95), (0.04, 11.5)], 7, GOLD, at, gloss=GOLD_GLOSS))
-        p += arch_window(np.array(at) + Z * 1.08 + Y * 3.4, Z, 0.5, 1.15, WINDOW)
-    put("WallGate", join(p), root, reach=0.9, strength=0.5, ground=0.0)
-
-
-def corner_tower(root, rng):
-    r = TOWER_R
-    p = [
-        courses(lathe([(r * 1.1, -0.3), (r * 1.08, 0.9), (r, 1.3), (r * 0.98, WALK - 1.0), (r * 1.06, WALK - 0.7), (r * 1.06, WALK - 0.02)], 22, np.array([STONE_2, STONE_2, STONE_1, STONE_2, STONE_1]), angle=40), rng, 0.05, 0.8),
-        lathe([(r * 1.02, WALK - 0.1), (r * 1.02, WALK)], 22, STONE_2, angle=30),
-        lathe([(2.2, WALK - 0.02), (2.2, WALK + 0.03), (1.95, WALK + 0.03), (1.95, WALK - 0.02)], 22, PLUM, angle=30, gloss=0.2),
-    ]
-    # Antepecho sólo por fuera (+Z): por detrás entra el adarve de los dos paños.
-    n = 13
-    for k in range(n):
-        a = math.radians(-12 + 204 * (k + 0.5) / n)
-        w = math.radians(204 / n)
-        p.append(_arc_block(r, a, w, WALK - 0.4, WALK + 0.2, STONE_1))
-        if k % 2 == 0:
-            p.append(_arc_block(r, a, w * 0.9, WALK + 0.18, WALK + 0.65, STONE_1))
-            p.append(_arc_block(r + 0.02, a, w, WALK + 0.63, WALK + 0.76, SLATE_BL))
-    for k in range(3):
-        a = math.radians(35 + 55 * k)
-        d = np.array([math.cos(a), 0, math.sin(a)])
-        p += arch_window(d * r * 0.97 + Y * 2.1, d, 0.6, 1.4, WINDOW if k == 1 else rgb("#2f2a4a"))
-    put("CornerTower", join(p), root, reach=0.9, strength=0.5, ground=0.0)
-
-
-def _arc_block(r, a, w, y0, y1, c):
-    m = r * 1.05
-    d = np.array([math.cos(a), 0, math.sin(a)])
-    return box(d * m + Y * ((y0 + y1) / 2), (w * m * 1.03, y1 - y0, 0.4), c, 0.04, heading(d))
-
-
-def stairs(root, rng):
-    """Escalera pegada por dentro a la muralla: sube hacia +X hasta el adarve."""
-    n, run, w = 14, 8.4, 2.0
+def stairs(root, rng, walk, run, n):
+    """Escalera pegada por dentro a la muralla: sube hacia +X hasta el adarve, a `walk` m."""
+    w = 2.0
     p = []
     for k in range(n):
         x = -run / 2 + run * (k + 0.5) / n
-        h = WALK * (k + 1) / n
+        h = walk * (k + 1) / n
         p.append(box((x, h / 2, 0), (run / n + 0.02, h, w), vary(rng, STONE_1, 0.04), 0.02))
         p.append(box((x - 0.03, h - 0.05, 0), (run / n + 0.08, 0.12, w + 0.1), STONE_2, 0.02))
     g = join(p)
@@ -177,7 +48,7 @@ def stairs(root, rng):
 
 def keep(root, rng):
     """Torre del homenaje: 14 x 14, con la alcoba del mago abierta a +Z en un gran arco."""
-    h, hw, hall_w, hall_d, hall_h, zf = 13.0, 7.0, 9.0, 8.0, 4.6, 7.0
+    h, hw, hall_w, hall_d, hall_h, zf = KEEP_H, 7.0, 9.0, 8.0, 4.6, 7.0
     p = []
     wall = lambda c, s, nx, ny, nz: courses(slab(c, s, STONE_1, nx, ny, nz, 0.05, rng), rng, 0.05, 0.9)  # noqa: E731
     # Tres lados macizos, el piso de encima y la fachada con el hueco de la alcoba.
@@ -185,7 +56,7 @@ def keep(root, rng):
     for s in (-1, 1):
         p.append(wall((s * (hw - side / 2), hall_h / 2, 0), (side, hall_h, 2 * hw), 2, 5, 8))
     p.append(wall((0, hall_h / 2, (zf - hall_d - hw) / 2), (hall_w, hall_h, 2 * hw - hall_d), 6, 5, 4))
-    p.append(wall((0, (h + hall_h) / 2, 0), (2 * hw, h - hall_h, 2 * hw), 8, 7, 8))
+    p.append(wall((0, (h + hall_h) / 2, 0), (2 * hw, h - hall_h, 2 * hw), 8, 10, 8))
     p.append(box((0, 0.5, -hw - 0.1), (2 * hw + 0.5, 1.2, 0.5), STONE_2, 0.1))
     for s in (-1, 1):
         p.append(box((s * (hw + 0.1), 0.5, 0), (0.5, 1.2, 2 * hw + 0.4), STONE_2, 0.1))
@@ -209,7 +80,7 @@ def keep(root, rng):
     arc = [(math.cos(a) * a_w, 3.0 + math.sin(a) * 1.55) for a in np.linspace(0, math.pi, 15)]
     p.append(extrude([(a_w, 3.0), (a_w, hall_h + 0.05), (-a_w, hall_h + 0.05), (-a_w, 3.0)] + arc[::-1][1:-1], 0.5, STONE_1, (0, 0, zf - 0.25)))
     # Cornisas, ventanas y el gran rosetón de la luna.
-    for y in (5.4, h - 1.1):
+    for y in (5.4, 11.6, h - 1.1):
         p.append(box((0, y, 0), (2 * hw + 0.4, 0.4, 2 * hw + 0.4), STONE_2, 0.06))
     for d in (Z, -Z, X, -X):
         s = np.cross(Y, d)
@@ -217,6 +88,13 @@ def keep(root, rng):
             p += arch_window(d * hw + s * k * 3.6 + Y * 7.0, d, 1.0, 2.6, WINDOW)
         if d is not Z:
             p += arch_window(d * hw + Y * 7.0, d, 1.0, 2.6, WINDOW)
+        # Un piso más, con contrafuertes de aguja: la torre manda sobre la muralla.
+        for k in (-1, 0, 1):
+            p += arch_window(d * hw + s * k * 2.6 + Y * 12.6, d, 0.95, 2.9, WINDOW)
+        for k in (-1, 1):
+            at = d * (hw + 0.45) + s * k * 5.0
+            p.append(box(at + Y * (h * 0.36), (0.9, h * 0.72, 1.1), STONE_2, 0.08, heading(d), top=(0.85, 0.7)))
+            p.append(lathe([(0.5, 0), (0.62, 0.2), (0.3, 1.4), (0.03, 3.0)], 4, np.array([STONE_2, SLATE_B, SLATE_BL]), at + Y * (h * 0.72), angle=30, phase=math.pi / 4))
     p.append(lathe([(0, 0), (1.7, 0.02), (1.8, 0.2), (1.55, 0.3), (0, 0.34)], 24, PLUM, (0, 8.6, hw), Z, gloss=0.3))
     p.append(hoop(1.72, 0.16, GOLD, (0, 8.6, hw + 0.25), Z, 28, 6, GOLD_GLOSS))
     p.append(moon(1.1, 0.2, GOLD_L, (0, 8.6, hw + 0.45), gloss=0.5))
@@ -228,7 +106,7 @@ def keep(root, rng):
             p.append(box(d * (hw + 0.05) + s * k * 1.7 + Y * (h + 0.4), (1.0, 1.1, 0.5), STONE_1, 0.07, heading(d)))
     for sx in (-1, 1):
         for sz in (-1, 1):
-            p += tower(rng, (sx * hw, 0, sz * hw), 15.5 if sz > 0 else 18.0, 2.1, SLATE_B if sx * sz > 0 else PLUM, 14)
+            p += tower(rng, (sx * hw, 0, sz * hw), h + 3.0 if sz > 0 else h + 9.0, 2.1, SLATE_B if sx * sz > 0 else PLUM, 14)
     # Azotea abierta: aquí va el cristal (`grounds.py heart`). Losas en damero y un cerco de oro.
     p.append(box((0, h + 0.0, 0), (2 * hw - 0.6, 0.12, 2 * hw - 0.6), STONE_2, 0.02))
     k = 9
@@ -364,10 +242,6 @@ def _shard(at, d, h, r, c):
 
 def fortress(root):
     rng = np.random.default_rng(11)
-    wall_solid(root, rng)
-    wall_gate(root, rng)
-    corner_tower(root, rng)
-    stairs(root, rng)
     keep(root, rng)
 
 

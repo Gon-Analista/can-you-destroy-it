@@ -1,10 +1,10 @@
 class_name DefenseHud
 extends Control
 ## El marcador del modo de defensa: arriba en el centro el día, la oleada y el aguante del escudo y
-## del cristal; arriba a la derecha el plano del castillo (escudo, horda y mago: con bichos por todas partes hay
-## que saber de un vistazo dónde arde); abajo a la derecha la piedra, encima del maná. De noche, el
-## parte de mañana: qué viene. También los avisos grandes,
-## las etiquetas de precio sobre los solares y el fundido a negro al dormir.
+## del cristal; arriba a la derecha el plano del desfiladero (los portales arriba, el castillo
+## abajo, y la horda y el mago en medio); abajo a la derecha la piedra, encima del maná. De noche,
+## el parte de mañana: qué viene. También los avisos grandes, las etiquetas de precio sobre los
+## solares y el fundido a negro al dormir.
 
 ## Lado de la cara de un bicho en el censo y del retrato del que se estrena.
 const FACE: float = 28.0
@@ -17,8 +17,7 @@ const C_STONE := Color("#c9b79a")
 const C_RED := Color("#ff5a5a")
 const C_GREEN := Color("#7ee05a")
 const C_NIGHT := Color("#c7b6ff")
-const MAP_C := Vector2(590, 50)
-const MAP_R: float = 40.0
+const MAP := Rect2(570, 9, 60, 88)
 ## El parte de la noche: bichos por fila, ancho de cada uno y alto de la fila.
 const CENSUS_ROW: int = 7
 const CENSUS_W: float = 52.0
@@ -27,9 +26,9 @@ const CENSUS_H: float = 25.0
 const WARD_ICON: float = 18.0
 ## Altura del cartel de la lección.
 const LESSON_Y: float = 66.0
-## Metros por píxel del plano fuera de la muralla, y lo que ocupa ésta (px).
-const MAP_M: float = 2.75
-const MAP_WALL: float = 13.0
+## Metros por píxel del plano, a lo ancho y a lo largo.
+const MAP_M := Vector2(1.36, 1.6)
+const C_ROCK := Color("#6d6796")
 const C_GRASS := Color("#2f7d49")
 const C_GRASS_L := Color("#3d9455")
 const C_WATER := Color("#3f8fd8")
@@ -87,6 +86,9 @@ var _big_t: float = 0.0
 var _big_len: float = 1.0
 var _t: float = 0.0
 var _vignette: float = 0.0
+## Oleadas llamadas que esperan para salir juntas, y el brinco de su cartel.
+var _stack: int = 0
+var _stack_pop: float = 0.0
 
 
 func _ready() -> void:
@@ -165,6 +167,12 @@ func gained_stone(n: int) -> void:
 		_gain_t = 2.6
 
 
+## Una campanada: `stack` oleadas esperan ya (0 = acaban de salir).
+func toll(stack: int) -> void:
+	_stack = stack
+	_stack_pop = 1.0
+
+
 func hurt_flash() -> void:
 	_vignette = 1.0
 
@@ -180,6 +188,9 @@ func _process(delta: float) -> void:
 	_dome_lag = maxf(fort.shield.ratio(), _dome_lag - delta * 0.25)
 	_keep_flash = maxf(0.0, _keep_flash - delta * 3.0)
 	_vignette = maxf(0.0, _vignette - delta * 1.5)
+	_stack_pop = maxf(0.0, _stack_pop - delta * 3.0)
+	if not director.running:
+		_stack = 0
 	_keep_lag = maxf(fort.keep_ratio(), _keep_lag - delta * 0.25)
 	_shown_stone = lerpf(_shown_stone, float(run.stone), 1.0 - exp(-delta * 10.0))
 	_stone.text = str(roundi(_shown_stone))
@@ -220,7 +231,13 @@ func _tick_titles() -> void:
 	_day.add_theme_color_override(&"font_color", C_GOLD)
 	var n: int = director.plan.waves.size() if director.plan else 0
 	var left: float = director.countdown()
-	if director.wave < 0:
+	if _stack > 0:
+		_sub.text = (
+			tr("OLEADAS LLAMADAS: %d  ·  OTRA CAMPANADA SUMA MÁS") % _stack
+			if director.left() > 0
+			else tr("OLEADAS LLAMADAS: %d  ·  NO QUEDAN MÁS") % _stack
+		)
+	elif director.wave < 0:
 		_sub.text = tr("LA HORDA LLEGA EN %d") % ceili(maxf(left, 0.0))
 	elif left > 0.0 and left <= 9.0:
 		_sub.text = (
@@ -323,7 +340,10 @@ func _draw() -> void:
 		_draw_wards()
 		_draw_map()
 		GameIcons.draw(self, &"stone", Vector2(628.0 - _stone_width() - 23.0, 315.0), 19.0)
-		_draw_arrows()
+		if not fort.cannon.busy():
+			_draw_arrows()
+		_draw_stack()
+		_draw_cannon()
 	if _big_t > 0.0 and black < 1.0:
 		var a: float = _big.modulate.a * 0.45
 		draw_rect(Rect2(0, 88, 640, 36 if _big_sub.text == "" else 58), Color(C_BG, a))
@@ -378,6 +398,8 @@ func _draw_keep_bar() -> void:
 		var c: Color = C_GOLD if on else Color("#5a4a9a")
 		if i == director.wave and fmod(_t, 0.8) < 0.4:
 			c = Color.WHITE
+		elif i > director.wave and i <= director.wave + _stack:
+			c = HordeBell.C_ANGRY.lerp(Color.WHITE, _stack_pop)
 		draw_rect(Rect2(at - Vector2(3, 2), Vector2(6, 4)).grow(1), C_BG)
 		draw_rect(Rect2(at - Vector2(3, 2), Vector2(6, 4)), c)
 
@@ -439,100 +461,117 @@ func _draw_portrait() -> void:
 	GameIcons.draw_fitted(self, portrait, at, PORTRAIT, Color(1, 1, 1, _big.modulate.a))
 
 
-## Del mundo al plano: por dentro de la muralla a escala; por fuera, los caminos más apretados. El
-## sur (donde mira la alcoba) queda abajo.
-func _on_map(p: Vector3) -> Vector2:
-	var v := Vector2(p.x, p.z)
-	return MAP_C + v.normalized() * minf(_map_r(v.length()), MAP_R)
+## Del mundo al plano: el campo arriba y el castillo abajo, como se ve desde la muralla.
+static func _on_map(p: Vector3) -> Vector2:
+	var at := Vector2(
+		MAP.get_center().x - p.x / MAP_M.x,
+		MAP.end.y - (p.z - FortLayout.CLIFF_BACK - 1.0) / MAP_M.y
+	)
+	return at.clamp(MAP.position + Vector2.ONE * 2.0, MAP.end - Vector2.ONE * 2.0)
 
 
-static func _map_r(l: float) -> float:
-	if l > FortLayout.APOTHEM:
-		return MAP_WALL + (l - FortLayout.APOTHEM) / MAP_M
-	return l / FortLayout.APOTHEM * MAP_WALL
-
-
-## El plano, pintado como un mapa: pradera con su marco de oro, el foso, el castillo y el escudo.
+## El plano: pradera entre dos paredes de roca, con los portales al fondo, el foso y el castillo.
 func _draw_map() -> void:
-	draw_circle(MAP_C, MAP_R + 5.0, C_BG)
-	draw_circle(MAP_C, MAP_R + 3.0, C_GOLD.darkened(0.12))
-	draw_circle(MAP_C, MAP_R + 2.0, Color("#7a5a34"))
-	draw_circle(MAP_C, MAP_R + 1.0, C_GRASS)
-	for k: int in 9:
-		var a: float = float(k) * 2.4
-		var r: float = 24.0 + fmod(float(k) * 7.3, 13.0)
-		draw_circle((MAP_C + Vector2(cos(a), sin(a)) * r).round(), 3.0, C_GRASS_L)
-	for r: int in FortLayout.GATES:
-		var d: Vector3 = FortLayout.road_dir(r)
-		var col: Color = C_PAVE if run.road_open(r) else C_PAVE.darkened(0.45)
-		draw_line(_on_map(d * 20.0), _on_map(d * 98.0), col.darkened(0.45), 5.0)
-		draw_line(_on_map(d * 20.0), _on_map(d * 98.0), col, 3.0)
+	draw_rect(MAP.grow(5), C_BG)
+	draw_rect(MAP.grow(4), C_GOLD.darkened(0.12))
+	draw_rect(MAP.grow(3), Color("#7a5a34"))
+	draw_rect(MAP.grow(2), C_ROCK)
+	draw_rect(MAP, C_GRASS)
+	for k: int in 11:
+		var at := Vector2(fmod(float(k) * 23.7, 50.0) + 5.0, fmod(float(k) * 17.3, 46.0) + 8.0)
+		draw_circle((MAP.position + at).round(), 2.5, C_GRASS_L)
+	# La roca, a dientes.
+	for k: int in 11:
+		var y: float = MAP.position.y + 8.0 * float(k)
+		var w: float = 2.0 + 1.5 * float(k % 3)
+		draw_rect(Rect2(MAP.position.x, y, w, 8), C_ROCK)
+		draw_rect(Rect2(MAP.end.x - 5.0 + w, y, 5.0 - w, 8), C_ROCK)
+	for s: int in FortLayout.SECTORS:
+		var x: float = FortLayout.SECTOR_X[s]
+		var from: Vector2 = _on_map(Vector3(x, 0.0, FortLayout.SPAWN_Z))
+		var mid: Vector2 = _on_map(Vector3(x * 0.72, 0.0, 74.0))
+		draw_line(from, mid, C_PAVE.darkened(0.3), 2.0)
+		draw_line(mid, _on_map(Vector3(x * 0.3, 0.0, 40.0)), C_PAVE.darkened(0.3), 2.0)
+		draw_circle(from, 4.0, C_BG)
+		draw_circle(from, 3.0, Color("#c04bff"))
 	_draw_map_castle()
-	for r: int in FortLayout.GATES:
-		if run.trap_levels[r] > 0:
-			draw_circle(_on_map(FortLayout.trap_at(r)), 2.0, FortTrap.COLORS[0])
+	for s: int in FortLayout.SECTORS:
+		if run.trap_levels[s] > 0:
+			draw_circle(_on_map(FortLayout.trap_at(s)), 2.0, FortTrap.COLORS[0])
+	var bell: Vector2 = _on_map(FortLayout.BELL)
+	draw_circle(bell, 2.5, C_BG)
+	draw_circle(bell, 1.5, HordeBell.C_ANGRY if _stack > 0 else C_GOLD)
 	for f: Foe in horde.standing():
 		var at: Vector2 = _on_map(f.global_position).round()
-		var s: float = 6.0 if f.foe.is_boss else (4.0 if f.foe.weight >= 2.0 else 3.0)
-		draw_rect(Rect2(at - Vector2(s, s) * 0.5, Vector2(s, s)).grow(0.5), C_BG)
-		draw_rect(Rect2(at - Vector2(s, s) * 0.5, Vector2(s, s)).grow(-0.5), f.foe.icon_color)
-	if player:
-		var at: Vector2 = _on_map(player.global_position)
-		var fwd := Vector2(-sin(player.rotation.y), -cos(player.rotation.y))
-		var side := Vector2(-fwd.y, fwd.x)
-		for grow: float in [1.5, 0.0]:
-			var tip: Vector2 = at + fwd * (5.0 + grow)
-			var tail: Vector2 = at - fwd * (3.0 + grow)
-			draw_colored_polygon(
-				PackedVector2Array([tip, tail + side * (3.0 + grow), tail - side * (3.0 + grow)]),
-				C_BG if grow > 0.0 else Color.WHITE
+		if f.foe.is_boss:
+			draw_rect(Rect2(at - Vector2(3, 3), Vector2(6, 6)), C_BG)
+			draw_rect(Rect2(at - Vector2(2, 2), Vector2(4, 4)), f.foe.icon_color)
+		else:
+			var s: float = 2.0 if f.foe.weight >= 2.0 else 1.0
+			draw_rect(Rect2(at - Vector2(s, s), Vector2(s, s) * 2.0), C_BG)
+			draw_rect(
+				Rect2(at - Vector2(s, s) * 0.5, Vector2(s, s)), f.foe.icon_color.lightened(0.2)
 			)
+	if player == null:
+		return
+	var here: Vector2 = _on_map(player.global_position)
+	var fwd := Vector2(sin(player.rotation.y), cos(player.rotation.y))
+	var side := Vector2(-fwd.y, fwd.x)
+	for grow: float in [1.5, 0.0]:
+		var tip: Vector2 = here + fwd * (5.0 + grow)
+		var tail: Vector2 = here - fwd * (3.0 + grow)
+		draw_colored_polygon(
+			PackedVector2Array([tip, tail + side * (3.0 + grow), tail - side * (3.0 + grow)]),
+			C_BG if grow > 0.0 else Color.WHITE
+		)
 
 
 func _draw_map_castle() -> void:
-	var moat: float = (_map_r(FortLayout.MOAT_IN) + _map_r(FortLayout.MOAT_OUT)) * 0.5
-	draw_arc(MAP_C, moat, 0.0, TAU, 36, C_WATER, 2.0)
-	for r: int in FortLayout.GATES:
-		var d: Vector3 = FortLayout.road_dir(r)
-		draw_line(_on_map(d * 24.0), _on_map(d * 38.0), C_PAVE, 3.0)
-	var ring := PackedVector2Array()
-	for i: int in FortLayout.SIDES:
-		ring.append(_on_map(FortLayout.corner_frame(i).origin * 0.9))
-	draw_colored_polygon(ring, Color("#a99bb4"))
-	ring.append(ring[0])
-	draw_polyline(ring, C_BG, 3.0)
-	draw_polyline(ring, Color("#e6dddb"), 1.0)
+	var x0: float = MAP.position.x
+	var w: float = MAP.size.x
+	var moat: float = _on_map(Vector3(0, 0, FortLayout.MOAT_OUT)).y
+	draw_rect(Rect2(x0, roundf(moat), w, 3), C_WATER)
+	var wall: float = roundf(_on_map(Vector3(0, 0, FortLayout.WALL_Z + 2.0)).y)
+	draw_rect(Rect2(x0, wall, w, MAP.end.y - wall), Color("#5f9a57"))
+	draw_rect(Rect2(x0, wall - 1.0, w, 5), C_BG)
+	draw_rect(Rect2(x0, wall, w, 3), Color("#e6dddb"))
 	for i: int in DefenseRun.TURRETS:
-		var at: Vector2 = _on_map(FortLayout.corner_frame(i).origin * 0.9).round()
+		var at: Vector2 = _on_map(FortLayout.tower_top(i)).round()
 		var on: bool = run.turret_types[i] >= 0
-		draw_circle(at, 2.5, C_BG)
-		draw_circle(at, 1.5, cfg.turrets[run.turret_types[i]].color if on else Color("#e6dddb"))
-	# El cristal, en medio.
+		draw_circle(at, 3.0, C_BG)
+		draw_circle(at, 2.0, cfg.turrets[run.turret_types[i]].color if on else Color("#e6dddb"))
+	var gun: Vector2 = _on_map(FortLayout.CANNON).round()
+	var ready_now: bool = fort.cannon.ready_to_fire()
+	draw_rect(Rect2(gun - Vector2(2, 5), Vector2(4, 8)), C_BG)
+	draw_rect(Rect2(gun - Vector2(1, 4), Vector2(2, 6)), FortCannon.C_CORE if ready_now else C_ROCK)
+	# El cristal, en la torre.
+	var heart: Vector2 = _on_map(Vector3.ZERO).round()
+	draw_rect(Rect2(heart - Vector2(6, 6), Vector2(12, 12)), C_BG)
+	draw_rect(Rect2(heart - Vector2(5, 5), Vector2(10, 10)), Color("#a99bb4"))
 	var tone: Color = health_color(fort.keep_ratio()).lerp(Color.WHITE, _keep_flash * 0.8)
-	for grow: float in [1.5, 0.0]:
+	for grow: float in [1.0, 0.0]:
 		draw_colored_polygon(
 			PackedVector2Array(
 				[
-					MAP_C + Vector2(0, -5 - grow),
-					MAP_C + Vector2(3.5 + grow, 0),
-					MAP_C + Vector2(0, 5 + grow),
-					MAP_C + Vector2(-3.5 - grow, 0)
+					heart + Vector2(0, -5 - grow),
+					heart + Vector2(3.0 + grow, 0),
+					heart + Vector2(0, 5 + grow),
+					heart + Vector2(-3.0 - grow, 0)
 				]
 			),
 			C_BG if grow > 0.0 else tone
 		)
 	if not fort.shield_up():
 		return
-	var dome: float = _map_r(FortLayout.DOME_R) + 0.5
+	var y: float = roundf(_on_map(Vector3(0, 0, FortLayout.DOME_D)).y)
 	var col: Color = C_RED.lerp(fort.shield.color(), smoothstep(0.12, 0.5, fort.shield.ratio()))
-	draw_circle(MAP_C, dome, Color(col, 0.16))
-	draw_arc(MAP_C, dome, 0.0, TAU, 40, col, 1.5)
+	draw_rect(Rect2(x0, y, w, MAP.end.y - y), Color(col, 0.13))
+	draw_rect(Rect2(x0, y - 1.0, w, 2), col)
 	if _dome_hit > 0.0:
-		var a: float = Vector2(_dome_at.x, _dome_at.z).angle()
-		draw_arc(MAP_C, dome, a - 0.5, a + 0.5, 10, Color(1, 1, 1, _dome_hit), 3.0)
+		var hit: float = roundf(_on_map(_dome_at).x)
+		draw_rect(Rect2(hit - 5.0, y - 2.0, 10, 4), Color(1, 1, 1, _dome_hit))
 
 
-## Lo que pide atención fuera de la pantalla: una flecha en el borde con el color de lo que pasa.
 ## El cartel de lo que toca y la marca de adónde ir (o la flecha del borde, si no se ve).
 func _draw_lesson() -> void:
 	if _lesson.text == "":
@@ -625,7 +664,39 @@ func _draw_arrow(at: Vector3, col: Color, text: String) -> void:
 	draw_string(UiFonts.BOLD, tp, words, HORIZONTAL_ALIGNMENT_LEFT, -1, UiFonts.SMALL, col)
 
 
-## Etiquetas de precio de noche sobre lo que se puede levantar o mejorar.
+## La campana acumulando: una luna por oleada llamada y lo que falta para que salgan.
+func _draw_stack() -> void:
+	if _stack <= 0:
+		return
+	var w: float = 26.0
+	var x0: float = 320.0 - w * float(_stack) * 0.5
+	for i: int in _stack:
+		var grow: float = 6.0 * _stack_pop if i == _stack - 1 else 0.0
+		var at := Vector2(x0 + w * (float(i) + 0.5), 76.0)
+		GameIcons.draw(self, &"moon", at - Vector2.ONE * (11.0 + grow * 0.5), 22.0 + grow)
+	var bar := Rect2(270, 92, 100, 4)
+	draw_rect(bar.grow(1), C_BG)
+	bar.size.x = roundf(bar.size.x * director.call_left())
+	draw_rect(bar, HordeBell.C_ANGRY)
+
+
+## Lo que lleva cargado el cañón.
+func _draw_cannon() -> void:
+	var gun: FortCannon = fort.cannon
+	if gun.state != FortCannon.State.CHARGE:
+		return
+	var k: float = gun.charge()
+	var bar := Rect2(220, 240, 200, 8)
+	draw_rect(bar.grow(2), C_BG)
+	draw_rect(bar, Color("#2a2154"))
+	bar.size.x = roundf(bar.size.x * k)
+	draw_rect(bar, FortCannon.C_CORE.lerp(Color.WHITE, k * k))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x, 2)), Color(1, 1, 1, 0.55))
+	for i: int in range(1, 5):
+		draw_rect(Rect2(220.0 + 40.0 * float(i), 240, 1, 8), C_BG)
+
+
+## Etiquetas de precio (de noche) sobre lo que se puede levantar o mejorar.
 func _draw_tags() -> void:
 	if camera == null or not run.night or sheet.is_open or black > 0.3:
 		return

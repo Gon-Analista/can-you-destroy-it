@@ -1,9 +1,9 @@
 """El decorado del castillo del modo de defensa   (python tools/blender/grounds.py [grounds] [heart])
--> game/defense/models/grounds.glb (foso, puentes, patio, calzada, jardines, ruinas, lavanda, islas
-   flotantes, campamento de la horda...)
+-> game/defense/models/grounds.glb (patio, calzada, jardines, ruinas, lavanda, islas flotantes,
+   campamento de la horda...)
 -> game/defense/models/heart.glb   (el cristal de la azotea, su altar y los obeliscos)
 
-El foso, el patio y el altar ya van en su sitio, con el castillo en el origen (medidas de
+El patio y el altar ya van en su sitio, con el castillo en el origen (medidas de
 `defense/fort_layout.gd`); lo demás nace en el origen y lo reparte `defense/fort_grounds.gd`.
 """
 
@@ -19,54 +19,23 @@ from land import (
 )
 from sanctum import GOLD_L, moon, polar
 
-# Las mismas que en `fort_layout.gd`.
-MOAT_IN, MOAT_OUT, DOME_R = 32.4, 36.9, 38.4
-GATE_ANGLES = (90.0, -30.0)  # +Z y el paño del este, en el plano XZ (grados desde +X hacia +Z)
-BRIDGE_HALF = 3.9
+GATE_ANGLE = 90.0  # hacia la muralla (+Z), en el plano XZ (grados desde +X hacia +Z)
 PLUM, PLUM_D = rgb("#6b4fb0"), rgb("#46307f")
 PAVE = [rgb("#cfc4cb"), rgb("#bdb2c2"), rgb("#d9cfd0"), rgb("#aca2b8")]
 WHITE = np.ones(3)
 
 
 def near_gate(a, r, half):
-    """Si el ángulo `a` (rad) a `r` m cae en el hueco de un puente."""
-    for g in GATE_ANGLES:
-        d = (a - math.radians(g) + math.pi) % math.tau - math.pi
-        if abs(math.sin(d) * r) < half and abs(d) < 1:
-            return True
-    return False
+    """Si el ángulo `a` (rad) a `r` m cae en el paso del patio a la muralla."""
+    d = (a - math.radians(GATE_ANGLE) + math.pi) % math.tau - math.pi
+    return abs(math.sin(d) * r) < half and abs(d) < 1
 
 
-# --- Foso, puentes, patio y calzada --------------------------------------------------------------
+# --- Patio y calzada --------------------------------------------------------------
 
 
-def moat(root):
+def lily(root):
     rng = np.random.default_rng(4)
-    p = []
-    # Los dos pretiles: sillares curvos, cada uno a su altura, con losa de remate.
-    for r, w in ((MOAT_IN, 0.6), (MOAT_OUT, 0.6)):
-        n = int(math.tau * r / 1.55)
-        for k in range(n):
-            a0, a1 = math.tau * k / n, math.tau * (k + 1) / n
-            m = (a0 + a1) / 2
-            if near_gate(m, r, BRIDGE_HALF + 0.5):
-                continue
-            h = 0.36 + rng.uniform(-0.03, 0.05)
-            p.append(wedge(r - w / 2, r + w / 2, a0, a1, -0.3, h, vary(rng, STONE_2, 0.09), 0.05))
-            if rng.random() < 0.8:
-                p.append(wedge(r - w / 2 - 0.05, r + w / 2 + 0.05, a0, a1, h, h + 0.1, vary(rng, STONE_1, 0.06), 0.03))
-    put("Moat", join(p), root, reach=0.5, strength=0.45, ground=0.0)
-    # El aro del que nace el escudo: losas al ras con incrustaciones de oro.
-    p = []
-    n = 132
-    for k in range(n):
-        a0, a1 = math.tau * k / n, math.tau * (k + 1) / n
-        c = SLATE_B if k % 11 == 0 else PAVE[k % 2 + 1]
-        p.append(wedge(DOME_R - 0.55, DOME_R + 0.55, a0, a1, -0.2, 0.09, vary(rng, c, 0.07), 0.03))
-        if k % 11 == 0:
-            m = (a0 + a1) / 2
-            p.append(star(0.36, 0.05, GOLD_L, polar(DOME_R, m, 0.1), rot(x=-90, z=0), points=4, inner=0.35))
-    put("DomeRing", join(p), root, reach=0.2, strength=0.3, ground=0.0)
     # Nenúfares, para el agua.
     p = []
     for k in range(5):
@@ -81,34 +50,6 @@ def moat(root):
         p.append(leaf(polar(0.18, 0, 0.03) + polar(0.02, a), polar(0.8, a) + Y * 0.7, 0.2, 0.1, rgb("#ffb8ea")))
     p.append(soft(ball(polar(0.18, 0, 0.1), 0.05, 5, 7).paint(HONEY)))
     put("Lily", join(p), root)
-
-
-def bridge(root):
-    """Puente de piedra a lo largo de Z (hacia fuera), del patio al aro del escudo; el centro, en el origen."""
-    rng = np.random.default_rng(9)
-    ln = MOAT_OUT - MOAT_IN + 3.0
-    p = [box((0, -0.12, 0), (BRIDGE_HALF * 2, 0.34, ln), STONE_2, 0.05)]
-    nz = 7
-    for i in range(nz):
-        z = -ln / 2 + ln * (i + 0.5) / nz
-        x = -BRIDGE_HALF + 0.35
-        while x < BRIDGE_HALF - 0.4:
-            w = min(rng.uniform(0.8, 1.35), BRIDGE_HALF - 0.35 - x)
-            p.append(box((x + w / 2, 0.05, z), (w - 0.04, 0.12, ln / nz - 0.04), vary(rng, PAVE[rng.integers(4)], 0.05), 0.03))
-            x += w
-    for s in (-1, 1):
-        x = s * (BRIDGE_HALF + 0.08)
-        for i in range(5):
-            z = -ln / 2 + ln * (i + 0.5) / 5
-            p.append(box((x, 0.32, z), (0.42, 0.75, ln / 5 - 0.03), vary(rng, STONE_1, 0.05), 0.05))
-        p.append(box((x, 0.75, 0), (0.56, 0.14, ln + 0.1), STONE_2, 0.05))
-        for e in (-1, 1):
-            at = np.array([x, 0, e * ln / 2])
-            p.append(box(at + Y * 0.55, (0.74, 1.3, 0.74), STONE_1, 0.07))
-            p.append(box(at + Y * 1.25, (0.92, 0.18, 0.92), STONE_2, 0.05))
-            p.append(lathe([(0.5, 1.33), (0.32, 1.6), (0.1, 1.95), (0.02, 2.1)], 4, np.array([SLATE_BL, SLATE_B, SLATE_B]), at, angle=25, phase=math.pi / 4))
-            p.append(soft(ball(at + Y * 2.12, 0.1, 6, 8).paint(GOLD_L, GOLD_GLOSS)))
-    put("Bridge", join(p), root, reach=0.6, strength=0.45, ground=0.0)
 
 
 def plaza(root):
@@ -127,7 +68,7 @@ def plaza(root):
             m = polar(r + w / 2, (a0 + a1) / 2)
             if max(abs(m[0]), abs(m[2])) < 6.6:
                 continue
-            # Hacia fuera faltan losas y asoma la hierba, salvo hacia las puertas.
+            # Hacia fuera faltan losas y asoma la hierba, salvo hacia la muralla.
             out = (r - 13.6) / 5.0
             if out > 0 and rng.random() < out * 1.15 and not near_gate((a0 + a1) / 2, r, 3.3):
                 continue
@@ -443,8 +384,7 @@ def camp(root):
 
 
 def grounds(root):
-    moat(root)
-    bridge(root)
+    lily(root)
     plaza(root)
     cobbles(root)
     garden(root)

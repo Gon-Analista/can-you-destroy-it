@@ -51,7 +51,7 @@ func _ready() -> void:
 	_mat = ShaderMaterial.new()
 	_mat.shader = SHADER
 	_mat.set_shader_parameter(
-		"size", Vector3(FortLayout.DOME_R, FortLayout.DOME_H, FortLayout.DOME_R)
+		"size", Vector3(FortLayout.DOME_W, FortLayout.DOME_H, FortLayout.DOME_D)
 	)
 	_mesh = MeshInstance3D.new()
 	_mesh.name = "Dome"
@@ -69,25 +69,28 @@ func _ready() -> void:
 	_show()
 
 
-## Media elipse abierta por abajo (la semiesfera de Godot trae tapa y se pintaría sobre la hierba).
+## La bóveda, abierta por abajo: una superelipse ancha y casi plana por delante (ver `FortLayout`).
 static func _dome_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var w: float = FortLayout.DOME_R
-	var h: float = FortLayout.DOME_H
 	for j: int in RINGS + 1:
-		var up: float = PI * 0.5 * float(j) / float(RINGS)
+		var y: float = FortLayout.DOME_H * sin(PI * 0.5 * float(j) / float(RINGS))
 		for i: int in SEGMENTS + 1:
-			var a: float = TAU * float(i) / float(SEGMENTS)
-			var d := Vector3(cos(a) * cos(up), sin(up), sin(a) * cos(up))
-			st.set_normal((d / Vector3(w, h, w)).normalized())
-			st.add_vertex(d * Vector3(w, h, w))
+			st.add_vertex(_on_dome(TAU * float(i) / float(SEGMENTS), y))
 	for j: int in RINGS:
 		for i: int in SEGMENTS:
 			var v: int = j * (SEGMENTS + 1) + i
 			for k: int in [v, v + 1, v + SEGMENTS + 1, v + 1, v + SEGMENTS + 2, v + SEGMENTS + 1]:
 				st.add_index(k)
+	st.generate_normals()
 	return st.commit()
+
+
+static func _on_dome(a: float, y: float) -> Vector3:
+	var p: float = FortLayout.DOME_POW
+	var d := Vector2(cos(a), sin(a))
+	d *= FortLayout.dome_k(y) / pow(pow(absf(d.x), p) + pow(absf(d.y), p), 1.0 / p)
+	return Vector3(d.x * FortLayout.DOME_W, y, d.y * FortLayout.DOME_D)
 
 
 func color() -> Color:

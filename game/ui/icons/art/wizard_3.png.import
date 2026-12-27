@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://b4ojcgfnsbdj"
+path="res://.godot/imported/wizard_3.png-60fb3ddbdd10e18c93a0dc3ac559b346.image"
+
+[deps]
+
+source_file="res://ui/icons/art/wizard_3.png"
+dest_files=["res://.godot/imported/wizard_3.png-60fb3ddbdd10e18c93a0dc3ac559b346.image"]
+
+[params]
+

@@ -13,14 +13,16 @@ extends Resource
 ## Vida de un gelatín cada día.
 @export var foe_hp_by_day: PackedFloat32Array = PackedFloat32Array()
 @export var foe_hp_growth: float = 1.3
-## Cuánto pesa la horda de cada día (en gelatines).
+## Vienen en tropel: por cada uno de las tablas salen `crowd`, y entre ellos se reparten la vida,
+## los golpes y el maná. Los jefes, no.
+@export var crowd: float = 2.4
+## Cuánto pesa la horda de cada día (en trasgos, antes de multiplicarlos).
 @export var weight_by_day: PackedFloat32Array = PackedFloat32Array()
 @export var weight_growth: float = 1.06
 ## Lo que crece cada día el daño que hacen al castillo.
 @export var foe_damage_growth: float = 1.05
 @export var waves_by_day: PackedInt32Array = PackedInt32Array()
-@export var roads_by_day: PackedInt32Array = PackedInt32Array()
-## Qué parte de la horda va suelta por el prado, sin seguir los caminos: el primer día y el último.
+## Qué parte de la horda va suelta (culebrea y busca al mago): el primer día y el último.
 @export_range(0.0, 1.0) var stray_first: float = 0.2
 @export_range(0.0, 1.0) var stray_last: float = 0.5
 ## Cada cuántos días viene un gigante.
@@ -31,8 +33,18 @@ extends Resource
 ## Con menos de esta parte de la oleada viva, llega ya la siguiente.
 @export_range(0.0, 1.0) var next_wave_at: float = 0.25
 @export var first_wave_sec: float = 6.0
-@export var max_alive: int = 42
+## Lo que se acorta el respiro cuando la oleada ya está casi deshecha.
+@export var early_gap_sec: float = 5.0
+@export var max_alive: int = 110
 
+@export_group("La campana")
+## Lo que tardan en salir las oleadas llamadas desde la última campanada, y lo que hay que esperar
+## entre dos.
+@export var call_delay_sec: float = 3.0
+@export var toll_sec: float = 0.8
+## Maná de más de cada oleada llamada por cada una que salga con ella, y piedra al ganar el día.
+@export var call_bounty: float = 0.2
+@export var call_stone: int = 1
 @export_group("El botín")
 ## Maná que suelta la horda entera de cada día.
 @export var mana_by_day: PackedInt32Array = PackedInt32Array()
@@ -59,7 +71,7 @@ extends Resource
 @export var turret_power: PackedFloat32Array = PackedFloat32Array()
 @export var turret_haste: PackedFloat32Array = PackedFloat32Array()
 @export var trap_costs: PackedInt32Array = PackedInt32Array()
-## La runa del camino: daño (en golpes de la mano), segundos entre estallidos y radio.
+## La runa del campo: daño (en golpes de la mano), segundos entre estallidos y radio.
 @export var trap_power: PackedFloat32Array = PackedFloat32Array()
 @export var trap_sec: float = 7.0
 @export var trap_radius: float = 4.2
@@ -67,6 +79,13 @@ extends Resource
 @export var rebuild_cost: int = 3
 @export var rebuild_ratio: float = 0.5
 
+@export_group("El cañón")
+@export var cannon_costs: PackedInt32Array = PackedInt32Array()
+## De cada nivel (el primero, sin mejorar): radio del rayo (m), lo que dura (s) y la parte de su
+## vida que le quita como mucho a un jefe. A los demás los deshace.
+@export var cannon_radius: PackedFloat32Array = PackedFloat32Array()
+@export var cannon_sec: PackedFloat32Array = PackedFloat32Array()
+@export var cannon_boss: PackedFloat32Array = PackedFloat32Array()
 @export_group("Los hechizos contra la horda")
 ## Alcance de un golpe suelto alrededor de donde cae (m).
 @export var point_radius: float = 1.1
@@ -125,7 +144,7 @@ func foe_hp(day: int) -> float:
 
 
 func day_weight(day: int) -> float:
-	return at_day(weight_by_day, day, weight_growth)
+	return at_day(weight_by_day, day, weight_growth) * crowd
 
 
 func day_mana(day: int) -> int:
@@ -134,10 +153,6 @@ func day_mana(day: int) -> int:
 
 func waves(day: int) -> int:
 	return waves_by_day[clampi(day, 1, waves_by_day.size()) - 1]
-
-
-func roads(day: int) -> int:
-	return roads_by_day[clampi(day, 1, roads_by_day.size()) - 1]
 
 
 func ward_kinds(day: int) -> int:

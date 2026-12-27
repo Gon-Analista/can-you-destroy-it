@@ -50,9 +50,11 @@
 | Gran Convergencia | Hechizo final de los 5 elementos; único que daña al Núcleo. | `GrandConvergence` |
 | Defensa | Modo "Defender el castillo": de día la horda, de noche dormir y comprar. | `Defense`, `DefenseRun` |
 | Horda | Los enemigos del modo de defensa. Cada especie es un `FoeDef` + su `CritterDef`. | `Horde`, `Foe` |
-| Piedra | Lo que se gana cada día de defensa; paga torretas, escudo, cristal y runas del camino. | `DefenseRun.stone` |
-| Escudo | La cúpula que cubre el castillo entero; la horda lo golpea por donde llega. Si cae, se levanta con F en su obelisco. | `FortShield`, `DefenseRun.shield_level` |
+| Piedra | Lo que se gana cada día de defensa; paga torretas, escudo, cristal, runas del campo y cañón. Va cayendo con la horda. | `DefenseRun.stone` |
+| Escudo | La bóveda que cubre el castillo entero; la horda lo golpea de frente. Si cae, se levanta con F en su obelisco. | `FortShield`, `DefenseRun.shield_level` |
 | Cristal (defensa) | Lo que hay que defender: flota en la azotea de la torre. Si se rompe, se repite el día. | `FortCrystal`, `Fortress.keep_hp` |
+| Campana | A un lado del campo: cada hechizo que le da llama a una oleada más; las llamadas salen juntas. | `HordeBell`, `DayDirector.call_wave` |
+| Cañón desintegrador | Sobre el baluarte. Un disparo al día, desde dentro (`Player.mount`); se mejora con piedra. | `FortCannon`, `DefenseRun.cannon_level` |
 | Sueño | Ventaja que se elige al dormir (una de tres) y dura toda la partida de defensa. | `DreamDef` |
 
 ## 4. Bucle principal
@@ -226,15 +228,15 @@ en el Grimorio del Santuario mejoras que cambian los hechizos. Lo que hay:
 
 - **Defender el castillo** (`game/defense/`, datos en `game/data/defense/`): segundo modo, desde el título, con guardado propio
   (`user://`, `DefenseSave`) y su propia `Progression`, que `GameState` usa mientras dura. `Defense` lleva las fases (noche, sueño, día,
-  resumen); `DefenseRun` son las reglas puras; `WavePlan` reparte las oleadas y `DayDirector` las suelta (subida, pico y
-  respiro); `Horde`/`Foe` los enemigos; `Fortress`, `FortShield` (la cúpula), `FortCrystal` (el objetivo), `FortLift` (runas que suben a la azotea),
-  `FortTurret` y `FortTrap` el castillo; `FortGrounds` el decorado (`tools/blender/grounds.py`); `FortSites` lo que
-  se construye con F y `FortWorks` la animación de la obra; `FoeRoute` por dónde va cada bicho y dónde se planta (`StrayPath`: el rodeo hasta la puerta) y `DaySheet`
+  resumen); `DefenseRun` son las reglas puras; `WavePlan` reparte las oleadas en formaciones y `DayDirector` las suelta (varias a la vez si se llaman con
+  `HordeBell`); `Horde`/`Foe` los enemigos; `Fortress`, `FortShield` (la cúpula), `FortCrystal` (el objetivo), `FortLift` (runas que suben a la azotea),
+  `FortTurret`, `FortTrap` y `FortCannon` el castillo; `FortGrounds` el desfiladero (`tools/blender/grounds.py` y `bulwark.py`); `FortSites` lo que
+  se construye con F y `FortWorks` la animación de la obra; `FoeRoute` por dónde va cada bicho y dónde se planta y `DaySheet`
   el resumen del día; `HordeTarget` hace de Cristal Madre para que hechizos y Artes funcionen sin tocarlos. Modelos:
-  `tools/blender/fortress.py` y `horde.py` (`--preview`, `--portraits`). Cada `Foe` viste un `FoeBody` (modelo con esqueleto y
+  `tools/blender/fortress.py`, `bulwark.py` (muralla, torres, acantilados, campana y cañón) y `horde.py` (`--preview`, `--portraits`). Cada `Foe` viste un `FoeBody` (modelo con esqueleto y
   animaciones) que `Horde` presta y recoge; `MageHurt` es lo que le hacen al mago (empujón, Reserva, aturdido) y `FoeVoices`
   sus voces. `FoeWard` es el escudo elemental (qué elemento, cuántos golpes le quedan y cómo se ve). Mirar modelos: `tests/tools/horde_lab.gd`; medir la horda: `tests/tools/horde_bench.gd`. Medir y capturar: `DefenseDemo`
-  (`godot --path game res://defense/defense.tscn -- --autoplay --bot --days=N`). Pruebas: `defense_smoke`, `defense_spells_smoke`.
+  (`godot --path game res://defense/defense.tscn -- --autoplay --bot --days=N`). Pruebas: `defense_smoke`, `defense_castle_smoke`, `defense_spells_smoke`.
 
 **Aún no hay**: trozos de cristal que caen al quedarse sueltos, logros de Steam ni créditos definitivos.
 
@@ -437,12 +439,15 @@ Añadir una línea por decisión relevante (fecha, decisión, motivo). No borrar
 | 2026-12-26 | **Escudos elementales** (`FoeWard`): sólo los rompe su elemento y se cuentan golpes, no daño. Un combinado que lo lleve vale 3, una torreta de ese elemento medio, y un Arte sirve contra cualquiera. Lo que rebota no quema, ni enfría, ni aturde. Cada día salen de uno a cuatro elementos (`ward_kinds_by_day`), siempre entre los que el mago tiene. | Pedido del equipo: "que los más avanzados tengan escudos elementales que tienes que romper con el elemento correcto". Contar golpes deja usar un elemento recién comprado; elegir entre los que se tienen evita un escudo imposible. |
 | 2026-12-26 | **La defensa tiene un solo escudo, una cúpula, y un solo objetivo, el cristal de la azotea** (antes: una barrera por puerta y el aguante de la torre). Todos golpean la cúpula, también los que vuelan: ya nada la pasa por encima. Al caer, entran por las puertas y saltan a la azotea; los jefes pegan desde abajo. Bajo el escudo al mago no lo tocan. Sustituye a `FortLayout.WARD_R` y a los niveles por puerta; las partidas viejas conservan la mejor y recuperan la piedra de las otras (`DefenseRun._old_stone`). | Pedido del equipo: "que el escudo mágico cubra todo el castillo, no solo las puertas y que el objetivo de los enemigos sea un cristal que está arriba". |
 | 2026-12-26 | **El paquete exportado se prueba antes de publicarlo** (`tests/tools/pack_check.gd`, en "Publicar actualización"): datos iguales que en el proyecto y la primera noche del castillo jugada con él. | "Defender el castillo" se publicó con las tablas vacías: los `@export` de lista compacta con literal (`= []`) se pierden al exportar, y todo se había probado en el proyecto. |
+| 2026-12-27 | **La defensa tiene un solo frente**: el castillo cierra un desfiladero, con una muralla recta (`FortLayout.WALL_Z`) y tres portales delante. Sustituye a los dos caminos y a los sueltos por el bosque (se van `GATES`, `StrayPath` y las puertas). Salen `crowd` (2,4) veces más, que se reparten vida, golpes y maná; los jefes no. Lejos corren (`Foe.RUSH`). Sin escudo saltan la muralla. | Pedido del equipo: "defender de una sola línea", "que vengan siempre de enfrente pero salgan un montón". Repartir en vez de sumar deja la dificultad donde estaba y llena el campo. |
+| 2026-12-27 | **De día también se construye** y la piedra del día va cayendo con la horda (`DefenseRun.mine`); de día una obra no cura (`Fortress.improve`). La campana acumula oleadas a cambio de maná y piedra. El cañón dispara una vez al día, mata a los corrientes y a los jefes les quita como mucho `cannon_boss`; cuenta como daño del mago. | Pedido del equipo. Curar construyendo haría gratis reparar el escudo; el tope del cañón evita que el jefe muera de un disparo. |
 | 2026-12-26 | **La horda llega por dos caminos y por todas partes**: `FortLayout.GATES = 2` (sur y este); del 20 al 50 % del peso del día sale suelto del bosque (`stray_first`, `stray_last`), rodea la muralla y persigue al mago si lo ve fuera sin volar. En la defensa se vuela desde el principio (`DefenseSave.GIFTS`). Los cinco elementos cuestan 100 y no piden otro, en los dos modos. | Pedido del equipo: más dinamismo y que apetezca probar combinaciones. El vuelo regalado es sólo de la defensa: en el cristal sigue siendo parte de su curva. |
 | 2026-12-26 | Los hechizos no saben que hay dos modos: `HordeTarget` hereda de `MotherCrystal` y reparte los golpes entre la horda; los del suelo vacío de las Artes se guían al bicho más cercano. | Así cada hechizo nuevo vale en los dos modos sin escribirlo dos veces. |
 | 2026-12-26 | **Un Arte puede esperar al jugador** (`SpellArt.is_waiting`): mientras espera no corre su tiempo y soltarlo devuelve la Reserva. La usa Cruel Sun (antes Forja Solar; el id sigue siendo `solar_forge`), que es una chispa hasta que se aprietan los dos clics. Su marcador es `SunGauge`. | Pedido del equipo: el sol empezaba antes de entender qué hacer y las barras parecían un prototipo. |
 | 2026-12-26 | **La Constelación apunta sola** (`CrystalSeeker.biggest`: dónde hay más cristal a la vista) y `StarCannon` dispara una salva, una estrella cada vez, y una columna final. La figura está en el cielo: `StarCannon._place` busca el hueco despejado que menos obliga a mover la mirada (el 2026-12-26 estuvo unas horas delante del mago y el equipo la quiso arriba). Los sonidos `sfx_cannon_*` salen de grabaciones, sin sintetizadores. | Pedido del equipo: apuntar siempre a lo más grande sin mover tanto la cámara; el haz y su sonido parecían un láser malo. |
 | 2026-12-26 | **Todos los iconos son esculturas 3D pequeñas dibujadas por código** (`tools/icons/`, `GameIcons`) con luz, relieve y contorno, reducidas al tamaño exacto de la pantalla. Sustituyen a los signos de píxeles de `GrimoireIcons`, `RuneGlyphs`, `DreamIcons` y al retrato del mago. Las letras siguen siendo de píxeles. | Pedido del equipo: los iconos no estaban a la altura de los gráficos 3D. |
 | 2026-12-26 | Inicio nuevo: ilustración propia (el aprendiz de espaldas con su chispita ante el Cristal Madre) modelada en Blender con piezas del juego y pasada a pixel art, en tres capas que siguen al ratón; logotipo tallado; menú a la izquierda, sin panel. Icono, arranque y carga salen del mismo arte (`tools/title_art.py` sustituye a `make_branding.py`). | Pedido del equipo: título, icono e inicio más bonitos, y el menú quedaba bajo porque el título ocupaba todo lo de arriba. |
+| 2026-12-27 | **Los iconos se pintan con SpriteCook** (`docs/spritecook.md`), en hojas de nueve y con el mismo estilo en este juego y en «Are u a wizard?». Sustituyen a las esculturas por código del 26. El retrato del mago ya no parpadea ni mece el sombrero: respira y los ojos se encienden al cargar. | Pedido del equipo: los de código parecían feos. Eligió el estilo pintado entre tres. |
 
 ## 10. Preguntas abiertas
 

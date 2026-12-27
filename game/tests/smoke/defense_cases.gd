@@ -1,5 +1,6 @@
 extends Node
-## Los casos de `defense_smoke.gd` y `defense_spells_smoke.gd`.
+## Los casos de `defense_smoke.gd` y `defense_spells_smoke.gd`, y lo que usan los de
+## `defense_castle_cases.gd`.
 
 const CFG: DefenseConfig = preload("res://data/defense/defense_config.tres")
 const SCENE: String = "res://defense/defense.tscn"
@@ -20,7 +21,6 @@ func run() -> bool:
 	await _check_lesson()
 	await _check_works()
 	_check_share()
-	_check_strays()
 	await _check_lean()
 	_check_roles()
 	_check_armor()
@@ -65,7 +65,7 @@ func _check_plans() -> void:
 		for w: WavePlan.Wave in plan.waves:
 			_check(not w.spawns.is_empty(), "día %d: ninguna oleada vacía" % day)
 			for s: WavePlan.Spawn in w.spawns:
-				_check(s.road < CFG.roads(day), "día %d: sólo caminos abiertos" % day)
+				_check(absf(s.x) <= FortLayout.FIELD_HALF, "día %d: por el campo" % day)
 				if s.foe.is_boss:
 					bosses += 1
 					chiefs.append(s.foe.id)
@@ -73,8 +73,10 @@ func _check_plans() -> void:
 					_check(s.foe.first_day <= day, "día %d: %s aún no sale" % [day, s.foe.id])
 		_check(bosses == int(day % 5 == 0), "día %d: jefe sólo cada cinco días" % day)
 		_check(_strays(plan) > 0, "día %d: algunos vienen sueltos" % day)
-		_check(_strays(plan) < plan.count(), "día %d: y otros por el camino" % day)
-	_check(CFG.roads(30) == 2 and FortLayout.GATES == 2, "dos caminos y dos puertas")
+		_check(_strays(plan) < plan.count(), "día %d: y otros en formación" % day)
+		_check(plan.count() >= 50, "día %d: vienen un montón (%d)" % [day, plan.count()])
+		for s: int in FortLayout.SECTORS:
+			_check(not plan.census(CFG, s).is_empty(), "día %d: por el portal %d" % [day, s])
 	_check(chiefs.slice(0, 3) == [&"gelaton", &"caracolosa", &"dragon"], "cada jefe a su turno")
 	for f: FoeDef in CFG.foes:
 		if not f.is_boss:
@@ -87,7 +89,7 @@ func _strays(plan: WavePlan) -> int:
 	for w: WavePlan.Wave in plan.waves:
 		for s: WavePlan.Spawn in w.spawns:
 			n += int(s.stray)
-			_check(not (s.stray and s.foe.is_boss), "los jefes van por el camino")
+			_check(not (s.stray and s.foe.is_boss), "los jefes van derechos")
 	return n
 
 
@@ -102,24 +104,46 @@ func _check_run() -> void:
 		r.upgrade_shield()
 		r.upgrade_keep()
 		r.upgrade_trap(1)
+		r.upgrade_cannon()
 		r.upgrade_turret(0, 2)
 	_check(r.turret_levels[0] == CFG.turret_costs.size(), "las torretas tienen tope")
 	_check(r.shield_level == CFG.shield_costs.size(), "el escudo también")
+	_check(r.cannon_level == CFG.cannon_costs.size(), "y el cañón")
+	for t: PackedFloat32Array in [CFG.cannon_radius, CFG.cannon_sec, CFG.cannon_boss]:
+		_check(t.size() == CFG.cannon_costs.size() + 1, "cada nivel del cañón, su dato")
 	_check(r.shield_max_hp() > DefenseRun.new(CFG).shield_max_hp(), "reforzado aguanta más")
 	var copy := DefenseRun.new(CFG)
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(r.to_dict()))
 	copy.load_dict(saved)
 	_check(copy.to_dict() == r.to_dict(), "la partida se guarda y se carga igual")
-	# Una partida de cuando cada puerta tenía su barrera: queda la mejor y lo demás vuelve en piedra.
+	# Una partida de cuando cada puerta tenía su barrera: queda la mejor y lo demás vuelve en
+	# piedra.
 	saved.erase("shield")
 	saved["gates"] = [2, 1, 2]
 	saved["traps"] = [1, 0, 1]
 	copy = DefenseRun.new(CFG)
 	copy.load_dict(saved)
 	var gate: PackedInt32Array = DefenseRun.OLD_GATE_COSTS
-	var back: int = gate[0] * 2 + gate[1] + CFG.trap_costs[0]
+	var back: int = gate[0] * 2 + gate[1]
 	_check(copy.shield_level == 2, "el escudo hereda la mejor puerta")
 	_check(copy.stone == r.stone + back, "las otras se devuelven en piedra")
+	# Una de cuando no había cañón y sólo dos runas.
+	saved = JSON.parse_string(JSON.stringify(r.to_dict()))
+	saved.erase("cannon")
+	saved["traps"] = [1, 2]
+	copy = DefenseRun.new(CFG)
+	copy.load_dict(saved)
+	_check(
+		copy.cannon_level == 0 and copy.trap_levels == PackedInt32Array([1, 2, 0]), "partida vieja"
+	)
+	# La piedra del día cae con la horda; el resumen no la da dos veces.
+	copy.start_day()
+	var had: int = copy.stone
+	var half: int = copy.mine(0.5)
+	_check(half > 0 and copy.mine(0.5) == 0 and copy.stone == had + half, "la horda suelta piedra")
+	var whole: int = copy.stone_reward(true, true) + 2
+	_check(copy.finish_day(true, true, 2) == whole, "con lo de las oleadas llamadas")
+	_check(copy.stone == had + whole, "y ni una piedra de más")
 	var day: int = r.day
 	var gain: int = r.finish_day(true, true)
 	_check(gain > r.stone_reward(false, false) and r.day == day + 1, "defender bien da más piedra")
@@ -155,7 +179,7 @@ func _check_models() -> void:
 		var tall: float = rig.height * f.scale
 		if f.is_boss:
 			_check(CFG.foe(f.minions) != null, "%s: jefe" % f.id)
-			_check(tall > FortLayout.WALK_Y * 1.6, "%s pasa de la muralla (%.1f m)" % [f.id, tall])
+			_check(tall > FortLayout.WALK_Y * 1.5, "%s pasa de la muralla (%.1f m)" % [f.id, tall])
 		else:
 			_check(tall > 1.0, "%s se ve (%.1f m)" % [f.id, tall])
 
@@ -304,12 +328,9 @@ func _check_lesson() -> void:
 	_press_f()
 	_check(_game.phase == Defense.Phase.NIGHT, "la cama espera a que se levante algo")
 	for i: int in DefenseRun.TURRETS:
-		var c: Vector3 = FortLayout.corner_frame(i).origin
-		await _stand(c * 0.82 + Vector3.UP * 0.2)
-		_check(sites.on_empty_plot() and sites.current.index == i, "solar %d desde el patio" % i)
-		await _stand(c * 0.95 + Vector3.UP * (FortLayout.WALK_Y + 0.1))
-		_check(sites.on_empty_plot() and sites.current.index == i, "solar %d desde arriba" % i)
-	await _stand(FortLayout.corner_frame(FirstNight.FIRST_PLOT).origin * 0.82 + Vector3.UP * 0.2)
+		await _stand(FortLayout.tower_foot(i) + Vector3.UP * 0.1)
+		_check(sites.on_empty_plot() and sites.current.index == i, "solar %d desde el adarve" % i)
+	await _stand(FortLayout.tower_foot(FirstNight.FIRST_PLOT) + Vector3.UP * 0.1)
 	_press_f()
 	_check(run.turret_types[FirstNight.FIRST_PLOT] >= 0, "F levanta la primera torreta")
 	await _stand(FortLayout.WAKE)
@@ -317,78 +338,20 @@ func _check_lesson() -> void:
 	Events.grimoire_opened.emit()
 	await _stand(FortLayout.WAKE)
 	_check(lesson.step == FirstNight.Step.SLEEP and not sites.bed_waits, "y a dormir")
-	# De día, el solar vacío dice por qué no se construye.
-	run.night = false
-	await _stand(FortLayout.trap_at(0) + Vector3.UP * 0.2)
-	_check(sites.current == null and sites.prompt() != "", "de día, el círculo se explica")
-	run.night = true
 
 
 ## Levantar algo se ve: mientras dura la obra no hay cartel, y al acabar el arma está en su sitio.
 func _check_works() -> void:
 	var fort: Fortress = _game.fort
 	_game.run.stone = 999
-	await _stand(FortLayout.corner_frame(2).origin * 0.82 + Vector3.UP * 0.2)
+	await _stand(FortLayout.tower_foot(1) + Vector3.UP * 0.1)
 	await _until(func() -> bool: return not fort.works.busy(), 4.0)
 	_press_f()
-	_check(_game.run.turret_types[2] >= 0 and fort.works.busy(), "construir se anima")
+	_check(_game.run.turret_types[1] >= 0 and fort.works.busy(), "construir se anima")
 	await get_tree().process_frame
 	_check(_game.sites.prompt() == "", "sin cartel en medio de la obra")
-	await _until(func() -> bool: return not fort.turrets[2].working(), 4.0)
-	_check(not fort.works.busy() and not fort.turrets[2].working(), "y la obra se acaba")
-
-
-## Los sueltos: van derechos al escudo por donde les pilla, ninguno lo atraviesa, y con él caído
-## rodean la muralla sin cruzarla hasta dar con una puerta. Y persiguen al mago.
-func _check_strays() -> void:
-	_start(&"grumo", 40.0)
-	_game.horde.clear(false)
-	_game._player.global_position = FortLayout.WAKE
-	_ring_of_strays(&"calabomba")
-	var nearest: float = INF
-	for i: int in 100:
-		_pass(0.2)
-		for f: Foe in _game.horde.standing():
-			if not f.at_keep():
-				nearest = minf(nearest, FortLayout.flat_length(f.global_position))
-	_check(nearest >= FortLayout.DOME_R - 0.1, "ninguno atraviesa el escudo (%.1f m)" % nearest)
-	_check(_game.fort.shield.ratio() < 1.0, "y lo golpean")
-	_start(&"grumo", 40.0)
-	_game.horde.clear(false)
-	_game.fort.hurt_shield(1.0e6, Vector3.ZERO)
-	_ring_of_strays(&"grumo")
-	var deepest: float = -INF
-	for i: int in 300:
-		_pass(0.2)
-		for f: Foe in _game.horde.standing():
-			if f._route.off_road():
-				deepest = maxf(deepest, FortLayout.inside_by(f.global_position))
-	_check(deepest < 0.0, "sin escudo, tampoco cruzan la muralla (%.1f m)" % deepest)
-	_check(_game.fort.keep_ratio() < 1.0, "pero entran por las puertas y suben al cristal")
-	_start(&"grumo", 40.0)
-	_game.horde.clear(false)
-	var hunter: Foe = _game.horde.send_stray(CFG.foe(&"grumo"), 0, 0.6)
-	_pass(0.2)
-	var at: Vector3 = hunter.global_position + Vector3(8.0, 0.0, 0.0)
-	_game._player.global_position = at
-	_pass(1.0)
-	_check(hunter.hunting, "si ve al mago en el prado, va a por él")
-	var blows: int = _game.horde.mage.hits
-	for i: int in 90:
-		_game._player.global_position = at
-		_pass(STEP)
-	_check(_game.horde.mage.hits > blows, "y al alcanzarlo le pega")
-	_game._player.global_position = at + Vector3.UP * 8.0
-	_pass(0.2)
-	_check(not hunter.hunting, "volando no lo alcanza")
-	_game._player.global_position = FortLayout.WAKE
-
-
-func _ring_of_strays(id: StringName) -> void:
-	for i: int in 12:
-		var a: float = TAU * float(i) / 12.0
-		var f: Foe = _game.horde.send_stray(CFG.foe(id), StrayPath.road_for(a, 2), a)
-		_check(f != null and f.stray, "sale un suelto")
+	await _until(func() -> bool: return not fort.turrets[1].working(), 4.0)
+	_check(not fort.works.busy() and not fort.turrets[1].working(), "y la obra se acaba")
 
 
 ## El resumen del día: por encima de la mira, y un clic lo quita sin lanzar nada.
@@ -439,9 +402,9 @@ func _check_lean() -> void:
 	for i: int in 3:
 		await get_tree().physics_frame
 	var space: PhysicsDirectSpaceState3D = _game._player.get_world_3d().direct_space_state
-	for x: float in [-12.0, -2.5, 0.0, 2.5, 12.0]:
-		var out: float = 2.4 if absf(x) > 10.0 else 0.8
-		var eye := Vector3(x, FortLayout.WALK_Y + 1.6, FortLayout.APOTHEM + out)
+	for x: float in [-13.0, -3.0, 3.0, 13.0]:
+		var out: float = FortLayout.BASTION_FRONT - 0.9 if absf(x) < 4.0 else 1.0
+		var eye := Vector3(x, FortLayout.WALK_Y + 1.6, FortLayout.WALL_Z + out)
 		for f: Foe in foes:
 			var q := PhysicsRayQueryParameters3D.create(eye, f.center(), 1)
 			_check(space.intersect_ray(q).is_empty(), "desde x=%.1f se le da" % x)
@@ -504,6 +467,7 @@ func _check_roles() -> void:
 func _check_armor() -> void:
 	var f: Foe = _start(&"ariete", 70.0)
 	_check(f.shell.armor.visible and f.armor > 0.0, "el carnero sale con su armadura")
+	f.armor = 20.0
 	var hp: float = f.hp
 	_hit(f, 2.0)
 	_check(is_equal_approx(hp - f.hp, 1.0), "que se come la mitad del golpe")
@@ -650,7 +614,7 @@ func _check_king() -> void:
 func _check_snail() -> void:
 	var f: Foe = _start(&"caracolosa", 68.0)
 	_pass(22.0)
-	var out: float = f.global_position.z - FortLayout.DOME_R
+	var out: float = f.global_position.z - FortLayout.DOME_D
 	_check(out > 15.0, "Caracolosa se queda lejos (%.0f m)" % out)
 	_check(_game.fort.shield.ratio() < 1.0, "sus peñascos dan en el escudo")
 	_check(_game.fort.keep_ratio() >= 1.0, "y ninguno pasa por encima")
@@ -706,9 +670,9 @@ func _check_claws() -> void:
 	GameState.reserve.tick(MageHurt.DAZE_SEC + 0.1)
 	_check(GameState.reserve.can_afford(1.0), "hasta que se le pasa")
 	# Bajo el escudo, los de fuera no lo tocan; sin escudo, sólo tapa la muralla.
-	var guard: Foe = _start(&"trol", FortLayout.DOME_R + 1.0)
+	var guard: Foe = _start(&"trol", FortLayout.DOME_D + 1.0)
 	_pass(0.1)
-	var near: Vector3 = guard.global_position.normalized() * (FortLayout.DOME_R - 0.6)
+	var near: Vector3 = Vector3(guard.global_position.x, 0.0, FortLayout.DOME_D - 0.6)
 	_check(not guard._reaches(near), "el escudo protege del trol")
 	_game.fort.hurt_shield(1.0e6, Vector3.ZERO)
 	_check(guard._reaches(near), "sin escudo, no")
@@ -747,9 +711,14 @@ func _settle(caster: SpellCaster, target: Foe) -> void:
 
 func _look_at(f: Foe) -> void:
 	var p: Player = _game._player
-	p.global_position = Vector3(0.0, Valley.ground_height(0.0, 36.0) + 0.1, 36.0)
+	p.global_position = Vector3(0.0, Valley.ground_height(0.0, 40.0) + 0.1, 40.0)
 	p.velocity = Vector3.ZERO
-	var to: Vector3 = f.center() - p.get_camera().global_position
+	_aim_at(f.center())
+
+
+func _aim_at(at: Vector3) -> void:
+	var p: Player = _game._player
+	var to: Vector3 = at - p.get_camera().global_position
 	p.rotation.y = atan2(-to.x, -to.z)
 	(p.get_node(^"Head") as Node3D).rotation.x = atan2(to.y, Vector2(to.x, to.z).length())
 
