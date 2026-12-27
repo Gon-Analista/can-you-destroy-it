@@ -37,6 +37,21 @@ suavizaron los tres primeros días. 120 enemigos a la vez cuestan 2,8 ms de guio
 
 **Pendiente:** que lo juegue una persona, y medir los FPS en un equipo con gráfica.
 
+## 2026-12-27 · Iconos pintados
+
+**Qué cambia** (pedido del equipo: "los encuentro muy feos, usa SpriteCook para hacer los iconos").
+
+- **Todos los iconos, pintados a mano**: elementos, Artes, mejoras del Grimorio, runas, dones, sueños, rangos, recursos, ratón y
+  micrófono. El estilo lo eligió el equipo entre tres y es el mismo que en «Are u a wizard?».
+- **El mago del marcador tiene cara**: barba, sombrero y túnica distintos en cada rango, y los ojos se le encienden al cargar.
+- Los oscuros se aclaran y todos llevan un filo de tinta, para que se lean en pequeño.
+
+![Los iconos pintados](docs/capturas/iconos_pintados.jpg)
+
+**Cómo se probó:** capturas en el juego (HUD, runas, Espejo, Altar), `icons_smoke` y las pruebas de las pantallas tocadas, y el
+paquete exportado con `pack_check`.
+**Pendiente:** las caras de los bichos siguen saliendo de sus modelos 3D.
+
 ## 2026-12-26 · El castillo tiene un cristal que defender y un escudo que lo cubre entero
 
 **Qué cambia** (pedido del equipo: "que el mapa también no sea tan feo y que el escudo mágico cubra todo el castillo, no solo las
