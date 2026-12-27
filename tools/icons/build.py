@@ -59,6 +59,7 @@ WIZARD = {
     "robe": "equipo/3", "boots": "equipo/4", "relic": "equipo/5", "move": "equipo/6", "spring": "equipo/7", "fly": "equipo/8",
     "area": "efectos/0", "lava": "efectos/1", "strike": "efectos/2", "slow": "efectos/3", "leech": "efectos/4", "regen": "efectos/5",
     "thrift": "efectos/6", "loud": "efectos/7", "phoenix": "efectos/8", "mods": "rangos/8", "lock": "basico/7", "check": "basico/8",
+    "party": "fiesta/0",
 }  # fmt: skip
 
 
