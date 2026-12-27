@@ -1,21 +1,24 @@
 class_name FirstNight
 extends Node3D
 ## La lección del modo de defensa, haciendo las cosas y de una en una: levantar la primera torreta,
-## gastar el maná en las estrellas, dormir y, al alba, subir a la muralla y disparar. Cada paso dice
-## qué hacer y con qué tecla (`text`) y señala dónde (`spot`): el HUD pone la marca y, si es al aire
-## libre, aquí se alza un haz de luz. Hasta levantar algo, la cama espera.
+## gastar el maná en las estrellas, dormir y, al alba, subir a la muralla y disparar; y, según
+## avanza ese día, usar el cañón y la campana. Cada paso dice qué hacer y con qué tecla (`text`) y
+## señala dónde (`spot`): el HUD pone la marca y, si es al aire libre, aquí se alza un haz de luz.
+## Hasta levantar algo, la cama espera.
 
-enum Step { NONE, BUILD, STARS, SLEEP, CLIMB, FIGHT }
+enum Step { NONE, BUILD, STARS, SLEEP, CLIMB, FIGHT, CANNON, BELL }
 
 const BEACON: Shader = preload("res://defense/beacon.gdshader")
 const BEAM_H: float = 40.0
 const BEAM_R: float = 0.9
 const C_BEAM := Color("#ffd27a")
-## La torre que se señala: la de la derecha según se sale de la alcoba, junto a la puerta sur.
-const FIRST_PLOT: int = 5
-## La escalera más cercana a esa torre: su paño y a qué lado queda el pie.
-const STAIR_SIDE: int = 5
-const STAIR_FOOT: float = 9.0
+## La torre que se señala: la primera a la que se llega subiendo por la escalera de la izquierda.
+const FIRST_PLOT: int = 2
+const STAIR_FOOT := Vector3(
+	FortLayout.STAIR_X + FortLayout.STAIR_RUN * 0.5 + 1.0, 0.0, FortLayout.STAIR_Z
+)
+## Lo que se deja en pantalla el consejo de la campana si no se le hace caso (s).
+const BELL_SEC: float = 16.0
 const LESSON_KILLS: int = 4
 
 var step: Step = Step.NONE
@@ -30,6 +33,7 @@ var _looked_up: bool = false
 var _beam: MeshInstance3D
 var _mat: ShaderMaterial
 var _light: OmniLight3D
+var _bell_t: float = 0.0
 var _t: float = 0.0
 
 
@@ -75,7 +79,7 @@ func _process(delta: float) -> void:
 	match step:
 		Step.BUILD:
 			count = "1/3"
-			spot = FortLayout.corner_frame(FIRST_PLOT).origin + Vector3.UP * FortLayout.WALK_Y
+			spot = FortLayout.tower_foot(FIRST_PLOT)
 			beam = true
 			if _game.sites.on_empty_plot():
 				text = tr("PULSA F PARA CONSTRUIR UNA TORRETA")
@@ -92,9 +96,18 @@ func _process(delta: float) -> void:
 		Step.CLIMB:
 			beam = true
 			spot = _way_up()
-			text = tr("VUELA A LA MURALLA SUR: SALTA DOS VECES Y MANTÉN ESPACIO")
+			text = tr("SUBE A LA MURALLA: SALTA DOS VECES Y MANTÉN ESPACIO")
 		Step.FIGHT:
 			text = tr("¡DISPÁRALES!")
+		Step.CANNON:
+			spot = FortLayout.CANNON + Vector3(0.0, -1.6, -4.0)
+			text = tr("VE AL CAÑÓN Y PULSA F: SÓLO TIENE UN DISPARO AL DÍA")
+		Step.BELL:
+			_bell_t += delta
+			spot = _game.fort.bell.heart()
+			text = tr("DISPARA A LA CAMPANA PARA LLAMAR YA A LA SIGUIENTE OLEADA")
+			if _bell_t > BELL_SEC or _game.director.called_today > 0:
+				_game.run.taught[&"bell"] = true
 	_game.sites.bed_waits = step == Step.BUILD and _game.run.day == 1
 	_show_beam(beam)
 
@@ -102,8 +115,8 @@ func _process(delta: float) -> void:
 func _current() -> Step:
 	var run: DefenseRun = _game.run
 	if _game.phase == Defense.Phase.DAY:
-		if run.day > 1 or run.kills >= LESSON_KILLS:
-			return Step.NONE
+		if run.day > 2 or run.kills >= LESSON_KILLS:
+			return _toys()
 		var on_wall: bool = _player.global_position.y > FortLayout.WALK_Y - 0.6
 		return Step.FIGHT if on_wall or _game.director.wave >= 0 else Step.CLIMB
 	if _game.phase != Defense.Phase.NIGHT or run.day > 2:
@@ -116,11 +129,27 @@ func _current() -> Step:
 	return Step.SLEEP if run.day == 1 else Step.NONE
 
 
-## Primero el pie de la escalera y, ya arriba, el centro del adarve sobre la puerta sur.
+## Los juguetes grandes, cada uno en su momento: la campana, cuando queda poca horda en pie; el
+## cañón, en cuanto hay un buen montón.
+func _toys() -> Step:
+	var run: DefenseRun = _game.run
+	if run.day > 3 or _game.director.wave < 0:
+		return Step.NONE
+	if _game.fort.cannon.toll > 0:
+		run.taught[&"cannon"] = true
+	var many: int = _game.horde.count_alive()
+	if not run.taught.has(&"cannon") and _game.fort.cannon.ready_to_fire() and many >= 14:
+		return Step.CANNON
+	if not run.taught.has(&"bell") and _game.fort.bell.answers() and many < 10:
+		return Step.BELL
+	return Step.NONE
+
+
+## Primero el pie de la escalera y, ya arriba, el centro del adarve.
 func _way_up() -> Vector3:
 	if _player.global_position.y > FortLayout.WALK_Y * 0.4:
-		return FortLayout.wall_frame(0) * Vector3(0.0, FortLayout.WALK_Y, 0.0)
-	return FortLayout.wall_frame(STAIR_SIDE) * Vector3(STAIR_FOOT, 0.0, Fortress.STAIR_Z)
+		return Vector3(3.4, FortLayout.WALK_Y, FortLayout.WALL_Z - 1.0)
+	return STAIR_FOOT
 
 
 func _show_beam(on: bool) -> void:

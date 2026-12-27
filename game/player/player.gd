@@ -72,6 +72,8 @@ var _pickup_cooldown: float = 0.0
 var _grab_point: Marker3D
 ## Con el Grimorio abierto el mago no se mueve ni mira.
 var _locked: bool = false
+## A lo que va subido (null = a pie).
+var _seat: Node3D
 ## Mirada al cielo del Grimorio en marcha (null: ninguna) y la inclinación a la que volver.
 var _gaze_tween: Tween
 var _gaze_pitch: float = 0.0
@@ -272,6 +274,35 @@ func knockback(impulse: Vector3) -> void:
 	velocity += impulse
 
 
+## Se sube a algo que lo lleva (el cañón del castillo): va pegado a `seat`, puede mirar pero ni
+## andar ni lanzar, y las manos no se ven.
+func mount(seat: Node3D) -> void:
+	_seat = seat
+	velocity = Vector3.ZERO
+	_caster.hush()
+	_caster.set_process_unhandled_input(false)
+	_hands.visible = false
+	_hands.orb_enabled = false
+
+
+func dismount() -> void:
+	_seat = null
+	velocity = Vector3.ZERO
+	_fall_speed = 0.0
+	_caster.set_process_unhandled_input(true)
+	_hands.visible = true
+	_hands.orb_enabled = true
+
+
+func is_mounted() -> bool:
+	return _seat != null
+
+
+## Lo que mira hacia arriba (rad).
+func gaze_pitch() -> float:
+	return _head.rotation.x
+
+
 func get_caster() -> SpellCaster:
 	return _caster
 
@@ -356,6 +387,12 @@ func _keep_in_valley() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _seat:
+		var to: Vector3 = _seat.global_position
+		global_position = global_position.lerp(to, 1.0 - exp(-delta * 14.0))
+		_camera.bob = Vector2.ZERO
+		_hands.move_speed = 0.0
+		return
 	# Volando se roza el cristal sin aterrizar, salvo que se baje a propósito.
 	var skimming: bool = (
 		levitating

@@ -1,9 +1,10 @@
 class_name Defense
 extends Node3D
-## El modo de defensa: "Defiende el castillo". De día la horda baja por los caminos y el mago
-## la para a hechizos desde la muralla; de noche se repara todo, se gastan la piedra (obras,
-## con F en su sitio) y el maná (las estrellas del Grimorio), se duerme y se elige un sueño.
-## Quince días y, si se quiere, los que vengan después.
+## El modo de defensa: "Defiende el castillo". De día la horda baja de frente por el
+## desfiladero y el mago la para a hechizos desde la muralla (y con el cañón, una vez); de noche se
+## repara todo, se gastan la piedra (obras, con F en su sitio; también de día) y el maná (las
+## estrellas del Grimorio), se duerme y se elige un sueño. Quince días y, si se quiere, los que
+## vengan después.
 ##
 ## Ésta es la escena entera (valle, castillo, mago y HUD) y el director de la partida: pasa de la
 ## noche al sueño, al día y al resumen. Las reglas viven aparte y se prueban solas (`DefenseRun`,
@@ -49,6 +50,9 @@ var _shield_warned: float = -99.0
 var _keep_warned: float = -99.0
 var _t: float = 0.0
 var _lesson: FirstNight
+var _cinema: SpellCinema
+## Lo que pesaban los que ya han caído hoy.
+var _slain: float = 0.0
 
 @onready var _world: SubViewport = $WorldView/WorldViewport
 @onready var _sun: DirectionalLight3D = $WorldView/WorldViewport/Sun
@@ -137,6 +141,7 @@ func _build_fx() -> void:
 	cinema.hands = _player.get_caster().hands
 	cinema.caster = _player.get_caster()
 	add_child(cinema)
+	_cinema = cinema
 	move_child(cinema, $HUDLayer.get_index())
 	var distortion := ScreenDistortion.new()
 	distortion.name = "ScreenDistortion"
@@ -174,6 +179,8 @@ func _build_castle() -> void:
 	director.cfg = cfg
 	director.run = run
 	add_child(director)
+	fort.bell.bind(director)
+	fort.cannon.bind(_player, _cinema)
 	sites = FortSites.new()
 	sites.name = "FortSites"
 	sites.setup(run, cfg, fort, _player)
@@ -244,6 +251,9 @@ func _connect_all() -> void:
 	fort.shield_broken.connect(_on_shield_broken)
 	fort.keep_changed.connect(_on_keep_hurt)
 	fort.keep_fallen.connect(_lose_day)
+	horde.foe_left.connect(_on_foe_left)
+	director.called.connect(_on_called)
+	director.unleashed.connect(_on_unleashed)
 	Events.upgrade_bought.connect(func(_id: StringName, _l: int) -> void: _refresh_hand())
 	# Con el cielo del Grimorio delante, ni el valle ni la magia se dibujan.
 	Events.sky_covered.connect(
@@ -266,6 +276,7 @@ func _go_night(first: bool = false) -> void:
 	marker.plan = _plan
 	_refresh_hand()
 	fort.refresh(true)
+	fort.cannon.rearm()
 	GameState.reserve.fill()
 	sites.enabled = true
 	_sun_to(NIGHT_TIME, 0.12)
@@ -316,7 +327,9 @@ func _wake() -> void:
 	run.start_day()
 	_refresh_hand()
 	fort.refresh(true)
+	fort.cannon.rearm()
 	horde.start_day(run.day, _plan)
+	_slain = 0.0
 	_mana_at_dawn = GameState.progression.mana
 	_kills_at_dawn = run.kills
 	_day_night.time_of_day = DAWN_TIME - 0.05
@@ -334,8 +347,6 @@ func _wake() -> void:
 	var sub: String = ""
 	if not news.is_empty():
 		sub = "%s: %s" % [tr(news[0].display_name).to_upper(), tr(news[0].tip)]
-	elif cfg.roads(run.day) > cfg.roads(run.day - 1):
-		sub = tr("HOY LLEGAN POR UN CAMINO MÁS")
 	var face: Texture2D = news[0].portrait if not news.is_empty() else null
 	marker.announce(tr("DÍA %d") % run.day, sub, DefenseHud.C_GOLD, 6.0 if sub != "" else 3.0, face)
 	var tw: Tween = create_tween()
@@ -343,6 +354,24 @@ func _wake() -> void:
 	director.start(_plan)
 	# La música crece con la oleada, no con el rango.
 	AudioDirector.set_music_layers(2, 3.0)
+
+
+## Va cayendo piedra con la horda: por eso se puede construir en plena batalla.
+func _on_foe_left(f: Foe) -> void:
+	if phase != Phase.DAY or f.spent:
+		return
+	_slain += f.foe.weight
+	marker.gained_stone(run.mine(_slain / maxf(_plan.total_weight, 1.0)))
+
+
+func _on_called(stack: int) -> void:
+	marker.toll(stack)
+
+
+func _on_unleashed(count: int) -> void:
+	marker.toll(0)
+	if count > 1:
+		marker.announce(tr("¡%d OLEADAS A LA VEZ!") % count, "", C_WARN, 2.6)
 
 
 func _on_wave(i: int, total: int) -> void:
@@ -355,21 +384,23 @@ func _on_wave(i: int, total: int) -> void:
 	elif last:
 		marker.announce(tr("¡ÚLTIMA OLEADA!"), "", C_WARN, 2.6)
 	elif i == 0:
-		var roads: Array[String] = []
-		for r: int in cfg.roads(run.day):
-			roads.append(tr(FortSites.ROAD_NAMES[r]))
-		marker.announce(tr("¡YA VIENEN!"), "  ·  ".join(roads), DefenseHud.C_GOLD, 2.6)
+		marker.announce(tr("¡YA VIENEN!"), "", DefenseHud.C_GOLD, 2.6)
 
 
 func _on_shield_hit(at: Vector3) -> void:
-	if phase != Phase.DAY or not fort.shield_up() or _t - _shield_warned < 18.0:
+	if (
+		phase != Phase.DAY
+		or not fort.shield_up()
+		or _t - _shield_warned < 18.0
+		or fort.cannon.busy()
+	):
 		return
 	# Sólo si le pegan por un lado que el mago no ve.
 	var cam: Camera3D = _player.get_camera()
 	if (at - cam.global_position).normalized().dot(-cam.global_basis.z) > 0.3:
 		return
 	_shield_warned = _t
-	Events.hint.emit(tr("¡GOLPEAN EL ESCUDO POR DETRÁS DE TI!"), C_WARN)
+	Events.hint.emit(tr("¡ESTÁN GOLPEANDO EL ESCUDO!"), C_WARN)
 
 
 func _on_shield_broken() -> void:
@@ -398,6 +429,7 @@ func _win_day() -> void:
 	if phase != Phase.DAY:
 		return
 	phase = Phase.DUSK
+	fort.cannon.release()
 	horde.motes.collect_all()
 	_sun_to(DUSK_TIME, 0.12)
 	AudioDirector.play_sfx(WIN_SFX, -3.0)
@@ -406,9 +438,9 @@ func _win_day() -> void:
 	var was_won: bool = run.won
 	var up: bool = fort.shield_up()
 	var clean: bool = fort.untouched
-	var stone: int = run.finish_day(up, clean)
+	var called: int = director.called_today
+	var stone: int = run.finish_day(up, clean, called * cfg.call_stone)
 	var mana: int = GameState.progression.mana - _mana_at_dawn
-	marker.gained_stone(stone)
 	var victory: bool = run.won and not was_won
 	var mage: float = horde.mage_ratio()
 	var rows: Array[Array] = [
@@ -419,6 +451,8 @@ func _win_day() -> void:
 	]
 	if clean:
 		rows.append([tr("¡NI UN RASGUÑO EN EL CRISTAL!"), "+%d" % cfg.stone_untouched])
+	if called > 0:
+		rows.append([tr("OLEADAS LLAMADAS"), "%d  ·  +%d" % [called, called * cfg.call_stone]])
 	rows.append([tr("DAÑO HECHO POR TI"), "%d %%" % roundi(mage * 100.0)])
 	var title: String = tr("DÍA %d SUPERADO") % day
 	var sub: String = ""
@@ -436,6 +470,7 @@ func _lose_day() -> void:
 	if phase != Phase.DAY:
 		return
 	phase = Phase.FALLEN
+	fort.cannon.release()
 	director.stop()
 	horde.motes.collect_all()
 	var kept: int = run.fall(GameState.progression, _mana_at_dawn)

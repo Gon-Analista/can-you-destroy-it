@@ -1,9 +1,10 @@
 extends SceneTree
-## Lo que cuesta la horda con 50 a la vez. Sirve para comparar dos versiones del juego.
+## Lo que cuesta la horda con 120 a la vez. Sirve para comparar dos versiones del juego.
 ## Guion (sin ventana, con el modo de defensa entero):
 ##   godot --headless --path game --script res://tests/tools/horde_bench.gd
 ## Dibujo (sólo la horda, delante de la cámara de la muralla):
-##   xvfb-run godot --path game --script res://tests/tools/horde_bench.gd -- --draw [--shot=/tmp/a.png]
+##   xvfb-run godot --path game --script res://tests/tools/horde_bench.gd -- --draw
+## [--shot=/tmp/a.png]
 
 const MIX: PackedStringArray = [
 	"grumo", "grumo", "carcoma", "carcoma", "sapo", "ariete", "calabomba", "murcigordo", "trol"
@@ -12,7 +13,7 @@ const MIX: PackedStringArray = [
 const LATE: PackedStringArray = [
 	"grumo", "lobo", "carcoma", "chaman", "medusa", "erizo", "golem", "caballero", "trol"
 ]
-const COUNT: int = 50
+const COUNT: int = 120
 const FRAMES: int = 240
 
 var _cfg: Resource = load("res://data/defense/defense_config.tres")
@@ -37,14 +38,15 @@ func _send(horde: Node, boss: bool) -> void:
 	var mix: PackedStringArray = LATE if late else MIX
 	for i: int in COUNT:
 		var id: StringName = StringName(mix[i % mix.size()])
-		var f: Node3D = horde.call(&"send", _cfg.call(&"foe", id), 0, 34.0 + float(i) * 0.8)
+		var x: float = float(i % 14) * 4.6 - 30.0
+		var z: float = 46.0 + float(i) * 0.5
+		var f: Node3D = horde.call(&"send", _cfg.call(&"foe", id), x, z)
 		if f:
-			f.position.x += float(i % 7) * 2.0 - 6.0
 			if late and i % 2 == 0:
 				var ward: Node = f.get(&"ward")
 				ward.call(&"wrap", f, &"frost", 3)
 	if boss:
-		horde.call(&"send", _cfg.call(&"foe", &"dragon"), 0, 62.0)
+		horde.call(&"send", _cfg.call(&"foe", &"dragon"), 0.0, 62.0)
 
 
 func _script() -> void:

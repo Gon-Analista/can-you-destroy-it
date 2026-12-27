@@ -27,6 +27,8 @@ const INK_STEP: float = 0.055
 const INK_FULL: Array[int] = [2, 1, -1]
 const INK_SHORT: Array[int] = [1]
 const INK_APOTHEOSIS: Array[int] = [2, 1, -1, 3, -1, 1]
+## El cañón del castillo: la más larga.
+const INK_BLAST: Array[int] = [2, -1, 1, 3, -1, 2, 1, -1]
 ## Zoom de golpe al empezar la tinta (fracción) y lo que tarda en volver (s reales).
 const PUNCH: float = 0.07
 const PUNCH_APOTHEOSIS: float = 0.12
@@ -64,6 +66,8 @@ var camera: Camera3D
 var hands: CanvasLayer
 ## `SpellCaster` (sin tipo, como `hands`): para saber si la carga en curso es de Apoteosis.
 var caster: Node
+## De dónde salen los rayos de una carga que no va en las manos (fracción de pantalla; INF = manos).
+var focus_uv := Vector2.INF
 ## Falso: no hace nada (capturas de antes/ahora con `--no-cinema`).
 var enabled: bool = true
 
@@ -174,6 +178,18 @@ func play_impact(
 		_kick_camera(apotheosis, short_ink)
 	_mat.set_shader_parameter("wash_color", color)
 	_wake()
+
+
+## Un disparo que lo tapa todo (el cañón del castillo): la ráfaga de tinta más larga, siempre.
+func play_blast(uv: Vector2, color: Color) -> void:
+	play_impact(uv, color, 1.0, true, 1.0, false, true)
+	if _ink_age >= 0.0:
+		_ink_seq = INK_BLAST
+
+
+## Dónde se ve en la pantalla el punto `at` (fracción).
+func screen_uv(at: Vector3) -> Vector2:
+	return _screen_uv(at)
 
 
 ## Cada fotograma de la ráfaga cambia el azar de las runas y las líneas, el círculo crece y la
@@ -358,7 +374,9 @@ func _process(delta: float) -> void:
 	var rays_color: Color = _charge_color
 	var rays_len: float = 0.35 + 0.35 * _focus
 	if _focus > 0.001:
-		if hands:
+		if focus_uv != Vector2.INF:
+			rays_center = focus_uv
+		elif hands:
 			var vs: Vector2 = hands.get_viewport().get_visible_rect().size
 			rays_center = (hands.call(&"palm_screen_position", 2) as Vector2) / vs
 		rays = (_focus * (1.0 if _charge_prism else 0.8) + _full_pulse * 0.7) * flash

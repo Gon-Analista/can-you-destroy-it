@@ -1,7 +1,7 @@
 class_name FortTrap
 extends Node3D
-## La runa de un camino: un círculo grabado en el suelo que espera. Cuando la horda la pisa, estalla
-## y vuelve a cargarse. Se compra de noche (y se ve cargarse: el sello se va dibujando).
+## La runa de un tercio del campo: un círculo grabado en el suelo que espera. Cuando la horda la
+## pisa, estalla y vuelve a cargarse. Se compra con F (y se ve cargarse: el sello se va dibujando).
 
 const CIRCLE: Shader = preload("res://fx/hd/hd_magic_circle.gdshader")
 const BLAST_SFX: AudioStream = preload("res://audio/sfx/sfx_earthquake_impact_02.ogg")
@@ -9,7 +9,7 @@ const COLORS: PackedColorArray = [Color("#ffb347"), Color("#ff7a5a"), Color("#e0
 const HOTS: PackedColorArray = [Color("#fff0c0"), Color("#ffe0c0"), Color("#ffd8ff")]
 
 var fort: Fortress
-var road: int = 0
+var sector: int = 0
 var level: int = 0
 var charge: float = 1.0
 var blasts: int = 0
@@ -24,10 +24,10 @@ var _flash: float = 0.0
 var _work: float = 2.0
 
 
-func setup(p_fort: Fortress, p_road: int) -> void:
+func setup(p_fort: Fortress, p_sector: int) -> void:
 	fort = p_fort
-	road = p_road
-	var at: Vector3 = FortLayout.trap_at(road)
+	sector = p_sector
+	var at: Vector3 = FortLayout.trap_at(sector)
 	at.y = Valley.ground_height(at.x, at.z) + 0.12
 	position = at
 	_circle = HdFx.quad(CIRCLE, fort.cfg.trap_radius * 2.0, 1)
@@ -35,7 +35,7 @@ func setup(p_fort: Fortress, p_road: int) -> void:
 	_circle.rotation.x = -PI * 0.5
 	_circle.position.y = 0.06
 	_mat = _circle.material_override as ShaderMaterial
-	_mat.set_shader_parameter("rune_seed", 3.0 + float(road) * 5.0)
+	_mat.set_shader_parameter("rune_seed", 3.0 + float(sector) * 5.0)
 	_mat.set_shader_parameter("ink_alpha", 0.35)
 	add_child(_circle)
 	_plot = ModelKit.add(self, Fortress.ENGINES, &"Plot", fort.toon, Vector3.DOWN * 0.1)
@@ -109,7 +109,7 @@ func _process(delta: float) -> void:
 
 func _stepped_on() -> bool:
 	for f: Foe in fort.horde._alive:
-		if f.is_alive() and not f.flying() and f.road == road:
+		if f.is_alive() and not f.flying():
 			if f.global_position.distance_to(global_position) < fort.cfg.trap_radius * 0.55:
 				return true
 	return false

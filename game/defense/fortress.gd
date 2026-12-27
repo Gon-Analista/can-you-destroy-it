@@ -1,11 +1,12 @@
 class_name Fortress
 extends Node3D
-## El castillo del mago (modo de defensa): seis paños de muralla con su adarve, dos con puerta
-## y cuatro con escaleras, seis torres de esquina (los solares de las torretas) y en medio la
-## torre del homenaje, con la alcoba abierta al sur y el cristal en la azotea. Monta los modelos de
-## `tools/blender/fortress.py`, sus colisiones, el escudo que lo cubre todo (`FortShield`), el
-## cristal (`FortCrystal`), las torretas (`FortTurret`) y las runas de los caminos (`FortTrap`), y
-## lleva el aguante del cristal: si llega a cero, el día está perdido.
+## El castillo del mago (modo de defensa): una muralla recta de acantilado a acantilado, con un
+## baluarte en el centro y seis torres altas (los solares de las torretas), y detrás la torre del
+## homenaje, con la alcoba abierta al frente y el cristal en la azotea. Monta los modelos de
+## `tools/blender/bulwark.py` y `fortress.py`, sus colisiones, el escudo que lo cubre todo
+## (`FortShield`), el cristal (`FortCrystal`), las torretas (`FortTurret`), las runas del campo
+## (`FortTrap`), la campana (`HordeBell`) y el cañón (`FortCannon`), y lleva el aguante del cristal:
+## si llega a cero, el día está perdido.
 
 signal shield_changed
 ## Le han dado al escudo, en `at`.
@@ -15,14 +16,14 @@ signal keep_changed
 signal keep_fallen
 
 const PARTS: PackedScene = preload("res://defense/models/fortress.glb")
+const BULWARK: PackedScene = preload("res://defense/models/bulwark.glb")
 const ENGINES: PackedScene = preload("res://defense/models/engines.glb")
 const TOON: Shader = preload("res://fx/toon.gdshader")
 const FALL_SFX: AudioStream = preload("res://audio/sfx/sfx_titan_crumble_01.ogg")
 ## Los pretiles sólo paran al mago: hechizos y mira pasan por encima.
 const RAIL_LAYER: int = 1 << 5
-const STAIR_Z: float = -2.35
 ## Lo que entra el pretil desde el borde de la muralla: poco, para poder asomarse y disparar a lo
-## que golpea la puerta justo debajo.
+## que golpea el escudo justo debajo.
 const RAIL_BACK: float = 0.05
 
 var run: DefenseRun
@@ -42,6 +43,8 @@ var hand_damage: float = 3.0
 var toon: ShaderMaterial
 var glow: StandardMaterial3D
 var works: FortWorks
+var bell: HordeBell
+var cannon: FortCannon
 
 var _body: StaticBody3D
 var _rails: StaticBody3D
@@ -70,15 +73,15 @@ func _ready() -> void:
 	_body = _make_body("Walls", 1)
 	_body.set_meta(&"mother_crystal", target)
 	_rails = _make_body("Rails", RAIL_LAYER)
-	for s: int in FortLayout.SIDES:
-		_build_side(s)
-		_build_corner(s)
+	_build_wall()
+	for i: int in FortLayout.TOWERS:
+		_build_tower(i)
 	_build_keep()
 	shield = FortShield.new()
 	shield.name = "Shield"
 	add_child(shield)
 	shield.broken.connect(shield_broken.emit)
-	for r: int in FortLayout.GATES:
+	for r: int in FortLayout.SECTORS:
 		var t := FortTrap.new()
 		t.name = "Trap%d" % r
 		add_child(t)
@@ -90,6 +93,14 @@ func _ready() -> void:
 		add_child(t)
 		t.setup(self, i)
 		turrets.append(t)
+	bell = HordeBell.new()
+	bell.name = "Bell"
+	add_child(bell)
+	bell.setup(self)
+	cannon = FortCannon.new()
+	cannon.name = "Cannon"
+	add_child(cannon)
+	cannon.setup(self)
 	works = FortWorks.new()
 	works.name = "Works"
 	add_child(works)
@@ -117,10 +128,8 @@ func _make_body(node_name: String, layer: int) -> StaticBody3D:
 # --- Construcción ---------------------------------------------------------------------------
 
 
-func _part(part: StringName, at: Transform3D) -> MeshInstance3D:
-	var mi: MeshInstance3D = ModelKit.add(self, PARTS, part, toon)
-	mi.transform = at
-	return mi
+func _part(kit: PackedScene, part: StringName, at := Vector3.ZERO) -> MeshInstance3D:
+	return ModelKit.add(self, kit, part, toon, at)
 
 
 static func _shape(body: StaticBody3D, shape: Shape3D, at: Transform3D) -> void:
@@ -136,75 +145,65 @@ static func _box(body: StaticBody3D, frame: Transform3D, low: Vector3, high: Vec
 	_shape(body, b, frame * Transform3D(Basis.IDENTITY, (low + high) * 0.5))
 
 
-func _build_side(s: int) -> void:
-	var f: Transform3D = FortLayout.wall_frame(s)
-	var gate: bool = FortLayout.GATE_SIDES.has(s)
-	_part(&"WallGate" if gate else &"WallSolid", f)
-	var w: float = FortLayout.CORNER_R * 0.5
-	var z: float = FortLayout.WALL_FRONT
+func _build_wall() -> void:
+	var at := Vector3(0.0, 0.0, FortLayout.WALL_Z)
+	var f := Transform3D(Basis.IDENTITY, at)
+	_part(BULWARK, &"Rampart", at)
+	var w: float = FortLayout.WALL_HALF + 3.0
+	var b: float = FortLayout.BASTION_HALF
 	var h: float = FortLayout.WALK_Y
-	if gate:
-		var g: float = FortLayout.GATE_HALF
-		_box(_body, f, Vector3(-w, -1.0, -z), Vector3(-g, h, z))
-		_box(_body, f, Vector3(g, -1.0, -z), Vector3(w, h, z))
-		_box(_body, f, Vector3(-g, FortLayout.GATE_TOP + 0.1, -z), Vector3(g, h, z))
-		for x: float in [-4.75, 4.75]:
-			var c := CylinderShape3D.new()
-			c.radius = 1.45
-			c.height = 7.5
-			_shape(_body, c, f * Transform3D(Basis.IDENTITY, Vector3(x, 3.75, z + 0.1)))
-	else:
-		_box(_body, f, Vector3(-w, -1.0, -z), Vector3(w, h, z))
-		for side: float in [-1.0, 1.0]:
-			_part(
-				&"StairsL" if side < 0.0 else &"StairsR",
-				f * Transform3D(Basis.IDENTITY, Vector3(FortLayout.STAIR_X * side, 0.0, STAIR_Z))
-			)
-			_shape(_body, _stair_ramp(side), f)
-	# Pretil de fuera: para al mago, no a los hechizos.
-	_box(_rails, f, Vector3(-w, h, z - RAIL_BACK), Vector3(w, h + 1.0, z + 0.3))
+	var z: float = FortLayout.WALL_FRONT
+	var far: float = FortLayout.BASTION_FRONT
+	_box(_body, f, Vector3(-w, -1.0, FortLayout.WALL_BACK), Vector3(w, h, z))
+	_box(_body, f, Vector3(-b, -1.0, z - 0.1), Vector3(b, h, far))
+	for s: float in [-1.0, 1.0]:
+		var part: StringName = &"StairsL" if s < 0.0 else &"StairsR"
+		_part(BULWARK, part, Vector3(FortLayout.STAIR_X * s, 0.0, FortLayout.STAIR_Z))
+		_shape(_body, _stair_ramp(s), Transform3D.IDENTITY)
+		# Pretil de fuera: para al mago, no a los hechizos.
+		var x0: float = minf(b * s, w * s)
+		_box(_rails, f, Vector3(x0, h, z - RAIL_BACK), Vector3(x0 + w - b, h + 1.0, z + 0.3))
+		var x1: float = b * s - 0.15
+		_box(_rails, f, Vector3(x1, h, z), Vector3(x1 + 0.3, h + 1.0, far + 0.2))
+	_box(_rails, f, Vector3(-b, h, far - RAIL_BACK), Vector3(b, h + 1.0, far + 0.3))
 
 
-## La escalera, como rampa: sube hacia el centro del paño.
+## La escalera, como rampa: sube hacia el centro de la muralla.
 func _stair_ramp(side: float) -> ConvexPolygonShape3D:
 	var x0: float = (FortLayout.STAIR_X + FortLayout.STAIR_RUN * 0.5 + 0.35) * side
-	var z0: float = STAIR_Z - FortLayout.STAIR_W * 0.5
-	var z1: float = -FortLayout.WALL_FRONT
+	var x1: float = (FortLayout.STAIR_X - FortLayout.STAIR_RUN * 0.5) * side
+	var z0: float = FortLayout.STAIR_Z - FortLayout.STAIR_W * 0.5
+	var z1: float = FortLayout.STAIR_Z + FortLayout.STAIR_W * 0.5
+	var pts := PackedVector3Array()
+	for z: float in [z0, z1]:
+		pts.append(Vector3(x0, 0.0, z))
+		pts.append(Vector3(x1, 0.0, z))
+		pts.append(Vector3(x1 + 1.5 * side, FortLayout.WALK_Y, z))
+		pts.append(Vector3(x1, FortLayout.WALK_Y, z))
 	var c := ConvexPolygonShape3D.new()
-	var h: float = FortLayout.WALK_Y
-	c.points = PackedVector3Array(
-		[
-			Vector3(x0, 0.0, z0),
-			Vector3(x0, 0.0, z1),
-			Vector3(0.0, 0.0, z0),
-			Vector3(0.0, 0.0, z1),
-			Vector3(0.6 * side, h, z0),
-			Vector3(0.6 * side, h, z1),
-			Vector3(0.0, h, z0),
-			Vector3(0.0, h, z1),
-		]
-	)
+	c.points = pts
 	return c
 
 
-func _build_corner(i: int) -> void:
-	var f: Transform3D = FortLayout.corner_frame(i)
-	_part(&"CornerTower", f)
-	var c := CylinderShape3D.new()
-	c.radius = FortLayout.TOWER_R
-	c.height = FortLayout.WALK_Y + 1.0
-	_shape(_body, c, f * Transform3D(Basis.IDENTITY, Vector3.UP * (FortLayout.WALK_Y - 1.0) * 0.5))
-	for k: int in 7:
-		var a: float = deg_to_rad(-90.0 + 30.0 * float(k))
-		var seg: Transform3D = f * Transform3D(Basis(Vector3.UP, a), Vector3.ZERO)
-		var r: float = FortLayout.TOWER_R
-		var h: float = FortLayout.WALK_Y
-		_box(_rails, seg, Vector3(-1.1, h, r - RAIL_BACK), Vector3(1.1, h + 1.0, r + 0.3))
+func _build_tower(i: int) -> void:
+	var tall: float = FortLayout.TOWER_H[i]
+	# Tres modelos: bajas a los lados, altas junto al baluarte.
+	var part := StringName("Tower%d" % mini(i, FortLayout.TOWERS - 1 - i))
+	var at := Vector3(FortLayout.TOWER_X[i], 0.0, FortLayout.TOWER_Z)
+	_part(BULWARK, part, at)
+	var shaft := CylinderShape3D.new()
+	shaft.radius = FortLayout.TOWER_R
+	shaft.height = tall
+	_shape(_body, shaft, Transform3D(Basis.IDENTITY, at + Vector3.UP * tall * 0.5))
+	var top := CylinderShape3D.new()
+	top.radius = FortLayout.TOWER_R * 1.3
+	top.height = 1.8
+	_shape(_body, top, Transform3D(Basis.IDENTITY, at + Vector3.UP * (tall - 0.9)))
 
 
 func _build_keep() -> void:
-	_part(&"Keep", Transform3D.IDENTITY)
-	_part(&"Furniture", Transform3D.IDENTITY)
+	_part(PARTS, &"Keep")
+	_part(PARTS, &"Furniture")
 	ModelKit.add(self, ENGINES, &"Bed", toon).position = FortLayout.BED
 	var k: float = FortLayout.KEEP_HALF
 	var hall: float = FortLayout.HALL_HALF
@@ -298,10 +297,11 @@ func refresh(quiet: bool = false) -> void:
 	var before: float = shield.max_hp
 	var hp: float = run.shield_max_hp()
 	shield.raise(hp, run.shield_level, 1.0, not quiet and hp > before)
-	for r: int in FortLayout.GATES:
+	for r: int in FortLayout.SECTORS:
 		traps[r].refresh(run.trap_levels[r])
 	for i: int in turrets.size():
 		turrets[i].refresh(run.turret_types[i], run.turret_levels[i])
+	cannon.refresh(run.cannon_level)
 	keep_max = run.keep_max_hp()
 	keep_hp = keep_max
 	untouched = true
@@ -312,12 +312,32 @@ func refresh(quiet: bool = false) -> void:
 	keep_changed.emit()
 
 
+## Una obra de día: sólo cambia eso (nada se cura solo) y lo que gana de aguante, lo gana ya.
+func improve(kind: FortSites.Kind, index: int) -> void:
+	match kind:
+		FortSites.Kind.TURRET:
+			turrets[index].refresh(run.turret_types[index], run.turret_levels[index])
+		FortSites.Kind.TRAP:
+			traps[index].refresh(run.trap_levels[index])
+		FortSites.Kind.CANNON:
+			cannon.refresh(run.cannon_level)
+		FortSites.Kind.SHIELD:
+			var more: float = run.shield_max_hp()
+			shield.raise(more, run.shield_level, (shield.hp + more - shield.max_hp) / more)
+			shield_changed.emit()
+		FortSites.Kind.KEEP:
+			keep_hp += run.keep_max_hp() - keep_max
+			keep_max = run.keep_max_hp()
+			crystal.set_health(keep_ratio())
+			keep_changed.emit()
+
+
 ## La obra que se acaba de pagar, a la vista: el efecto común y las piezas de cada cosa.
 func show_work(kind: FortSites.Kind, index: int) -> void:
 	match kind:
 		FortSites.Kind.TURRET:
 			var t: FortTurret = turrets[index]
-			works.play(t.global_position, 1.5, 2.6, t.def.color)
+			works.play(t.global_position, 1.9, 3.2, t.def.color)
 			t.raise_up()
 		FortSites.Kind.TRAP:
 			var t: FortTrap = traps[index]
@@ -329,6 +349,9 @@ func show_work(kind: FortSites.Kind, index: int) -> void:
 		FortSites.Kind.KEEP:
 			works.play(FortLayout.CRYSTAL_POST, 1.6, 4.0, crystal.color())
 			crystal.shine()
+		FortSites.Kind.CANNON:
+			works.play(FortLayout.CANNON + Vector3.DOWN * 2.0, 2.6, 4.5, cannon.color())
+			cannon.raise_up()
 
 
 func shield_up() -> bool:

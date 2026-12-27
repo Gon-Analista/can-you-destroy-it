@@ -2,9 +2,9 @@ class_name Foe
 extends Critter
 ## Un bicho de la horda: el mismo monstruito gracioso del valle (`Critter`), pero con vida, papel
 ## (`FoeDef`) y malas intenciones. Marcha hasta el escudo del castillo y lo golpea por donde le
-## pilla (o le escupe, o revienta contra él, o lo embiste volando); cuando cae, entra por la puerta,
-## salta a la azotea de la torre y va a por el cristal (los gigantes le pegan desde abajo). Los hechizos le
-## hacen daño y algo más: quemarse, frenarse, congelarse, aturdirse o salir empujado. Al quedarse
+## pilla (o le escupe, o revienta contra él, o lo embiste volando); cuando cae, salta la muralla,
+## sube a la azotea de la torre y va a por el cristal (los jefes le pegan desde abajo). Los hechizos
+## le hacen daño y algo más: quemarse, frenarse, congelarse, aturdirse o salir empujado. Al quedarse
 ## sin vida, el final cómico de siempre. Si el mago se le arrima, se vuelve y le pega (`_claw`).
 ##
 ## Su cuerpo es un `FoeBody` (modelo con esqueleto y animaciones) que le presta la `Horde` según la
@@ -32,17 +32,21 @@ const HIT_AT: float = 0.55
 const HOP_UP: float = 0.2
 const HOP_DOWN: float = 0.9
 const HOP_DRAG: float = 0.25
-## Lo alto (m) que salta la muralla un jefe que entra en el patio.
-const WALL_HOP: float = 7.5
+## Más allá de estas distancias (m) sólo se le mueve cada tantos fotogramas: son un montón.
+## Salen en estampida: así de rápido lejos (de `RUSH_FROM` m en adelante) y a su paso al llegar.
+const RUSH: float = 1.75
+const RUSH_FROM: float = 80.0
+const RUSH_TO: float = 62.0
+const CALM_FROM: PackedFloat32Array = [30.0, 62.0]
+const CALM_EVERY: PackedInt32Array = [2, 3]
 
 static var _bar_mat: ShaderMaterial
 static var _bar_mesh: QuadMesh
 
 var foe: FoeDef
-var road: int = 0
-## Salió suelto, de cualquier parte del bosque.
+## Va suelto: culebrea por el campo y, si ve al mago, va a por él.
 var stray: bool = false
-## Suelto y a por el mago.
+## A por el mago.
 var hunting: bool = false
 var hp: float = 1.0
 var max_hp: float = 1.0
@@ -52,6 +56,8 @@ var armor_max: float = 0.0
 var life_id: int = 0
 ## Reventó contra el castillo (no lo mató nadie): no suelta maná.
 var spent: bool = false
+## Cuánto maná de más suelta (los que vienen llamados por la campana).
+var bounty: float = 1.0
 
 ## El cuerpo que lleva puesto.
 var shell: FoeBody
@@ -89,6 +95,9 @@ var _turns: float = 0.0
 ## Lo que lleva sin animarse (los de lejos van a saltos).
 var _far_dt: float = 0.0
 var _far_turns: float = 0.0
+## Tiempo que se le debe (los de lejos no se mueven en cada fotograma).
+var _owed: float = 0.0
+var _dt: float = 0.0
 ## El golpe al mago: por dónde va (-1 = no está pegando), cuándo puede repetir, desde dónde se
 ## lanzó y si le escupe en vez de tocarlo.
 var _claw_t: float = -1.0
@@ -134,10 +143,9 @@ func _build_body(_herd_ref: CritterHerd) -> void:
 	pass
 
 
-## Sale por el camino `p_road` con `p_hp` de vida.
-func march(p_foe: FoeDef, p_road: int, p_hp: float, at: Vector3, p_stray: bool = false) -> void:
+## Sale en `at` con `p_hp` de vida y baja por la calle `p_lane` (la x por la que va).
+func march(p_foe: FoeDef, p_lane: float, p_hp: float, at: Vector3, p_stray: bool = false) -> void:
 	foe = p_foe
-	road = p_road
 	stray = p_stray
 	hunting = false
 	life_id += 1
@@ -166,8 +174,9 @@ func march(p_foe: FoeDef, p_road: int, p_hp: float, at: Vector3, p_stray: bool =
 	_bless_k = -1.0
 	ward.drop()
 	_wear(foe.critter)
-	var wide: float = 0.0 if foe.is_boss else FoeRoute.LANE_MAX
-	_route.start(_rng.randf_range(-wide, wide))
+	bounty = 1.0
+	_owed = 0.0
+	_route.start(p_lane)
 	spawn(foe.critter, at, false, Vector3.ZERO)
 	# Un gigante suelta trozos de gigante.
 	gore_size = foe.critter.size * minf(foe.scale, 4.0)
@@ -247,7 +256,9 @@ func is_attacking() -> bool:
 func left_to_go() -> float:
 	if _route.aloft:
 		return 0.0
-	return FortLayout.flat_length(global_position) + (0.0 if _route.inside else 5.0)
+	if _route.over_wall:
+		return FortLayout.flat_length(global_position)
+	return 30.0 + global_position.z
 
 
 # --- El escudo ------------------------------------------------------------------------------
@@ -342,6 +353,17 @@ func _call_help() -> void:
 		_horde.ward_up(self, q)
 
 
+## El rayo del cañón: ni armadura ni escudo. Se deshace en luz, sin trozos.
+func vaporize(amount: float) -> int:
+	if not is_alive():
+		return 0
+	ward.drop()
+	armor = 0.0
+	if shell.armor:
+		shell.armor.visible = false
+	return hurt(amount, Flavor.ARCANE, &"arcane", true, Vector3.BACK)
+
+
 ## Muere sin que nadie lo mate (estalla contra el castillo, se acaba el día).
 func expire(p_flavor: Flavor) -> void:
 	if not is_alive():
@@ -386,7 +408,7 @@ func stun(sec: float) -> void:
 	_stun_t = maxf(_stun_t, sec * foe.control)
 
 
-## Empujón (m): lo echa hacia atrás, sin sacarlo del camino.
+## Empujón (m): lo echa hacia atrás.
 func shove(by: Vector3) -> void:
 	_shove += by * foe.control
 
@@ -398,7 +420,15 @@ func startle(_from: Vector3) -> void:
 # --- Cada fotograma -------------------------------------------------------------------------
 
 
-func tick(delta: float, cam: Vector3, player: Vector3) -> void:
+## A los que quedan lejos se les cuenta el tiempo de varios fotogramas de una vez. `turn` reparte a
+## quién le toca en cada uno.
+func tick(delta: float, cam: Vector3, player: Vector3, turn: int = 0) -> void:
+	_owed += delta
+	if state == State.MOVE and turn % _calm(cam) != 0:
+		return
+	delta = _owed
+	_owed = 0.0
+	_dt = delta
 	_t += delta
 	_state_t += delta
 	_reset_pose()
@@ -435,6 +465,17 @@ func tick(delta: float, cam: Vector3, player: Vector3) -> void:
 	_lag = maxf(hp / max_hp, _lag - delta * 0.5)
 	if _bar.visible:
 		_bar.set_instance_shader_parameter(SP_LAG, _lag)
+
+
+## Cada cuántos fotogramas hay que moverlo, según lo lejos que se ve.
+func _calm(cam: Vector3) -> int:
+	if foe.is_boss:
+		return 1
+	var far2: float = global_position.distance_squared_to(cam)
+	for i: int in range(CALM_FROM.size() - 1, -1, -1):
+		if far2 > CALM_FROM[i] * CALM_FROM[i]:
+			return CALM_EVERY[i]
+	return 1
 
 
 ## Lo que hace ahora: dar vueltas aturdido, bramar, pegarle al mago o ir a lo suyo.
@@ -545,11 +586,11 @@ func _think(delta: float) -> void:
 		_swing(delta)
 		return
 	var mage: Vector3 = _horde.player_position()
-	var free: bool = stray and not _route.inside and not _horde.fort.shelters(mage)
-	hunting = free and not flying() and StrayPath.can_chase(global_position, mage, hunting)
+	var free: bool = stray and not flying() and not _horde.fort.shelters(mage)
+	hunting = free and _route.can_chase(mage, hunting)
 	var to: Vector3 = (mage if hunting else _route.goal(_t, _seed_t)) - global_position
 	to.y = 0.0
-	if _route.can_leap() and to.length() < 1.6 and not hunting:
+	if _route.can_leap() and to.length() < maxf(1.6, body_radius() * 0.6) and not hunting:
 		_route.climb()
 		_target_yaw = atan2(global_position.x, global_position.z)
 		_horde.voices.play(CritterVoices.Kind.BOING, center(), -2.0, 0.9)
@@ -560,16 +601,16 @@ func _think(delta: float) -> void:
 	_walk(to, delta)
 
 
-## Por los aires, del patio a la azotea.
+## Por los aires: sobre la muralla o del patio a la azotea.
 func _climb(delta: float) -> void:
 	global_position = _route.climbing(delta)
 	var up: float = sin(PI * clampf(_route.climb_t, 0.0, 1.0))
 	_do(&"walk", delta)
 	_sy = 1.0 + 0.16 * up
 	_mouth_open = 1.0 + 1.6 * up
-	if _route.aloft:
+	if _route.climb_t < 0.0:
 		_jig_v -= 6.0
-		_horde.stomp(self)
+		_horde.stomp(self, 0.7)
 
 
 ## De vez en cuando suelta su gruñido (la horda sólo deja sonar a los más cercanos).
@@ -583,7 +624,7 @@ func _chatter(delta: float) -> void:
 func _attack_or_wait() -> void:
 	if flying():
 		_move(Vector3.ZERO)
-	var face: Vector3 = -global_position
+	var face: Vector3 = -global_position if at_keep() else Vector3.FORWARD
 	_target_yaw = atan2(-face.x, -face.z)
 	if _hit_t <= 0.0:
 		_swing_t = 0.0
@@ -708,6 +749,7 @@ func _walk(to: Vector3, delta: float) -> void:
 	var dir: Vector3 = to / maxf(dist, 0.001)
 	_target_yaw = atan2(-dir.x, -dir.z)
 	var step: float = foe.speed * (_slow if _slow_t > 0.0 else 1.0) * delta
+	step *= lerpf(1.0, RUSH, smoothstep(RUSH_TO, RUSH_FROM, position.z))
 	_do(&"walk", delta)
 	if not flying():
 		# Las patas van a lo que avanza: los pies no patinan.
@@ -730,11 +772,6 @@ func _hop(dist: float) -> float:
 		return HOP_DRAG
 	_step_foot = 1
 	var high: float = def.hop_height
-	if foe.is_boss:
-		# Un jefe que entra en el patio pasa por encima de la muralla, no a través.
-		var out: float = Vector2(global_position.x, global_position.z).length()
-		if absf(out - FortLayout.APOTHEM) < body_radius() + 2.0:
-			high = maxf(high, WALL_HOP / foe.scale)
 	_py = high * sin(PI * (c - HOP_UP) / (HOP_DOWN - HOP_UP)) * minf(dist, 1.0)
 	var on_floor: float = 1.0 - (HOP_DOWN - HOP_UP)
 	return (1.0 - HOP_DRAG * on_floor) / (1.0 - on_floor)
@@ -754,11 +791,11 @@ func _footsteps() -> void:
 func _move(by: Vector3) -> void:
 	var p: Vector3 = global_position + by
 	if flying():
-		var y: float = _route.fly_height(p, get_process_delta_time())
+		var y: float = _route.fly_height(p, _dt)
 		p.y = Valley.ground_height(p.x, p.z) + y + sin(_t * 2.6 + _seed_t) * 0.5
 	else:
 		p = _route.keep_out(p)
-		if _route.settle(p, get_process_delta_time()):
+		if _route.settle(p, _dt):
 			_jig_v -= 6.0
 			_horde.stomp(self)
 		p = _on_ground(p)
@@ -836,7 +873,7 @@ func _reaches(player: Vector3) -> bool:
 		return true
 	# Con el mago en el patio y él fuera, la muralla lo tapa.
 	var hidden: bool = player.y < FortLayout.WALK_Y - 1.0 and FortLayout.inside_by(player) > 0.0
-	return not hidden or FortLayout.inside_by(global_position) > 0.0
+	return not hidden or _route.over_wall
 
 
 ## El que vuela se lanza en picado a por él y vuelve a su altura.

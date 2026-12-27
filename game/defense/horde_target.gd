@@ -7,6 +7,9 @@ extends MotherCrystal
 ## vida, lo quema, lo frena, lo aturde o lo empuja según el elemento, y pone los mismos estallidos,
 ## sonidos, pausas y racha que en el valle.
 
+## Todo lo que da en el blanco pasa por aquí (la campana escucha).
+signal struck(hit: SpellHit)
+
 ## Media anchura (m) de la onda del Terremoto.
 const CORRIDOR_HALF: float = 2.2
 const FIZZLE: AudioStream = preload("res://audio/sfx/sfx_spark_fizzle_01.ogg")
@@ -104,6 +107,7 @@ func _unhandled_input(_event: InputEvent) -> void:
 func receive_hit(hit: SpellHit) -> void:
 	if hit.warmup:
 		return
+	struck.emit(hit)
 	if hit.damage <= 0:
 		_fx.play(hit.position, hit.normal, hit.tier, false, 0.25)
 		AudioDirector.play_sfx(FIZZLE, -14.0, 1.4)

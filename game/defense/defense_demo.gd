@@ -3,14 +3,14 @@ extends Node
 ## Modo demo del castillo (sólo debug, con `--autoplay`), para capturas y para medir el equilibrio:
 ## --day=N empieza la noche antes del día N; --stone=N, --mana=N; --up=id:nivel,...; --levels=N;
 ## --discover=a,b; --turrets=0,1,2,3,-1,-1[:nivel] torretas ya puestas; --shield=N y --traps=N
-## niveles; --dreams=id:nivel,...; --go duerme y elige solo; --bot juega solo (compra,
-## construye, dispara) y escribe cómo va cada día; --bot-weak=x dispara x veces más despacio;
-## --days=N sale tras N días; --speed=N acelera; --warp=x,y,z --yaw= --pitch= cámara fija;
-## --time=0..1 la hora; --foes=id:n,... saca esos bichos a --foes-at m del centro (con --go, al
+## niveles; --cannon=N el del cañón; --dreams=id:nivel,...; --go duerme y elige solo; --bot juega
+## solo (compra, construye, dispara) y escribe cómo va cada día; --bot-weak=x dispara x veces más
+## despacio; --days=N sale tras N días; --speed=N acelera; --warp=x,y,z --yaw= --pitch= cámara fija;
+## --time=0..1 la hora; --foes=id:n,... saca esos bichos a --foes-at m del castillo (con --go, al
 ## empezar el día); --shot=ruta:s guarda la pantalla a los s segundos (se puede repetir); --blind
 ## sólo dibuja para esas capturas; --film=carpeta:de:a graba en JPG cada fotograma entre esos
-## segundos (con --fixed-fps); --quit=s sale; --hold=s carga y suelta combinados; --dream-open enseña
-## los sueños.
+## segundos (con --fixed-fps); --quit=s sale; --hold=s carga y suelta combinados; --dream-open
+## enseña los sueños.
 
 ## Cada cuánto suelta el bot un combinado (s).
 const COMBO_EVERY: float = 3.0
@@ -39,7 +39,7 @@ var _shots: Array[Vector2] = []
 var _stand := Vector3.ZERO
 var _yaw: float = 0.0
 var _line: String = ""
-var _line_at: float = 34.0
+var _line_at: float = 60.0
 var _film_dir: String = ""
 var _film: Vector2 = Vector2(INF, INF)
 var _filmed: int = 0
@@ -85,6 +85,8 @@ static func prepare(run: DefenseRun, _cfg: DefenseConfig, args: PackedStringArra
 			run.shield_level = int(v)
 		elif a.begins_with("--traps="):
 			run.trap_levels.fill(int(v))
+		elif a.begins_with("--cannon="):
+			run.cannon_level = int(v)
 		elif a.begins_with("--dreams="):
 			for pair: String in v.split(","):
 				run.dreams[StringName(pair.get_slice(":", 0))] = int(pair.get_slice(":", 1))
@@ -99,7 +101,7 @@ func setup(p_game: Defense, p_player: Player, p_hud: Hud, p_clock: DayNight) -> 
 
 func _ready() -> void:
 	hud.force_captured_look = true
-	var foes_at: float = 34.0
+	var foes_at: float = 60.0
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--foes-at="):
 			foes_at = float(a.get_slice("=", 1))
@@ -156,16 +158,14 @@ func _ready() -> void:
 			get_tree().create_timer(3.0).timeout.connect(game.sleep)
 
 
-## Los bichos pedidos, en fila por el camino del sur.
-func _line_up(spec: String, at_r: float) -> void:
+## Los bichos pedidos, en filas de lado a lado del campo.
+func _line_up(spec: String, at_z: float) -> void:
 	var k: int = 0
 	for part: String in spec.split(","):
 		var def: FoeDef = game.cfg.foe(StringName(part.get_slice(":", 0)))
 		for i: int in int(part.get_slice(":", 1)):
-			var f: Foe = game.horde.send(def, 0, at_r + float(k) * 0.9)
-			if f and not def.is_boss:
-				f.global_position.x = -7.0 + fmod(float(k) * 2.6, 14.0)
-				f._route.lane = clampf(f.global_position.x, -2.1, 2.1)
+			var x: float = 0.0 if def.is_boss else -24.0 + fmod(float(k) * 3.4, 48.0)
+			game.horde.send(def, x, at_z + floorf(float(k) / 14.0) * 3.2)
 			k += 1
 
 
@@ -278,19 +278,19 @@ func _shop() -> void:
 		if best == null or not GameState.buy_upgrade(best):
 			break
 	var run: DefenseRun = game.run
-	var roads: int = game.cfg.roads(run.day)
-	var order: Array[int] = [0, 5, 1, 2, 3, 4]
-	var roads_of: Array[int] = [0, 1, 1, 0, 0, 0]
-	var types: Array[int] = [0, 2, 1, 3, 2, 1]
+	var order: Array[int] = [2, 3, 1, 4, 0, 5]
+	var types: Array[int] = [1, 3, 0, 2, 1, 0]
 	for guard: int in 60:
 		var spent: int = run.stone
 		for i: int in order:
-			if roads_of[i] < roads and run.turret_levels[i] * 2 <= guard:
+			if run.turret_levels[i] * 2 <= guard:
 				run.upgrade_turret(i, types[i])
 		if run.shield_level <= guard:
 			run.upgrade_shield()
 		if run.keep_level * 3 <= guard:
 			run.upgrade_keep()
+		if run.cannon_level * 3 < guard:
+			run.upgrade_cannon()
 		if run.stone == spent and guard > 8:
 			break
 	game.fort.refresh()
@@ -301,10 +301,37 @@ func _post(danger: Foe) -> Vector3:
 	var p: Vector3 = danger.global_position
 	if danger.at_the_crystal() or (danger.flying() and danger.at_keep()):
 		return Vector3(-p.x, 0.0, -p.z).normalized() * 5.4 + Vector3.UP * (FortLayout.KEEP_H + 0.2)
-	var f: Transform3D = FortLayout.wall_frame(FortLayout.side_near(p))
-	# Asomado al pretil de fuera; si ya han entrado, al borde de dentro.
-	var z: float = -0.9 if FortLayout.inside_by(p) > 0.0 else 0.9
-	return f * Vector3(0.0, FortLayout.WALK_Y + 0.05, z)
+	# Asomado al pretil de fuera, en el hueco entre torres que le pille más cerca; si ya han
+	# entrado, al borde de dentro.
+	var x: float = clampf(p.x * 0.7, -13.0, 13.0)
+	if absf(absf(x) - 7.5) < 4.2:
+		x = signf(x) * (3.3 if absf(x) < 7.5 else 12.2)
+	var z: float = FortLayout.WALL_Z + (-1.6 if FortLayout.inside_by(p) > 0.0 else 1.0)
+	return Vector3(x, FortLayout.WALK_Y + 0.05, z)
+
+
+## El cañón, cuando hay un buen montón a tiro (o un jefe): lo barre de lado a lado. True mientras
+## está subido.
+func _use_cannon() -> bool:
+	var gun: FortCannon = game.fort.cannon
+	if gun.busy():
+		var sum := Vector3.ZERO
+		var n: float = 0.0
+		for f: Foe in game.horde.standing():
+			var w: float = 6.0 if f.foe.is_boss else 1.0
+			sum += f.global_position * w
+			n += w
+		if n > 0.0:
+			var to: Vector3 = sum / n - player.get_camera().global_position
+			var sweep: float = (
+				sin(gun._t * 2.6) * 0.45 if gun.state == FortCannon.State.FIRE else 0.0
+			)
+			player.rotation.y = atan2(-to.x, -to.z) + sweep
+			(player.get_node(^"Head") as Node3D).rotation.x = -0.16
+		return true
+	if not gun.ready_to_fire() or game.horde.count_alive() < mini(24 + game.run.day * 2, 46):
+		return false
+	return gun.operate()
 
 
 ## Las dos mejores manos distintas.
@@ -326,6 +353,8 @@ func _pick_hands() -> void:
 ## En el adarve del lado que más peligra (o en la azotea, si ya han subido), disparando al que más
 ## cerca está de hacer daño.
 func _fight(delta: float) -> void:
+	if _bot and _use_cannon():
+		return
 	var danger: Foe = null
 	var best: float = INF
 	for f: Foe in game.horde.standing():
