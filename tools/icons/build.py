@@ -59,8 +59,35 @@ WIZARD = {
     "robe": "equipo/3", "boots": "equipo/4", "relic": "equipo/5", "move": "equipo/6", "spring": "equipo/7", "fly": "equipo/8",
     "area": "efectos/0", "lava": "efectos/1", "strike": "efectos/2", "slow": "efectos/3", "leech": "efectos/4", "regen": "efectos/5",
     "thrift": "efectos/6", "loud": "efectos/7", "phoenix": "efectos/8", "mods": "rangos/8", "lock": "basico/7", "check": "basico/8",
-    "party": "fiesta/0",
+    "party": "fiesta/0", "death": "mejoras_4/3", "curse": "mejoras_4/4",
 }  # fmt: skip
+# Los hechizos y mejoras (`spell_*`) y los modificadores (`mod_*`), por su id en `data/spells.json`.
+SPELLS = {
+    "fireball": "sortilegios_1/0", "ice_lance": "sortilegios_1/1", "missiles": "sortilegios_1/3", "meteor": "sortilegios_1/4", "storm":
+    "sortilegios_1/5", "gust": "sortilegios_1/7", "dark_blast": "sortilegios_1/8",
+    "frost_ray": "sortilegios_2/1", "black_hole": "sortilegios_2/2", "gravity": "sortilegios_2/3", "vines": "sortilegios_2/4", "hook":
+    "sortilegios_2/5", "swap": "sortilegios_2/6", "counter": "sortilegios_2/8",
+    "chicken": "sortilegios_3/1", "dance": "sortilegios_3/2", "golem": "sortilegios_3/3", "wolves": "sortilegios_3/4", "decoy":
+    "sortilegios_3/5", "heal": "sortilegios_3/6", "revive": "sortilegios_3/7", "shield": "sortilegios_3/8",
+    "reflect": "sortilegios_4/0", "ice_wall": "sortilegios_4/1", "portal": "sortilegios_4/3", "trampoline": "sortilegios_4/4", "rewind":
+    "sortilegios_4/5", "levitate": "sortilegios_4/6", "invisible": "sortilegios_4/7", "light": "sortilegios_4/8",
+    "cruel_sun": "sortilegios_5/0", "kadabra": "sortilegios_5/1", "supernova": "sortilegios_5/2",
+    "ragnaros": "mejoras_1/0", "volcanic": "mejoras_1/1", "zeus": "mejoras_1/2", "eternal": "mejoras_1/3", "rainbow": "mejoras_1/4",
+    "apocalypse": "mejoras_1/5", "void_blast": "mejoras_1/6", "prism": "mejoras_1/7", "storm_ice": "mejoras_1/8",
+    "storm_fire": "mejoras_2/0", "volcanic_quake": "mejoras_2/1", "gale": "mejoras_2/2", "abyss": "mejoras_2/3", "zero": "mejoras_2/4", "venom":
+    "mejoras_2/5", "lava_golem": "mejoras_2/6", "ghost_wolves": "mejoras_2/7",
+    "divine": "mejoras_3/0", "thorns": "mejoras_3/1", "glacier": "mejoras_3/2", "hush": "mejoras_3/3", "egg": "mejoras_3/4", "party":
+    "mejoras_3/5", "mirror": "mejoras_3/6", "shadow": "mejoras_3/7",
+    "dust_to_dust": "mejoras_4/2",
+    "quake": "retoques/0", "sun_ray": "retoques/1", "bolt": "retoques/2", "party_decoy": "retoques/5", "silence": "retoques/6", "blink":
+    "retoques/7", "blind": "retoques/8",
+    "dimensional_cut": "artes/3", "frost_dragon": "artes/1", "stone_titan": "artes/4", "hurricane": "artes/5",
+}  # fmt: skip
+MODS = {
+    "double": "retoques/3", "triple": "retoques/4", "fast": "sortilegios_5/4", "giant": "sortilegios_5/5", "seeker": "sortilegios_5/6",
+    "echo": "sortilegios_5/7", "long": "mejoras_3/8", "slow": "mejoras_4/6",
+}  # fmt: skip
+WIZARD |= {f"spell_{k}": v for k, v in SPELLS.items()} | {f"mod_{k}": v for k, v in MODS.items()}
 
 
 @cache
