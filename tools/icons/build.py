@@ -63,6 +63,7 @@ WIZARD = {
 }  # fmt: skip
 # Los hechizos y mejoras (`spell_*`) y los modificadores (`mod_*`), por su id en `data/spells.json`.
 SPELLS = {
+    "haste": "ingredientes/0",
     "fireball": "sortilegios_1/0", "ice_lance": "sortilegios_1/1", "missiles": "sortilegios_1/3", "meteor": "sortilegios_1/4", "storm":
     "sortilegios_1/5", "gust": "sortilegios_1/7", "dark_blast": "sortilegios_1/8",
     "frost_ray": "sortilegios_2/1", "black_hole": "sortilegios_2/2", "gravity": "sortilegios_2/3", "vines": "sortilegios_2/4", "hook":
@@ -87,6 +88,17 @@ MODS = {
     "double": "retoques/3", "triple": "retoques/4", "fast": "sortilegios_5/4", "giant": "sortilegios_5/5", "seeker": "sortilegios_5/6",
     "echo": "sortilegios_5/7", "long": "mejoras_3/8", "slow": "mejoras_4/6",
 }  # fmt: skip
+# El equipo (`gear_*`), por su sitio en `Items.GEAR` o su nombre en `Items.LEGENDS`, y lo que va en la bolsa (`bag_*`).
+GEAR = {f"weapon_{i}": f"equipo_{1 + i // 9}/{i % 9}" for i in range(16)}
+GEAR |= {"hat_0": "equipo_2/7", "hat_1": "equipo_2/8", "hat_2": "equipo_3/0"}
+GEAR |= {f"robe_{i}": f"equipo_3/{1 + i}" for i in range(3)} | {f"boots_{i}": f"equipo_3/{4 + i}" for i in range(5)}
+GEAR |= {f"relic_{i}": f"equipo_4/{i}" for i in range(5)}
+GEAR |= {
+    "sulfuras": "equipo_4/5", "elder": "equipo_4/6", "screamer": "equipo_4/7", "icarus": "equipo_4/8", "archmage": "equipo_5/0",
+    "phoenix": "equipo_5/1", "megaphone": "equipo_5/2", "sun_crown": "equipo_5/3", "finger": "equipo_5/4",
+}  # fmt: skip
+BAG = {k: f"ingredientes/{i}" for i, k in enumerate(["dust", "ember", "frost", "feather", "heart", "potion"], 1)}
+WIZARD |= {f"gear_{k}": v for k, v in GEAR.items()} | {f"bag_{k}": v for k, v in BAG.items()}
 WIZARD |= {f"spell_{k}": v for k, v in SPELLS.items()} | {f"mod_{k}": v for k, v in MODS.items()}
 
 

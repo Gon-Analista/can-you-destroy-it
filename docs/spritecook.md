@@ -40,3 +40,5 @@ El estilo lo marca la hoja `basico`, que se manda como referencia en cada petici
 | `sortilegios_1` a `sortilegios_5` | uno por hechizo de «Are u a wizard?», en el orden de `SPELLS` en `build.py`; las dos últimas filas de la 5 son modificadores |
 | `mejoras_1` a `mejoras_4` | uno por mejora de hechizo; en la 4, además, la muerte y la maldición |
 | `retoques` | los que salieron cortados por el borde o se leían mal en pequeño |
+| `equipo_1` a `equipo_5` | uno por pieza de equipo de «Are u a wizard?» (`GEAR` en `build.py`); las cuatro últimas de la 5, sin usar |
+| `ingredientes` | el hechizo Haste; polvo, ascua, escarcha, pluma, corazón de estrella y poción; pergamino y libro, sin usar |
