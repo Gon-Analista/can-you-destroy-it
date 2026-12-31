@@ -2,6 +2,13 @@
 
 Cada push a `main` se documenta aquí, el más reciente arriba (ver `.agents/dev_guidelines.md`, sección 12).
 
+## 2026-12-31 · Limpieza de capturas sin enlazar
+
+**Qué cambia**: se quitan 45 imágenes y GIF de `docs/capturas/` (33 MB) que ningún documento enlazaba. No toca el juego, así que no
+publica actualización.
+
+**Cómo se probó**: se buscó cada nombre en todo el repositorio. Siguen en el historial de git.
+
 ## 2026-12-27 · La defensa, con un solo frente, campana y cañón desintegrador
 
 **Qué cambia** (pedido del equipo: "que sea como una base, defender de una sola línea y que lo demás esté tapado, pero la línea debe ser
